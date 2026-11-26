@@ -1,35 +1,84 @@
 /**
  * Acesso aos dados. As telas usam estas funções, nunca a fixture direto.
  * Na Fase 2 a implementação troca para Supabase sem mudar as assinaturas.
+ *
+ * Grupos, usuários e sessão vêm do banco simulado (mutável na Parte A).
+ * Itens, semanas, rankings e charts vêm direto da fixture (somente leitura).
  */
-import type { Group, MusicItem, User, Week } from "@/domain/types";
-import { groups } from "./fixtures/groups";
+import type { Category, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import { activeMembers } from "@/domain/group-rules";
+import { groupWeekCharts } from "./fixtures/charts";
 import { items } from "./fixtures/items";
-import { users } from "./fixtures/users";
+import { userWeeklyRankings } from "./fixtures/rankings";
 import { weeks } from "./fixtures/weeks";
+import { DEFAULT_SIMULATED_USER, getDb } from "./mock-store";
+
+// ---------- Usuários e sessão ----------
 
 export function getUser(id: string): User | undefined {
-  return users.find((u) => u.id === id);
+  return getDb().users.find((u) => u.id === id);
 }
 
 export function listUsers(): User[] {
-  return users;
+  return getDb().users;
 }
 
+/** Usuário simulado logado (Gabriel quando ninguém fez login). */
+export function getCurrentUserId(): string {
+  return getDb().session.userId ?? DEFAULT_SIMULATED_USER;
+}
+
+// ---------- Grupos ----------
+
 export function getGroup(id: string): Group | undefined {
-  return groups.find((g) => g.id === id);
+  return getDb().groups.find((g) => g.id === id);
+}
+
+export function findGroupByInviteCode(code: string): Group | undefined {
+  return getDb().groups.find((g) => g.inviteCode.toUpperCase() === code.toUpperCase());
 }
 
 /** Grupos em que o usuário participa (sem os que ele já deixou). */
 export function listGroupsForUser(userId: string): Group[] {
-  return groups.filter((g) => g.memberships.some((m) => m.userId === userId && !m.leftAt));
+  return getDb().groups.filter((g) => activeMembers(g).some((m) => m.userId === userId));
 }
+
+/** Membros ativos do grupo, com os dados de usuário. */
+export function listActiveMembers(group: Group): User[] {
+  return activeMembers(group)
+    .map((m) => getUser(m.userId))
+    .filter((u): u is User => Boolean(u));
+}
+
+/**
+ * Grupo principal do usuário: o escolhido por ele, se ainda participar;
+ * senão o primeiro da lista.
+ */
+export function getPrimaryGroupId(userId: string): string | null {
+  const mine = listGroupsForUser(userId);
+  const chosen = getDb().session.primaryGroupByUser[userId];
+  if (chosen && mine.some((g) => g.id === chosen)) return chosen;
+  return mine[0]?.id ?? null;
+}
+
+// ---------- Itens ----------
 
 export function getItem(id: string): MusicItem | undefined {
   return items.find((i) => i.id === id);
 }
 
+// ---------- Semanas, rankings e charts ----------
+
 /** Semanas fechadas desde a data inicial do grupo, da mais antiga para a mais recente. */
 export function listWeeksForGroup(group: Group): Week[] {
   return weeks.filter((w) => w.start.slice(0, 10) >= group.startDate);
+}
+
+export function getUserWeeklyRanking(userId: string, weekId: string, category: Category): UserWeeklyRanking | undefined {
+  return userWeeklyRankings.find((r) => r.userId === userId && r.weekId === weekId && r.category === category);
+}
+
+/** Chart do grupo na semana (provisório até a Parte B). */
+export function getGroupWeekChart(groupId: string, weekId: string, category: Category): GroupWeekChart | undefined {
+  return groupWeekCharts.find((c) => c.groupId === groupId && c.weekId === weekId && c.category === category);
 }

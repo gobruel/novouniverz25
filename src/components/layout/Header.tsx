@@ -27,9 +27,12 @@ export function Header({
         <Link href={homeHref} aria-label="UNIVER25, início" className="shrink-0">
           <Logo className="text-2xl sm:text-[1.75rem]" />
         </Link>
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
           {actions}
-          <IconButton label="Tema claro (em breve)" icon={<Sun size={18} />} disabled className="hidden sm:inline-flex" />
+          {/* Wrapper: o display do IconButton venceria o "hidden" na mesma lista de classes. */}
+          <span className="hidden sm:contents">
+            <IconButton label="Tema claro (em breve)" icon={<Sun size={18} />} disabled />
+          </span>
           {variant === "app" ? (
             <IconButton label="Notificações (em breve)" icon={<Bell size={18} />} disabled />
           ) : (

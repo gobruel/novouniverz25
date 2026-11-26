@@ -35,3 +35,36 @@ export function formatLongDate(iso: string) {
 export function formatNumber(n: number) {
   return n.toLocaleString("pt-BR");
 }
+
+/** Datas sem hora ("AAAA-MM-DD"): lidas ao meio-dia de Brasília para não mudar de dia. */
+function fromDay(day: string) {
+  return new Date(`${day}T12:00:00-03:00`);
+}
+
+const weekdayLong = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: WEEK_TIMEZONE,
+  weekday: "long",
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+});
+
+/** "sexta-feira, 07 de março de 2025" */
+export function formatDayWithWeekday(day: string) {
+  return weekdayLong.format(fromDay(day));
+}
+
+/** "07 de março de 2025" */
+export function formatDayLong(day: string) {
+  return longDate.format(fromDay(day));
+}
+
+/** "07 de mar." */
+export function formatDayShort(day: string) {
+  return shortDay.format(fromDay(day));
+}
+
+/** "13 de nov. – 19 de nov." para uma semana (início e fim em ISO). */
+export function formatWeekRange(startIso: string, endIso: string) {
+  return `${formatShortDay(startIso)} – ${formatShortDay(endIso)}`;
+}

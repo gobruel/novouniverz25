@@ -48,7 +48,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function DesignSystemShowcase() {
-  const people = listUsers();
+  // Só as pessoas principais da fixture (sem os ouvintes de apoio do Coral).
+  const people = listUsers().filter((u) => !u.id.startsWith("u-coral-"));
   const [category, setCategory] = useState<Category>("artist");
   const [tab, setTab] = useState("chart");
   const [filters, setFilters] = useState(["Estreias", "Subiram", "Ocultar pontos"]);

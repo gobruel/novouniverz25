@@ -9,6 +9,7 @@ import { PasswordField, TextField } from "@/components/ui/TextField";
 import { validateEmail } from "@/domain/auth-validation";
 import { getUser } from "@/data/repository";
 import { authService } from "@/services/auth";
+import { signInAs } from "@/services/session";
 import { AuthHeading, authLinkClass } from "./AuthShell";
 import { SimulationNote } from "./SimulationNote";
 
@@ -43,7 +44,10 @@ export function LoginForm() {
     setLoading(true);
     const result = await authService.signIn({ email, password });
     setLoading(false);
-    if (result.ok) setSignedInUserId(result.userId);
+    if (result.ok) {
+      signInAs(result.userId);
+      setSignedInUserId(result.userId);
+    }
     else setFormError(result.error);
   }
 
@@ -53,9 +57,8 @@ export function LoginForm() {
       <div>
         <CheckCircle2 aria-hidden size={36} className="mb-4 text-secondary-500" />
         <AuthHeading title={`Oi, ${user?.displayName ?? "de volta"}!`}>Login feito com sucesso.</AuthHeading>
-        <p className="text-label2 text-fg-muted">Simulação: o Dashboard chega na próxima etapa.</p>
-        <Link href="/" className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
-          Voltar ao início
+        <Link href="/dashboard" className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
+          Ir para o Dashboard
         </Link>
       </div>
     );

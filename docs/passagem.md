@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 26/11/2026.
+Atualizado em 26/11/2026 (Parte A, etapa 3 concluída).
 
 ## Como rodar
 
@@ -24,8 +24,8 @@ Repositório: https://github.com/gobruel/novouniverz25 (privado). Branch `main`.
 |---|---|
 | 1. Base visual (tokens, componentes, página interna) | Pronta |
 | 2. Landing, cadastro, login e recuperação de senha (simulados) | Pronta |
-| Fixture: rankings individuais e chart provisório | **Falta** (ver Próximo passo) |
-| 3. Dashboard e grupos (criar, entrar, trocar grupo, rascunho/iniciar) | A fazer |
+| Fixture: rankings individuais e chart provisório | Pronta |
+| 3. Dashboard e grupos (criar, entrar, trocar grupo, rascunho/iniciar) | Pronta |
 | 4. Tela de Grupo com Chart | A fazer |
 
 ## Rotas
@@ -37,8 +37,10 @@ Repositório: https://github.com/gobruel/novouniverz25 (privado). Branch `main`.
 | `/entrar` | Login |
 | `/recuperar-senha` | Recuperação de senha → "E-mail enviado" |
 | `/design-system` | Página interna com todos os tokens e componentes |
+| `/dashboard` | Dashboard: resumo do grupo principal, troca de grupo, Meus grupos / Entrar / Criar |
+| `/convite/CODIGO` | Entrada por link de convite (prévia, avisos, confirmação) |
 
-Ainda dão 404: `/termos`, `/privacidade`, `/suporte`. O sucesso do cadastro e do login volta para `/`, porque o Dashboard ainda não existe.
+Ainda dão 404: `/termos`, `/privacidade`, `/suporte`. O login leva ao Dashboard; o sucesso do cadastro ainda volta para `/` (a conta nova não existe na fixture). "Abrir grupo", "Ver chart completo" e as setas dos cards "Top 1" ficam desabilitados até a etapa 4.
 
 ## Onde está cada coisa
 
@@ -54,12 +56,23 @@ src/
     brand/              Logo (provisório, em texto)
     landing/            ProductPreview, HowItWorks
     auth/               AuthShell, SignUpFlow, LoginForm, RecoveryFlow, SimulationNote
-  domain/               types.ts (tipos), constants.ts (limites e regras configuráveis), auth-validation.ts
+    dashboard/          DashboardScreen, WeekSummary, TopItemCard, StartGroupDialog, GroupsSection,
+                        GroupCard, CreateGroupForm, JoinGroupFlow, InviteScreen, GroupSwitcher,
+                        LastfmCard, SimulationBar
+  domain/               types.ts, constants.ts, auth-validation.ts,
+                        group-rules.ts (sexta mais próxima, próxima semana inteira, bloqueios de entrada,
+                        limite, quem pode iniciar, leitura de código/link)
   data/
-    fixtures/           users, groups, weeks, items, accounts (contas de teste da autenticação simulada)
+    fixtures/           users, groups, weeks, items, rankings (rankings individuais), charts (chart provisório),
+                        accounts (contas de teste da autenticação simulada)
     repository.ts       único ponto de acesso aos dados; as telas não importam a fixture direto
+    mock-store.ts       banco simulado: grupos, usuários e sessão, guardados no localStorage
+    use-mock-db.ts      hook que faz as telas acompanharem o banco simulado
+    group-summary.ts    resumo semanal do grupo para o Dashboard (lê o chart pronto, não calcula)
+    simulation.ts       usuários do "Ver como" e convites de teste
     landing.ts          textos e dados de demonstração da Landing
-  services/auth.ts      interface AuthService + implementação simulada (trocar pelo Supabase na Fase 2)
+  services/             auth.ts, groups.ts (GroupService simulado: prévia, entrar, criar, iniciar),
+                        session.ts (usuário simulado, grupo principal, conexão Last.fm)
   lib/                  cn (classes), format (datas em horário de Brasília)
 ```
 
@@ -72,26 +85,35 @@ src/
 - A linha roxa no topo é a **barra de carregamento da página** (`PageLoadingBar`), não um enfeite. Para navegação por código, chamar `startPageLoading()`.
 - Dados fixos ficam em `src/data/`, nunca dentro dos componentes. Limites ficam em `src/domain/constants.ts`.
 - Autenticação simulada: os e-mails de teste que disparam cada estado aparecem na própria tela ("Modo simulado") e estão em `src/data/fixtures/accounts.ts`.
+- **Modo simulado do Dashboard:** a faixa azul tem "Ver como" (Gabriel: admin do Univerzais e membro do rascunho; Solange: admin do rascunho e no limite de 5 grupos; Theo; Lia: sem Last.fm; Bia: sem grupos), a lista de convites de teste e "Restaurar dados". Sem login, a simulação abre como Gabriel.
+- **Convites de teste:** `UNIV-7K2Q` iniciado, `MADR-3XP9` rascunho, `DOUZ-12PT` rascunho com início no futuro, `LADO-B4B4` entradas fechadas, `CORA-2020` lotado. Qualquer outro código é inválido. O campo aceita código ou link.
+- **Chart provisório:** `fixtures/charts.ts` foi gerado uma vez a partir de `fixtures/rankings.ts` por um script descartável (fora do repositório), seguindo as regras de pontuação e desempate. Não editar à mão; a Parte B troca pelo motor com testes. Os grupos Douze Points, Lados B e Coral não têm semana fechada e mostram o estado vazio.
 
 ## Decisões tomadas nesta fase
 
 Registradas nos próprios documentos:
 
-- `prioridades.md` › "Decisões da Parte A": stack, blocos do Figma fora da Fase 1, abas "em breve", estatísticas, autenticação simulada, sem login social, recuperação de senha que não revela se a conta existe.
+- `prioridades.md` › "Decisões da Parte A": stack, blocos do Figma fora da Fase 1, abas "em breve", estatísticas, autenticação simulada, sem login social, recuperação de senha que não revela se a conta existe, textos da Landing aprovados e "é grátis" mantido.
 - `regras-do-univer25.md` › Privacidade: idade mínima declarada por **caixa de confirmação**.
+- `regras-do-univer25.md` › Ciclo de vida: o grupo nasce com o criador como administrador.
+- `regras-do-univer25.md` › Sincronização: membro sem dados na semana só não conta, sem aviso.
+- `regras-do-univer25.md` › Plays da semana: soma dos plays de todos os itens do ranking exibido (muda com a categoria e o tamanho do chart).
 
 ## Pendências conhecidas
 
-- **Fixture incompleta:** faltam os rankings individuais por semana de cada membro e o chart do grupo pronto, marcado como provisório. Também faltam itens da "Fixture inicial recomendada" que dependem deles (empate, item fora do top 25, semana vazia, membro com dados indisponíveis, empate resolvido por ordem alfabética).
+- **Plays e tamanho do chart:** como os plays somam só o ranking exibido, o Univerzais (Top 10) e o rascunho (Top 25) mostram totais diferentes para os mesmos ouvintes. É esperado.
+- **Semana vazia:** coberta por um membro (Solange não ouviu nada em 23/10). Nenhum grupo da fixture tem uma semana inteira sem dados, porque os rankings pertencem ao usuário e Gabriel está nos dois grupos. O estado vazio do grupo aparece nos grupos sem semana fechada.
+- **Sem recálculo real do rascunho:** entrar num grupo em rascunho registra a entrada e mostra o aviso, mas o chart só é recalculado pelo motor da Parte B. Grupos criados na simulação não têm chart.
+- **Sem textos de apoio nos tamanhos de chart:** o Figma mostra "Alta rotatividade / Equilíbrio e disputa / Recomendado" para Top 5/10/25. Como os tamanhos agora são 10/15/25 e não há recomendação decidida, os botões mostram só "Top 10/15/25" e nenhum vem marcado.
+- **`[DECIDIR]` Ranking usado no resumo do Dashboard:** o texto "bateram X plays" usa o ranking de artistas. Confirmar se é essa a categoria.
+- **Fora desta etapa (estão no Figma do Dashboard):** "Ouvinte do momento", "+10% mais Pop" (mix de gêneros) e "1 atualiza hoje" (contagem para a próxima atualização) não aparecem. O compartilhar aparece desabilitado.
+- **Convite expirado:** o modelo não tem validade de convite; código desconhecido aparece como "Convite inválido ou expirado".
 - **Assets do Figma ainda não exportados:** o logo (hoje em texto), os avatares ilustrados (hoje iniciais sobre a cor) e os ícones (hoje Lucide, parecidos com os do Figma).
-- **Textos provisórios na Landing:** tópicos "Dá pra voltar e ver" e "Quem dominou essa semana?" (marcados em `landing.ts`).
-- **"Começar agora – é grátis":** vem do Figma, mas nenhum documento decide sobre gratuidade.
 - **Body 4 da escala tipográfica:** o style guide diz "Black. 45"; usei 12px. Confirmar.
 - **Sem tema claro e sem notificações:** os botões aparecem desabilitados. O link do Discord ainda não tem endereço.
 - **Sem testes automáticos:** eles entram com o motor do chart (Parte B).
 
 ## Próximo passo
 
-1. **Completar a fixture** em `src/data/fixtures/`: rankings individuais por semana (`UserWeeklyRanking`) para os membros dos dois grupos e o chart provisório (`GroupWeekChart`, com `provisional: true`). O resultado deve cobrir toda a lista "Fixture inicial recomendada" de `prioridades.md`. Expor tudo por `repository.ts`.
-2. **Etapa 3, Dashboard e grupos** (`design/dashboard.jpeg`): grupo selecionado e resumo da semana, lista de grupos com indicação de rascunho, conexão com o Last.fm, criar grupo (data ajustada para a sexta-feira, tamanho 10/15/25, política) e entrar em grupo (código/link, avisos, convite inválido, lotado, entradas fechadas), limite de grupos, troca de usuário simulado (administrador, membro, não membro).
-3. Depois, **etapa 4, tela de Grupo com Chart** (`design/grupo.jpeg`, `filtro ranking 1/2.jpeg`, `interação item - chart run.jpeg`).
+1. **Etapa 4, tela de Grupo com Chart** (`design/grupo.jpeg`, `filtro ranking 1/2.jpeg`, `interação item - chart run.jpeg`): rota do grupo, categorias, seletor de semanas, busca, filtros de movimento e de informações com etiquetas removíveis, expansão do item e Chart Run, a partir de `getGroupWeekChart`. Ligar "Abrir grupo", "Ver chart completo" e as setas dos cards "Top 1".
+2. Depois, a Parte B: motor do chart com testes, substituindo `fixtures/charts.ts`.

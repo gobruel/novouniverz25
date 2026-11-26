@@ -158,7 +158,7 @@ Concentrar o chart coletivo e as funções sociais do grupo.
 - última sincronização visível e estado de sincronização em andamento;
 - aviso de "nenhum dado" quando não houver histórico;
 - comentários e reações, conforme prioridade.
-- "dados indisponíveis" para o membro afetado
+- membro sem dados na semana não conta (0 pontos), sem aviso
 
 ### Interações do Chart
 

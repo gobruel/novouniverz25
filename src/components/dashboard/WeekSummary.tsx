@@ -1,0 +1,172 @@
+"use client";
+
+import { useState } from "react";
+import { BarChart3, CalendarClock, Disc3, Hourglass, Mic2, Music, Share2 } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
+import { AvatarStack } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Tag } from "@/components/ui/Tag";
+import { CATEGORIES, getLatestGroupSummary } from "@/data/group-summary";
+import { getUser, listActiveMembers, listWeeksForGroup } from "@/data/repository";
+import { activeMembers, canStartGroup, localDay, nextFullWeekStart } from "@/domain/group-rules";
+import type { Category, Group } from "@/domain/types";
+import { formatDayLong, formatNumber, formatWeekRange } from "@/lib/format";
+import { StartGroupDialog } from "./StartGroupDialog";
+import { TopItemCard } from "./TopItemCard";
+
+const categoryIcon: Record<Category, typeof Mic2> = { artist: Mic2, track: Music, album: Disc3 };
+const categoryName: Record<Category, string> = { artist: "artistas", track: "músicas", album: "álbuns" };
+
+/** Resumo da semana do grupo selecionado (dashboard.jpeg, bloco superior). */
+export function WeekSummary({ group, userId }: { group: Group; userId: string }) {
+  const [startOpen, setStartOpen] = useState(false);
+  const [justStarted, setJustStarted] = useState(false);
+  const summary = getLatestGroupSummary(group);
+  const members = listActiveMembers(group);
+  const isDraft = group.status === "draft";
+  const adminName = getUser(activeMembers(group).find((m) => m.role === "admin")?.userId ?? "")?.displayName;
+
+  return (
+    <section aria-labelledby="resumo-titulo" className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Tag size="lg">Resumo</Tag>
+          {isDraft ? <Tag tone="warning">Rascunho</Tag> : null}
+          {summary ? (
+            <span className="font-mono text-body3 text-fg/90">
+              {formatWeekRange(summary.week.start, summary.week.end)}
+            </span>
+          ) : null}
+          <button
+            type="button"
+            disabled
+            title="Compartilhamento fica para a Fase 3"
+            aria-label="Compartilhar resumo (em breve)"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-secondary-500 text-secondary-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Share2 aria-hidden size={16} />
+          </button>
+          <AvatarStack people={members} size="md" max={6} label={`${members.length} membros`} />
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-0">
+            <h1 id="resumo-titulo" className="line-clamp-2 font-display text-h2 break-words sm:text-[3.25rem] sm:leading-tight">
+              {group.name}
+            </h1>
+            {group.tagline ? <p className="mt-1 text-body1 text-fg/90">{group.tagline}</p> : null}
+          </div>
+          <Button size="lg" disabled title="A tela do grupo chega na próxima etapa" icon={<BarChart3 aria-hidden size={20} />}>
+            Ver chart completo
+          </Button>
+        </div>
+
+        {justStarted ? (
+          <Alert tone="success" className="mt-6">
+            Grupo iniciado! As semanas fechadas agora estão congeladas.
+          </Alert>
+        ) : null}
+
+        {isDraft ? (
+          <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-warning-500/50 bg-warning-950/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-body3 text-warning-200">
+              <p className="font-bold text-warning-500">Grupo em rascunho</p>
+              <p className="mt-1">
+                As semanas ainda não são definitivas: cada entrada de membro recalcula o chart de rascunho.
+                {canStartGroup(group, userId)
+                  ? " Quando todo mundo tiver entrado, inicie o grupo."
+                  : ` Aguardando ${adminName ?? "o administrador"} iniciar o grupo.`}
+              </p>
+            </div>
+            {canStartGroup(group, userId) ? (
+              <Button onClick={() => setStartOpen(true)} className="self-start sm:self-auto">
+                Iniciar grupo
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* Membro sem dados na semana: só não conta (0 pontos), sem aviso. */}
+
+        {summary ? (
+          <div className="mt-10 grid gap-6 sm:grid-cols-3">
+            {CATEGORIES.map((c) => (
+              <TopItemCard key={c} category={c} item={summary.top[c]?.item ?? null} />
+            ))}
+          </div>
+        ) : (
+          <NoChartYet group={group} />
+        )}
+        {summary?.provisional ? (
+          <p className="mt-4 text-label2 text-fg-muted">
+            Semana #{summary.weekNumber} · chart provisório, a partir de dados fictícios.
+          </p>
+        ) : null}
+      </div>
+
+      {summary ? (
+        <aside aria-label="Números da semana" className="flex flex-col gap-10 lg:pt-24">
+          <p className="rounded-xl border border-primary-500/70 bg-primary-950/60 px-5 py-4 text-center text-body3">
+            Vocês descobriram <b className="text-primary-200">
+              {summary.debuts.artist} {summary.debuts.artist === 1 ? "artista novo" : "artistas novos"}
+            </b> e bateram{" "}
+            <b className="text-info-500">{formatNumber(summary.totalPlays)} plays</b> no total.
+          </p>
+          <div>
+            <h2 className="text-label1 font-bold tracking-wide">Novas entradas</h2>
+            <ul className="mt-4 flex flex-wrap gap-6">
+              {CATEGORIES.map((c) => {
+                const Icon = categoryIcon[c];
+                return (
+                  <li key={c} className="flex items-center gap-2">
+                    <Icon aria-hidden size={24} className="text-primary-200" strokeWidth={1.5} />
+                    <span className="font-mono text-h4 font-bold">{summary.debuts[c]}</span>
+                    <span className="sr-only">{categoryName[c]}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </aside>
+      ) : null}
+
+      <StartGroupDialog
+        group={group}
+        userId={userId}
+        memberCount={members.length}
+        open={startOpen}
+        onClose={() => setStartOpen(false)}
+        onStarted={() => {
+          setStartOpen(false);
+          setJustStarted(true);
+        }}
+      />
+    </section>
+  );
+}
+
+/** Grupo sem nenhuma semana fechada com chart. */
+function NoChartYet({ group }: { group: Group }) {
+  const today = localDay(new Date());
+  const future = group.startDate > today;
+  const firstClose = future ? null : nextFullWeekStart(new Date());
+  return (
+    <EmptyState
+      className="mt-10"
+      icon={future ? <CalendarClock size={36} /> : <Hourglass size={36} />}
+      title="Poxa, nenhum dado ainda"
+      description={
+        future ? (
+          <>O grupo começa em {formatDayLong(group.startDate)}. O primeiro chart sai quando essa semana fechar.</>
+        ) : group.status === "draft" ? (
+          <>Convide as pessoas: o chart de rascunho é montado com o histórico de quem entrar desde {formatDayLong(group.startDate)}.</>
+        ) : listWeeksForGroup(group).length > 0 ? (
+          <>O histórico dos membros desde {formatDayLong(group.startDate)} ainda está sendo processado.</>
+        ) : (
+          <>A primeira semana fecha em {formatDayLong(firstClose!)}, depois da sincronização de todos os membros.</>
+        )
+      }
+    />
+  );
+}

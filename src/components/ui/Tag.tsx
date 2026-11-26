@@ -11,10 +11,26 @@ const tones: Record<TagTone, string> = {
   warning: "bg-warning-500 text-neutral-950",
 };
 
+const sizes = {
+  sm: "px-3 py-1 text-label3",
+  // Rótulo de seção ("Resumo", "Seus grupos" em dashboard.jpeg)
+  lg: "px-4 py-1.5 text-body3 font-medium",
+};
+
 /** Etiqueta em pílula (ex.: "Grupo 01", "Atual", "Rascunho"). */
-export function Tag({ tone = "primary", children, className }: { tone?: TagTone; children: ReactNode; className?: string }) {
+export function Tag({
+  tone = "primary",
+  size = "sm",
+  children,
+  className,
+}: {
+  tone?: TagTone;
+  size?: keyof typeof sizes;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-3 py-1 text-label3", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full", sizes[size], tones[tone], className)}>
       {children}
     </span>
   );

@@ -20,6 +20,20 @@ export const items: MusicItem[] = [
   { id: "a-caetano", category: "artist", name: "Caetano Veloso", imageUrl: null },
   { id: "a-rosalia", category: "artist", name: "ROSALÍA", imageUrl: null },
   { id: "a-pabllo", category: "artist", name: "Pabllo Vittar", imageUrl: null },
+  { id: "a-sabrina", category: "artist", name: "Sabrina Carpenter", imageUrl: null },
+  { id: "a-chappell", category: "artist", name: "Chappell Roan", imageUrl: null },
+  { id: "a-gaga", category: "artist", name: "Lady Gaga", imageUrl: null },
+  { id: "a-dualipa", category: "artist", name: "Dua Lipa", imageUrl: null },
+  { id: "a-gal", category: "artist", name: "Gal Costa", imageUrl: null },
+  { id: "a-marina", category: "artist", name: "Marina Sena", imageUrl: null },
+  { id: "a-ludmilla", category: "artist", name: "Ludmilla", imageUrl: null },
+  { id: "a-bjork", category: "artist", name: "Björk", imageUrl: null },
+  { id: "a-fka", category: "artist", name: "FKA twigs", imageUrl: null },
+  { id: "a-newjeans", category: "artist", name: "NewJeans", imageUrl: null },
+  { id: "a-iu", category: "artist", name: "아이유", imageUrl: null },
+  { id: "a-kylie", category: "artist", name: "Kylie Minogue", imageUrl: null },
+  { id: "a-robyn", category: "artist", name: "Robyn", imageUrl: null },
+  { id: "a-tems", category: "artist", name: "Tems", imageUrl: null },
 
   // Músicas
   { id: "t-360", category: "track", name: "360", artistName: "Charli xcx", imageUrl: null },
@@ -38,6 +52,14 @@ export const items: MusicItem[] = [
     artistName: "Kaya Conky",
     imageUrl: null,
   },
+  { id: "t-bring", category: "track", name: "Bring Your Love", artistName: "Madonna", imageUrl: null },
+  { id: "t-espresso", category: "track", name: "Espresso", artistName: "Sabrina Carpenter", imageUrl: null },
+  { id: "t-pink-pony", category: "track", name: "Pink Pony Club", artistName: "Chappell Roan", imageUrl: null },
+  { id: "t-abracadabra", category: "track", name: "Abracadabra", artistName: "Lady Gaga", imageUrl: null },
+  { id: "t-houdini", category: "track", name: "Houdini", artistName: "Dua Lipa", imageUrl: null },
+  { id: "t-supernatural", category: "track", name: "Supernatural", artistName: "NewJeans", imageUrl: null },
+  { id: "t-padam", category: "track", name: "Padam Padam", artistName: "Kylie Minogue", imageUrl: null },
+  { id: "t-dancing-own", category: "track", name: "Dancing On My Own", artistName: "Robyn", imageUrl: null },
 
   // Álbuns
   { id: "al-brat", category: "album", name: "BRAT", artistName: "Charli xcx", imageUrl: null },
@@ -47,6 +69,13 @@ export const items: MusicItem[] = [
   { id: "al-confessions", category: "album", name: "Confessions on a Dance Floor", artistName: "Madonna", imageUrl: null },
   { id: "al-motomami", category: "album", name: "MOTOMAMI", artistName: "ROSALÍA", imageUrl: null },
   { id: "al-batida", category: "album", name: "Batidão Tropical", artistName: "Pabllo Vittar", imageUrl: null },
+  { id: "al-confessions-2", category: "album", name: "CONFESSIONS II", artistName: "Madonna", imageUrl: null },
+  { id: "al-mayhem", category: "album", name: "MAYHEM", artistName: "Lady Gaga", imageUrl: null },
+  { id: "al-short-n-sweet", category: "album", name: "Short n' Sweet", artistName: "Sabrina Carpenter", imageUrl: null },
+  { id: "al-midwest", category: "album", name: "The Rise and Fall of a Midwest Princess", artistName: "Chappell Roan", imageUrl: null },
+  { id: "al-radical", category: "album", name: "Radical Optimism", artistName: "Dua Lipa", imageUrl: null },
+  { id: "al-vicio", category: "album", name: "Vício Inerente", artistName: "Marina Sena", imageUrl: null },
+  { id: "al-homogenic", category: "album", name: "Homogenic", artistName: "Björk", imageUrl: null },
 ];
 
 export const itemAliases: ItemAlias[] = [

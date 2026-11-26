@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Open_Sans } from "next/font/google";
 import { PageLoadingBar } from "@/components/layout/PageLoadingBar";
@@ -24,7 +25,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${openSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <PageLoadingBar />
+        {/* usePathname precisa de Suspense para não bloquear rotas dinâmicas (/convite/[codigo]). */}
+        <Suspense fallback={null}>
+          <PageLoadingBar />
+        </Suspense>
         {children}
       </body>
     </html>

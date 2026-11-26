@@ -31,7 +31,7 @@ Decisões atualizadas em 24/11/2026.
 
 ### Decidido
 
-1. **Rascunho.** O grupo nasce com zero membros. O administrador define a data inicial, o tamanho do chart e a política do grupo. Os membros entram um por um. A cada entrada, o histórico do novo membro desde a data inicial é buscado e o chart de rascunho é **recalculado**. Nesse estágio as semanas ainda não são definitivas.
+1. **Rascunho.** O grupo nasce só com quem o criou, como administrador (ele conta no limite de 5 grupos; decidido em 26/11/2026). O administrador define a data inicial, o tamanho do chart e a política do grupo. Os membros entram um por um. A cada entrada, o histórico do novo membro desde a data inicial é buscado e o chart de rascunho é **recalculado**. Nesse estágio as semanas ainda não são definitivas.
 2. **Iniciado.** O administrador clica em "Iniciar grupo". A partir daí as semanas fechadas ficam **congeladas**.
 3. **Depois de iniciado.** Quem entra fica de fora do passado e passa a contar a partir da próxima semana inteira, isto é, a primeira semana que começar depois da entrada (nunca uma semana parcial). Semanas fechadas não mudam.
 
@@ -88,7 +88,7 @@ Decidido:
 - Rotina semanal: horário de Brasília, toda sexta às 00h. Ela inicia a busca de cada membro. O chart só fecha quando todos terminam, e a tela mostra "semana em fechamento".
 - Falha temporária (Last.fm fora do ar, limite, falha interna): nova tentativa automática com intervalos crescentes, mostrada como "sincronizando".
 - Falha permanente (perfil privado, autorização revogada, conta inexistente): sem repetição, e o membro recebe aviso para corrigir.
-- Se a busca ainda falhar depois de 48h (constante), o chart fecha com o membro marcado como "dados indisponíveis" (0 pontos e aviso visível).
+- Se a busca ainda falhar depois de 48h (constante), o chart fecha sem os dados desse membro: ele só não conta naquela semana (0 pontos), sem aviso no chart. Como o Last.fm não tem nada retroativo a recuperar, não há o que a pessoa fazer (decidido em 26/11/2026).
 - `[DECIDIR]` O limite real de requisições do Last.fm será medido no teste com perfis reais.
 
 ## Semana
@@ -124,6 +124,13 @@ O sistema possui três rankings separados:
 - álbuns.
 
 O padrão para usuários é de 25 itens de cada. O grupo escolhe 10, 15 ou 25 itens exibidos.
+
+## Plays da semana
+
+### Decidido
+
+- O total de plays da semana é a **soma dos plays de todos os itens do ranking exibido**. Ele muda conforme a categoria (artistas, músicas ou álbuns) e o tamanho do chart (10, 15 ou 25). (decidido em 26/11/2026)
+- `[DECIDIR]` Qual ranking o resumo do Dashboard usa. Hoje usa o de artistas, a categoria padrão do chart.
 
 ## Estatísticas do item
 

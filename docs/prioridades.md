@@ -100,6 +100,8 @@ Com dados fictícios tipados (o resultado do chart do grupo pode vir pronto na f
 - **Autenticação:** simulada na Parte A, com usuário fictício trocável entre administrador, membro comum e não membro.
 - **Login social:** os botões Google, Spotify e Apple do Figma não aparecem. Google está adiado e Spotify/Apple não constam nas regras (só Last.fm).
 - **Recuperação de senha:** sempre mostra "E-mail enviado", mesmo se o e-mail não existir, para não revelar quem tem conta.
+- **Textos da Landing** (26/11/2026): ficam como estão, incluindo os tópicos "Dá pra voltar e ver" e "Quem dominou essa semana?".
+- **Gratuidade** (26/11/2026): o "Começar agora – é grátis" continua.
 
 ### Parte B — Motor de domínio
 

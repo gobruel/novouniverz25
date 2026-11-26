@@ -1,0 +1,142 @@
+/**
+ * Serviço de grupos simulado (Parte A). Na Fase 2 a mesma interface passa
+ * a ser implementada com o Supabase, sem mudar as telas.
+ *
+ * O recálculo do chart de rascunho a cada entrada é do motor (Parte B):
+ * aqui a entrada só é registrada.
+ */
+import { MOCK_LATENCY_MS } from "@/data/fixtures/accounts";
+import { getDb, updateDb } from "@/data/mock-store";
+import { findGroupByInviteCode, getGroup, listGroupsForUser } from "@/data/repository";
+import {
+  adjustStartDate,
+  canStartGroup,
+  hasReachedGroupLimit,
+  joinBlock,
+  nextFullWeekStart,
+  slugify,
+  weekIdFromStart,
+  type JoinBlock,
+} from "@/domain/group-rules";
+import type { ChartSize, Group, JoinPolicy } from "@/domain/types";
+
+export interface CreateGroupInput {
+  name: string;
+  tagline?: string;
+  /** Data escolhida; o serviço ajusta para a sexta-feira. */
+  chosenStartDate: string;
+  chartSize: ChartSize;
+  policy: JoinPolicy;
+}
+
+export type InvitePreviewResult = { ok: true; group: Group; block: JoinBlock | null } | { ok: false; error: "invalid-invite" };
+export type JoinResult =
+  | { ok: true; group: Group; countsFromWeekStart?: string }
+  | { ok: false; error: "invalid-invite" | JoinBlock };
+export type CreateGroupResult = { ok: true; group: Group } | { ok: false; error: "group-limit" };
+export type StartGroupResult = { ok: true; group: Group } | { ok: false; error: "not-allowed" };
+
+export interface GroupService {
+  previewInvite(code: string, userId: string): Promise<InvitePreviewResult>;
+  joinGroup(code: string, userId: string): Promise<JoinResult>;
+  createGroup(input: CreateGroupInput, userId: string): Promise<CreateGroupResult>;
+  startGroup(groupId: string, userId: string): Promise<StartGroupResult>;
+}
+
+const wait = () => new Promise((r) => setTimeout(r, MOCK_LATENCY_MS));
+
+function replaceGroup(next: Group) {
+  updateDb((db) => ({ ...db, groups: db.groups.map((g) => (g.id === next.id ? next : g)) }));
+}
+
+function newInviteCode(name: string) {
+  const prefix = (slugify(name).replace(/-/g, "").toUpperCase() + "GRUP").slice(0, 4);
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let code: string;
+  do {
+    const suffix = Array.from({ length: 4 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+    code = `${prefix}-${suffix}`;
+  } while (findGroupByInviteCode(code));
+  return code;
+}
+
+function uniqueSlug(name: string) {
+  const base = slugify(name);
+  const taken = new Set(getDb().groups.map((g) => g.slug));
+  let slug = base;
+  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+export const mockGroupService: GroupService = {
+  async previewInvite(code, userId) {
+    await wait();
+    const group = findGroupByInviteCode(code);
+    if (!group) return { ok: false, error: "invalid-invite" };
+    return { ok: true, group, block: joinBlock(group, userId, listGroupsForUser(userId).length) };
+  },
+
+  async joinGroup(code, userId) {
+    await wait();
+    const group = findGroupByInviteCode(code);
+    if (!group) return { ok: false, error: "invalid-invite" };
+    const block = joinBlock(group, userId, listGroupsForUser(userId).length);
+    if (block) return { ok: false, error: block };
+
+    const now = new Date();
+    // Depois do início, conta a partir da próxima semana inteira.
+    const countsFrom = group.status === "started" ? nextFullWeekStart(now) : undefined;
+    const next: Group = {
+      ...group,
+      memberships: [
+        ...group.memberships.filter((m) => m.userId !== userId),
+        {
+          userId,
+          role: "member",
+          joinedAt: now.toISOString(),
+          ...(countsFrom ? { countsFromWeekId: weekIdFromStart(countsFrom) } : {}),
+        },
+      ],
+    };
+    replaceGroup(next);
+    return { ok: true, group: next, countsFromWeekStart: countsFrom };
+  },
+
+  async createGroup(input, userId) {
+    await wait();
+    if (hasReachedGroupLimit(listGroupsForUser(userId).length)) return { ok: false, error: "group-limit" };
+    const now = new Date().toISOString();
+    const group: Group = {
+      id: `g-${Date.now().toString(36)}`,
+      name: input.name.trim(),
+      tagline: input.tagline?.trim() || undefined,
+      slug: uniqueSlug(input.name),
+      createdAt: now,
+      startDate: adjustStartDate(input.chosenStartDate).date,
+      chartSize: input.chartSize,
+      policy: input.policy,
+      status: "draft",
+      entriesOpen: true,
+      inviteCode: newInviteCode(input.name),
+      // Quem cria entra como administrador (regras › Ciclo de vida do grupo).
+      memberships: [{ userId, role: "admin", joinedAt: now }],
+    };
+    updateDb((db) => ({
+      ...db,
+      groups: [...db.groups, group],
+      session: { ...db.session, primaryGroupByUser: { ...db.session.primaryGroupByUser, [userId]: group.id } },
+    }));
+    return { ok: true, group };
+  },
+
+  async startGroup(groupId, userId) {
+    await wait();
+    const group = getGroup(groupId);
+    if (!group || !canStartGroup(group, userId)) return { ok: false, error: "not-allowed" };
+    const next: Group = { ...group, status: "started", startedAt: new Date().toISOString() };
+    replaceGroup(next);
+    return { ok: true, group: next };
+  },
+};
+
+export const groupService: GroupService = mockGroupService;

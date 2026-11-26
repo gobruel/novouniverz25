@@ -142,6 +142,7 @@ export interface WeekStats {
   debuts: number;
   climbers: number;
   dropouts: number;
+  /** Soma dos plays de todos os itens do ranking exibido (muda com a categoria e o tamanho do chart). */
   totalPlays: number;
 }
 
