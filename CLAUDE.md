@@ -12,6 +12,7 @@ Criar uma nova implementação do UNIVER25 baseada no redesign do Figma e na pes
 - `docs/regras-do-univer25.md` registra a mecânica, as decisões aprovadas e as pendências.
 - `docs/mapa-de-telas.md` registra rotas, telas e interações.
 - `docs/prioridades.md` define o escopo por fases.
+- `docs/passagem.md` registra o que já existe, onde está e o próximo passo. Ler no início de cada sessão e atualizar ao final de cada etapa.
 - O site e o código antigos são referências, não fontes automáticas de novas regras.
 
 ## Legenda das regras
