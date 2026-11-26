@@ -1,0 +1,119 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { PasswordField, TextField } from "@/components/ui/TextField";
+import { validateEmail } from "@/domain/auth-validation";
+import { getUser } from "@/data/repository";
+import { authService } from "@/services/auth";
+import { AuthHeading, authLinkClass } from "./AuthShell";
+import { SimulationNote } from "./SimulationNote";
+
+type Errors = Partial<Record<"email" | "password", string>>;
+type FormError = "wrong-password" | "not-found" | "network" | null;
+
+const formErrorText: Record<Exclude<FormError, null>, string> = {
+  "wrong-password": "E-mail ou senha incorretos.",
+  "not-found": "Não encontramos uma conta com este e-mail.",
+  network: "Ops. Não conseguimos nos conectar. Verifique sua internet e tente novamente.",
+};
+
+/** Login (fluxo de autenticação 3.jpeg + mapa-de-telas › Login). */
+export function LoginForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<FormError>(null);
+  const [loading, setLoading] = useState(false);
+  const [signedInUserId, setSignedInUserId] = useState<string | null>(null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const next: Errors = {
+      email: validateEmail(email) ?? undefined,
+      password: password ? undefined : "Informe sua senha.",
+    };
+    setErrors(next);
+    setFormError(null);
+    if (next.email || next.password) return;
+
+    setLoading(true);
+    const result = await authService.signIn({ email, password });
+    setLoading(false);
+    if (result.ok) setSignedInUserId(result.userId);
+    else setFormError(result.error);
+  }
+
+  if (signedInUserId) {
+    const user = getUser(signedInUserId);
+    return (
+      <div>
+        <CheckCircle2 aria-hidden size={36} className="mb-4 text-secondary-500" />
+        <AuthHeading title={`Oi, ${user?.displayName ?? "de volta"}!`}>Login feito com sucesso.</AuthHeading>
+        <p className="text-label2 text-fg-muted">Simulação: o Dashboard chega na próxima etapa.</p>
+        <Link href="/" className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
+          Voltar ao início
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <AuthHeading title="Entrar" />
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-busy={loading}>
+        {formError ? (
+          <Alert tone={formError === "network" ? "error" : "warning"}>
+            {formErrorText[formError]}
+            {formError === "not-found" ? (
+              <>
+                {" "}
+                <Link href="/cadastro" className="underline">
+                  Criar conta
+                </Link>
+              </>
+            ) : null}
+          </Alert>
+        ) : null}
+        <TextField
+          label="Entrar com e-mail"
+          type="email"
+          autoComplete="email"
+          placeholder="seuemail@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
+        <PasswordField
+          label="Senha"
+          autoComplete="current-password"
+          placeholder="Digite sua senha"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+          hint={
+            <span className="text-fg">
+              Esqueceu a senha?{" "}
+              <Link href="/recuperar-senha" className={authLinkClass}>
+                Recuperar senha
+              </Link>
+            </span>
+          }
+        />
+        <Button type="submit" size="lg" loading={loading}>
+          {loading ? "Entrando…" : "Entrar"}
+        </Button>
+        <p className="text-body3 text-fg-muted">
+          Não tem uma conta?{" "}
+          <Link href="/cadastro" className={`${authLinkClass} underline`}>
+            Cadastrar
+          </Link>
+        </p>
+      </form>
+      <SimulationNote flow="login" />
+    </div>
+  );
+}

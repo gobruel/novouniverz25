@@ -1,0 +1,181 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { CheckCircle2, MailCheck } from "lucide-react";
+import { Alert } from "@/components/ui/Alert";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { PasswordField, TextField } from "@/components/ui/TextField";
+import { validateAge, validateEmail, validateNewPassword } from "@/domain/auth-validation";
+import { MIN_AGE, PASSWORD_MIN_LENGTH } from "@/domain/constants";
+import { authService } from "@/services/auth";
+import { AuthHeading, authLinkClass } from "./AuthShell";
+import { SimulationNote } from "./SimulationNote";
+
+type Step = "form" | "confirm-email" | "lastfm" | "done";
+type Errors = Partial<Record<"email" | "password" | "age", string>>;
+
+/**
+ * Cadastro (fluxo de autenticação 1.jpeg + mapa-de-telas › Cadastro):
+ * formulário → confirmação de e-mail → Last.fm opcional → sucesso.
+ */
+export function SignUpFlow() {
+  const [step, setStep] = useState<Step>("form");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<"network" | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [lastfm, setLastfm] = useState<{ status: "idle" | "loading" | "connected" | "skipped"; username?: string }>({
+    status: "idle",
+  });
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const next: Errors = {
+      email: validateEmail(email) ?? undefined,
+      password: validateNewPassword(password) ?? undefined,
+      age: validateAge(ageConfirmed) ?? undefined,
+    };
+    setErrors(next);
+    setFormError(null);
+    if (next.email || next.password || next.age) return;
+
+    setLoading(true);
+    const result = await authService.signUp({ email, password });
+    setLoading(false);
+    if (result.ok) setStep("confirm-email");
+    else if (result.error === "email-taken") setErrors({ email: "Este e-mail já está cadastrado. Tente entrar." });
+    else setFormError("network");
+  }
+
+  async function connectLastfm() {
+    setLastfm({ status: "loading" });
+    const result = await authService.connectLastfm();
+    setLastfm(result.ok ? { status: "connected", username: result.username } : { status: "idle" });
+  }
+
+  if (step === "confirm-email") {
+    return (
+      <div>
+        <MailCheck aria-hidden size={36} className="mb-4 text-secondary-500" />
+        <AuthHeading title="Confirme seu e-mail">
+          Enviamos um link de confirmação para <b>{email.trim()}</b>. Abra o e-mail e confirme para ativar sua conta.
+        </AuthHeading>
+        <Button className="w-full" size="lg" onClick={() => setStep("lastfm")}>
+          Já confirmei (simulação)
+        </Button>
+      </div>
+    );
+  }
+
+  if (step === "lastfm") {
+    return (
+      <div>
+        <AuthHeading title="Conecte seu Last.fm">
+          É do Last.fm que vêm os dados dos charts. A conexão é feita por autorização no próprio Last.fm. Se preferir,
+          conecte depois, pelo Dashboard.
+        </AuthHeading>
+        {lastfm.status === "connected" ? (
+          <>
+            <Alert tone="success">Last.fm conectado como {lastfm.username}.</Alert>
+            <Button className="mt-6 w-full" size="lg" onClick={() => setStep("done")}>
+              Continuar
+            </Button>
+          </>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Button size="lg" loading={lastfm.status === "loading"} onClick={connectLastfm}>
+              {lastfm.status === "loading" ? "Aguardando autorização…" : "Autorizar no Last.fm (simulação)"}
+            </Button>
+            <Button
+              size="lg"
+              variant="ghost"
+              disabled={lastfm.status === "loading"}
+              onClick={() => {
+                setLastfm({ status: "skipped" });
+                setStep("done");
+              }}
+            >
+              Fazer depois
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (step === "done") {
+    return (
+      <div>
+        <CheckCircle2 aria-hidden size={36} className="mb-4 text-secondary-500" />
+        <AuthHeading title="Conta criada!">
+          {lastfm.status === "connected"
+            ? "Tudo pronto. Agora é só criar um grupo ou entrar em um."
+            : "Sua conta está pronta. Lembre de conectar o Last.fm pelo Dashboard para aparecer nos charts."}
+        </AuthHeading>
+        <p className="text-label2 text-fg-muted">Simulação: o Dashboard chega na próxima etapa.</p>
+        <Link href="/" className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
+          Voltar ao início
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <AuthHeading title="Criar conta" />
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-busy={loading}>
+        {formError === "network" ? (
+          <Alert tone="error">Ops. Não conseguimos nos conectar. Verifique sua internet e tente novamente.</Alert>
+        ) : null}
+        <TextField
+          label="Cadastrar com e-mail"
+          type="email"
+          autoComplete="email"
+          placeholder="seuemail@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
+        <PasswordField
+          label="Senha"
+          autoComplete="new-password"
+          placeholder="Digite sua senha"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+          hint={`Use ${PASSWORD_MIN_LENGTH} ou mais caracteres.`}
+        />
+        <Checkbox
+          label={`Tenho ${MIN_AGE} anos ou mais.`}
+          checked={ageConfirmed}
+          onChange={(e) => setAgeConfirmed(e.target.checked)}
+          error={errors.age}
+        />
+        <p className="text-body3">
+          Ao criar uma conta, você concorda com nossos{" "}
+          <Link href="/termos" className="text-primary-200 underline">
+            Termos de Uso
+          </Link>{" "}
+          e{" "}
+          <Link href="/privacidade" className="text-primary-200 underline">
+            Política de Privacidade
+          </Link>
+        </p>
+        <Button type="submit" size="lg" loading={loading}>
+          {loading ? "Criando conta…" : "Registrar"}
+        </Button>
+        <p className="text-body3 text-fg-muted">
+          Já tem uma conta?{" "}
+          <Link href="/entrar" className={authLinkClass}>
+            Entrar
+          </Link>
+        </p>
+      </form>
+      <SimulationNote flow="signup" />
+    </div>
+  );
+}

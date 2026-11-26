@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+/*
+ * Tokens do UNIVER25.
+ * Paleta amostrada de design/paleta de cores.jpeg; cores de superfície e de
+ * movimento amostradas de design/grupo.jpeg. Tema escuro é o padrão do Figma.
+ * Tema claro: ainda sem referência visual (pendência registrada).
+ */
+@theme static {
+  --color-primary-50: #f5eeff;
+  --color-primary-200: #d3b8ff;
+  --color-primary-500: #7901c5;
+  --color-primary-700: #4c007e;
+  --color-primary-950: #250141;
+
+  --color-secondary-50: #f1ffe5;
+  --color-secondary-200: #ccff9b;
+  --color-secondary-500: #a0ff3f;
+  --color-secondary-700: #5ebd01;
+  --color-secondary-950: #1b3301;
+
+  --color-neutral-50: #f2f2f2;
+  --color-neutral-200: #cdcdcd;
+  --color-neutral-500: #828282;
+  --color-neutral-700: #4d4d4d;
+  --color-neutral-950: #0d0d0d;
+
+  --color-info-50: #f5f8fd;
+  --color-info-200: #b9cfff;
+  --color-info-500: #008dff;
+  --color-info-700: #014983;
+  --color-info-950: #011c3a;
+
+  --color-success-50: #e7fdd6;
+  --color-success-200: #abf44f;
+  --color-success-500: #8bc741;
+  --color-success-700: #385215;
+  --color-success-950: #122006;
+
+  --color-warning-50: #fef9f5;
+  --color-warning-200: #ffe0c4;
+  --color-warning-500: #ffae07;
+  --color-warning-700: #664301;
+  --color-warning-950: #281800;
+
+  --color-error-50: #fde7e9;
+  --color-error-200: #f7a5a7;
+  --color-error-500: #ee1c25;
+  --color-error-700: #8c0e12;
+  --color-error-950: #2e0406;
+
+  /* Movimentos do chart (grupo.jpeg) */
+  --color-move-up: #1cc95d;
+  --color-move-down: #f82947;
+  --color-move-re: #e35100;
+  --color-move-same: #566061;
+  --color-move-new: #fab205;
+
+  /* Superfícies semânticas (tema escuro) */
+  --color-bg: #0f0023;
+  --color-surface: #20013c;
+  --color-surface-strong: #2a0548;
+  --color-field: #0d0d0d;
+  --color-fg: #ffffff;
+  --color-fg-muted: #9389a2;
+  --color-border: #3b2a52;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-open-sans), var(--font-geist-sans), sans-serif;
+
+  --radius-card: 1.25rem;
+}
+
+/* Escala tipográfica (design/escala tipográfica.jpeg).
+   Tamanhos maiores reduzem no celular para manter a leitura. */
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  line-height: 1.05;
+}
+@utility text-h1 {
+  font-weight: 900;
+  font-size: clamp(2rem, 4.5vw, 2.5rem);
+  line-height: 1.1;
+}
+@utility text-h2 {
+  font-weight: 800;
+  font-size: clamp(1.625rem, 4vw, 2rem);
+  line-height: 1.15;
+}
+@utility text-h3 {
+  font-weight: 900;
+  font-size: clamp(1.625rem, 4vw, 2rem);
+  line-height: 1.15;
+}
+@utility text-h4 {
+  font-weight: 900;
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  line-height: 1.2;
+}
+@utility text-body1 {
+  font-weight: 400;
+  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+  line-height: 1.4;
+}
+@utility text-body2 {
+  font-weight: 900;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+@utility text-body3 {
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+@utility text-body4 {
+  font-weight: 900;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+@utility text-label1 {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+@utility text-label2 {
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+@utility text-label3 {
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-secondary-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

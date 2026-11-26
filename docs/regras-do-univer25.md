@@ -1,0 +1,274 @@
+# Regras do UNIVER25
+
+Legenda:
+
+- **Decidido:** regra aprovada para a primeira versão.
+- `[DECIDIR]`: ainda em aberto. Não implementar sem perguntar.
+- **Adiado:** decidido que fica para outra fase.
+
+Decisões atualizadas em 24/11/2026.
+
+## Grupos
+
+### Decidido
+
+- O usuário pode criar um grupo pelo Dashboard.
+- Um grupo possui um administrador, normalmente a pessoa que o criou.
+- O administrador pode alterar as configurações do grupo.
+- Membros comuns podem visualizar e sair do grupo.
+- Todos os grupos são **privados e só entram por convite**. O convite pode usar código, link ou notificação interna.
+- Grupos públicos e descoberta de grupos ficam **adiados** para um futuro distante.
+- Limites iniciais, guardados em uma constante única e fáceis de mudar:
+  - até **20 membros** por grupo;
+  - até **5 grupos** por usuário.
+- O administrador pode **fechar as entradas** do grupo com um interruptor simples.
+- O sistema precisa informar que a entrada ou saída de membros pode afetar os charts.
+- O administrador pode sair do grupo e deixar outra pessoa administrando, ou pode excluir o grupo.
+- Excluir o grupo exige uma **confirmação forte** do administrador, e todos os membros **recebem aviso**.
+- O limite de 5 grupos conta os grupos em que o usuário participa (incluindo os que ele criou).
+
+## Ciclo de vida do grupo
+
+### Decidido
+
+1. **Rascunho.** O grupo nasce com zero membros. O administrador define a data inicial, o tamanho do chart e a política do grupo. Os membros entram um por um. A cada entrada, o histórico do novo membro desde a data inicial é buscado e o chart de rascunho é **recalculado**. Nesse estágio as semanas ainda não são definitivas.
+2. **Iniciado.** O administrador clica em "Iniciar grupo". A partir daí as semanas fechadas ficam **congeladas**.
+3. **Depois de iniciado.** Quem entra fica de fora do passado e passa a contar a partir da próxima semana inteira, isto é, a primeira semana que começar depois da entrada (nunca uma semana parcial). Semanas fechadas não mudam.
+
+A política do grupo é definida na criação e **não pode ser alterada** depois que o grupo começa. Na v1 existe uma única política de entrada (a descrita acima). Ela fica registrada no grupo para permitir novas opções no futuro sem alterar grupos já existentes.
+
+### Data inicial do grupo
+
+A data inicial é sempre ajustada para uma **sexta-feira**, a mais próxima da data escolhida, anterior ou seguinte:
+
+| Dia escolhido | Ajuste |
+|---|---|
+| Sexta | mantém |
+| Sábado, domingo ou segunda | sexta anterior |
+| Terça, quarta ou quinta | sexta seguinte |
+
+- A data inicial mínima é a primeira sexta-feira de 2025 (03/01/2025). Dados anteriores não entram na v1.
+- Se o ajuste para a sexta mais próxima cair antes do mínimo, usa-se a primeira sexta permitida.
+- A data pode ser no futuro. Nesse caso, o grupo espera o início.
+- O formulário não tem data padrão: a pessoa escolhe.
+
+### Rascunho parado (constantes configuráveis)
+- Atividade: entrada ou saída de membro, ou alteração de configuração pelo administrador.
+- 30 dias sem atividade: aviso ao administrador.
+- 90 dias sem atividade: exclusão do grupo, com aviso prévio de 7 dias ao administrador e aos membros.
+
+### Sem recálculo na v1
+
+Semanas fechadas **nunca são recalculadas** na v1. O único recálculo é o do rascunho, antes de o grupo ser iniciado. Se no futuro um recálculo for necessário, ele deve criar uma nova versão auditável (quem autorizou, quando, resultado anterior), sem sobrescrever o passado.
+
+
+## Last.fm
+
+### Decidido
+
+- O sistema utiliza exclusivamente o Last.fm.
+- O usuário poderá conectar o Last.fm durante o cadastro ou depois, no Dashboard.
+- A conexão é feita por **autorização no próprio Last.fm**, e não apenas digitando um nome de usuário. Isso prova que a pessoa é dona do perfil.
+- Cada usuário do Last.fm só pode estar ligado a **uma conta** da plataforma. É possível desconectar e reconectar. Semanas fechadas não mudam por causa da troca.
+- Um usuário novo no Last.fm só terá dados a partir do momento em que começar a registrar histórico.
+- Quando não houver histórico suficiente, a aplicação avisa com uma mensagem amigável (texto como "Poxa, nenhum dado"; o texto final será definido no design).
+
+### Sincronização
+
+Decidido:
+
+- Os rankings individuais pertencem ao **usuário**, não ao grupo. Quem participa de vários grupos é buscado no Last.fm **uma vez só**.
+- **Primeira conexão** (ou entrada em grupo com data inicial no passado): o histórico é buscado em segundo plano, em fila.
+- **Rotina semanal automática:** depois do fechamento da semana, o sistema busca os dados de cada usuário uma vez, de forma **escalonada em fila**, para respeitar os limites do Last.fm.
+- O chart do grupo é calculado a partir dos rankings já guardados, **sem novas chamadas ao Last.fm**. Por isso não existe atualização manual do grupo.
+- Se a busca de um usuário falhar, o sistema tenta de novo automaticamente, avisa o usuário e oferece o botão "Tentar novamente", com intervalo mínimo entre usos.
+- A data e a hora da **última sincronização** ficam sempre visíveis, assim como o estado "sincronização em andamento".
+- Notificações de "chart fechado" entram na Fase 3. O resumo por e-mail fica na Fase 4.
+
+- Rotina semanal: horário de Brasília, toda sexta às 00h. Ela inicia a busca de cada membro. O chart só fecha quando todos terminam, e a tela mostra "semana em fechamento".
+- Falha temporária (Last.fm fora do ar, limite, falha interna): nova tentativa automática com intervalos crescentes, mostrada como "sincronizando".
+- Falha permanente (perfil privado, autorização revogada, conta inexistente): sem repetição, e o membro recebe aviso para corrigir.
+- Se a busca ainda falhar depois de 48h (constante), o chart fecha com o membro marcado como "dados indisponíveis" (0 pontos e aviso visível).
+- `[DECIDIR]` O limite real de requisições do Last.fm será medido no teste com perfis reais.
+
+## Semana
+
+### Decidido
+
+- Semana de **sexta-feira às 00h até quinta-feira às 23h59**, usando o fuso horário de Brasília.
+- A semana atual aparece só depois de fechada.
+- **Sem plays atrasados.** O fechamento acontece depois da quinta 23h59, após a sincronização, e então congela. Plays fora do intervalo ou processados depois do fechamento não entram. O horário exato do fechamento é um parâmetro de configuração.
+- A janela de 24 ou 48 horas só entra no futuro se o teste com o Last.fm mostrar que faz falta.
+
+## Cálculo do ranking
+
+### Decidido
+
+- Ranking individual: Top 1 recebe 25 pontos, Top 2 recebe 24, e assim por diante até 1 ponto.
+- Ranking do grupo: cada posição individual gera pontos e a soma de todos os membros define o ranking.
+- O ranking individual é montado antes do ranking do grupo.
+- Desempate: conta o item com mais plays.
+- Quem não ouviu o item (ou o deixou fora do top individual) recebe **0 pontos**. Não há penalidade.
+- O item entra no chart do grupo se pelo menos um membro o colocou no top individual.
+- **Só conta o que está no top 25 individual.** O que está fora não entra de jeito nenhum: nem nos pontos, nem no desempate, nem na lista de ouvintes.
+- O chart do grupo pode ter **10, 15 ou 25** itens, definido na criação. A pontuação não muda (o 1º individual continua valendo 25): só diminui a quantidade de itens exibidos. Os rankings individuais continuam com 25 itens.
+
+- Desempate: soma dos plays do item entre os membros que o têm no top 25. Se persistir, ordem alfabética do nome normalizado.
+
+## Categorias
+
+O sistema possui três rankings separados:
+
+- artistas;
+- músicas;
+- álbuns.
+
+O padrão para usuários é de 25 itens de cada. O grupo escolhe 10, 15 ou 25 itens exibidos.
+
+## Estatísticas do item
+
+Cada item pode exibir:
+
+- posição atual;
+- variação em relação à semana anterior;
+- plays;
+- pontos;
+- pico histórico;
+- número de semanas no chart;
+- ouvintes que contribuíram;
+- Chart Run.
+
+## Status e movimentos
+
+- `new`: primeira aparição do item no histórico do chart.
+- `re-entry`: item que apareceu antes, saiu e retornou.
+- `up`: subiu em relação à semana anterior.
+- `down`: caiu em relação à semana anterior.
+- `same`: manteve a posição.
+
+A aplicação pode apresentar uma diferença numérica, como `+2` ou `-5`, e os rótulos `NEW` ou `RE`.
+
+## Chart Run
+
+O Chart Run é o histórico de posições do item ao longo das semanas. Quando o item não aparece em uma semana, o histórico usa `-`.
+
+Exemplo:
+
+```
+5, 2, -, -, 1, -, 25, 24
+```
+
+## Ouvintes
+
+Ordena os ouvintes pela quantidade de reproduções individuais na semana, do maior para o menor. Só aparecem os membros que têm o item no top 25.
+
+## Busca e filtros
+
+### Decidido
+
+- A busca filtra os itens da categoria pelo nome.
+- Os filtros de movimento exibem apenas itens `new`, `re-entry`, `up`, `down` ou `same`.
+- O filtro de informações permite **mostrar ou ocultar dados no card** (plays, pontos e outros indicadores).
+- Filtros ativos aparecem como **etiquetas removíveis**, com opção de limpar tudo, porque a pesquisa apontou dificuldade em identificar e remover filtros.
+
+## Match
+
+### Decidido
+
+São dois recursos de comparação:
+
+- **Match do grupo**;
+- **Match entre amigos** (Match Mode).
+
+Nos documentos anteriores, "Math do grupo" era o Match do grupo. Os dois ficam para a Fase 3.
+
+- Match entre amigos: itens em comum no top 25 das duas pessoas ÷ 25, por categoria. O resultado é a média das três categorias.
+- `[DECIDIR]` Período usado (última semana ou todas as semanas fechadas). O Match do grupo ainda não tem definição.
+
+## Charts especiais
+
+Adiados. A versão atual possui Chart de Meio de Ano e Chart Anual. A implementação antiga indica que esses charts somam pontos e reproduções dentro do período correspondente, tanto para o chart geral quanto para os individuais.
+
+- Meio do ano: do primeiro chart do ano até o chart da quinta-feira até 30 de junho.
+- Fim de ano: do primeiro chart do ano até o chart da quinta-feira até 31 de dezembro.
+
+O redesign não tem espaço para charts especiais. Ficam para o futuro.
+
+## Identidade dos itens (nomes que mudam no Last.fm)
+
+O Last.fm às vezes muda o nome de uma faixa. Exemplo: "Cowboy Carter" (Beyoncé) apareceu em 10 semanas, mas o Last.fm passou a escrever "COWBOY CARTER" e o item virou outro. Também há faixas que mudam só uma letra ou um "feat", e remixes.
+
+### Decidido
+
+- Cada item tem um **ID interno próprio**, independente do nome.
+- Para reconhecer o item, usar primeiro o identificador MusicBrainz (MBID), quando o Last.fm o fornecer. Se não, usar o nome normalizado (minúsculas, sem acento e sem pontuação).
+- Remix e "feat" são **itens distintos** por padrão.
+- Uma tabela de **aliases** (um atalho que diz "estes dois nomes são o mesmo item") permite unir manualmente casos como "Cowboy Carter" e "COWBOY CARTER".
+
+- O nome exibido nunca é alterado. Mostra-se o nome da primeira aparição.
+- Comparação só por igualdade exata após normalizar (minúsculas, sem acento das letras latinas, sem pontuação). Nomes apenas parecidos não são unidos.
+- MBID sempre tem prioridade. O nome normalizado só entra quando não há MBID.
+- Se o nome ficar vazio após normalizar (como "!!!"), usa-se o nome original como chave.
+- Alfabetos não latinos são mantidos.
+- A tabela de aliases existe no modelo de dados, sem tela nem edição na v1.
+- Adiado: quem cria aliases, se valem para todos os grupos e como afetam o passado.
+- `[DECIDIR]` A frequência com que o Last.fm entrega o MBID será medida no teste real.
+
+## Armazenamento dos dados musicais
+
+### Decidido
+
+- **Scrobbles brutos não são guardados.**
+- Guardar o **ranking semanal de cada usuário**: item, categoria, plays e posição, em até **25 posições por categoria**.
+- O que está fora do top 25 **não existe** para o sistema. Isso significa que não é possível recuperar a posição 26 ou além, nem mudar livremente a janela de tempo depois que os dados foram processados.
+- Os rankings são mantidos enquanto a conta existir. Os rankings fechados de um grupo ficam enquanto o grupo existir.
+
+## Imagens e cache
+
+- Agora: usar a imagem do Last.fm quando existir e um fallback visual quando faltar ou quebrar.
+- Fase 2: fonte alternativa e cache, depois do teste real e da checagem dos termos de uso.
+
+O sistema precisa de uma busca de imagens robusta. A API do Last.fm pode não retornar imagens de forma consistente, especialmente para artistas e algumas músicas.
+
+A solução planejada deve:
+
+- usar a imagem retornada pelo Last.fm quando disponível;
+- usar informações do álbum para imagens de faixas quando possível;
+- ter fallback para outra fonte ou correção manual, se permitido;
+- armazenar cache de imagens e informações para reduzir requisições;
+- tratar imagem ausente ou quebrada sem quebrar a interface.
+
+## Conquistas
+
+### `[ADIADO]`
+
+- Quais conquistas entram na primeira versão?
+- Elas são calculadas automaticamente?
+- Podem ser desbloqueadas uma única vez?
+- Conquistas individuais aparecem no perfil e no grupo?
+- Conquistas coletivas pertencem ao grupo ou a cada membro?
+
+## Privacidade e exclusão
+
+### Decidido
+
+O usuário deve poder:
+
+- desconectar o Last.fm (a sincronização para);
+- solicitar exclusão dos dados vinculados ao Last.fm;
+- apagar o perfil;
+- entender quais dados são exibidos aos membros.
+
+Outras regras:
+
+- **Idade mínima: 13 anos**, declarada no cadastro por uma **caixa de confirmação** ("Tenho 13 anos ou mais"), sem coletar data de nascimento (decidido em 26/11/2026). Sem a confirmação, o cadastro mostra "idade mínima não atingida" e não continua. Conferir os termos do próprio Last.fm e fazer revisão jurídica antes do lançamento, por causa da proteção de menores na LGPD.
+- Membros que entram depois podem ver todo o histórico anterior do grupo.
+- Quem participa de um grupo mostra seu top ao grupo (na v1 não há como ocultar).
+- **Membro que sai:** as semanas fechadas ficam intactas. A pessoa deixa de aparecer nas semanas futuras.
+- **Conta apagada:** os dados pessoais são removidos em até **30 dias**, e as contribuições passadas aparecem como "Usuário removido".
+- Opções de privacidade do perfil visitado ficam para a Fase 3.
+
+A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assunto antes do lançamento.
+
+- Ao excluir os dados vinculados ao Last.fm, as semanas fechadas ficam como estão e a pessoa aparece como "Usuário removido". Só as semanas novas mudam.
+- A LGPD precisa de revisão jurídica antes do lançamento, inclusive sobre manter plays anonimizados.
