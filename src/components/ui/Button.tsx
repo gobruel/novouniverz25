@@ -20,10 +20,11 @@ const variants: Record<ButtonVariant, string> = {
   danger: "border-2 border-error-500 text-error-500 hover:bg-error-500/10",
 };
 
+/** Figma: texto dos botões em peso Medium (500) em todos os tamanhos. */
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-4 text-label3",
-  md: "h-11 px-6 text-label1",
-  lg: "h-14 px-8 text-body2",
+  sm: "h-8 px-4 text-[0.8125rem]",
+  md: "h-11 px-6 text-base",
+  lg: "h-14 px-8 text-lg",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -35,7 +36,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full transition-colors",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-colors",
     "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-neutral-200 disabled:text-neutral-500",
     variants[variant],
     sizes[size],

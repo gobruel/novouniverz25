@@ -25,10 +25,10 @@ const steps = ["50", "200", "500", "700", "950"] as const;
 
 const type: [string, string][] = [
   ["text-display", "Display · Open Sans Extrabold Italic 68"],
-  ["text-h1", "Heading 1 · Black 40"],
-  ["text-h2", "Heading 2 · Extrabold 32"],
-  ["text-h3", "Heading 3 · Black 32"],
-  ["text-h4", "Heading 4 · Black 26"],
+  ["text-h1", "Heading 1 · Open Sans Extrabold 40"],
+  ["text-h2", "Heading 2 · Open Sans Extrabold 32"],
+  ["text-h3", "Heading 3 · Open Sans Extrabold 32"],
+  ["text-h4", "Heading 4 · Open Sans Extrabold 26"],
   ["text-body1", "Body 1 · Regular 22"],
   ["text-body2", "Body 2 · Black 18"],
   ["text-body3", "Body 3 · Regular 14"],

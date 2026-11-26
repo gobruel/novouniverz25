@@ -56,7 +56,7 @@ function AuthArt() {
 export function AuthHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6">
-      <h1 className="text-[2.25rem] leading-tight font-semibold tracking-wide">{title}</h1>
+      <h1 className="font-display text-[2.25rem] leading-tight font-semibold">{title}</h1>
       {children ? <div className="mt-2 text-body3 text-fg/90 sm:text-base">{children}</div> : null}
     </div>
   );
