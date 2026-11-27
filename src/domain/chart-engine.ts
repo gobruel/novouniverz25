@@ -30,7 +30,7 @@ import type {
   UserRankingEntry,
   Week,
 } from "./types";
-import { pointsForPosition, topIndividual } from "./weekly-ranking";
+import { individualPoints, topIndividual } from "./weekly-ranking";
 
 // ---------- Quem conta em cada semana ----------
 
@@ -89,9 +89,10 @@ export interface GroupRankedItem {
 export function rankGroupWeek(members: MemberRanking[], names: ItemNames): GroupRankedItem[] {
   const byItem = new Map<string, { points: number; plays: number; listeners: ChartListener[] }>();
   for (const member of members) {
+    const points = individualPoints(member.entries);
     for (const entry of topIndividual(member.entries)) {
       const acc = byItem.get(entry.itemId) ?? { points: 0, plays: 0, listeners: [] };
-      acc.points += pointsForPosition(entry.position);
+      acc.points += points.get(entry.itemId) ?? 0;
       acc.plays += entry.plays;
       acc.listeners.push({ userId: member.userId, plays: entry.plays });
       byItem.set(entry.itemId, acc);

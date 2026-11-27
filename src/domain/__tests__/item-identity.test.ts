@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildItemIndex, itemKey, learnIdentifiers, nameKey, normalizeName, resolveItemId } from "../item-identity";
+import { buildItemIndex, itemKey, learnIdentifiers, mainArtistName, nameKey, normalizeName, resolveItemId } from "../item-identity";
 import type { MusicItem } from "../types";
 
 describe("nome normalizado", () => {
@@ -97,5 +97,37 @@ describe("resolver o item", () => {
     expect(resolveItemId(raw, idx)).toBeNull();
     learnIdentifiers(idx, raw, "t-novo");
     expect(resolveItemId({ category: "track", name: "INTRO!", artistName: "zara" }, idx)).toBe("t-novo");
+  });
+});
+
+describe("artista principal (artistas combinados, 27/11/2026)", () => {
+  it.each([
+    ["Nubiyan Twist featuring Eniola", "Nubiyan Twist"],
+    ["Anitta feat. Cardi B", "Anitta"],
+    ["Anitta Feat Cardi B", "Anitta"],
+    ["Drake ft. Rihanna", "Drake"],
+    ["Drake ft Rihanna", "Drake"],
+    ["Ludmilla part. Gloria Groove", "Ludmilla"],
+    ["Marília Mendonça participação Maiara & Maraisa", "Marília Mendonça"],
+    ["Calvin Harris (feat. Dua Lipa)", "Calvin Harris"],
+    ["Kelis [Remix]", "Kelis"],
+    ["Kelis (Calvin Harris Remix)", "Kelis"],
+  ])("%s → %s", (raw, main) => {
+    expect(mainArtistName(raw)).toBe(main);
+  });
+
+  it.each([
+    "Simon & Garfunkel",
+    "Earth, Wind & Fire",
+    "Tyler, The Creator",
+    "Aesop Rock X Blockhead",
+    "Chitãozinho e Xororó",
+    "Florence + The Machine",
+    "Feather & Bone", // "feat" dentro de outra palavra
+    "Lift Yourself", // "ft" dentro de outra palavra
+    "FT Island", // marcador no começo não corta
+    "Sufjan Stevens (Live)",
+  ])("%s não muda", (name) => {
+    expect(mainArtistName(name)).toBe(name);
   });
 });

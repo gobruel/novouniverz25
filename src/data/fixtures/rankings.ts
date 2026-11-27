@@ -27,8 +27,14 @@ export interface SyncFailure {
   failure: "temporary" | "permanent";
 }
 
+/** Linhas na ordem das posições; plays iguais dividem a posição (regras › Empate no ranking individual). */
 function rank(userId: string, weekId: string, category: Category, rows: Row[]): UserWeeklyRanking {
-  return { userId, weekId, category, entries: rows.map(([itemId, plays], i) => ({ itemId, position: i + 1, plays })) };
+  let position = 0;
+  const entries = rows.map(([itemId, plays], i) => {
+    if (i === 0 || rows[i - 1][1] !== plays) position = i + 1;
+    return { itemId, position, plays };
+  });
+  return { userId, weekId, category, entries };
 }
 
 const W1 = "w-2026-10-16";

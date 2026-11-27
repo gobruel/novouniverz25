@@ -13,7 +13,34 @@
  *   (como "!!!") usa o nome original como chave.
  * - Só igualdade exata da chave une itens. Nomes apenas parecidos não são unidos.
  */
+import { ARTIST_BRACKET_MARKERS, ARTIST_FEATURE_MARKERS } from "./constants";
 import type { Category, ItemAlias, ItemMbidLink, MusicItem } from "./types";
+
+// ---------- Artista principal (artistas combinados) ----------
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Marcador como palavra inteira: "feat" não casa com "Feather"; "feat." exige o ponto.
+const markerRe = (m: string) => escapeRe(m) + (m.endsWith(".") ? "" : "(?![\\p{L}\\p{N}])");
+const FEATURE_RE = new RegExp(`\\s+(?:${ARTIST_FEATURE_MARKERS.map(markerRe).join("|")})(?:\\s|$)`, "iu");
+const BRACKET_RE = new RegExp(
+  `\\s*[(\\[][^)\\]]*(?<![\\p{L}\\p{N}])(?:${ARTIST_BRACKET_MARKERS.map(markerRe).join("|")})[^)\\]]*[)\\]]`,
+  "giu",
+);
+
+/**
+ * Nome do artista principal para o ranking de artistas: corta no primeiro
+ * marcador de participação ("Nubiyan Twist featuring Eniola" → "Nubiyan Twist")
+ * e tira trechos entre parênteses/colchetes com participação ou remix.
+ * "&", "X", "and", "vs." e vírgula não separam. Se sobrar nada, o nome original.
+ */
+export function mainArtistName(artist: string): string {
+  const original = artist.trim();
+  let name = original.replace(BRACKET_RE, "");
+  const cut = name.match(FEATURE_RE);
+  if (cut?.index !== undefined) name = name.slice(0, cut.index);
+  name = name.replace(/[\s,;:\-–—/]+$/u, "").trim();
+  return name || original;
+}
 
 /** Minúsculas, sem acento das letras latinas, sem pontuação, espaços simples. */
 export function normalizeName(name: string): string {

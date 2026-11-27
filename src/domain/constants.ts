@@ -46,3 +46,12 @@ export const PROFILE_LIMITS = {
 
 /** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */
 export const ACCOUNT_DELETION_DAYS = 30;
+
+/**
+ * Artistas combinados (regras › Identidade dos itens › Artistas combinados, 27/11/2026).
+ * No ranking de artistas, o nome é cortado no primeiro marcador de participação.
+ * "&", "X", "e", "and", "vs." e vírgula não separam.
+ */
+export const ARTIST_FEATURE_MARKERS = ["feat", "feat.", "ft", "ft.", "featuring", "part.", "participação"] as const;
+/** Trechos entre parênteses ou colchetes com um destes também saem do nome do artista. */
+export const ARTIST_BRACKET_MARKERS = [...ARTIST_FEATURE_MARKERS, "remix"] as const;
