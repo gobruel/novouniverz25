@@ -206,6 +206,8 @@ const supabaseProfileService: typeof mockProfileService = {
     const { error } = await supabase().rpc("request_resync");
     const code = dbErrorCode(error);
     if (code) return { ok: false, message: RETRY_ERRORS[code] ?? "Não deu para tentar de novo agora. Tente daqui a pouco." };
+    // Acorda a fila no servidor (sem esperar o agendador diário).
+    void authorizedFetch("/api/sync/acordar", { method: "POST" });
     await refreshRemote();
     return { ok: true };
   },

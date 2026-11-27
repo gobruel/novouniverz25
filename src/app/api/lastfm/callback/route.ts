@@ -4,10 +4,12 @@
  * perfil à conta (connect_lastfm, que põe o histórico na fila) e volta para
  * a tela de origem com "?lastfm=" conectado, em-uso, negado, expirado ou erro.
  */
+import { after } from "next/server";
 import { lastfmClient } from "@/server/lastfm/client";
 import { AUTH_STATE_COOKIE, clearAuthStateCookie, decodeAuthState, readCookie } from "@/server/lastfm/auth-state";
 import { getLastfmSession } from "@/server/lastfm/session";
 import { supabaseAdmin } from "@/server/supabase-admin";
+import { wakeSync } from "@/server/sync/trigger";
 
 function back(request: Request, path: string, result: string, reason?: string) {
   // Falhas no log do servidor (só o motivo, sem token nem dados da pessoa).
@@ -44,5 +46,7 @@ export async function GET(request: Request) {
     p_session_key: session.data.sessionKey,
   });
   if (error) return back(request, state.back, /lastfm-taken/.test(error.message) ? "em-uso" : "erro", `connect_lastfm: ${error.message}`);
+  // O histórico entrou na fila: acorda a rotina agora, sem esperar o agendador.
+  after(wakeSync);
   return back(request, state.back, "conectado");
 }

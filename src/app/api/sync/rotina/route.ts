@@ -1,23 +1,27 @@
 /**
- * Rotina semanal do Last.fm, para ser chamada de tempos em tempos por um
- * agendador (ex.: a cada 5 min, pelo agendador do Supabase ou da hospedagem).
- * Idempotente: abre a semana que acabou, processa a fila até ~50 s, aplica o
- * prazo de 48 h, grava e congela os charts dos grupos iniciados e fecha a semana.
- * Protegida por "Authorization: Bearer <SYNC_CRON_SECRET>".
+ * Rotina semanal do Last.fm. Quem chama: o agendador da Vercel uma vez por
+ * dia (vercel.json, perto da 00h05 de Brasília; na sexta, abre a semana) e o
+ * próprio app sob demanda (conectar o Last.fm, "Tentar novamente"). Se a fila
+ * não esvaziar no limite de tempo, chama a si mesma de novo até esvaziar.
+ * Idempotente: abre a semana que acabou, processa a fila, procura fotos,
+ * aplica o prazo de 48 h, grava e congela os charts e fecha a semana.
+ * Protegida por "Authorization: Bearer <CRON_SECRET>" (ou SYNC_CRON_SECRET).
  */
 import { timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { DeezerArtistImages } from "@/server/images/deezer";
 import { lastfmClient } from "@/server/lastfm/client";
 import { supabaseAdmin } from "@/server/supabase-admin";
 import { runRoutine } from "@/server/sync/routine";
 import { SupabaseRoutineStore } from "@/server/sync/supabase-routine-store";
 import { SupabaseSyncStore } from "@/server/sync/supabase-store";
+import { cronSecret, wakeSync } from "@/server/sync/trigger";
 import { SyncWorker, historyStartFromEnv } from "@/server/sync/worker";
 
 export const maxDuration = 60;
 
 function authorized(request: Request): boolean {
-  const secret = process.env.SYNC_CRON_SECRET ?? "";
+  const secret = cronSecret();
   const given = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   if (secret.length < 16 || given.length !== secret.length) return false;
   return timingSafeEqual(Buffer.from(given), Buffer.from(secret));
@@ -35,14 +39,18 @@ async function handle(request: Request) {
     historyStart: historyStartFromEnv(),
     log: (m) => console.log(`[sync] ${m}`),
   });
+  const deadline = Date.now() + 45_000;
   const report = await runRoutine({
     store: new SupabaseRoutineStore(admin),
-    processQueue: (deadline) => worker.runUntilEmpty(deadline),
-    fillImages: (deadline) => worker.fillMissingArtistImages(100, deadline),
-    deadline: Date.now() + 45_000,
+    processQueue: (d) => worker.runUntilEmpty(d),
+    fillImages: (d) => worker.fillMissingArtistImages(100, d),
+    deadline,
     log: (m) => console.log(`[rotina] ${m}`),
   });
-  return Response.json(report, { headers: { "Cache-Control": "no-store" } });
+  // Acabou o tempo com trabalho na fila: mais uma rodada, até esvaziar.
+  const more = Date.now() >= deadline && report.jobs > 0;
+  if (more) after(wakeSync);
+  return Response.json({ ...report, more }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = handle;
