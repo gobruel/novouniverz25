@@ -9,14 +9,12 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; parte 1 de
 
 **Propostos, ainda sem aprovação explícita:** intervalo mínimo do "Tentar novamente" de 15 min; novas tentativas automáticas em 5 min, 15 min, 1h, 3h e depois a cada 6h até as 48h.
 
-**Plano (7 partes):** 1. empate do ranking individual + artista principal; 2. cliente Last.fm no servidor e `LastfmScrobbleSource`; 3. autorização (conectar/retorno/desconectar); 4. fila e gravação dos rankings e da identidade dos itens; 5. rotina semanal, fechamento e charts congelados no servidor; 6. telas de sincronização; 7. teste com 4 perfis reais (5 semanas, só no projeto de teste) e autorização real com a conta do Gabriel.
+**Plano (7 partes):** 1. artista principal (o empate do ranking individual ficou como estava); 2. cliente Last.fm no servidor e `LastfmScrobbleSource`; 3. autorização (conectar/retorno/desconectar); 4. fila e gravação dos rankings e da identidade dos itens; 5. rotina semanal, fechamento e charts congelados no servidor; 6. telas de sincronização; 7. teste com 4 perfis reais (5 semanas, só no projeto de teste) e autorização real com a conta do Gabriel.
 
 **Parte 1 pronta:**
-- `domain/weekly-ranking.ts`: `buildIndividualRanking` divide a posição entre plays iguais e, no corte do 25º, prefere quem chegou primeiro (`reachedAt`, o último play do item; sem horário, nome/artista/ID). `groupPlaysByWeek` agora devolve `{ plays, reachedAt }`. Novo `individualPoints` (média das posições ocupadas, só até a 25ª; soma 325).
-- `domain/chart-engine.ts`: o grupo soma `individualPoints` (pode dar ,5; `formatNumber` já mostra uma casa só quando precisa).
+- **Empate do ranking individual:** a proposta de posição dividida e pontos pela média foi implementada e **desfeita** a pedido do Gabriel (27/11). Vale o desempate do grupo: plays e depois alfabético (nome, artista, ID); cada item tem a sua posição e os pontos dela. `weekly-ranking.ts`, `chart-engine.ts` e a fixture estão como no fim da Parte B, com um teste a mais (plays iguais não dividem posição nem pontos).
 - `domain/item-identity.ts`: `mainArtistName` (marcadores em `ARTIST_FEATURE_MARKERS` / `ARTIST_BRACKET_MARKERS` de `constants.ts`). Ainda não é chamado: entra na fonte Last.fm (parte 2).
-- `fixtures/rankings.ts`: plays iguais dividem a posição. Só um ranking da fixture tinha empate (Gabriel, artistas, 16/10, posições 20 e 24), fora do Top 10 do Univerzais: o chart simulado não muda.
-- Testes: `npm test` = 142 (novo `individual-ties.test.ts` e casos de artista principal). Quebrar a divisão de posição de propósito derrubou 7 testes.
+- Testes: `npm test` = 134.
 
 ## Fase 2 › etapa 1 — contas, grupos e regras de acesso no Supabase (27/11/2026)
 
@@ -72,7 +70,7 @@ Feito fora do app, em `lastfm-teste/` (README, scripts e **`relatorio.md`**, o r
 
 **`[DECIDIR]` novos** (em `regras-do-univer25.md`): ritmo da fila, fonte da coleta (histórico × charts prontos), artistas combinados e artista do álbum (o empate no fim do top 25 foi decidido depois, ver abaixo).
 
-**Depois do relatório (27/11):** decidido que o UNIVER25 é sem fins comerciais (termos do Last.fm). Decidido também o novo empate do ranking individual (mesma posição, pontos pela média, corte por quem chegou primeiro) e que 03/01/2025 é a data inicial mais antiga permitida, não a obrigatória (custo medido: ~1 MB e 100 a 300 requisições por usuário). Medido que o MBID, quando vem, é confiável e já junta álbuns com artistas combinados. Novo `[DECIDIR]`: fonte das imagens e renovação da foto de artista (Fase 2). A testar: se a autorização lê um perfil com histórico oculto.
+**Depois do relatório (27/11):** decidido que o UNIVER25 é sem fins comerciais (termos do Last.fm). Decidido também que o empate do ranking individual segue o desempate do grupo (plays, depois alfabético; posição e pontos não mudam) e que 03/01/2025 é a data inicial mais antiga permitida, não a obrigatória (custo medido: ~1 MB e 100 a 300 requisições por usuário). Medido que o MBID, quando vem, é confiável e já junta álbuns com artistas combinados. Novo `[DECIDIR]`: fonte das imagens e renovação da foto de artista (Fase 2). A testar: se a autorização lê um perfil com histórico oculto.
 
 **Não testado:** o fluxo de autorização com uma pessoa clicando em "autorizar" (só a assinatura com o segredo foi conferida) e a frequência de scrobbles atrasados.
 
@@ -289,6 +287,6 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 Fase 1 pronta e Fase 2 › etapa 1 (contas, grupos, regras de acesso) pronta. Em aberto: **Editar chart** (adiado) e o `[DECIDIR]` do nome exibido.
 
-1. ~~Novo empate do ranking individual~~ (feito na etapa 2, parte 1).
+1. ~~Empate do ranking individual~~ (revisto na etapa 2, parte 1: segue o desempate do grupo, sem mudar posição nem pontos).
 2. ~~Decidir os `[DECIDIR]` do Last.fm~~ (decididos em 27/11, exceto artista de álbuns/músicas sem MBID e renovação das imagens).
 3. **Conectar o Last.fm no servidor (etapa 2, partes 2 a 7):** autorização com a rota de retorno (`LASTFM_CALLBACK_URL`), `lastfm_connections` + `private.lastfm_sessions`, fila em `private.sync_jobs`, `sync_state`, gravação dos rankings (`user_weekly_rankings`/`user_ranking_entries`) e dos charts fechados e congelados (`group_week_charts`…). Implementar `ScrobbleSource` do jeito do teste; perfil privado (erro 17) como falha permanente.

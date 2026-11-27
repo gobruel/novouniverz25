@@ -134,13 +134,8 @@ Decidido:
 - **Desempate final (decidido em 27/11/2026):** se o nome normalizado também empatar (ex.: duas músicas "Intro" de artistas diferentes), compara o nome do artista normalizado; se ainda empatar, o ID interno, só para o resultado ser sempre o mesmo.
 - **"Estar no chart" é estar no Top N exibido (decidido em 27/11/2026).** Num grupo Top 10 ou Top 15, NEW, RE, subida, queda, pico, semanas no chart, Chart Run e "Saíram" olham só para os itens exibidos. Um item em 12º num Top 10 está fora do chart naquela semana.
 - **Quem conta em cada semana (decidido em 27/11/2026):** conta quem ainda é membro no fechamento da semana. Quem sai no meio de uma semana não conta nela. Quem saiu some só das semanas novas; as anteriores não são recalculadas (vale também no rascunho). No rascunho, quem entra conta desde a data inicial; depois de iniciado, a partir da próxima semana inteira.
-- **Empate no ranking individual (decidido em 27/11/2026, revisto no mesmo dia depois do teste da Parte C; substitui o desempate alfabético no ranking individual).** No teste, 22 ou 23 das 25 músicas do top 25 estavam empatadas em plays, e a ordem alfabética decidia quem entrava e quem levava mais pontos. Agora:
-  - **Mesmos plays, mesma posição:** itens empatados dividem a posição (ex.: 1º, 2º, 3º, 3º, 3º, 6º).
-  - **Pontos divididos:** os empatados recebem a média dos pontos das posições que ocupam (três itens nas posições 3, 4 e 5 recebem (23 + 22 + 21) ÷ 3 = 22 cada). Só contam as posições até a 25ª: se 23 músicas de 1 play ocupam da 3ª à 25ª, cada uma recebe a média de 23 a 1, 12 pontos. A soma dos pontos de cada pessoa continua 325, então ninguém ganha mais peso no grupo por ouvir pouco. A média pode dar meio ponto (ex.: 22,5); o total do grupo mostra uma casa decimal só quando precisa.
-  - **Quem entra no corte do 25º:** se o empate passa da 25ª posição, entram os itens que chegaram primeiro àquele número de plays na semana. Só se isso também empatar (ou se a fonte não tiver o horário dos plays, como a fixture), vale o desempate por nome normalizado, artista normalizado e ID interno.
-  - O ranking do **grupo** não muda: desempate pela soma dos plays e depois alfabético (empates na soma de todos os membros são raros).
-  - Telas que mostram um "top 5" pessoal pegam as posições até 5, o que pode trazer mais de 5 itens quando há empate.
-  - Implementação pendente (motor e testes), junto da fonte Last.fm.
+- **Empate no ranking individual (decidido em 27/11/2026, confirmado pelo Gabriel no mesmo dia; substitui a proposta de posição dividida e pontos pela média, que chegou a ser implementada e foi desfeita).** O empate não muda a posição nem a pontuação: cada item tem a sua posição (1º a 25º) e os pontos dela (25 a 1). A ordem usa o mesmo desempate do grupo: mais plays e, com plays iguais, alfabético (nome normalizado, artista normalizado e ID interno). No corte do 25º vale a mesma ordem.
+  - Efeito conhecido (teste da Parte C): quem ouve pouco tem muitas músicas com 1 ou 2 plays empatadas, e a ordem alfabética decide quem entra no top 25 e quem leva mais pontos. Aceito.
 
 ## Categorias
 

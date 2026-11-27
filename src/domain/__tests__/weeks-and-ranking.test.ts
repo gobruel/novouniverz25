@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adjustStartDate, nextFullWeekStart } from "../group-rules";
-import { buildIndividualRanking, groupPlaysByWeek, topIndividual, weekStartOfInstant } from "../weekly-ranking";
+import { buildIndividualRanking, groupPlaysByWeek, pointsForPosition, topIndividual, weekStartOfInstant } from "../weekly-ranking";
 
 describe("ajuste da data inicial para sexta-feira", () => {
   // Semana de 13/11/2026 (sexta) a 19/11/2026 (quinta).
@@ -49,9 +49,9 @@ describe("agrupar por semana (sexta 00h a quinta 23h59, Brasília)", () => {
       { itemId: "y", playedAt: new Date("2026-11-19T23:59:59-03:00") }, // quinta seguinte
     ]);
     expect([...weeks.keys()].sort()).toEqual(["2026-11-06", "2026-11-13"]);
-    expect(weeks.get("2026-11-06")!.get("x")?.plays).toBe(2);
-    expect(weeks.get("2026-11-13")!.get("x")?.plays).toBe(1);
-    expect(weeks.get("2026-11-13")!.get("y")?.plays).toBe(1);
+    expect(weeks.get("2026-11-06")!.get("x")).toBe(2);
+    expect(weeks.get("2026-11-13")!.get("x")).toBe(1);
+    expect(weeks.get("2026-11-13")!.get("y")).toBe(1);
   });
 
   it("dia da semana do chart", () => {
@@ -70,13 +70,21 @@ describe("ranking individual", () => {
     expect(result.some((e) => e.itemId === "i4")).toBe(false); // 26º não existe
   });
 
-  it("dentro do empate, a ordem usa o desempate do grupo: nome normalizado, artista, ID", () => {
+  it("plays iguais usam o desempate do grupo: nome normalizado, artista, ID", () => {
     const items: Record<string, { name: string; artistName?: string }> = {
       b: { name: "Zé" }, a: { name: "Ábaco" }, c: { name: "Top" }, t2: { name: "Intro", artistName: "Zara" }, t1: { name: "intro", artistName: "Abba" },
     };
     const result = buildIndividualRanking([["b", 3], ["a", 3], ["c", 5], ["t2", 3], ["t1", 3]], (id) => items[id]);
     expect(result.map((e) => e.itemId)).toEqual(["c", "a", "t1", "t2", "b"]);
-    expect(result.map((e) => e.position)).toEqual([1, 2, 2, 2, 2]); // empatados dividem a posição
+  });
+
+  it("empate não divide posição nem pontos (decidido em 27/11/2026)", () => {
+    const result = buildIndividualRanking([["b", 3], ["a", 3], ["c", 3]], names);
+    expect(result.map((e) => [e.itemId, e.position, pointsForPosition(e.position)])).toEqual([
+      ["a", 1, 25],
+      ["b", 2, 24],
+      ["c", 3, 23],
+    ]);
   });
 
   it("ignora item sem plays", () => {
