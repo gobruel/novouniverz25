@@ -1,17 +1,25 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { MessageCircle, Minus, Plus } from "lucide-react";
 import { AvatarStack } from "@/components/ui/Avatar";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { MovementBadge } from "@/components/ui/MovementBadge";
 import type { ChartRow as ChartRowData } from "@/data/group-chart";
+import type { ItemInteractionView } from "@/data/interactions";
 import { STAT_KEYS, STAT_LABEL, type StatKey } from "@/domain/chart-view";
 import type { Category, Week } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { ChartItemDetails } from "./ChartItemDetails";
+import { ItemInteraction } from "./ItemInteraction";
 
-/** Um item do ranking (grupo.jpeg) e, ao abrir, os detalhes e o Chart Run. */
+export type ChartRowPanel = "details" | "interaction";
+
+/**
+ * Um item do ranking (grupo.jpeg / perfil de usuário.jpeg). O "+" abre o Chart Run
+ * (interação item - chart run.jpeg); o balão abre a Interação (interação item - chat.jpeg).
+ * Aberto, o item vira um card: o espaçamento é o mesmo aberto ou fechado, para nada se mover.
+ */
 export function ChartRow({
   row,
   category,
@@ -19,8 +27,10 @@ export function ChartRow({
   weekIndex,
   chartSize,
   hiddenStats,
-  open,
-  onToggle,
+  statKeys = STAT_KEYS,
+  panel,
+  onPanelChange,
+  interaction,
 }: {
   row: ChartRowData;
   category: Category;
@@ -28,19 +38,26 @@ export function ChartRow({
   weekIndex: number;
   chartSize: number;
   hiddenStats: StatKey[];
-  open: boolean;
-  onToggle: () => void;
+  /** Números que este chart tem (o pessoal não tem pontos). */
+  statKeys?: StatKey[];
+  panel: ChartRowPanel | null;
+  onPanelChange: (panel: ChartRowPanel | null) => void;
+  /** Reações e comentários do item; sem isto, o balão não aparece (chart pessoal). */
+  interaction?: ItemInteractionView;
 }) {
   const { entry, item } = row;
   const isFirst = entry.position === 1;
   const detailsId = `detalhes-${item.id}`;
-  const shown = STAT_KEYS.filter((s) => !hiddenStats.includes(s));
+  const interactionId = `interacao-${item.id}`;
+  const open = panel !== null;
+  const shown = statKeys.filter((s) => !hiddenStats.includes(s));
   const values: Record<StatKey, string> = {
     plays: formatNumber(entry.plays),
-    points: formatNumber(entry.points),
+    points: "points" in entry ? formatNumber(entry.points) : "",
     peak: `#${entry.peak}`,
     weeks: String(entry.weeksOnChart),
   };
+  const toggle = (p: ChartRowPanel) => onPanelChange(panel === p ? null : p);
 
   const stats =
     shown.length > 0 ? (
@@ -54,21 +71,47 @@ export function ChartRow({
       </dl>
     ) : null;
 
+  const comments = interaction?.comments.length ?? 0;
+  const chatButton = interaction ? (
+    <button
+      type="button"
+      onClick={() => toggle("interaction")}
+      aria-expanded={panel === "interaction"}
+      aria-controls={interactionId}
+      aria-label={`${panel === "interaction" ? "Fechar" : "Abrir"} interação de ${item.name}${comments ? ` (${comments} ${comments === 1 ? "comentário" : "comentários"})` : ""}`}
+      className={cn(
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+        panel === "interaction"
+          ? "border-secondary-500 bg-white/10 text-secondary-500"
+          : "border-fg-muted/40 text-fg-muted hover:border-fg hover:text-fg",
+      )}
+    >
+      <MessageCircle aria-hidden size={18} />
+    </button>
+  ) : null;
+
   return (
-    <li className={cn("border-b border-white/5 py-5 last:border-b-0", open && "bg-surface/40")}>
+    <li
+      className={cn(
+        "-mx-3 rounded-card border-b px-3 py-5 transition-colors last:border-b-0 sm:-mx-6 sm:px-6",
+        open ? "border-transparent bg-surface" : "border-white/5",
+      )}
+    >
       <div className="flex items-center gap-3 sm:gap-5">
         <button
           type="button"
-          onClick={onToggle}
-          aria-expanded={open}
+          onClick={() => toggle("details")}
+          aria-expanded={panel === "details"}
           aria-controls={detailsId}
-          aria-label={`${open ? "Fechar" : "Abrir"} detalhes de ${item.name}`}
+          aria-label={`${panel === "details" ? "Fechar" : "Abrir"} detalhes de ${item.name}`}
           className={cn(
             "inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-            open ? "border-secondary-500 bg-secondary-500 text-neutral-950" : "border-secondary-500 text-secondary-500 hover:bg-secondary-500/15",
+            panel === "details"
+              ? "border-secondary-500 bg-secondary-500 text-neutral-950"
+              : "border-secondary-500 text-secondary-500 hover:bg-secondary-500/15",
           )}
         >
-          {open ? <Minus aria-hidden size={16} strokeWidth={2.5} /> : <Plus aria-hidden size={16} strokeWidth={2.5} />}
+          {panel === "details" ? <Minus aria-hidden size={16} strokeWidth={2.5} /> : <Plus aria-hidden size={16} strokeWidth={2.5} />}
         </button>
         <div className="flex w-10 shrink-0 flex-col items-center gap-1 sm:w-12">
           <span className="font-display text-[1.75rem] leading-none font-extrabold tabular-nums sm:text-[2.25rem]">
@@ -85,10 +128,10 @@ export function ChartRow({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="min-w-0">
-            <h3 className={cn("line-clamp-2 font-display font-extrabold break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
+            <h3 title={item.name} className={cn("line-clamp-2 font-display font-extrabold break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
               {item.name}
             </h3>
-            {item.artistName ? <p className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}
+            {item.artistName ? <p title={item.artistName} className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}
           </div>
           {row.listeners.length > 0 ? (
             <AvatarStack
@@ -101,17 +144,26 @@ export function ChartRow({
           {isFirst && stats ? <div className="hidden md:block">{stats}</div> : null}
         </div>
         {!isFirst && stats ? <div className="hidden shrink-0 md:block">{stats}</div> : null}
+        {chatButton ? <div className="hidden md:block">{chatButton}</div> : null}
       </div>
-      {stats ? <div className="mt-4 pl-10 md:hidden">{stats}</div> : null}
-      {open ? (
+      {stats || chatButton ? (
+        <div className="mt-4 flex items-center justify-between gap-3 pl-10 md:hidden">
+          {stats}
+          {chatButton}
+        </div>
+      ) : null}
+      {panel === "details" ? (
         <ChartItemDetails
           id={detailsId}
           row={row}
           weeks={weeks}
           weekIndex={weekIndex}
           chartSize={chartSize}
-          onClose={onToggle}
+          onClose={() => onPanelChange(null)}
         />
+      ) : null}
+      {panel === "interaction" && interaction ? (
+        <ItemInteraction id={interactionId} interaction={interaction} onClose={() => onPanelChange(null)} />
       ) : null}
     </li>
   );

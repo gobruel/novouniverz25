@@ -33,6 +33,10 @@ export interface User {
   /** Cor de fundo do avatar (paleta dos avatares do Figma). */
   avatarColor: string;
   avatarUrl?: string | null;
+  /** Data de criação da conta ("Membro desde" no perfil). */
+  memberSince?: string;
+  /** E-mail da conta (só o próprio usuário vê, na Configuração). */
+  email?: string;
   lastfm: LastfmConnection;
   /** Conta apagada: aparece como "Usuário removido". */
   removed?: boolean;
@@ -122,20 +126,24 @@ export interface ChartListener {
   plays: number;
 }
 
-export interface GroupChartEntry {
+/** O que todo chart (do grupo ou pessoal) mostra de um item. */
+export interface ChartEntry {
   itemId: string;
   position: number;
-  points: number;
   plays: number;
   movement: Movement;
   /** Diferença de posições para up/down. */
   delta?: number;
   peak: number;
   weeksOnChart: number;
+  /** Histórico de posições, da estreia até a semana exibida; null = fora do chart ("-"). */
+  chartRun: (number | null)[];
+}
+
+export interface GroupChartEntry extends ChartEntry {
+  points: number;
   /** Só membros com o item no top 25, por plays decrescentes. */
   listeners: ChartListener[];
-  /** Histórico de posições; null = fora do chart ("-"). */
-  chartRun: (number | null)[];
 }
 
 export interface WeekStats {
@@ -157,6 +165,44 @@ export interface GroupWeekChart {
   provisional: boolean;
   entries: GroupChartEntry[];
   stats: WeekStats;
-  /** Membros que fecharam a semana sem dados (0 pontos e aviso). */
+  /** Membros que fecharam a semana sem dados (0 pontos). A tela não avisa: aparece nos plays (decidido em 27/11/2026). */
   unavailableUserIds: string[];
+}
+
+// ---------- Interação no item (Fase 3; na Parte A, só o visual) ----------
+
+export interface ItemReaction {
+  emoji: string;
+  /** Nome da reação para leitores de tela. */
+  label: string;
+  count: number;
+}
+
+export interface ItemComment {
+  id: string;
+  userId: string;
+  text: string;
+  createdAt: string;
+}
+
+/** Reações e comentários de um item, num grupo, numa semana e numa categoria. */
+export interface ItemInteraction {
+  groupId: string;
+  weekId: string;
+  category: Category;
+  itemId: string;
+  reactions: ItemReaction[];
+  comments: ItemComment[];
+}
+
+// ---------- Amizade ----------
+
+/** Pedido + aceite (prioridades › Decisões da Parte A). */
+export interface Friendship {
+  id: string;
+  requesterId: string;
+  addresseeId: string;
+  status: "pending" | "accepted";
+  createdAt: string;
+  acceptedAt?: string;
 }

@@ -106,7 +106,7 @@ function TopicPreview({ id }: { id: HowItWorksTopic["id"] }) {
             <ArrowLeft size={14} />
           </span>
           <span className="text-h4">
-            Semana <span className="text-primary-500">#{demoPreview.weekNumber - 3}</span>
+            Semana <span className="text-primary-300">#{demoPreview.weekNumber - 3}</span>
           </span>
           <span className="inline-flex size-7 items-center justify-center rounded-full border border-fg-muted/50">
             <ArrowRight size={14} />

@@ -1,7 +1,6 @@
 "use client";
 
 import { Users } from "lucide-react";
-import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -81,14 +80,6 @@ export function GroupsSection({
             />
           ) : (
             <>
-              {atLimit ? (
-                <Alert tone="warning" className="mb-6 max-w-2xl">
-                  Você atingiu o limite de grupos.
-                  <span className="mt-1 block font-normal">
-                    Cada pessoa participa de até {LIMITS.maxGroupsPerUser} grupos, contando os que criou.
-                  </span>
-                </Alert>
-              ) : null}
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {groups.map((g) => (
                   <GroupCard
@@ -99,7 +90,8 @@ export function GroupsSection({
                     onSetPrimary={() => onSetPrimary(g.id)}
                   />
                 ))}
-                {!atLimit ? <CreateGroupTile onClick={() => onTabChange("create")} /> : null}
+                {/* O aviso de limite só aparece ao tentar criar ou entrar (decidido em 27/11/2026). */}
+                <CreateGroupTile onClick={() => onTabChange("create")} />
               </div>
             </>
           )

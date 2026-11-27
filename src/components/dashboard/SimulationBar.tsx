@@ -27,7 +27,8 @@ function describe(userId: string) {
 export function SimulationBar({ extra }: { extra?: ReactNode } = {}) {
   const [resetting, setResetting] = useState(false);
   const currentId = getCurrentUserId();
-  const users = listUsers().filter((u) => SIMULATED_USER_IDS.includes(u.id));
+  // Inclui a conta criada no cadastro simulado, quando ela é a sessão atual.
+  const users = listUsers().filter((u) => SIMULATED_USER_IDS.includes(u.id) || (u.id === currentId && !u.removed));
 
   return (
     <aside className="border-b border-dashed border-info-700 bg-info-950/60 text-label2 text-info-200">

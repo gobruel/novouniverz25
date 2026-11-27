@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Radio } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import type { User } from "@/domain/types";
+import { profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
 
 /**
@@ -17,7 +19,17 @@ export function LastfmCard({ user }: { user: User }) {
   const [error, setError] = useState(false);
 
   if (user.lastfm.status !== "disconnected") {
-    return <SyncStatus connection={user.lastfm} />;
+    // Falha na sincronização: avisa e oferece ressincronizar (decidido em 27/11/2026).
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <SyncStatus connection={user.lastfm} onRetry={() => void profileService.retrySync(user.id)} />
+        {user.lastfm.status === "error" && user.lastfm.failure === "permanent" ? (
+          <Link href="/perfil?aba=configuracao" className="text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
+            Reconectar o Last.fm
+          </Link>
+        ) : null}
+      </div>
+    );
   }
 
   async function connect() {

@@ -1,6 +1,6 @@
 /**
  * Calendário de semanas do chart (regras › Semana: sexta 00h a quinta 23h59).
- * Cada linha do calendário é uma semana do chart, começando na sexta.
+ * O calendário é comum (domingo a sábado); a semana do chart atravessa duas linhas.
  * Datas sem hora, "AAAA-MM-DD". Funções puras.
  */
 const DAY_MS = 86_400_000;
@@ -23,26 +23,29 @@ export function weekStartFor(day: string): string {
   return addDays(day, -((weekday - FRIDAY + 7) % 7));
 }
 
-export interface CalendarWeekRow {
-  /** Sexta que abre a semana. */
-  start: string;
-  /** Os 7 dias, de sexta a quinta. */
-  days: { day: string; inMonth: boolean }[];
+/** Um dia do calendário e a semana do chart (sexta que a abre) a que ele pertence. */
+export interface CalendarDay {
+  day: string;
+  inMonth: boolean;
+  chartWeekStart: string;
 }
 
-/** Semanas (sexta a quinta) que tocam o mês. month: 1 a 12. */
-export function monthWeekRows(year: number, month: number): CalendarWeekRow[] {
+/**
+ * Calendário comum do mês, em linhas de domingo a sábado (decidido em 26/11/2026).
+ * Cada dia aponta para a semana do chart que o contém, que vai de sexta a quinta
+ * e por isso atravessa duas linhas. month: 1 a 12.
+ */
+export function monthCalendar(year: number, month: number): CalendarDay[][] {
   const first = `${year}-${String(month).padStart(2, "0")}-01`;
   const last = format(new Date(Date.UTC(year, month, 0)));
-  const rows: CalendarWeekRow[] = [];
-  for (let start = weekStartFor(first); start <= last; start = addDays(start, 7)) {
-    rows.push({
-      start,
-      days: Array.from({ length: 7 }, (_, i) => {
-        const day = addDays(start, i);
-        return { day, inMonth: day.slice(0, 7) === first.slice(0, 7) };
+  const rows: CalendarDay[][] = [];
+  for (let sunday = addDays(first, -parse(first).getUTCDay()); sunday <= last; sunday = addDays(sunday, 7)) {
+    rows.push(
+      Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(sunday, i);
+        return { day, inMonth: day.slice(0, 7) === first.slice(0, 7), chartWeekStart: weekStartFor(day) };
       }),
-    });
+    );
   }
   return rows;
 }

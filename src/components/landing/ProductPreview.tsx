@@ -57,7 +57,7 @@ export function ProductPreview() {
           </div>
 
           <p className="mt-6 text-h3">
-            Semana <span className="text-primary-500">#{demoPreview.weekNumber}</span>
+            Semana <span className="text-primary-300">#{demoPreview.weekNumber}</span>
           </p>
           <p className="font-mono text-label2 text-fg-muted">{demoPreview.weekRange}</p>
 

@@ -89,7 +89,8 @@ Com dados fictícios tipados (o resultado do chart do grupo pode vir pronto na f
 - seletor de semanas;
 - busca, filtros de movimento e filtro de informações, com etiquetas removíveis;
 - indicadores de carregamento, vazio e erro;
-- versão responsiva para celular.
+- versão responsiva para celular;
+- perfil pessoal (incluído em 26/11/2026): cabeçalho, resumo semanal, chart pessoal e Configuração (Last.fm, editar perfil, excluir conta). Conquistas e Amigos ficam "em breve".
 
 ### Decisões da Parte A (aprovadas em 26/11/2026)
 
@@ -102,6 +103,12 @@ Com dados fictícios tipados (o resultado do chart do grupo pode vir pronto na f
 - **Recuperação de senha:** sempre mostra "E-mail enviado", mesmo se o e-mail não existir, para não revelar quem tem conta.
 - **Textos da Landing** (26/11/2026): ficam como estão, incluindo os tópicos "Dá pra voltar e ver" e "Quem dominou essa semana?".
 - **Gratuidade** (26/11/2026): o "Começar agora – é grátis" continua.
+- **Amigos, perfil visitado e balão de interação na Parte A** (26/11/2026, antecipados da Fase 3 a pedido):
+  - **Amizade por pedido + aceite.** "Adicionar amigo" envia um pedido; vira amizade quando a outra pessoa aceita. A aba Amigos do perfil mostra os pedidos recebidos (Aceitar/Recusar), os enviados (Cancelar) e os amigos ("Amigo desde", "Visitar").
+  - **Perfil visitado só para quem divide um grupo ativo ou é amigo.** Os demais veem nome, @ e "Adicionar amigo". As opções de privacidade continuam na Fase 3.
+  - **Balão de interação do item: só o visual.** Botão redondo ao lado dos números e painel "Interação" com reações e comentários da fixture; reagir e enviar ficam desabilitados.
+  - **Trocar e-mail: simulado.** Troca na hora e avisa que um link de confirmação foi enviado.
+- **Perfil pessoal na Parte A** (26/11/2026): entra agora, com dados fictícios. O chart pessoal é o ranking semanal da própria pessoa (top 25) e **não mostra Pontos**, porque pontuação só existe no chart do grupo. Acesso pelo **menu do avatar** (Perfil e Sair). A Configuração tem Last.fm, Editar perfil e Excluir conta; as opções de privacidade continuam na Fase 3.
 
 ### Parte B — Motor de domínio
 

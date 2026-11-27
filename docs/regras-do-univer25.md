@@ -26,9 +26,10 @@ Decisões atualizadas em 24/11/2026.
 - O administrador pode sair do grupo e deixar outra pessoa administrando, ou pode excluir o grupo.
 - Excluir o grupo exige uma **confirmação forte** do administrador, e todos os membros **recebem aviso**.
 - O limite de 5 grupos conta os grupos em que o usuário participa (incluindo os que ele criou).
-- `[DECIDIR]` Quem pode ver e compartilhar o convite: só o administrador ou qualquer membro? (Parte A: qualquer membro, enquanto as entradas estão abertas.)
-- `[DECIDIR]` O administrador pode remover um membro? (Parte A: não implementado.)
-- `[DECIDIR]` Onde aparece "dados indisponíveis", já que o chart não avisa sobre membro sem dados? (Parte A: na aba Membros, por membro, e no chart só quando a semana fechou sem chart disponível.)
+- **Convite (decidido em 27/11/2026):** o administrador libera pelo interruptor de entradas; com as entradas abertas, **qualquer membro** vê e copia o código e o link. A ideia é não concentrar poder no administrador; a moderação vem de poder fechar as entradas e remover membros.
+- **Remover membro (decidido em 27/11/2026):** o administrador pode remover alguém, com confirmação. Funciona como uma saída: as semanas fechadas ficam intactas, a pessoa some das próximas e pode voltar com um convite.
+- **Membro sem dados na semana (decidido em 27/11/2026):** não há aviso de "dados indisponíveis" por membro; aparece nos plays da pessoa (sem dados). Só quando a **sincronização falhou** a pessoa vê um aviso para ressincronizar (Dashboard, aba Membros e Configuração do perfil). O estado "Dados indisponíveis" do chart continua só para a semana fechada cujo chart ainda não existe.
+- **Limite de grupos (decidido em 27/11/2026):** o aviso "Você atingiu o limite de grupos" só aparece quando a pessoa tenta criar ou entrar em um grupo.
 
 ## Ciclo de vida do grupo
 
@@ -135,7 +136,7 @@ O padrão para usuários é de 25 itens de cada. O grupo escolhe 10, 15 ou 25 it
 ### Decidido
 
 - O total de plays da semana é a **soma dos plays de todos os itens do ranking exibido**. Ele muda conforme a categoria (artistas, músicas ou álbuns) e o tamanho do chart (10, 15 ou 25). (decidido em 26/11/2026)
-- `[DECIDIR]` Qual ranking o resumo do Dashboard usa. Hoje usa o de artistas, a categoria padrão do chart.
+- **Plays de uma pessoa** ("bateram X plays" no Dashboard, Plays/Semana do perfil, plays na aba Membros): soma do top 25 de **artistas** da semana (decidido em 27/11/2026).
 
 ## Estatísticas do item
 
@@ -201,7 +202,9 @@ São dois recursos de comparação:
 Nos documentos anteriores, "Math do grupo" era o Match do grupo. Os dois ficam para a Fase 3.
 
 - Match entre amigos: itens em comum no top 25 das duas pessoas ÷ 25, por categoria. O resultado é a média das três categorias.
-- `[DECIDIR]` Período usado (última semana ou todas as semanas fechadas). O Match do grupo ainda não tem definição.
+- Match entre amigos, período (Parte A, 26/11/2026): a última semana fechada em que as duas pessoas têm dados.
+- **Frase do Match** (decidido em 27/11/2026): 0–14 "Gostos diferentes", 15–29 "Tem coisa em comum", 30–49 "Boa sintonia", 50–69 "Já é amizade sincera!", 70+ "Quase perfeito!".
+- O Match do grupo ainda não tem definição.
 
 ## Charts especiais
 
@@ -285,6 +288,15 @@ Outras regras:
 - **Membro que sai:** as semanas fechadas ficam intactas. A pessoa deixa de aparecer nas semanas futuras.
 - **Conta apagada:** os dados pessoais são removidos em até **30 dias**, e as contribuições passadas aparecem como "Usuário removido".
 - Opções de privacidade do perfil visitado ficam para a Fase 3.
+- **Perfil visitado** (26/11/2026): completo só para amigos e para quem divide um grupo ativo; os demais veem nome, @ e o botão de amizade.
+
+## Amizade e perfil (decidido em 26 e 27/11/2026)
+
+- **Pedido + aceite:** "Adicionar amigo" envia um pedido; vira amizade quando a outra pessoa aceita. Quem recebe pode recusar; quem envia pode cancelar.
+- **Encontrar amigos:** busca só pelo **@ completo** (não dá para listar quem tem conta) e sugestões de quem divide um grupo ativo com você.
+- **Editar perfil:** nome com até 40 caracteres; @ de 3 a 20 caracteres, com letras sem acento, números, ponto e sublinhado, único. E-mail troca com link de confirmação.
+- **Apagar o perfil:** quem administra um grupo com outros membros precisa passar a administração antes. Grupos em que a pessoa é a única participante são apagados junto.
+- Desfazer amizade, bloquear e denunciar ficam para a Fase 3.
 
 A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assunto antes do lançamento.
 

@@ -59,6 +59,11 @@ export interface GroupService {
   transferAdmin(groupId: string, toUserId: string, userId: string): Promise<AdminResult>;
   /** Membro sai. O administrador precisa transferir antes (ou excluir o grupo). */
   leaveGroup(groupId: string, userId: string): Promise<LeaveResult>;
+  /**
+   * Administrador remove um membro (decidido em 27/11/2026): funciona como uma saída.
+   * As semanas fechadas ficam intactas e a pessoa some das próximas.
+   */
+  removeMember(groupId: string, memberId: string, userId: string): Promise<AdminResult>;
   /** Administrador exclui o grupo; a confirmação forte pede o nome do grupo. */
   deleteGroup(groupId: string, typedName: string, userId: string): Promise<DeleteResult>;
 }
@@ -209,6 +214,20 @@ export const mockGroupService: GroupService = {
     };
     replaceGroup(next);
     return { ok: true };
+  },
+
+  async removeMember(groupId, memberId, userId) {
+    await wait();
+    const group = getGroup(groupId);
+    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
+    if (memberId === userId || !isActiveMember(group, memberId)) return { ok: false, error: "invalid" };
+    const now = new Date().toISOString();
+    const next: Group = {
+      ...group,
+      memberships: group.memberships.map((m) => (m.userId === memberId && !m.leftAt ? { ...m, leftAt: now } : m)),
+    };
+    replaceGroup(next);
+    return { ok: true, group: next };
   },
 
   async deleteGroup(groupId, typedName, userId) {

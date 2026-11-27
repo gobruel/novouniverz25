@@ -47,7 +47,7 @@ export function GroupCard({
       <h3 className="mt-6 line-clamp-2 font-display text-h3 break-words" title={group.name}>
         {group.name}
       </h3>
-      {group.tagline ? <p className="mt-3 line-clamp-2 text-body3 text-fg/90">{group.tagline}</p> : null}
+      {group.tagline ? <p title={group.tagline} className="mt-3 line-clamp-2 text-body3 text-fg/90">{group.tagline}</p> : null}
       {/* dashboard.jpeg: "Abrir grupo" à esquerda e "Principal"/"Definir como principal" à direita, na mesma linha. */}
       <div className="mt-auto flex items-center justify-between gap-3 pt-8">
         <Link
@@ -62,7 +62,7 @@ export function GroupCard({
           <button
             type="button"
             onClick={onSetPrimary}
-            className="min-w-0 text-right text-label2 font-medium text-fg-muted/70 transition-colors hover:text-secondary-500"
+            className="min-w-0 text-right text-label2 font-medium text-fg-muted transition-colors hover:text-secondary-500"
           >
             Definir como principal
           </button>

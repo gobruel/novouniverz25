@@ -41,56 +41,56 @@ export function ChartItemDetails({
   const debut = debutOf(entry, weekIndex);
   const debutWeek = weeks[debut.weekIndex];
   const cells = chartRunCells(entry, weekIndex);
+  const thresholds = topThresholds(chartSize);
 
   return (
-    <div id={id} className="mt-6 grid gap-8 border-t border-primary-700/60 pt-6 md:grid-cols-[14rem_1fr] md:gap-0">
-      <section aria-label="Estreia e semanas no chart" className="md:border-r md:border-primary-500 md:pr-8">
+    <div id={id} className="mt-6 grid gap-8 md:grid-cols-[13rem_1fr] md:gap-0">
+      <section aria-label="Estreia e semanas no chart" className="md:border-r md:border-white/10 md:pr-6">
         <p className="text-center">
-          <span className="text-body1">
-            Estreia <b className="font-extrabold text-primary-500">#{debut.position}</b>
+          <span className="text-body3">
+            Estreia <b className="font-extrabold text-primary-300">#{debut.position}</b>
           </span>
           {debutWeek ? (
-            <span className="block font-mono text-label2 text-fg/80">
+            <span className="block font-mono text-[11px] text-fg/70">
               Semana #{debut.weekIndex + 1} · {formatShortDay(debutWeek.start)}
             </span>
           ) : null}
         </p>
-        <dl className="mt-5 grid grid-cols-2 gap-3">
-          {topThresholds(chartSize).map((n) => (
-            <div key={n} className="flex flex-col items-center rounded-xl bg-surface py-3">
-              <dt className="order-2 mt-1 text-label1">Top {n}</dt>
-              <dd className="font-mono text-[1.75rem] leading-none font-bold text-primary-500 tabular-nums">
+        <dl className="mx-auto mt-4 flex max-w-[10.5rem] flex-wrap justify-center gap-2">
+          {thresholds.map((n) => (
+            <div key={n} className="flex w-[5rem] flex-col items-center rounded-lg bg-white/[0.03] py-3">
+              <dt className="order-2 mt-1 text-label2 font-bold uppercase">Top {n}</dt>
+              <dd className="font-display text-[2rem] leading-none font-extrabold text-primary-300 tabular-nums">
                 {String(weeksInTop(entry.chartRun, n)).padStart(2, "0")}
               </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-2 text-center text-label2 text-fg/80">Semanas no chart</p>
+        <p className="mt-3 text-center text-[11px] text-fg/70">Semanas no chart</p>
       </section>
 
-      <div className="min-w-0 md:pl-8">
+      <div className="min-w-0 md:pl-6">
         <section aria-labelledby={`${id}-run`}>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <h4 id={`${id}-run`} className="text-body1 tracking-wide uppercase">
-              Chart Run
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h4 id={`${id}-run`} className="text-body3 tracking-wide uppercase">
+              Chart-Run
             </h4>
-            <ul aria-label="Legenda do Chart Run" className="flex flex-wrap gap-x-3 gap-y-1">
+            <ul aria-label="Legenda do Chart Run" className="order-3 flex basis-full flex-wrap gap-x-3 gap-y-1 lg:order-2 lg:basis-auto">
               {LEGEND.map((l) => (
-                <li key={l.kind} className="inline-flex items-center gap-1.5 text-[11px]">
-                  <span aria-hidden className={cn("inline-block size-4 rounded-[3px]", CELL_STYLE[l.kind])} />
-                  {l.label}
+                <li key={l.kind} className="inline-flex items-center gap-1 text-[10px] text-fg/90">
+                  <span aria-hidden className={cn("inline-block size-3 rounded-[2px]", CELL_STYLE[l.kind])} />= {l.label}
                 </li>
               ))}
             </ul>
             <button
               type="button"
               onClick={onClose}
-              className="ml-auto inline-flex items-center gap-2 text-body3 tracking-wide uppercase text-fg/90 hover:text-fg"
+              className="order-2 -my-1 ml-auto inline-flex items-center gap-2 rounded-full px-2 py-1 text-label2 tracking-wide uppercase text-fg/90 hover:text-fg lg:order-3"
             >
-              Fechar <X aria-hidden size={18} />
+              Fechar <X aria-hidden size={14} />
             </button>
           </div>
-          <ol aria-label={`Posições de ${item.name}, semana a semana`} className="mt-6 flex flex-wrap gap-3">
+          <ol aria-label={`Posições de ${item.name}, semana a semana`} className="mt-5 flex flex-wrap gap-2">
             {cells.map((cell) => {
               const out = cell.position === null;
               const range =
@@ -105,23 +105,20 @@ export function ChartItemDetails({
                   : `fora do chart por ${cell.outWeeks} semanas`
                 : `${cell.position}º${cell.isPeak ? ", pico" : ""}`;
               return (
-                <li key={cell.weekIndex} className="flex flex-col items-center gap-1.5">
+                <li key={cell.weekIndex}>
                   <span
                     title={`${when}: ${what}`}
                     className={cn(
-                      "inline-flex size-12 items-center justify-center rounded-[4px] font-display font-extrabold sm:size-14",
-                      out ? "text-[1.125rem] sm:text-[1.25rem]" : "text-[1.5rem] sm:text-[1.75rem]",
+                      "inline-flex size-8 items-center justify-center rounded-[3px] font-display font-extrabold tabular-nums sm:size-9",
+                      out ? "text-label1" : "text-body2 sm:text-[1.25rem]",
                       CELL_STYLE[cell.kind],
-                      cell.kind === "current" && cell.isPeak && "ring-2 ring-fg ring-offset-2 ring-offset-bg",
+                      cell.kind === "current" && cell.isPeak && "ring-2 ring-fg ring-offset-2 ring-offset-surface",
                     )}
                   >
                     <span aria-hidden>{out ? (cell.outWeeks === 1 ? "–" : `${cell.outWeeks}x`) : cell.position}</span>
                     <span className="sr-only">
                       {when}: {what}
                     </span>
-                  </span>
-                  <span aria-hidden className="font-mono text-[10px] text-fg-muted">
-                    {range}
                   </span>
                 </li>
               );

@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { IconButton } from "@/components/ui/IconButton";
 import { Popover } from "@/components/ui/Popover";
 import { SearchField } from "@/components/ui/TextField";
-import { EMPTY_FILTERS, MOVEMENT_FILTER_LABEL, MOVEMENTS, STAT_KEYS, STAT_LABEL, type ChartFilters } from "@/domain/chart-view";
+import { EMPTY_FILTERS, MOVEMENT_FILTER_LABEL, MOVEMENTS, STAT_KEYS, STAT_LABEL, type ChartFilters, type StatKey } from "@/domain/chart-view";
 import type { Movement, User } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
@@ -25,12 +25,20 @@ export function ChartToolbar({
   onFiltersChange,
   members,
   disabled,
+  statKeys = STAT_KEYS,
+  help,
+  searchLabel = "Buscar no chart",
 }: {
   filters: ChartFilters;
   onFiltersChange: (f: ChartFilters) => void;
-  /** Membros do "Ouvido por". */
+  /** Membros do "Ouvido por" (vazio: a seção não aparece). */
   members: User[];
   disabled?: boolean;
+  /** Números que este chart tem (o pessoal não tem pontos). */
+  statKeys?: StatKey[];
+  /** Texto da Ajuda; sem ele, a explicação do chart do grupo. */
+  help?: ReactNode;
+  searchLabel?: string;
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -39,7 +47,7 @@ export function ChartToolbar({
   return (
     <div className="relative flex flex-wrap items-center gap-2 sm:flex-nowrap">
       <SearchField
-        label="Buscar no chart"
+        label={searchLabel}
         placeholder="Buscar item ou artista"
         value={filters.query}
         onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
@@ -72,7 +80,7 @@ export function ChartToolbar({
           </button>
         )}
       >
-        <FilterPanel filters={filters} onChange={onFiltersChange} members={members} />
+        <FilterPanel filters={filters} onChange={onFiltersChange} members={members} statKeys={statKeys} />
       </Popover>
       <IconButton size="md" className="size-10" label="Compartilhar (em breve)" icon={<Share2 size={18} />} disabled />
       <Popover
@@ -92,7 +100,7 @@ export function ChartToolbar({
           />
         )}
       >
-        <ChartHelp />
+        {help ?? <ChartHelp />}
       </Popover>
     </div>
   );
@@ -103,10 +111,12 @@ function FilterPanel({
   filters,
   onChange,
   members,
+  statKeys,
 }: {
   filters: ChartFilters;
   onChange: (f: ChartFilters) => void;
   members: User[];
+  statKeys: StatKey[];
 }) {
   const toggle = <T,>(list: T[], value: T, on: boolean) => (on ? [...list, value] : list.filter((x) => x !== value));
   const anyActive = filters.movements.length + filters.hiddenStats.length + filters.listeners.length > 0;
@@ -117,7 +127,7 @@ function FilterPanel({
         <fieldset>
           <legend className="text-label3 tracking-wide uppercase">Estatísticas</legend>
           <div className="mt-3 flex flex-col gap-2.5">
-            {STAT_KEYS.map((s) => (
+            {statKeys.map((s) => (
               <Checkbox
                 key={s}
                 label={STAT_LABEL[s]}
@@ -169,8 +179,9 @@ function FilterPanel({
         </fieldset>
       ) : null}
       <p className="mt-4 text-label2 text-fg-muted">
-        Sem movimento ou membro marcado, o chart mostra todos os itens. &quot;Ouvido por&quot; mostra o que está no top 25
-        de quem você marcar.
+        {members.length > 0
+          ? "Sem movimento ou membro marcado, o chart mostra todos os itens. \"Ouvido por\" mostra o que está no top 25 de quem você marcar."
+          : "Sem movimento marcado, o chart mostra todos os itens."}
       </p>
       {anyActive ? (
         <div className="mt-4 flex justify-end">

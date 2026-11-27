@@ -12,9 +12,9 @@ export function Footer() {
     <footer className="mt-auto border-t border-primary-700/60 bg-bg">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-8">
         <div className="flex flex-col gap-2">
-          <nav aria-label="Links do rodapé" className="flex flex-wrap gap-x-8 gap-y-1">
+          <nav aria-label="Links do rodapé" className="-my-1 flex flex-wrap gap-x-4 sm:gap-x-8">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="text-label2 font-medium text-fg hover:text-secondary-500">
+              <Link key={l.href} href={l.href} className="py-1 text-label2 font-medium text-fg hover:text-secondary-500">
                 {l.label}
               </Link>
             ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { inviteLink } from "@/components/dashboard/invite-link";
@@ -9,19 +10,34 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import { Tag } from "@/components/ui/Tag";
-import { groupWeeks, memberWeekPlays, unavailableMembers } from "@/data/group-chart";
+import { ConfirmDialog } from "@/components/ui/Modal";
+import { groupWeeks, memberWeekPlays } from "@/data/group-chart";
 import { getUser } from "@/data/repository";
+import { profileHref } from "@/data/social";
 import { LIMITS } from "@/domain/constants";
-import { activeMembers, isGroupFull } from "@/domain/group-rules";
+import { activeMembers, isAdmin, isGroupFull } from "@/domain/group-rules";
 import type { Group, Membership, Week } from "@/domain/types";
 import { formatDayShort, formatLongDate, formatNumber, formatWeekRange } from "@/lib/format";
+import { groupService } from "@/services/groups";
 
 /** Aba Membros (grupo - avatares.jpeg + mapa-de-telas › Membros). */
 export function MembersTab({ group, userId }: { group: Group; userId: string }) {
   const members = activeMembers(group);
   const weeks = groupWeeks(group);
   const latest = weeks[weeks.length - 1] ?? null;
-  const unavailable = latest ? unavailableMembers(group, latest.id) : [];
+  const viewerIsAdmin = isAdmin(group, userId);
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  async function confirmRemove() {
+    if (!removing) return;
+    setBusy(true);
+    const result = await groupService.removeMember(group.id, removing.id, userId);
+    setBusy(false);
+    setFeedback(result.ok ? `${removing.name} saiu do grupo.` : "Ops. Não deu para remover. Tente de novo.");
+    setRemoving(null);
+  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -37,11 +53,37 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
         ) : null}
       </div>
 
+      {feedback ? <Alert tone="success">{feedback}</Alert> : null}
+
       <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {members.map((m) => (
-          <MemberCard key={m.userId} membership={m} isYou={m.userId === userId} latest={latest} unavailable={unavailable.includes(m.userId)} />
+          <MemberCard
+            key={m.userId}
+            membership={m}
+            isYou={m.userId === userId}
+            latest={latest}
+            onRemove={
+              viewerIsAdmin && m.userId !== userId
+                ? () => {
+                    setFeedback(null);
+                    setRemoving({ id: m.userId, name: getUser(m.userId)?.displayName ?? "O membro" });
+                  }
+                : undefined
+            }
+          />
         ))}
       </ul>
+
+      <ConfirmDialog
+        open={removing !== null}
+        title={removing ? `Remover ${removing.name} do grupo?` : undefined}
+        description="Funciona como uma saída: as semanas fechadas ficam como estão e a pessoa deixa de aparecer nas próximas. Ela pode voltar com um convite."
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        loading={busy}
+        onConfirm={confirmRemove}
+        onCancel={() => setRemoving(null)}
+      />
 
       <InviteCard group={group} />
     </div>
@@ -52,12 +94,13 @@ function MemberCard({
   membership,
   isYou,
   latest,
-  unavailable,
+  onRemove,
 }: {
   membership: Membership;
   isYou: boolean;
   latest: Week | null;
-  unavailable: boolean;
+  /** Só para o administrador, nos outros membros. */
+  onRemove?: () => void;
 }) {
   const user = getUser(membership.userId);
   if (!user) return null;
@@ -68,20 +111,35 @@ function MemberCard({
   let playsText: string;
   if (!latest) playsText = "Nenhuma semana fechada ainda";
   else if (countsLater) playsText = "Ainda não conta nesta semana";
-  else if (unavailable) playsText = "Dados indisponíveis nesta semana: não contou";
   else if (plays === null) playsText = "Sem dados nesta semana";
   else playsText = `${formatNumber(plays)} plays`;
 
   return (
     <li className="flex gap-4">
-      <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
+      {user.removed ? (
+        <Avatar person={user} size="lg" className="size-20 shrink-0 text-xl ring-0" />
+      ) : (
+        <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="shrink-0 self-start rounded-full hover:ring-2 hover:ring-secondary-500">
+          <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
+        </Link>
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate font-display text-body1 font-extrabold">{user.removed ? "Usuário removido" : user.displayName}</p>
+          {user.removed ? (
+            <p className="truncate font-display text-body1 font-extrabold">Usuário removido</p>
+          ) : (
+            <Link
+              href={isYou ? "/perfil" : profileHref(user)}
+              title={`Ver o perfil de ${user.displayName}`}
+              className="truncate font-display text-body1 font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline"
+            >
+              {user.displayName}
+            </Link>
+          )}
           {membership.role === "admin" ? <Tag tone="secondary" className="px-2 py-0.5">Admin</Tag> : null}
           {isYou ? <Tag tone="neutral" className="px-2 py-0.5">Você</Tag> : null}
         </div>
-        {user.handle ? <p className="truncate text-body3 text-fg/90">@{user.handle}</p> : null}
+        {user.handle ? <p title={`@${user.handle}`} className="truncate text-body3 text-fg/90">@{user.handle}</p> : null}
         <p className="mt-1 font-mono text-[11px] text-fg-muted">
           Membro desde:
           <br />
@@ -92,8 +150,23 @@ function MemberCard({
             Entrou depois do início: {countsLater ? "passa a contar" : "conta"} a partir de {formatDayShort(countsFrom)}
           </p>
         ) : null}
-        <p className={unavailable ? "mt-2 text-label2 font-semibold text-warning-500" : "mt-2 text-label2 font-semibold"}>{playsText}</p>
+        <p className="mt-2 text-label2 font-semibold">{playsText}</p>
         <SyncStatus connection={user.lastfm} className="mt-1" />
+        {isYou && user.lastfm.status === "error" ? (
+          <Link href="/perfil?aba=configuracao" className="mt-1 inline-block text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
+            Ressincronizar na Configuração
+          </Link>
+        ) : null}
+        {onRemove ? (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Remover ${user.displayName} do grupo`}
+            className="mt-2 rounded-full text-label2 font-semibold text-error-200 underline-offset-2 hover:underline"
+          >
+            Remover do grupo
+          </button>
+        ) : null}
       </div>
     </li>
   );

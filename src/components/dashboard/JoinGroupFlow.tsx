@@ -205,7 +205,7 @@ function InvitePreview({
   return (
     <Card className="max-w-2xl p-6 sm:p-8">
       <p className="text-label2 text-fg-muted">Convite para</p>
-      <h3 className="mt-1 line-clamp-3 font-display text-h3 break-words">{group.name}</h3>
+      <h3 title={group.name} className="mt-1 line-clamp-3 font-display text-h3 break-words">{group.name}</h3>
       {group.tagline ? <p className="mt-1 text-body3 text-fg/90">{group.tagline}</p> : null}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <AvatarStack people={members} size="sm" max={6} label={`${members.length} membros`} />

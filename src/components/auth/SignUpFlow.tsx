@@ -2,14 +2,17 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { startPageLoading } from "@/components/layout/PageLoadingBar";
 import { CheckCircle2, MailCheck } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { PasswordField, TextField } from "@/components/ui/TextField";
 import { validateAge, validateEmail, validateNewPassword } from "@/domain/auth-validation";
 import { MIN_AGE, PASSWORD_MIN_LENGTH } from "@/domain/constants";
 import { authService } from "@/services/auth";
+import { createSimulatedAccount } from "@/services/session";
 import { AuthHeading, authLinkClass } from "./AuthShell";
 import { SimulationNote } from "./SimulationNote";
 
@@ -21,6 +24,7 @@ type Errors = Partial<Record<"email" | "password" | "age", string>>;
  * formulário → confirmação de e-mail → Last.fm opcional → sucesso.
  */
 export function SignUpFlow() {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -116,10 +120,17 @@ export function SignUpFlow() {
             ? "Tudo pronto. Agora é só criar um grupo ou entrar em um."
             : "Sua conta está pronta. Lembre de conectar o Last.fm pelo Dashboard para aparecer nos charts."}
         </AuthHeading>
-        <p className="text-label2 text-fg-muted">Simulação: o Dashboard chega na próxima etapa.</p>
-        <Link href="/" className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
-          Voltar ao início
-        </Link>
+        <Button
+          size="lg"
+          className="mt-6 w-full"
+          onClick={() => {
+            createSimulatedAccount(email, lastfm.status === "connected" ? lastfm.username : undefined);
+            startPageLoading();
+            router.push("/dashboard");
+          }}
+        >
+          Ir para o Dashboard
+        </Button>
       </div>
     );
   }

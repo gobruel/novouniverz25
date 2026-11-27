@@ -8,16 +8,19 @@ import { cn } from "@/lib/cn";
 
 /**
  * Cabeçalho (cabeçalho.jpeg / home.jpeg).
- * - "app": telas logadas; recebe o seletor de grupo e o avatar em `actions`.
+ * - "app": telas logadas; recebe o seletor de grupo em `actions` e o avatar em `avatar`.
  * - "public": Landing; tema + botão Login.
  * Tema claro e notificações ainda não existem na fase 1: aparecem desabilitados.
  */
 export function Header({
   actions,
+  avatar,
   variant = "app",
   homeHref = "/",
 }: {
   actions?: ReactNode;
+  /** Avatar do usuário: fica por último, depois de tema e notificações (cabeçalho.jpeg). */
+  avatar?: ReactNode;
   variant?: "app" | "public";
   homeHref?: string;
 }) {
@@ -40,6 +43,7 @@ export function Header({
               Login
             </Link>
           )}
+          {avatar}
         </div>
       </div>
     </header>

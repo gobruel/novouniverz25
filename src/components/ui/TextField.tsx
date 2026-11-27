@@ -67,7 +67,7 @@ export function PasswordField(props: Omit<TextFieldProps, "type" | "trailing">) 
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
           aria-pressed={visible}
-          className="text-fg-muted hover:text-fg"
+          className="-m-1.5 rounded-full p-1.5 text-fg-muted hover:text-fg"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>

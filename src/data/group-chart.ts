@@ -3,7 +3,7 @@
  * (provisório até a Parte B). Não calcula pontos nem posições.
  */
 import { visibleEntries } from "@/domain/chart-view";
-import type { Category, Group, GroupChartEntry, GroupWeekChart, MusicItem, User, Week } from "@/domain/types";
+import type { Category, ChartEntry, Group, GroupChartEntry, GroupWeekChart, MusicItem, User, Week } from "@/domain/types";
 import { getGroupWeekChart, getItem, getUser, getUserWeeklyRanking, listWeeksForGroup } from "./repository";
 
 export interface ChartRowListener {
@@ -11,8 +11,9 @@ export interface ChartRowListener {
   plays: number;
 }
 
-export interface ChartRow {
-  entry: GroupChartEntry;
+/** Um item na lista do chart. O do grupo traz pontos; o pessoal, não. */
+export interface ChartRow<E extends ChartEntry = GroupChartEntry | ChartEntry> {
+  entry: E;
   item: MusicItem;
   /** Nome usado na busca e na tela. */
   name: string;
@@ -26,7 +27,7 @@ export interface GroupWeekView {
   /** Índice da semana no grupo (0 = primeira semana fechada). */
   weekIndex: number;
   chart: GroupWeekChart;
-  rows: ChartRow[];
+  rows: ChartRow<GroupChartEntry>[];
 }
 
 /** Semanas fechadas do grupo, da mais antiga para a mais recente. */
@@ -55,7 +56,7 @@ export function readGroupWeek(group: Group, weekId: string | null, category: Cat
   const chart = getGroupWeekChart(group.id, week.id, category);
   if (!chart) return { status: "unavailable", week, weekIndex };
 
-  const rows: ChartRow[] = [];
+  const rows: ChartRow<GroupChartEntry>[] = [];
   for (const entry of visibleEntries(chart.entries, group.chartSize)) {
     const item = getItem(entry.itemId);
     if (!item) continue;
@@ -81,15 +82,6 @@ export function memberWeekPlays(userId: string, weekId: string): number | null {
   const ranking = getUserWeeklyRanking(userId, weekId, "artist");
   if (!ranking) return null;
   return ranking.entries.reduce((sum, e) => sum + e.plays, 0);
-}
-
-/** Membros que fecharam a semana sem dados (qualquer categoria). */
-export function unavailableMembers(group: Group, weekId: string): string[] {
-  const ids = new Set<string>();
-  for (const c of ["artist", "track", "album"] as Category[]) {
-    getGroupWeekChart(group.id, weekId, c)?.unavailableUserIds.forEach((id) => ids.add(id));
-  }
-  return [...ids];
 }
 
 export interface GroupSyncSummary {

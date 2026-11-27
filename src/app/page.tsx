@@ -26,7 +26,7 @@ export default function LandingPage() {
             className="absolute inset-x-0 top-0 -z-0 h-[560px] bg-[radial-gradient(60%_70%_at_50%_75%,rgba(121,1,197,0.55),transparent)]"
           />
           <div className="relative">
-            <h1 className="mx-auto max-w-4xl font-display text-[2.5rem] leading-[1.05] font-extrabold sm:text-[4.25rem]">
+            <h1 className="mx-auto max-w-5xl font-display text-[2.5rem] leading-[1.05] font-extrabold sm:text-[4.25rem]">
               {hero.titleParts.map((part, i) =>
                 part.highlight ? (
                   <em key={i} className={cn("pr-1", highlight[part.highlight])}>

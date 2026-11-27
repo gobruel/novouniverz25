@@ -5,7 +5,7 @@
  * Grupos, usuários e sessão vêm do banco simulado (mutável na Parte A).
  * Itens, semanas, rankings e charts vêm direto da fixture (somente leitura).
  */
-import type { Category, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import type { Category, Friendship, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
 import { activeMembers } from "@/domain/group-rules";
 import { groupWeekCharts } from "./fixtures/charts";
 import { items } from "./fixtures/items";
@@ -21,6 +21,27 @@ export function getUser(id: string): User | undefined {
 
 export function listUsers(): User[] {
   return getDb().users;
+}
+
+/** Usuário pelo @ (sem "@", sem diferenciar maiúsculas). Contas removidas não aparecem. */
+export function getUserByHandle(handle: string): User | undefined {
+  const h = handle.replace(/^@+/, "").toLowerCase();
+  return getDb().users.find((u) => !u.removed && u.handle.toLowerCase() === h);
+}
+
+/** Todas as amizades e pedidos. */
+export function listFriendships(): Friendship[] {
+  return getDb().friendships;
+}
+
+/** Todos os grupos (para as regras de grupos em comum). */
+export function listAllGroups(): Group[] {
+  return getDb().groups;
+}
+
+/** Alguém fez login (ou cadastro) na simulação? Sem isso, as telas internas abrem como Gabriel. */
+export function hasSession(): boolean {
+  return getDb().session.userId !== null;
 }
 
 /** Usuário simulado logado (Gabriel quando ninguém fez login). */
@@ -72,6 +93,16 @@ export function getItem(id: string): MusicItem | undefined {
 /** Semanas fechadas desde a data inicial do grupo, da mais antiga para a mais recente. */
 export function listWeeksForGroup(group: Group): Week[] {
   return weeks.filter((w) => w.start.slice(0, 10) >= group.startDate);
+}
+
+/** Todas as semanas fechadas, da mais antiga para a mais recente. */
+export function listClosedWeeks(): Week[] {
+  return weeks;
+}
+
+/** Rankings semanais do usuário (todas as categorias). */
+export function listUserRankings(userId: string): UserWeeklyRanking[] {
+  return userWeeklyRankings.filter((r) => r.userId === userId);
 }
 
 export function getUserWeeklyRanking(userId: string, weekId: string, category: Category): UserWeeklyRanking | undefined {

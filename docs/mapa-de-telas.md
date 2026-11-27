@@ -142,7 +142,8 @@ Concentrar o chart coletivo e as funções sociais do grupo.
 ### Chart
 
 - semana atual (aparece só depois de fechada);
-- setas de semana e calendário de semanas no "Histórico" (cada linha é uma semana do chart, de sexta a quinta, com o número dela; decidido em 26/11/2026);
+- setas de semana e calendário no "Histórico": calendário comum, de domingo a sábado; clicar num dia abre a semana do chart que o contém, e os 7 dias dela (sexta a quinta) ficam destacados, atravessando duas linhas (decidido em 26/11/2026, no lugar das linhas de sexta a quinta);
+- coluna à direita do ranking reservada para as estatísticas que entram depois da Fase 1 (Mix de gêneros, Match do grupo, Maiores ouvintes, Exportar), só no desktop;
 - categorias: artistas, músicas e álbuns;
 - busca;
 - filtros de movimento;
@@ -226,6 +227,19 @@ Mostrar os dados do próprio usuário sem misturar dados pessoais e coletivos.
 - conexão com Last.fm (conectar por autorização, desconectar e reconectar);
 - última sincronização e botão "Tentar novamente" em caso de falha.
 
+### Decidido em 26/11/2026 (Parte A)
+
+- Rota `/perfil`, aberta pelo menu do avatar no cabeçalho (Perfil e Sair).
+- Abas: Charts, Conquistas ("em breve"), Amigos ("em breve") e Configuração.
+- Cabeçalho: membro desde, nome, @usuário, Plays/Semana, Grupos, "Editar perfil" (leva à Configuração) e Compartilhar (desabilitado).
+- Resumo semanal: Top 1 artista, música e álbum da última semana fechada, com "Esconder resumo semanal".
+- Chart pessoal: o ranking semanal da pessoa (até 25 itens), com semanas, categorias, busca, filtros e Chart Run. Mostra Plays, Pico e Semanas; **sem Pontos**.
+- Configuração: Last.fm (conectar, desconectar, reconectar, última sincronização, "Tentar novamente"), editar nome e @usuário, excluir conta (confirmação forte e aviso de 30 dias).
+- Amigos: "Encontrar amigos" (busca pelo @ completo), pedidos recebidos (Aceitar/Recusar), lista de amigos ("Amigo desde", "Visitar"; avatar e nome também abrem o perfil), sugestões "Dos seus grupos" e pedidos enviados (Cancelar).
+- Configuração (como no Figma): Informações com "Editar" por campo (nome, @, e-mail simulado), Privacidade (explica o que os outros veem; opções na Fase 3), Last.fm, Personalização ("Em breve") e Zona de perigo ("Apagar este perfil").
+- Menu do avatar: Exibir perfil, Configurações, Suporte e Sair.
+- Fora desta etapa (estão no Figma): Últimas conquistas, Exportar e Compartilhar.
+
 ## Perfil visitado
 
 ### Elementos planejados
@@ -237,7 +251,19 @@ Mostrar os dados do próprio usuário sem misturar dados pessoais e coletivos.
 
 Tudo deve respeitar as configurações de privacidade do usuário visitado. Essas opções entram na Fase 3.
 
+### Decidido em 26/11/2026 (Parte A)
+
+- Rota `/perfil/@usuario`; o próprio usuário é levado para `/perfil`.
+- Quem divide um grupo ativo ou é amigo vê o perfil completo; os demais veem só nome, @ e "Adicionar amigo".
+- Topo: membro desde, nome, @, Plays/Semana, Grupos e o botão de amizade (Adicionar amigo, Pedido enviado, Aceitar pedido ou Amigos).
+- Top 5 de artistas, músicas e álbuns da última semana com dados (o #1 em destaque com a capa).
+- Lateral: Últimas conquistas (reservado), Seus grupos em comum, Convidar para um grupo (copia o link de convite de um dos seus grupos com entradas abertas) e Match com você.
+- Match com você: regra de regras-do-univer25 › Match entre amigos, na última semana fechada em que as duas pessoas têm dados. "Comparar com amigo" fica para a Fase 3. A frase abaixo do número segue as faixas de regras-do-univer25 › Match.
+
 ## Suporte
+
+Parte A (27/11/2026): `/suporte` com o FAQ do Figma, respondido a partir das regras decididas; Tutoriais e Abrir ticket ficam "em breve" (canal de atendimento ainda não definido).
+
 
 - FAQ;
 - guias de uso;

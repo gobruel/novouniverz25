@@ -8,8 +8,8 @@ import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
 import { SimulationBar } from "@/components/dashboard/SimulationBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { UserMenu } from "@/components/layout/UserMenu";
 import { startPageLoading } from "@/components/layout/PageLoadingBar";
-import { Avatar } from "@/components/ui/Avatar";
 import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Spinner";
@@ -80,9 +80,9 @@ export function GroupScreen({ slug }: { slug: string }) {
             {myGroups.length > 0 && primaryId ? (
               <GroupSwitcher groups={myGroups} value={group && isActiveMember(group, userId) ? group.id : primaryId} onChange={openGroup} />
             ) : null}
-            {user ? <Avatar person={user} size="md" className="ring-0 sm:size-14" /> : null}
           </>
         }
+        avatar={user ? <UserMenu user={user} /> : null}
       />
       <SimulationBar key={`sim-${userId}`} extra={<ChartFailureToggle />} />
       <main key={userId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-20 sm:px-8 lg:px-16 lg:pt-12">
@@ -149,7 +149,7 @@ export function GroupScreen({ slug }: { slug: string }) {
 }
 
 /** Modo simulado: força a falha na leitura do chart. */
-function ChartFailureToggle() {
+export function ChartFailureToggle() {
   const on = useSyncExternalStore(subscribeSimulatedChartFailure, getSimulatedChartFailure, () => false);
   return (
     <label className="flex cursor-pointer items-center gap-2">

@@ -36,3 +36,13 @@ export const SYNC = {
   /** Depois desse prazo o chart fecha com o membro em "dados indisponíveis". */
   unavailableAfterHours: 48,
 } as const;
+
+/** Editar perfil: limites provisórios, a confirmar (passagem.md › Perfil). */
+export const PROFILE_LIMITS = {
+  displayNameMax: 40,
+  handleMin: 3,
+  handleMax: 20,
+} as const;
+
+/** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */
+export const ACCOUNT_DELETION_DAYS = 30;

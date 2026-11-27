@@ -2,7 +2,7 @@ import { MessageCircle, Trophy } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
 
 /**
- * Feed e Conquistas: só a estrutura na Fase 1 (prioridades › Decisões da Parte A).
+ * Feed e Conquistas (grupo e perfil): só a estrutura na Fase 1 (prioridades › Decisões da Parte A).
  * As seções seguem mapa-de-telas › Grupo; as regras de conquistas estão adiadas.
  */
 const CONTENT = {
@@ -17,6 +17,12 @@ const CONTENT = {
     title: "Conquistas",
     intro: "Marcos do grupo e de cada membro.",
     sections: ["Conquistas coletivas", "Conquistas individuais no grupo", "Progresso e desbloqueios"],
+  },
+  "conquistas-perfil": {
+    icon: Trophy,
+    title: "Conquistas",
+    intro: "Seus marcos, em todos os grupos.",
+    sections: ["Últimas conquistas", "Conquistas por grupo", "Progresso e desbloqueios"],
   },
 } as const;
 

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { Avatar } from "@/components/ui/Avatar";
+import { UserMenu } from "@/components/layout/UserMenu";
 import { Skeleton } from "@/components/ui/Spinner";
 import { useMockDbReady } from "@/data/use-mock-db";
 import { getCurrentUserId, getGroup, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
@@ -49,9 +49,9 @@ export function DashboardScreen() {
             {groups.length > 0 && primaryId ? (
               <GroupSwitcher groups={groups} value={primaryId} onChange={(id) => setPrimaryGroup(userId, id)} />
             ) : null}
-            {user ? <Avatar person={user} size="md" className="ring-0 sm:size-14" /> : null}
           </>
         }
+        avatar={user ? <UserMenu user={user} /> : null}
       />
       {/* key: ao trocar de usuário simulado, os fluxos abertos recomeçam. */}
       <SimulationBar key={`sim-${userId}`} />

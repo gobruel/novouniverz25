@@ -6,13 +6,15 @@ import { Alert } from "@/components/ui/Alert";
 import { CountTile } from "@/components/ui/Stat";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { groupSyncSummary, groupWeeks } from "@/data/group-chart";
+import { getItemInteraction } from "@/data/interactions";
 import { listActiveMembers } from "@/data/repository";
 import { EMPTY_FILTERS, filterChartEntries, type ChartFilters } from "@/domain/chart-view";
 import type { Category, Group } from "@/domain/types";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { chartService, type ChartLoadResult } from "@/services/charts";
 import { ActiveFilters } from "./ActiveFilters";
-import { ChartRow } from "./ChartRow";
+import { ChartRow, type ChartRowPanel } from "./ChartRow";
+import { ChartSidebar } from "./ChartSidebar";
 import { ChartError, ChartListSkeleton, ChartNoHistory, ChartNoResults, ChartUnavailable, EmptyCategory } from "./ChartStates";
 import { ChartToolbar } from "./ChartToolbar";
 import { CATEGORY_PARAM, parseCategory } from "./group-url";
@@ -43,7 +45,7 @@ export function ChartTab({
   const week = weekIndex >= 0 ? weeks[weekIndex] : null;
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
-  const [openItemId, setOpenItemId] = useState<string | null>(null);
+  const [openPanel, setOpenPanel] = useState<{ itemId: string; panel: ChartRowPanel } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const requestKey = `${group.id}|${week?.id ?? ""}|${category}|${attempt}`;
   const [loaded, setLoaded] = useState<{ key: string; result: ChartLoadResult } | null>(null);
@@ -65,12 +67,12 @@ export function ChartTab({
   const sync = groupSyncSummary(listActiveMembers(group));
 
   function selectWeek(id: string) {
-    setOpenItemId(null);
+    setOpenPanel(null);
     onParamsChange({ semana: id === weeks[weeks.length - 1]?.id ? null : id });
   }
 
   function selectCategory(c: Category) {
-    setOpenItemId(null);
+    setOpenPanel(null);
     onParamsChange({ categoria: c === "artist" ? null : CATEGORY_PARAM[c] });
   }
 
@@ -83,65 +85,81 @@ export function ChartTab({
         </div>
       ) : null}
 
-      <div className="mt-8 flex flex-col gap-4">
-        <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
-        <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} />
-        <ActiveFilters filters={filters} onChange={setFilters} />
-      </div>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="min-w-0">
+          <div className="mt-8 flex flex-col gap-4">
+            <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
+            <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} />
+            <ActiveFilters filters={filters} onChange={setFilters} />
+          </div>
 
-      <SyncLine lastSyncAt={sync.lastSyncAt} syncingNames={sync.syncing.map((u) => u.displayName)} />
+          <SyncLine lastSyncAt={sync.lastSyncAt} syncingNames={sync.syncing.map((u) => u.displayName)} />
 
-      {view?.chart.status === "closing" ? (
-        <Alert tone="info" className="mt-6">
-          Semana em fechamento: o chart sai quando a sincronização de todos os membros terminar.
-        </Alert>
-      ) : null}
+          {view?.chart.status === "closing" ? (
+            <Alert tone="info" className="mt-6">
+              Semana em fechamento: o chart sai quando a sincronização de todos os membros terminar.
+            </Alert>
+          ) : null}
 
-      <div className="mt-6" aria-live="polite" aria-busy={loading}>
-        {loading ? (
-          <ChartListSkeleton />
-        ) : result?.status === "error" ? (
-          <ChartError message={result.message} onRetry={() => setAttempt((n) => n + 1)} />
-        ) : result?.status === "no-history" ? (
-          <ChartNoHistory group={group} />
-        ) : result?.status === "unavailable" ? (
-          <ChartUnavailable />
-        ) : view && view.rows.length === 0 ? (
-          <EmptyCategory category={category} />
-        ) : view && rows.length === 0 ? (
-          <ChartNoResults onClear={() => setFilters(EMPTY_FILTERS)} />
-        ) : view ? (
-          <>
-            <p className="sr-only">
-              {rows.length} de {view.rows.length} itens
-            </p>
-            <ol aria-label={`Chart da semana #${view.weekIndex + 1}`} className="flex flex-col">
-              {rows.map((row) => (
-                <ChartRow
-                  key={row.item.id}
-                  row={row}
-                  category={category}
-                  weeks={weeks}
-                  weekIndex={view.weekIndex}
-                  chartSize={group.chartSize}
-                  hiddenStats={filters.hiddenStats}
-                  open={openItemId === row.item.id}
-                  onToggle={() => setOpenItemId((id) => (id === row.item.id ? null : row.item.id))}
-                />
-              ))}
-            </ol>
-            {view.chart.provisional ? (
-              <p className="mt-6 text-label2 text-fg-muted">Chart provisório, a partir de dados fictícios.</p>
+          <div className="mt-6" aria-live="polite" aria-busy={loading}>
+            {loading ? (
+              <ChartListSkeleton />
+            ) : result?.status === "error" ? (
+              <ChartError message={result.message} onRetry={() => setAttempt((n) => n + 1)} />
+            ) : result?.status === "no-history" ? (
+              <ChartNoHistory group={group} />
+            ) : result?.status === "unavailable" ? (
+              <ChartUnavailable />
+            ) : view && view.rows.length === 0 ? (
+              <EmptyCategory category={category} />
+            ) : view && rows.length === 0 ? (
+              <ChartNoResults onClear={() => setFilters(EMPTY_FILTERS)} />
+            ) : view ? (
+              <>
+                <p className="sr-only">
+                  {rows.length} de {view.rows.length} itens
+                </p>
+                <ol aria-label={`Chart da semana #${view.weekIndex + 1}`} className="flex flex-col">
+                  {rows.map((row) => (
+                    <ChartRow
+                      key={row.item.id}
+                      row={row}
+                      category={category}
+                      weeks={weeks}
+                      weekIndex={view.weekIndex}
+                      chartSize={group.chartSize}
+                      hiddenStats={filters.hiddenStats}
+                      panel={openPanel?.itemId === row.item.id ? openPanel.panel : null}
+                      onPanelChange={(panel) => setOpenPanel(panel ? { itemId: row.item.id, panel } : null)}
+                      interaction={getItemInteraction(group.id, view.week.id, category, row.item.id)}
+                    />
+                  ))}
+                </ol>
+                {view.chart.provisional ? (
+                  <p className="mt-6 text-label2 text-fg-muted">Chart provisório, a partir de dados fictícios.</p>
+                ) : null}
+              </>
             ) : null}
-          </>
-        ) : null}
+          </div>
+        </div>
+        <div className="mt-8">
+          <ChartSidebar slots={GROUP_SIDEBAR} />
+        </div>
       </div>
     </div>
   );
 }
 
+/** Blocos do grupo.jpeg que entram depois da Fase 1. */
+const GROUP_SIDEBAR = [
+  { title: "Mix de gêneros", size: "sm" as const },
+  { title: "Match do grupo", size: "lg" as const },
+  { title: "Maiores ouvintes da semana", size: "md" as const },
+  { title: "Exportar e compartilhar", size: "sm" as const },
+];
+
 /** Estreias / Subiram / Saíram e plays da semana (soma do ranking exibido). */
-function WeekStats({ loading, stats }: { loading: boolean; stats: { debuts: number; climbers: number; dropouts: number; totalPlays: number } | null }) {
+export function WeekStats({ loading, stats }: { loading: boolean; stats: { debuts: number; climbers: number; dropouts: number; totalPlays: number } | null }) {
   if (!stats) {
     return loading ? <span className="sr-only">Carregando números da semana…</span> : null;
   }
@@ -159,7 +177,7 @@ function WeekStats({ loading, stats }: { loading: boolean; stats: { debuts: numb
 }
 
 /** Última sincronização sempre visível e quem ainda está sincronizando. */
-function SyncLine({ lastSyncAt, syncingNames }: { lastSyncAt: string | null; syncingNames: string[] }) {
+export function SyncLine({ lastSyncAt, syncingNames }: { lastSyncAt: string | null; syncingNames: string[] }) {
   if (!lastSyncAt && syncingNames.length === 0) return null;
   return (
     <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-label2 text-fg-muted">

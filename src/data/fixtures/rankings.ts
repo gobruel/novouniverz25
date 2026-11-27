@@ -155,4 +155,21 @@ export const userWeeklyRankings: UserWeeklyRanking[] = [
   // Last.fm escreveu "COWBOY CARTER"; o alias resolveu para al-cowboy-carter.
   rank("u-theo", W3, "album", [["al-cowboy-carter", 60]]),
   rank("u-theo", W4, "album", [["al-cowboy-carter", 55], ["al-midwest", 12], ["al-homogenic", 8]]),
+
+  // ---------- Amigos fora dos grupos (perfil visitado; não entram em nenhum chart de grupo) ----------
+  // Lucas: muito em comum com o Gabriel em 13/11 (Match alto).
+  rank("u-lucas", W4, "artist", [["a-madonna", 40], ["a-charli", 30], ["a-gaga", 22], ["a-kylie", 15]]),
+  rank("u-lucas", W5, "artist", [
+    ["a-madonna", 52], ["a-sabrina", 35], ["a-gaga", 30], ["a-charli", 26], ["a-kylie", 20], ["a-robyn", 12], ["a-dualipa", 9],
+  ]),
+  rank("u-lucas", W5, "track", [["t-bring", 22], ["t-abracadabra", 18], ["t-espresso", 15], ["t-padam", 9], ["t-360", 6]]),
+  rank("u-lucas", W5, "album", [["al-confessions-2", 25], ["al-mayhem", 20], ["al-short-n-sweet", 12], ["al-brat", 8]]),
+  // Luiza: pouco em comum (Match baixo), nomes em outros alfabetos.
+  rank("u-luiza", W5, "artist", [["a-iu", 48], ["a-newjeans", 42], ["a-utada", 15], ["a-lesserafim", 13], ["a-madonna", 4]]),
+  rank("u-luiza", W5, "track", [["t-supernatural", 30], ["t-antifragile", 20], ["t-first-love", 12], ["t-longa", 4]]),
+  rank("u-luiza", W5, "album", [["al-homogenic", 10], ["al-radical", 6]]),
+  // Laura: sem dados na última semana; o top 5 vem de 06/11.
+  rank("u-laura", W4, "artist", [["a-chappell", 44], ["a-sabrina", 30], ["a-marina", 18], ["a-fka", 10], ["a-bjork", 6]]),
+  rank("u-laura", W4, "track", [["t-pink-pony", 28], ["t-espresso", 20], ["t-dancing-own", 9]]),
+  rank("u-laura", W4, "album", [["al-midwest", 30], ["al-short-n-sweet", 14]]),
 ];

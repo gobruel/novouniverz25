@@ -6,7 +6,18 @@ import type { Category, MusicItem } from "@/domain/types";
 const label: Record<Category, string> = { artist: "Top 1 Artista", track: "Top 1 Música", album: "Top 1 Álbum" };
 
 /** Card "Top 1" do resumo (dashboard.jpeg). A seta abre a categoria no chart do grupo. */
-export function TopItemCard({ category, item, href }: { category: Category; item: MusicItem | null; href: string }) {
+export function TopItemCard({
+  category,
+  item,
+  href,
+  linkLabel = "no chart",
+}: {
+  category: Category;
+  item: MusicItem | null;
+  href: string;
+  /** Final do rótulo da seta ("Abrir Top 1 Artista no chart"). */
+  linkLabel?: string;
+}) {
   return (
     <article className="relative flex min-w-0 items-center gap-4 sm:block">
       <span className="absolute -top-3 -left-3 z-10 rounded-t-lg rounded-br-lg bg-primary-500 px-3 py-1.5 text-label2 font-bold">
@@ -22,11 +33,11 @@ export function TopItemCard({ category, item, href }: { category: Category; item
           <h3 className="line-clamp-2 font-display text-body1 leading-tight lg:text-[1.375rem] font-extrabold break-words" title={item?.name}>
             {item?.name ?? "Poxa, nenhum dado"}
           </h3>
-          {item?.artistName ? <p className="truncate text-body3 text-fg/90">{item.artistName}</p> : null}
+          {item?.artistName ? <p title={item.artistName} className="truncate text-body3 text-fg/90">{item.artistName}</p> : null}
         </div>
         <Link
           href={href}
-          aria-label={`Abrir ${label[category]} no chart`}
+          aria-label={`Abrir ${label[category]} ${linkLabel}`}
           className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-secondary-500 text-secondary-500 hover:bg-secondary-500/15"
         >
           <ChevronRight aria-hidden size={20} />

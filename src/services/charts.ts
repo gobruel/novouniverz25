@@ -6,13 +6,17 @@
  */
 import { MOCK_LATENCY_MS } from "@/data/fixtures/accounts";
 import { readGroupWeek, type GroupWeekResult } from "@/data/group-chart";
+import { readPersonalWeek, type PersonalWeekResult } from "@/data/personal-chart";
 import { getGroup } from "@/data/repository";
 import type { Category } from "@/domain/types";
 
 export type ChartLoadResult = GroupWeekResult | { status: "error"; message: string };
+export type PersonalChartLoadResult = PersonalWeekResult | { status: "error"; message: string };
 
 export interface ChartService {
   loadGroupWeek(groupId: string, weekId: string | null, category: Category): Promise<ChartLoadResult>;
+  /** Chart pessoal (Perfil). */
+  loadPersonalWeek(userId: string, weekId: string | null, category: Category): Promise<PersonalChartLoadResult>;
 }
 
 let simulatedFailure = false;
@@ -44,6 +48,11 @@ export const mockChartService: ChartService = {
     const group = getGroup(groupId);
     if (!group) return { status: "error", message: "Grupo não encontrado." };
     return readGroupWeek(group, weekId, category);
+  },
+  async loadPersonalWeek(userId, weekId, category) {
+    await wait(Math.round(MOCK_LATENCY_MS * 0.6));
+    if (simulatedFailure) return { status: "error", message: "Ops. Estamos enfrentando um problema." };
+    return readPersonalWeek(userId, weekId, category);
   },
 };
 

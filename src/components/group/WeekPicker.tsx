@@ -22,7 +22,7 @@ export function WeekPicker({ weeks, index, onSelect }: { weeks: Week[]; index: n
     <div className="min-w-0">
       <div className="h-6">{isLatest ? <Tag className="py-0.5">Atual</Tag> : null}</div>
       <h2 className="mt-2 font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
-        Semana <span className="text-primary-500">#{index + 1}</span>
+        Semana <span className="text-primary-300">#{index + 1}</span>
       </h2>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <IconButton

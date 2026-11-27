@@ -3,7 +3,7 @@
  * Status e movimentos, Chart Run). Funções puras: não calculam pontos nem
  * posições (isso é do motor, Parte B); só leem o chart já pronto.
  */
-import type { GroupChartEntry, Movement } from "./types";
+import type { ChartEntry, ChartListener, GroupChartEntry, Movement } from "./types";
 
 // ---------- Filtros ----------
 
@@ -57,7 +57,7 @@ export function normalizeForSearch(text: string): string {
  * A busca procura no nome do item e no nome do artista (músicas e álbuns).
  * Movimento filtra pelo status; "Ouvido por", pelos membros que têm o item no top 25.
  */
-export function filterChartEntries<T extends { entry: GroupChartEntry; name: string; artistName?: string }>(
+export function filterChartEntries<T extends { entry: ChartEntry & { listeners?: ChartListener[] }; name: string; artistName?: string }>(
   rows: T[],
   filters: ChartFilters,
 ): T[] {
@@ -67,7 +67,7 @@ export function filterChartEntries<T extends { entry: GroupChartEntry; name: str
       return false;
     }
     if (filters.movements.length > 0 && !filters.movements.includes(row.entry.movement)) return false;
-    if (filters.listeners.length > 0 && !row.entry.listeners.some((l) => filters.listeners.includes(l.userId))) return false;
+    if (filters.listeners.length > 0 && !(row.entry.listeners ?? []).some((l) => filters.listeners.includes(l.userId))) return false;
     return true;
   });
 }
@@ -141,7 +141,7 @@ export interface ChartRunCell {
  * null = fora do chart. Semanas fora seguidas viram uma célula só ("2x"),
  * para o histórico não encher de "-" (regras › Chart Run).
  */
-export function chartRunCells(entry: GroupChartEntry, currentWeekIndex: number): ChartRunCell[] {
+export function chartRunCells(entry: ChartEntry, currentWeekIndex: number): ChartRunCell[] {
   const run = entry.chartRun;
   const first = currentWeekIndex - run.length + 1;
   const cells: ChartRunCell[] = [];
@@ -170,7 +170,7 @@ export function chartRunCells(entry: GroupChartEntry, currentWeekIndex: number):
 }
 
 /** Semana (índice no grupo) e posição da estreia. */
-export function debutOf(entry: GroupChartEntry, currentWeekIndex: number) {
+export function debutOf(entry: ChartEntry, currentWeekIndex: number) {
   return { weekIndex: currentWeekIndex - entry.chartRun.length + 1, position: entry.chartRun[0] ?? entry.position };
 }
 
