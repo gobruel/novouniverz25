@@ -7,6 +7,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Category, Friendship, Group, LastfmConnection, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import { weekFromFriday } from "@/domain/week-calendar";
 import { supabase } from "@/lib/supabase";
 import type { SyncFailure } from "./fixtures/rankings";
 import { getDb, replaceDb, type MockDb } from "./mock-store";
@@ -51,11 +52,7 @@ async function selectAll<T>(sb: SupabaseClient, table: string, columns: string, 
 export const weekIdOf = (date: string) => `w-${date}`;
 export const dateOfWeekId = (weekId: string) => weekId.replace(/^w-/, "");
 
-function weekFromDate(date: string): Week {
-  const [y, m, d] = date.split("-").map(Number);
-  const end = new Date(Date.UTC(y, m - 1, d + 6)).toISOString().slice(0, 10);
-  return { id: weekIdOf(date), start: `${date}T00:00:00-03:00`, end: `${end}T23:59:59-03:00` };
-}
+const weekFromDate = (date: string): Week => weekFromFriday(date);
 
 function lastfmOf(conn: LastfmRow | undefined, sync: SyncRow | undefined, errorMessage: string | null | undefined): LastfmConnection {
   if (!conn) return { status: "disconnected" };

@@ -1,8 +1,8 @@
 /**
  * Fonte fictícia dos rankings semanais: lê a fixture (rankings.ts).
- * Mesma interface que a fonte Last.fm terá na Parte C.
+ * Mesma interface que a fonte Last.fm (server/lastfm/source.ts).
  */
-import type { ScrobbleSource, WeeklyFetchResult } from "@/domain/scrobble-source";
+import type { ScrobbleSource, WeekFetchResult, WeeklyFetchResult } from "@/domain/scrobble-source";
 import type { Category } from "@/domain/types";
 import { syncFailures, userWeeklyRankings } from "./fixtures/rankings";
 
@@ -16,5 +16,15 @@ export function fixtureWeeklyRanking(userId: string, weekId: string, category: C
 export const fixtureScrobbleSource: ScrobbleSource = {
   async fetchWeeklyRanking(userId, weekId, category) {
     return fixtureWeeklyRanking(userId, weekId, category);
+  },
+  async fetchWeek(userId, weekId): Promise<WeekFetchResult> {
+    const artist = fixtureWeeklyRanking(userId, weekId, "artist");
+    if (artist.status === "failed") return artist;
+    const track = fixtureWeeklyRanking(userId, weekId, "track");
+    const album = fixtureWeeklyRanking(userId, weekId, "album");
+    return {
+      status: "ok",
+      rankings: { artist: artist.entries, track: track.status === "ok" ? track.entries : [], album: album.status === "ok" ? album.entries : [] },
+    };
   },
 };

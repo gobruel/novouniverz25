@@ -55,3 +55,14 @@ export const ACCOUNT_DELETION_DAYS = 30;
 export const ARTIST_FEATURE_MARKERS = ["feat", "feat.", "ft", "ft.", "featuring", "part.", "participação"] as const;
 /** Trechos entre parênteses ou colchetes com um destes também saem do nome do artista. */
 export const ARTIST_BRACKET_MARKERS = [...ARTIST_FEATURE_MARKERS, "remix"] as const;
+
+/**
+ * Fila do Last.fm (regras › Last.fm › Sincronização › Ritmo da fila, 27/11/2026).
+ * Ritmo constante para todo o sistema; no erro 29, a fila para e espera cada vez mais.
+ */
+export const LASTFM_QUEUE = {
+  requestsPerSecond: 2,
+  rateLimitBackoffMinutes: [1, 2, 4, 8],
+  /** Itens por página do histórico de scrobbles (máximo da API). */
+  pageSize: 200,
+} as const;

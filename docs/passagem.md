@@ -1,11 +1,11 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; parte 1 de 7 pronta).
+Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 e 2 de 7 prontas).
 
 ## Fase 2 › etapa 2 — Last.fm real (em andamento, 27/11/2026)
 
-**Decisões tomadas** (registradas em `regras-do-univer25.md`): histórico desde 03/01/2025 na primeira conexão (no teste, uma data mais recente por constante do ambiente); coleta pelo histórico de scrobbles; ritmo da fila 2 req/s com espera 1, 2, 4, 8… min no erro 29; artistas combinados cortados em feat/ft/featuring/part./participação (e parênteses com eles ou com remix) só no ranking de artistas; capas pela API e foto de artista pela página do artista no site do Last.fm (risco: conferir os termos do site). **`[DECIDIR]` novo:** artista de álbuns e músicas sem MBID com artista combinado.
+**Decisões tomadas** (registradas em `regras-do-univer25.md`): histórico desde 03/01/2025 na primeira conexão (no teste, uma data mais recente por constante do ambiente); coleta pelo histórico de scrobbles; ritmo da fila 2 req/s com espera 1, 2, 4, 8… min no erro 29; artistas combinados cortados em feat/ft/featuring/part./participação (e parênteses com eles ou com remix) só no ranking de artistas; capas pela API. **`[DECIDIR]` novos:** artista de álbuns e músicas sem MBID com artista combinado; foto de artista (os termos do site do Last.fm não permitem ler e guardar a foto da página; artista fica no fallback).
 
 **Propostos, ainda sem aprovação explícita:** intervalo mínimo do "Tentar novamente" de 15 min; novas tentativas automáticas em 5 min, 15 min, 1h, 3h e depois a cada 6h até as 48h.
 
@@ -15,6 +15,24 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; parte 1 de
 - **Empate do ranking individual:** a proposta de posição dividida e pontos pela média foi implementada e **desfeita** a pedido do Gabriel (27/11). Vale o desempate do grupo: plays e depois alfabético (nome, artista, ID); cada item tem a sua posição e os pontos dela. `weekly-ranking.ts`, `chart-engine.ts` e a fixture estão como no fim da Parte B, com um teste a mais (plays iguais não dividem posição nem pontos).
 - `domain/item-identity.ts`: `mainArtistName` (marcadores em `ARTIST_FEATURE_MARKERS` / `ARTIST_BRACKET_MARKERS` de `constants.ts`). Ainda não é chamado: entra na fonte Last.fm (parte 2).
 - Testes: `npm test` = 134.
+
+**Parte 2 pronta (cliente e fonte Last.fm, sem banco e sem telas):**
+
+| Arquivo | O que faz |
+|---|---|
+| `server/lastfm/client.ts` | `LastfmClient`: chamada GET, assinatura (`api_sig`), URL de autorização, ritmo de 2 req/s por processo, pausa de 1/2/4/8 min no erro 29 (e em HTTP 429), erros temporários × permanentes (4, 6, 9, 14, 15, 17 permanentes; 10 e 26, chave nossa, temporários). `lastfmClient()` lê `LASTFM_API_KEY`/`LASTFM_SHARED_SECRET` |
+| `server/lastfm/recent-tracks.ts` | Todas as páginas do `user.getRecentTracks` na janela (200 por página, formato normal). Com `sk`, a chamada vai assinada |
+| `server/lastfm/source.ts` | `LastfmScrobbleSource` (implementa `ScrobbleSource`): uma busca por pessoa e semana monta as 3 categorias; mensagens para a pessoa por código (privado, autorização, perfil inexistente, pausa); falha não fica em cache |
+| `domain/lastfm-week.ts` | Janela da semana (`weekWindow`), contagem dos scrobbles (`countWeekScrobbles`: ignora "tocando agora" e fora da janela; artista principal no ranking de artistas, sem o MBID do combinado), `bestImage` (estrela cinza = ausente) |
+| `domain/item-catalog.ts` | `MemoryItemCatalog`: reconhece/cria itens e aprende grafias e MBIDs em **lote**; no `commit` só fica o que entrou num top 25 (o resto é esquecido). `takeChanges()` devolve o que gravar (itens, aliases, MBIDs, imagens) — a parte 4 grava no banco |
+| `domain/scrobble-source.ts` | Interface ganhou `fetchWeek` (3 categorias de uma vez), `code` e `retryAfter` na falha. A fonte fictícia também implementa |
+| `domain/week-calendar.ts` | `weekFromFriday` (usado também por `remote-store.ts`) |
+
+**Conferência real** (`npm run lastfm:conferir`, perfis em `lastfm-teste/grupo.local.json`, fora do Git; resultado em `lastfm-teste/saida/fonte-real.json`): 4 perfis × 5 semanas (23/10 a 20/11) em **56 requisições e ~47 s**; 905 itens guardados (antes do lote, eram 9.058, um por coisa ouvida); imagem em 99% das músicas e álbuns, 0% dos artistas. Chart de grupo Top 10 montado pelo motor com dados reais nas 3 categorias.
+
+**Testes:** `npm test` = 160 (26 novos em `src/server/lastfm/__tests__/`, com um Last.fm falso, sem internet).
+
+**Limitações conhecidas:** o ritmo de 2 req/s vale por processo (a fila da parte 4 precisa coordenar entre instâncias); a pausa do erro 29 fica em 8 min depois do 4º erro seguido; a chamada assinada com `sk` ainda não foi testada de verdade (parte 3).
 
 ## Fase 2 › etapa 1 — contas, grupos e regras de acesso no Supabase (27/11/2026)
 

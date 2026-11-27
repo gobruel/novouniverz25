@@ -116,6 +116,11 @@ export interface ItemIndex {
 
 const scoped = (category: Category, key: string) => `${category}:${key}`;
 
+/** Entradas do índice que um item que chega da fonte ocupa (grafia e, se vier, MBID). */
+export function indexKeysOf(raw: RawItem): { key: string; mbid?: string } {
+  return { key: scoped(raw.category, itemKey(raw.category, raw.name, raw.artistName)), ...(raw.mbid ? { mbid: scoped(raw.category, raw.mbid) } : {}) };
+}
+
 /** Índice de todos os identificadores conhecidos: MBIDs, grafias dos itens e aliases. */
 export function buildItemIndex(items: MusicItem[], aliases: ItemAlias[] = [], mbidLinks: ItemMbidLink[] = []): ItemIndex {
   const index: ItemIndex = { byMbid: new Map(), byKey: new Map() };

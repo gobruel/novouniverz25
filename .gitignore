@@ -44,5 +44,5 @@ next-env.d.ts
 !.env.example
 
 # teste do Last.fm (Parte C): perfis reais e resultados ficam só nesta máquina
-/lastfm-teste/perfis.local.json
+/lastfm-teste/*.local.json
 /lastfm-teste/saida/

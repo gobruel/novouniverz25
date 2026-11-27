@@ -63,3 +63,11 @@ export function shiftMonth(ym: { year: number; month: number }, delta: number) {
 export function compareMonth(a: { year: number; month: number }, b: { year: number; month: number }) {
   return a.year * 12 + a.month - (b.year * 12 + b.month);
 }
+
+/**
+ * Semana do chart a partir da sexta ("AAAA-MM-DD"). Brasília está em UTC-3
+ * o ano todo desde 2019 (sem horário de verão).
+ */
+export function weekFromFriday(friday: string): { id: string; start: string; end: string } {
+  return { id: `w-${friday}`, start: `${friday}T00:00:00-03:00`, end: `${addDays(friday, 6)}T23:59:59-03:00` };
+}
