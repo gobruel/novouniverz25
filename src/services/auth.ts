@@ -26,9 +26,10 @@ export interface AuthService {
   /**
    * Autorização no próprio Last.fm. Simulada: responde na hora. Real: leva a
    * pessoa para o Last.fm (a promessa não termina) e ela volta para a mesma
-   * tela com "?lastfm=" (conectado, em-uso, negado, expirado ou erro).
+   * tela com "?lastfm=" (conectado, em-uso, negado, expirado ou erro), ou
+   * para `back`, se vier (o cadastro volta direto para o Dashboard).
    */
-  connectLastfm(): Promise<LastfmConnectResult>;
+  connectLastfm(back?: string): Promise<LastfmConnectResult>;
 }
 
 const wait = () => new Promise((r) => setTimeout(r, MOCK_LATENCY_MS));
@@ -120,14 +121,14 @@ export const supabaseAuthService: AuthService = {
     return { ok: false, error: "network" };
   },
 
-  async connectLastfm() {
+  async connectLastfm(backPath) {
     const { data } = await supabase().auth.getSession();
     const back = new URL(window.location.href);
     back.searchParams.delete("lastfm");
     const res = await fetch("/api/lastfm/conectar", {
       method: "POST",
       headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ voltar: back.pathname + back.search }),
+      body: JSON.stringify({ voltar: backPath ?? back.pathname + back.search }),
     }).catch(() => null);
     const body = res?.ok ? ((await res.json().catch(() => null)) as { url?: string } | null) : null;
     if (!body?.url) return { ok: false, error: "network" };

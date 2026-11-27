@@ -13,7 +13,10 @@ export async function POST(request: Request) {
   if (!admin || !callback || !process.env.LASTFM_API_KEY) return Response.json({ error: "not-configured" }, { status: 503 });
 
   const userId = await userIdFromRequest(admin, request);
-  if (!userId) return Response.json({ error: "not-authenticated" }, { status: 401 });
+  if (!userId) {
+    console.warn("[lastfm/conectar] sem sessão válida");
+    return Response.json({ error: "not-authenticated" }, { status: 401 });
+  }
 
   const body = (await request.json().catch(() => ({}))) as { voltar?: unknown };
   const state = encodeAuthState(userId, safeBackPath(body.voltar));

@@ -1,0 +1,153 @@
+/**
+ * Processador da fila de sincronização (regras › Last.fm › Sincronização).
+ *
+ * - backfill (primeira conexão): todas as semanas fechadas desde a data mais
+ *   antiga (03/01/2025) que a pessoa ainda não tem guardadas, da mais antiga
+ *   para a mais recente, com o progresso visível. Se cair no meio, a próxima
+ *   tentativa continua de onde parou (as semanas guardadas são puladas).
+ * - weekly (rotina semanal, parte 5): uma semana.
+ * - Falha temporária: volta para a fila com espera crescente (SYNC_RETRY);
+ *   no erro 29, nunca antes do fim da pausa do Last.fm. Falha permanente: encerra.
+ * - Só o top 25 vira item guardado; artista novo ganha foto pelo Deezer.
+ */
+import { MIN_GROUP_START_DATE, SYNC_RETRY } from "@/domain/constants";
+import { MemoryItemCatalog } from "@/domain/item-catalog";
+import type { FetchFailure } from "@/domain/scrobble-source";
+import { addDays } from "@/domain/week-calendar";
+import { weekStartOfInstant } from "@/domain/weekly-ranking";
+import type { DeezerArtistImages } from "@/server/images/deezer";
+import type { LastfmClient } from "@/server/lastfm/client";
+import { LastfmScrobbleSource } from "@/server/lastfm/source";
+import type { JobOutcome, NewItem, SyncJob, SyncStore } from "./store";
+
+/** Sextas das semanas fechadas desde `start` (inclusive) até a última fechada. */
+export function closedWeeksSince(start: string, now: Date): string[] {
+  const lastClosed = addDays(weekStartOfInstant(now), -7);
+  const weeks: string[] = [];
+  for (let w = start; w <= lastClosed; w = addDays(w, 7)) weeks.push(w);
+  return weeks;
+}
+
+/** Espera antes da tentativa número `attempts + 1` (a última da lista se repete). */
+export function retryDelayMinutes(attempts: number): number {
+  const s = SYNC_RETRY.scheduleMinutes;
+  return s[Math.min(Math.max(attempts, 1), s.length) - 1];
+}
+
+export function retryAt(failure: FetchFailure, attempts: number, now: Date): Date {
+  const scheduled = new Date(now.getTime() + retryDelayMinutes(attempts) * 60_000);
+  return failure.retryAfter && failure.retryAfter > scheduled ? failure.retryAfter : scheduled;
+}
+
+export interface WorkerDeps {
+  store: SyncStore;
+  client: LastfmClient;
+  images: Pick<DeezerArtistImages, "find">;
+  /** Sexta mais antiga a buscar (MIN_GROUP_START_DATE; no projeto de teste pode ser mais recente). */
+  historyStart?: string;
+  now?: () => Date;
+  log?: (msg: string) => void;
+}
+
+export class SyncWorker {
+  private catalog: MemoryItemCatalog | null = null;
+  private imageChecked = new Set<string>();
+
+  constructor(private readonly deps: WorkerDeps) {}
+
+  private now() {
+    return this.deps.now?.() ?? new Date();
+  }
+
+  private async loadCatalog() {
+    if (!this.catalog) {
+      const snap = await this.deps.store.loadCatalog();
+      this.catalog = new MemoryItemCatalog(snap.items, snap.aliases, snap.mbidLinks);
+      this.imageChecked = snap.imageChecked;
+    }
+    return this.catalog;
+  }
+
+  /** Pega e processa um trabalho. false quando a fila não tem nada pronto. */
+  async runOne(): Promise<boolean> {
+    const job = await this.deps.store.claimJob();
+    if (!job) return false;
+    let result: JobOutcome;
+    try {
+      result = await this.process(job);
+    } catch (e) {
+      // Erro nosso (banco, código): temporário, para não perder o trabalho.
+      const failure: FetchFailure = { status: "failed", failure: "temporary", code: "interno", message: String(e) };
+      result = { outcome: "retry", code: "interno", message: "A sincronização falhou. Vamos tentar de novo.", retryAt: retryAt(failure, job.attempts, this.now()) };
+      this.deps.log?.(`trabalho ${job.id}: erro interno: ${String(e)}`);
+    }
+    await this.deps.store.finishJob(job.id, result);
+    this.deps.log?.(`trabalho ${job.id} (${job.kind}): ${result.outcome}${"code" in result ? ` ${result.code}` : ""}`);
+    return true;
+  }
+
+  /** Processa até a fila esvaziar (ou só ter trabalhos adiados). */
+  async runUntilEmpty(): Promise<number> {
+    let n = 0;
+    while (await this.runOne()) n++;
+    return n;
+  }
+
+  private async process(job: SyncJob): Promise<JobOutcome> {
+    const { store } = this.deps;
+    const catalog = await this.loadCatalog();
+    const source = new LastfmScrobbleSource({ client: this.deps.client, catalog, linkOf: (id) => store.linkOf(id) });
+
+    const saved = await store.savedWeeks(job.userId);
+    const all = job.kind === "weekly" && job.weekId ? [job.weekId] : closedWeeksSince(this.deps.historyStart ?? MIN_GROUP_START_DATE, this.now());
+    const missing = all.filter((w) => !saved.has(w));
+    const total = missing.length;
+    let done = 0;
+    await store.setProgress(job.userId, done, total);
+
+    for (const friday of missing) {
+      const week = await source.fetchWeek(job.userId, `w-${friday}`);
+      if (week.status === "failed") {
+        if (week.failure === "permanent") return { outcome: "failed", code: week.code ?? "?", message: week.message };
+        return { outcome: "retry", code: week.code ?? "?", message: week.message, retryAt: retryAt(week, job.attempts, this.now()) };
+      }
+      await this.saveCatalogChanges(catalog);
+      await store.saveWeek(job.userId, friday, week.rankings);
+      done++;
+      await store.setProgress(job.userId, done, total);
+    }
+    return { outcome: "done" };
+  }
+
+  /** Itens novos (com a foto do Deezer para artistas), aliases, MBIDs e imagens novas. */
+  private async saveCatalogChanges(catalog: MemoryItemCatalog) {
+    const changes = catalog.takeChanges();
+    const newItems: NewItem[] = [];
+    for (const item of changes.newItems) {
+      let checkedAt: Date | null = this.now();
+      if (item.category === "artist" && !item.imageUrl) {
+        const found = await this.deps.images.find(item.name);
+        if (found.ok) item.imageUrl = found.url;
+        else checkedAt = null; // o Deezer falhou: procurar de novo depois
+      }
+      if (checkedAt) this.imageChecked.add(item.id);
+      newItems.push({ ...item, imageCheckedAt: checkedAt });
+    }
+    await this.deps.store.saveCatalog({ ...changes, newItems });
+  }
+}
+
+/**
+ * Data mais antiga da busca. Em produção, sempre 03/01/2025. No projeto de
+ * teste, SYNC_HISTORY_WEEKS (ex.: 5) busca só as últimas N semanas.
+ */
+export function historyStartFromEnv(now = new Date()): string {
+  const weeks = Number(process.env.SYNC_HISTORY_WEEKS);
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const testRef = process.env.SUPABASE_TEST_PROJECT_REF ?? "";
+  const isTestProject = Boolean(testRef) && url.includes(`${testRef}.supabase.co`);
+  if (!isTestProject || !Number.isInteger(weeks) || weeks < 1) return MIN_GROUP_START_DATE;
+  const lastClosed = addDays(weekStartOfInstant(now), -7);
+  const start = addDays(lastClosed, -7 * (weeks - 1));
+  return start < MIN_GROUP_START_DATE ? MIN_GROUP_START_DATE : start;
+}

@@ -9,7 +9,9 @@ import { AUTH_STATE_COOKIE, clearAuthStateCookie, decodeAuthState, readCookie } 
 import { getLastfmSession } from "@/server/lastfm/session";
 import { supabaseAdmin } from "@/server/supabase-admin";
 
-function back(request: Request, path: string, result: string) {
+function back(request: Request, path: string, result: string, reason?: string) {
+  // Falhas no log do servidor (só o motivo, sem token nem dados da pessoa).
+  if (result !== "conectado") console.warn(`[lastfm/callback] ${result}${reason ? ` (${reason})` : ""}`);
   const url = new URL(path, process.env.APP_URL || request.url);
   url.searchParams.set("lastfm", result);
   const secure = url.protocol === "https:";
@@ -22,22 +24,25 @@ function back(request: Request, path: string, result: string) {
 export async function GET(request: Request) {
   const state = decodeAuthState(readCookie(request, AUTH_STATE_COOKIE));
   // Sem pedido válido (expirou, outro navegador, ou um link forjado): não liga nada.
-  if (!state) return back(request, "/dashboard", "expirado");
+  if (!state) return back(request, "/dashboard", "expirado", readCookie(request, AUTH_STATE_COOKIE) ? "cookie inválido ou vencido" : "sem cookie");
 
   const token = new URL(request.url).searchParams.get("token");
   if (!token) return back(request, state.back, "negado");
 
   const admin = supabaseAdmin();
-  if (!admin) return back(request, state.back, "erro");
+  if (!admin) return back(request, state.back, "erro", "sem chave do Supabase");
 
   const session = await getLastfmSession(lastfmClient(), token);
-  if (!session.ok) return back(request, state.back, session.error.code === "14" || session.error.code === "15" ? "negado" : "erro");
+  if (!session.ok) {
+    const result = session.error.code === "14" || session.error.code === "15" ? "negado" : "erro";
+    return back(request, state.back, result, `auth.getSession ${session.error.code}`);
+  }
 
   const { error } = await admin.rpc("connect_lastfm", {
     p_user: state.userId,
     p_username: session.data.username,
     p_session_key: session.data.sessionKey,
   });
-  if (error) return back(request, state.back, /lastfm-taken/.test(error.message) ? "em-uso" : "erro");
+  if (error) return back(request, state.back, /lastfm-taken/.test(error.message) ? "em-uso" : "erro", `connect_lastfm: ${error.message}`);
   return back(request, state.back, "conectado");
 }

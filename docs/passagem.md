@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 3 de 7 prontas; migração da parte 3 ainda não aplicada no projeto de teste).
+Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 4 de 7 prontas; migração da parte 4 ainda não aplicada no projeto de teste).
 
 ## Fase 2 › etapa 2 — Last.fm real (em andamento, 27/11/2026)
 
@@ -33,12 +33,26 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a
 **Testes:** `npm test` = 160 (26 novos em `src/server/lastfm/__tests__/`, com um Last.fm falso, sem internet).
 
 **Parte 3 pronta (autorização):**
-- Migração `20261127130000_lastfm_conexao.sql`: `connect_lastfm(user, username, sessão)` (só o servidor; um perfil do Last.fm por conta, sem diferenciar maiúsculas; primeira conexão ou troca de perfil põe `backfill` na fila e `sync_state` em `queued`; reconectar o mesmo perfil só troca a sessão e tira o erro) e `disconnect_lastfm()` (a própria pessoa; rankings guardados ficam). **Ainda não aplicada no `univer25-test`:** a CLI pede confirmação (`npx supabase db push --remote --yes`).
+- Migração `20261127130000_lastfm_conexao.sql`: `connect_lastfm(user, username, sessão)` (só o servidor; um perfil do Last.fm por conta, sem diferenciar maiúsculas; primeira conexão ou troca de perfil põe `backfill` na fila e `sync_state` em `queued`; reconectar o mesmo perfil só troca a sessão e tira o erro) e `disconnect_lastfm()` (a própria pessoa; rankings guardados ficam). Aplicada no `univer25-test` em 27/11.
 - Rotas: `POST /api/lastfm/conectar` (token da sessão no cabeçalho; guarda quem pediu num cookie assinado HMAC de 10 min, só em `/api/lastfm`; devolve a URL de autorização) e `GET /api/lastfm/callback` (`LASTFM_CALLBACK_URL`; confere o cookie, `auth.getSession` assinado, `connect_lastfm`, volta para a tela de origem com `?lastfm=conectado|em-uso|negado|expirado|erro`). `server/lastfm/auth-state.ts`, `session.ts`, `server/supabase-admin.ts`.
 - Telas: cadastro (etapa Last.fm), Dashboard e Configuração do perfil conectam de verdade no modo Supabase (sumiu o "em breve"); aviso da volta em `ui/LastfmReturnNotice.tsx` (textos em `data/lastfm-messages.ts`); desconectar chama `disconnect_lastfm`.
 - `.claude/launch.json` ganhou `prod-3000` (o retorno do Last.fm vai para a porta 3000).
 - Conferido no navegador (build de produção, conta de teste Lia): o botão leva à página de login/autorização do Last.fm; volta sem token mostra "não foi concluída"; volta sem o cookie (link forjado) mostra "expirou" e não liga nada. **Falta:** a autorização de verdade (precisa da sua conta do Last.fm e da migração aplicada) e conferir se a sessão lê histórico oculto.
 - Testes: `npm test` = 178 (8 do banco em `supabase/tests/lastfm-conexao.test.ts`, 10 do cookie em `auth-state.test.ts`).
+
+**Autorização testada de verdade (27/11):** o Gabriel criou uma conta com o próprio e-mail e autorizou o perfil dele (o perfil ficou ligado à conta e a busca entrou na fila). Lia é uma das contas fictícias da semente do projeto de teste (`npm run db:semear`), usada só para clicar em "Conectar". Na primeira tentativa apareceu "Ops" sem motivo conhecido; agora as rotas registram o motivo de cada falha no log do servidor (`[lastfm/callback] …`).
+
+**Parte 4 pronta (fila e gravação):**
+- Migração `20261127140000_fila_sincronizacao.sql`: `claim_sync_job()` (um trabalho por vez, `for update skip locked`; trabalho parado há 15 min volta), `finish_sync_job()` (done → estado "ok" e última sincronização; retry → volta para a fila na hora marcada, estado "error/temporary" com a próxima tentativa; failed → "error/permanent"), `request_resync()` ("Tentar novamente": só o dono, com Last.fm conectado, depois de falha, 15 min desde a última tentativa, em `app_limits`), `lastfm_session_key()` (só o servidor). Colunas novas: `sync_state.progress_done/progress_total`, `sync_jobs.started_at`, `items.image_checked_at`.
+- `server/sync/worker.ts` (`SyncWorker`): backfill busca as semanas fechadas que faltam (da mais antiga para a mais recente), grava itens (só os do top 25), aliases, MBIDs e os rankings da semana, e atualiza o progresso; continua de onde parou depois de uma falha. Falha temporária: nova tentativa em 5, 15, 60, 180 min e depois a cada 6 h (`SYNC_RETRY`, **valores propostos em uso**); no erro 29, nunca antes do fim da pausa. Artista novo: foto pelo Deezer (`server/images/deezer.ts`).
+- `server/sync/supabase-store.ts`: leitura e gravação no Supabase. Semana gravada pelo backfill entra em `weeks` como "closed" (são semanas passadas; o "em fechamento" é da parte 5).
+- `npm run sync:rodar`: roda a fila até esvaziar. `SYNC_HISTORY_WEEKS=5` (só no projeto de teste) busca só as últimas 5 semanas.
+- Cadastro: depois de autorizar no Last.fm, a pessoa vai direto para o Dashboard (antes voltava para "Criar conta").
+- Testes: `npm test` = 200 (12 da fila no banco, 10 do processador).
+
+**Até a parte 4, nada processava a fila:** "Sincronização em andamento" significava só "na fila".
+
+**Para depois (anotado do teste do Gabriel, 27/11):** mostrar o progresso em porcentagem ou "semana X de Y" (os dados já existem em `sync_state`; tela na parte 6); revisar o fluxo Criar → Verificar e-mail → Autorizar Last.fm → Dashboard quando o login for refeito; o que mostrar quando a pessoa não autoriza (hoje: "A autorização no Last.fm não foi concluída").
 
 **Limitações conhecidas:** o ritmo de 2 req/s vale por processo (a fila da parte 4 precisa coordenar entre instâncias); a pausa do erro 29 fica em 8 min depois do 4º erro seguido; a chamada assinada com `sk` ainda não foi testada de verdade (parte 3).
 

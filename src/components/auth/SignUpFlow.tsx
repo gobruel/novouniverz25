@@ -64,7 +64,8 @@ export function SignUpFlow() {
 
   async function connectLastfm() {
     setLastfm({ status: "loading" });
-    const result = await authService.connectLastfm();
+    // No modo real a conta já existe: depois da autorização, a pessoa cai direto no Dashboard.
+    const result = await authService.connectLastfm("/dashboard");
     setLastfm(result.ok ? { status: "connected", username: result.username } : { status: "idle" });
   }
 

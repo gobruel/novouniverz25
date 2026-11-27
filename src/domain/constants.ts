@@ -66,3 +66,15 @@ export const LASTFM_QUEUE = {
   /** Itens por página do histórico de scrobbles (máximo da API). */
   pageSize: 200,
 } as const;
+
+/**
+ * Nova tentativa automática numa falha temporária (minutos depois de cada falha;
+ * a última se repete). Valores propostos em 27/11/2026, em uso até revisão.
+ */
+export const SYNC_RETRY = {
+  scheduleMinutes: [5, 15, 60, 180, 360],
+  /** "Tentar novamente": intervalo mínimo desde a última tentativa (o banco usa o mesmo, em app_limits). */
+  manualMinMinutes: 15,
+  /** Trabalho parado há mais que isso volta para a fila (mesmo valor em claim_sync_job). */
+  staleJobMinutes: 15,
+} as const;

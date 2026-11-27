@@ -5,7 +5,7 @@
  * com as mesmas migrações do Supabase.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { LIMITS, CHART_SIZES, MIN_GROUP_START_DATE, PROFILE_LIMITS } from "@/domain/constants";
+import { LIMITS, CHART_SIZES, MIN_GROUP_START_DATE, PROFILE_LIMITS, SYNC_RETRY } from "@/domain/constants";
 import { createTestDb, type TestDb } from "./banco";
 
 let db: TestDb;
@@ -87,6 +87,7 @@ describe("limites", () => {
       displayNameMax: PROFILE_LIMITS.displayNameMax,
       handleMin: PROFILE_LIMITS.handleMin,
       handleMax: PROFILE_LIMITS.handleMax,
+      syncRetryMinMinutes: SYNC_RETRY.manualMinMinutes,
     });
   });
 });
