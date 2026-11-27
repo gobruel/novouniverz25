@@ -4,7 +4,9 @@ import { useState } from "react";
 import { BarChart3, CalendarClock, Disc3, Hourglass, Mic2, Music, Share2 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { AvatarStack } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+import { groupHref } from "@/components/group/group-url";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Tag } from "@/components/ui/Tag";
 import { CATEGORIES, getLatestGroupSummary } from "@/data/group-summary";
@@ -57,9 +59,10 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
             </h1>
             {group.tagline ? <p className="mt-1 text-body1 text-fg/90">{group.tagline}</p> : null}
           </div>
-          <Button size="lg" disabled title="A tela do grupo chega na próxima etapa" icon={<BarChart3 aria-hidden size={20} />}>
+          <Link href={groupHref(group.slug)} className={buttonClasses("primary", "lg")}>
+            <BarChart3 aria-hidden size={20} />
             Ver chart completo
-          </Button>
+          </Link>
         </div>
 
         {justStarted ? (
@@ -69,7 +72,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         ) : null}
 
         {isDraft ? (
-          <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-warning-500/50 bg-warning-950/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-4 rounded-xl border border-warning-500/50 bg-warning-950/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-body3 text-warning-200">
               <p className="font-bold text-warning-500">Grupo em rascunho</p>
               <p className="mt-1">
@@ -92,7 +95,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         {summary ? (
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {CATEGORIES.map((c) => (
-              <TopItemCard key={c} category={c} item={summary.top[c]?.item ?? null} />
+              <TopItemCard key={c} category={c} item={summary.top[c]?.item ?? null} href={groupHref(group.slug, c)} />
             ))}
           </div>
         ) : (
@@ -146,14 +149,14 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
   );
 }
 
-/** Grupo sem nenhuma semana fechada com chart. */
-function NoChartYet({ group }: { group: Group }) {
+/** Grupo sem nenhuma semana fechada com chart ("Poxa, nenhum dado"). Também usado na tela de Grupo. */
+export function NoChartYet({ group, className = "mt-10" }: { group: Group; className?: string }) {
   const today = localDay(new Date());
   const future = group.startDate > today;
   const firstClose = future ? null : nextFullWeekStart(new Date());
   return (
     <EmptyState
-      className="mt-10"
+      className={className}
       icon={future ? <CalendarClock size={36} /> : <Hourglass size={36} />}
       title="Poxa, nenhum dado ainda"
       description={

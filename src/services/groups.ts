@@ -12,6 +12,8 @@ import {
   adjustStartDate,
   canStartGroup,
   hasReachedGroupLimit,
+  isActiveMember,
+  isAdmin,
   joinBlock,
   nextFullWeekStart,
   slugify,
@@ -35,12 +37,30 @@ export type JoinResult =
   | { ok: false; error: "invalid-invite" | JoinBlock };
 export type CreateGroupResult = { ok: true; group: Group } | { ok: false; error: "group-limit" };
 export type StartGroupResult = { ok: true; group: Group } | { ok: false; error: "not-allowed" };
+export type AdminResult = { ok: true; group: Group } | { ok: false; error: "not-allowed" | "invalid" };
+export type LeaveResult = { ok: true } | { ok: false; error: "not-member" | "admin-must-transfer" };
+export type DeleteResult = { ok: true } | { ok: false; error: "not-allowed" | "name-mismatch" };
+
+export interface GroupInfoInput {
+  name: string;
+  tagline?: string;
+}
 
 export interface GroupService {
   previewInvite(code: string, userId: string): Promise<InvitePreviewResult>;
   joinGroup(code: string, userId: string): Promise<JoinResult>;
   createGroup(input: CreateGroupInput, userId: string): Promise<CreateGroupResult>;
   startGroup(groupId: string, userId: string): Promise<StartGroupResult>;
+  /** Administrador: nome e tagline. */
+  updateInfo(groupId: string, input: GroupInfoInput, userId: string): Promise<AdminResult>;
+  /** Administrador: interruptor de novas entradas. */
+  setEntriesOpen(groupId: string, open: boolean, userId: string): Promise<AdminResult>;
+  /** Administrador passa a administração para outro membro ativo e vira membro comum. */
+  transferAdmin(groupId: string, toUserId: string, userId: string): Promise<AdminResult>;
+  /** Membro sai. O administrador precisa transferir antes (ou excluir o grupo). */
+  leaveGroup(groupId: string, userId: string): Promise<LeaveResult>;
+  /** Administrador exclui o grupo; a confirmação forte pede o nome do grupo. */
+  deleteGroup(groupId: string, typedName: string, userId: string): Promise<DeleteResult>;
 }
 
 const wait = () => new Promise((r) => setTimeout(r, MOCK_LATENCY_MS));
@@ -136,6 +156,69 @@ export const mockGroupService: GroupService = {
     const next: Group = { ...group, status: "started", startedAt: new Date().toISOString() };
     replaceGroup(next);
     return { ok: true, group: next };
+  },
+
+  async updateInfo(groupId, input, userId) {
+    await wait();
+    const group = getGroup(groupId);
+    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
+    const name = input.name.trim();
+    if (!name) return { ok: false, error: "invalid" };
+    const next: Group = { ...group, name, tagline: input.tagline?.trim() || undefined };
+    replaceGroup(next);
+    return { ok: true, group: next };
+  },
+
+  async setEntriesOpen(groupId, open, userId) {
+    await wait();
+    const group = getGroup(groupId);
+    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
+    const next: Group = { ...group, entriesOpen: open };
+    replaceGroup(next);
+    return { ok: true, group: next };
+  },
+
+  async transferAdmin(groupId, toUserId, userId) {
+    await wait();
+    const group = getGroup(groupId);
+    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
+    if (toUserId === userId || !isActiveMember(group, toUserId)) return { ok: false, error: "invalid" };
+    const next: Group = {
+      ...group,
+      memberships: group.memberships.map((m) => {
+        if (m.leftAt) return m;
+        if (m.userId === toUserId) return { ...m, role: "admin" };
+        if (m.userId === userId) return { ...m, role: "member" };
+        return m;
+      }),
+    };
+    replaceGroup(next);
+    return { ok: true, group: next };
+  },
+
+  async leaveGroup(groupId, userId) {
+    await wait();
+    const group = getGroup(groupId);
+    if (!group || !isActiveMember(group, userId)) return { ok: false, error: "not-member" };
+    if (isAdmin(group, userId)) return { ok: false, error: "admin-must-transfer" };
+    // As semanas fechadas ficam intactas; a pessoa deixa de aparecer nas futuras.
+    const now = new Date().toISOString();
+    const next: Group = {
+      ...group,
+      memberships: group.memberships.map((m) => (m.userId === userId && !m.leftAt ? { ...m, leftAt: now } : m)),
+    };
+    replaceGroup(next);
+    return { ok: true };
+  },
+
+  async deleteGroup(groupId, typedName, userId) {
+    await wait();
+    const group = getGroup(groupId);
+    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
+    if (typedName.trim() !== group.name.trim()) return { ok: false, error: "name-mismatch" };
+    // O aviso aos membros depende das notificações (Fase 3).
+    updateDb((db) => ({ ...db, groups: db.groups.filter((g) => g.id !== groupId) }));
+    return { ok: true };
   },
 };
 

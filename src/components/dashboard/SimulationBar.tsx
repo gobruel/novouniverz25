@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FlaskConical, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { getCurrentUserId, listGroupsForUser, listUsers } from "@/data/repository";
@@ -24,7 +24,7 @@ function describe(userId: string) {
  * não membro, sem Last.fm, sem grupos), lista os convites de teste e
  * restaura a fixture.
  */
-export function SimulationBar() {
+export function SimulationBar({ extra }: { extra?: ReactNode } = {}) {
   const [resetting, setResetting] = useState(false);
   const currentId = getCurrentUserId();
   const users = listUsers().filter((u) => SIMULATED_USER_IDS.includes(u.id));
@@ -60,6 +60,7 @@ export function SimulationBar() {
             ))}
           </ul>
         </details>
+        {extra}
         <Button
           size="sm"
           variant="ghost"

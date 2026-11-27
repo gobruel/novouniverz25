@@ -1,0 +1,118 @@
+"use client";
+
+import { Minus, Plus } from "lucide-react";
+import { AvatarStack } from "@/components/ui/Avatar";
+import { CoverImage } from "@/components/ui/CoverImage";
+import { MovementBadge } from "@/components/ui/MovementBadge";
+import type { ChartRow as ChartRowData } from "@/data/group-chart";
+import { STAT_KEYS, STAT_LABEL, type StatKey } from "@/domain/chart-view";
+import type { Category, Week } from "@/domain/types";
+import { cn } from "@/lib/cn";
+import { formatNumber } from "@/lib/format";
+import { ChartItemDetails } from "./ChartItemDetails";
+
+/** Um item do ranking (grupo.jpeg) e, ao abrir, os detalhes e o Chart Run. */
+export function ChartRow({
+  row,
+  category,
+  weeks,
+  weekIndex,
+  chartSize,
+  hiddenStats,
+  open,
+  onToggle,
+}: {
+  row: ChartRowData;
+  category: Category;
+  weeks: Week[];
+  weekIndex: number;
+  chartSize: number;
+  hiddenStats: StatKey[];
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const { entry, item } = row;
+  const isFirst = entry.position === 1;
+  const detailsId = `detalhes-${item.id}`;
+  const shown = STAT_KEYS.filter((s) => !hiddenStats.includes(s));
+  const values: Record<StatKey, string> = {
+    plays: formatNumber(entry.plays),
+    points: formatNumber(entry.points),
+    peak: `#${entry.peak}`,
+    weeks: String(entry.weeksOnChart),
+  };
+
+  const stats =
+    shown.length > 0 ? (
+      <dl className="grid w-fit gap-x-4 gap-y-1 sm:gap-x-7" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(2.75rem, auto))` }}>
+        {shown.map((s) => (
+          <div key={s} className="flex flex-col items-center text-center">
+            <dt className="order-2 text-[10px] font-bold tracking-wide text-fg-muted uppercase">{STAT_LABEL[s]}</dt>
+            <dd className="font-mono text-body3 font-bold tabular-nums sm:text-[1.0625rem]">{values[s]}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : null;
+
+  return (
+    <li className={cn("border-b border-white/5 py-5 last:border-b-0", open && "bg-surface/40")}>
+      <div className="flex items-center gap-3 sm:gap-5">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={detailsId}
+          aria-label={`${open ? "Fechar" : "Abrir"} detalhes de ${item.name}`}
+          className={cn(
+            "inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+            open ? "border-secondary-500 bg-secondary-500 text-neutral-950" : "border-secondary-500 text-secondary-500 hover:bg-secondary-500/15",
+          )}
+        >
+          {open ? <Minus aria-hidden size={16} strokeWidth={2.5} /> : <Plus aria-hidden size={16} strokeWidth={2.5} />}
+        </button>
+        <div className="flex w-10 shrink-0 flex-col items-center gap-1 sm:w-12">
+          <span className="font-display text-[1.75rem] leading-none font-extrabold tabular-nums sm:text-[2.25rem]">
+            {entry.position}
+            <span className="sr-only">º lugar</span>
+          </span>
+          <MovementBadge movement={entry.movement} delta={entry.delta} />
+        </div>
+        <CoverImage
+          src={item.imageUrl}
+          alt={item.name}
+          category={category}
+          className={cn("w-16 rounded-md sm:w-24", isFirst && "sm:w-40 lg:w-44")}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="min-w-0">
+            <h3 className={cn("line-clamp-2 font-display font-extrabold break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
+              {item.name}
+            </h3>
+            {item.artistName ? <p className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}
+          </div>
+          {row.listeners.length > 0 ? (
+            <AvatarStack
+              people={row.listeners.map((l) => l.user)}
+              size="xs"
+              max={7}
+              label={`${row.listeners.length} ${row.listeners.length === 1 ? "ouvinte" : "ouvintes"}`}
+            />
+          ) : null}
+          {isFirst && stats ? <div className="hidden md:block">{stats}</div> : null}
+        </div>
+        {!isFirst && stats ? <div className="hidden shrink-0 md:block">{stats}</div> : null}
+      </div>
+      {stats ? <div className="mt-4 pl-10 md:hidden">{stats}</div> : null}
+      {open ? (
+        <ChartItemDetails
+          id={detailsId}
+          row={row}
+          weeks={weeks}
+          weekIndex={weekIndex}
+          chartSize={chartSize}
+          onClose={onToggle}
+        />
+      ) : null}
+    </li>
+  );
+}

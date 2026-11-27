@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
+import { groupHref } from "@/components/group/group-url";
 import { AvatarStack } from "@/components/ui/Avatar";
 import { Tag } from "@/components/ui/Tag";
 import { listActiveMembers, listWeeksForGroup } from "@/data/repository";
@@ -48,14 +50,12 @@ export function GroupCard({
       {group.tagline ? <p className="mt-3 line-clamp-2 text-body3 text-fg/90">{group.tagline}</p> : null}
       {/* dashboard.jpeg: "Abrir grupo" à esquerda e "Principal"/"Definir como principal" à direita, na mesma linha. */}
       <div className="mt-auto flex items-center justify-between gap-3 pt-8">
-        <button
-          type="button"
-          disabled
-          title="A tela do grupo chega na próxima etapa"
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary-500 px-4 text-label2 font-medium text-neutral-950 disabled:cursor-not-allowed disabled:opacity-60"
+        <Link
+          href={groupHref(group.slug)}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary-500 px-4 text-label2 font-medium text-neutral-950 hover:bg-secondary-200"
         >
           Abrir grupo <ArrowUpRight aria-hidden size={16} />
-        </button>
+        </Link>
         {isPrimary ? (
           <span className="text-label2 font-medium whitespace-nowrap text-secondary-500">Principal</span>
         ) : (

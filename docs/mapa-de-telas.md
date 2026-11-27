@@ -142,7 +142,7 @@ Concentrar o chart coletivo e as funções sociais do grupo.
 ### Chart
 
 - semana atual (aparece só depois de fechada);
-- seletor ou calendário de semanas;
+- setas de semana e calendário de semanas no "Histórico" (cada linha é uma semana do chart, de sexta a quinta, com o número dela; decidido em 26/11/2026);
 - categorias: artistas, músicas e álbuns;
 - busca;
 - filtros de movimento;

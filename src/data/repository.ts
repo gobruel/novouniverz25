@@ -82,3 +82,8 @@ export function getUserWeeklyRanking(userId: string, weekId: string, category: C
 export function getGroupWeekChart(groupId: string, weekId: string, category: Category): GroupWeekChart | undefined {
   return groupWeekCharts.find((c) => c.groupId === groupId && c.weekId === weekId && c.category === category);
 }
+
+/** Grupo pelo identificador da URL. */
+export function getGroupBySlug(slug: string): Group | undefined {
+  return getDb().groups.find((g) => g.slug === slug);
+}

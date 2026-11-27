@@ -1,14 +1,12 @@
+import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { CoverImage } from "@/components/ui/CoverImage";
 import type { Category, MusicItem } from "@/domain/types";
 
 const label: Record<Category, string> = { artist: "Top 1 Artista", track: "Top 1 Música", album: "Top 1 Álbum" };
 
-/**
- * Card "Top 1" do resumo (dashboard.jpeg). A seta abre a categoria no chart
- * do grupo, que chega na etapa 4: por ora fica desabilitada.
- */
-export function TopItemCard({ category, item }: { category: Category; item: MusicItem | null }) {
+/** Card "Top 1" do resumo (dashboard.jpeg). A seta abre a categoria no chart do grupo. */
+export function TopItemCard({ category, item, href }: { category: Category; item: MusicItem | null; href: string }) {
   return (
     <article className="relative flex min-w-0 items-center gap-4 sm:block">
       <span className="absolute -top-3 -left-3 z-10 rounded-t-lg rounded-br-lg bg-primary-500 px-3 py-1.5 text-label2 font-bold">
@@ -26,15 +24,13 @@ export function TopItemCard({ category, item }: { category: Category; item: Musi
           </h3>
           {item?.artistName ? <p className="truncate text-body3 text-fg/90">{item.artistName}</p> : null}
         </div>
-        <button
-          type="button"
-          disabled
-          title="O chart completo chega na próxima etapa"
-          aria-label={`Abrir ${label[category]} no chart (em breve)`}
-          className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-secondary-500 text-secondary-500 disabled:cursor-not-allowed disabled:opacity-60"
+        <Link
+          href={href}
+          aria-label={`Abrir ${label[category]} no chart`}
+          className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-secondary-500 text-secondary-500 hover:bg-secondary-500/15"
         >
           <ChevronRight aria-hidden size={20} />
-        </button>
+        </Link>
       </div>
     </article>
   );

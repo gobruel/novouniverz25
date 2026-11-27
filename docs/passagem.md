@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 26/11/2026 (Parte A, etapa 3 concluída).
+Atualizado em 26/11/2026 (Parte A concluída, com a etapa 4 e os ajustes de revisão).
 
 ## Como rodar
 
@@ -9,9 +9,12 @@ Atualizado em 26/11/2026 (Parte A, etapa 3 concluída).
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # build de produção
+npm run start      # serve o build (o painel do navegador tem a configuração "prod" na porta 3005)
 npm run lint
-npx tsc --noEmit   # checagem de tipos (rodar depois de um build ou dev)
+npx tsc --noEmit   # checagem de tipos (rodar depois de um build, dev ou `npx next typegen`)
 ```
+
+O Next só permite **um** `next dev` por pasta. Se outra sessão já deixou um rodando, ele é reaproveitado (e, às vezes, o CSS dele fica desatualizado com classes novas). Para fechar: Ctrl+C no terminal que o abriu, ou `taskkill /PID <pid do npm run dev> /T /F`. Para conferir o visual com certeza, rode `npm run build` e use a configuração "prod".
 
 Stack: Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind CSS 4. Ícones: `lucide-react`.
 Leia `AGENTS.md`: esta versão do Next tem mudanças; a documentação certa fica em `node_modules/next/dist/docs/`.
@@ -26,7 +29,7 @@ Repositório: https://github.com/gobruel/novouniverz25 (privado). Branch `main`.
 | 2. Landing, cadastro, login e recuperação de senha (simulados) | Pronta |
 | Fixture: rankings individuais e chart provisório | Pronta |
 | 3. Dashboard e grupos (criar, entrar, trocar grupo, rascunho/iniciar) | Pronta |
-| 4. Tela de Grupo com Chart | A fazer |
+| 4. Tela de Grupo (Chart, Feed/Conquistas em estrutura, Membros, Configuração) | Pronta |
 
 ## Rotas
 
@@ -39,8 +42,9 @@ Repositório: https://github.com/gobruel/novouniverz25 (privado). Branch `main`.
 | `/design-system` | Página interna com todos os tokens e componentes |
 | `/dashboard` | Dashboard: resumo do grupo principal, troca de grupo, Meus grupos / Entrar / Criar |
 | `/convite/CODIGO` | Entrada por link de convite (prévia, avisos, confirmação) |
+| `/grupo/IDENTIFICADOR` | Tela de Grupo. Query: `?aba=` (feed, conquistas, membros, configuracao), `?categoria=` (musica, album), `?semana=w-AAAA-MM-DD`. Sem parâmetro: Chart, artistas, semana mais recente |
 
-Ainda dão 404: `/termos`, `/privacidade`, `/suporte`. O login leva ao Dashboard; o sucesso do cadastro ainda volta para `/` (a conta nova não existe na fixture). "Abrir grupo", "Ver chart completo" e as setas dos cards "Top 1" ficam desabilitados até a etapa 4.
+Ainda dão 404: `/termos`, `/privacidade`, `/suporte`. O login leva ao Dashboard; o sucesso do cadastro ainda volta para `/` (a conta nova não existe na fixture). "Abrir grupo", "Ver chart completo" e as setas dos cards "Top 1" do Dashboard abrem a tela de Grupo (as setas já na categoria).
 
 ## Onde está cada coisa
 
@@ -51,17 +55,25 @@ src/
     ui/                 componentes reutilizáveis (Button, IconButton, Card, Tabs, SegmentedControl,
                         TextField/PasswordField/SearchField, Checkbox, Alert, Modal/ConfirmDialog,
                         Avatar/AvatarStack, CoverImage, MovementBadge, Tag/FilterChip, Stat/CountTile,
-                        EmptyState, Spinner/Skeleton, SyncStatus)
+                        EmptyState, Spinner/Skeleton, SyncStatus, Popover, Switch)
     layout/             Header, Footer, PageLoadingBar
     brand/              Logo (provisório, em texto)
     landing/            ProductPreview, HowItWorks
     auth/               AuthShell, SignUpFlow, LoginForm, RecoveryFlow, SimulationNote
     dashboard/          DashboardScreen, WeekSummary, TopItemCard, StartGroupDialog, GroupsSection,
                         GroupCard, CreateGroupForm, JoinGroupFlow, InviteScreen, GroupSwitcher,
-                        LastfmCard, SimulationBar
+                        LastfmCard, SimulationBar (aceita controles extras, ex.: "Simular erro no chart")
+    group/              GroupScreen (rota, abas, grupo inexistente/privado), GroupHeader, ChartTab,
+                        WeekPicker + WeekCalendar (setas e "Histórico" em calendário), ChartToolbar (busca,
+                        Filtro com "Ouvido por", Ajuda), ActiveFilters, ChartRow, ChartItemDetails (estreia,
+                        Top N, Chart Run), ChartStates, MembersTab, SettingsTab, ComingSoonTab
+                        (Feed/Conquistas), group-url (parâmetros da URL)
   domain/               types.ts, constants.ts, auth-validation.ts,
                         group-rules.ts (sexta mais próxima, próxima semana inteira, bloqueios de entrada,
-                        limite, quem pode iniciar, leitura de código/link)
+                        limite, quem pode iniciar, leitura de código/link),
+                        chart-view.ts (busca por item/artista, filtros e etiquetas, células do Chart Run com
+                        semanas fora agrupadas, estreia, semanas no Top N; só lê o chart pronto),
+                        week-calendar.ts (semana do chart de um dia, linhas sexta→quinta de um mês)
   data/
     fixtures/           users, groups, weeks, items, rankings (rankings individuais), charts (chart provisório),
                         accounts (contas de teste da autenticação simulada)
@@ -69,9 +81,13 @@ src/
     mock-store.ts       banco simulado: grupos, usuários e sessão, guardados no localStorage
     use-mock-db.ts      hook que faz as telas acompanharem o banco simulado
     group-summary.ts    resumo semanal do grupo para o Dashboard (lê o chart pronto, não calcula)
+    group-chart.ts      semana do grupo para a tela de Grupo: "ok", "no-history" (nenhum dado) ou
+                        "unavailable" (semana fechada sem chart); plays e indisponibilidade por membro
     simulation.ts       usuários do "Ver como" e convites de teste
     landing.ts          textos e dados de demonstração da Landing
-  services/             auth.ts, groups.ts (GroupService simulado: prévia, entrar, criar, iniciar),
+  services/             auth.ts, groups.ts (GroupService simulado: prévia, entrar, criar, iniciar, editar
+                        informações, abrir/fechar entradas, transferir administração, sair, excluir),
+                        charts.ts (ChartService simulado com latência e falha forçável),
                         session.ts (usuário simulado, grupo principal, conexão Last.fm)
   lib/                  cn (classes), format (datas em horário de Brasília)
 ```
@@ -88,6 +104,11 @@ src/
 - **Modo simulado do Dashboard:** a faixa azul tem "Ver como" (Gabriel: admin do Univerzais e membro do rascunho; Solange: admin do rascunho e no limite de 5 grupos; Theo; Lia: sem Last.fm; Bia: sem grupos), a lista de convites de teste e "Restaurar dados". Sem login, a simulação abre como Gabriel.
 - **Convites de teste:** `UNIV-7K2Q` iniciado, `MADR-3XP9` rascunho, `DOUZ-12PT` rascunho com início no futuro, `LADO-B4B4` entradas fechadas, `CORA-2020` lotado. Qualquer outro código é inválido. O campo aceita código ou link.
 - **Chart provisório:** `fixtures/charts.ts` foi gerado uma vez a partir de `fixtures/rankings.ts` por um script descartável (fora do repositório), seguindo as regras de pontuação e desempate. Não editar à mão; a Parte B troca pelo motor com testes. Os grupos Douze Points, Lados B e Coral não têm semana fechada e mostram o estado vazio.
+- **Estados da tela de Grupo e como vê-los:** carregamento (toda troca de semana ou categoria tem latência simulada); erro ("Simular erro no chart" na faixa azul, depois trocar a categoria; "Tentar novamente" recarrega); "Poxa, nenhum dado ainda" (Lados B, vendo como Solange ou Theo); "Dados indisponíveis" (grupo com semana fechada mas sem chart, como um grupo criado na simulação com data inicial no passado); "Nada por aqui" (busca ou filtros sem resultado); categoria sem itens; grupo privado (Gabriel abrindo `/grupo/lados-b`); grupo inexistente. "Semana em fechamento" aparece se o chart vier com `status: "closing"` (nenhum na fixture).
+- **Filtros do chart:** tudo vale na hora, sem "Aplicar". A busca procura no nome do item e do artista (sem acento e sem maiúsculas). O painel tem Estatísticas (mostrar/ocultar no card), Movimento e "Ouvido por" (membros ativos; mostra itens no top 25 de quem foi marcado). Os filtros valem enquanto a tela está aberta e não vão para a URL.
+- **Calendário de semanas ("Histórico"):** cada linha é uma semana do chart (sexta a quinta) com o "#N" à esquerda; só semanas fechadas são clicáveis. Responde "em que semana estávamos no dia X?". Não há calendário nas capturas do Figma: foi desenhado com os tokens existentes.
+- **Painéis no celular:** Filtro e Ajuda usam `Popover` com `mobileFullWidth` e ocupam a largura da barra; no desktop ficam alinhados ao botão. `Popover` recebe a largura pela prop `width` (o `cn` não mescla classes conflitantes do Tailwind).
+- **Números em Geist Mono:** valores de estatísticas, contadores da semana e etiquetas de movimento.
 
 ## Decisões tomadas nesta fase
 
@@ -98,6 +119,10 @@ Registradas nos próprios documentos:
 - `regras-do-univer25.md` › Ciclo de vida: o grupo nasce com o criador como administrador.
 - `regras-do-univer25.md` › Sincronização: membro sem dados na semana só não conta, sem aviso.
 - `regras-do-univer25.md` › Plays da semana: soma dos plays de todos os itens do ranking exibido (muda com a categoria e o tamanho do chart).
+- `regras-do-univer25.md` › Chart Run: semanas fora seguidas viram uma célula só ("2x").
+- `regras-do-univer25.md` › Ouvintes: só como avatares na linha do item (sem lista na expansão).
+- `regras-do-univer25.md` › Busca e filtros: busca por item ou artista, filtro "Ouvido por", filtros valem na hora.
+- `mapa-de-telas.md` › Grupo › Chart: calendário de semanas no "Histórico".
 
 ## Pendências conhecidas
 
@@ -111,9 +136,30 @@ Registradas nos próprios documentos:
 - **Assets do Figma ainda não exportados:** o logo (hoje em texto), os avatares ilustrados (hoje iniciais sobre a cor) e os ícones (hoje Lucide, parecidos com os do Figma).
 - **Body 4 da escala tipográfica:** o style guide diz "Black. 45"; usei 12px. Confirmar.
 - **Sem tema claro e sem notificações:** os botões aparecem desabilitados. O link do Discord ainda não tem endereço.
-- **Sem testes automáticos:** eles entram com o motor do chart (Parte B).
+- **Sem testes automáticos:** eles entram com o motor do chart (Parte B). `domain/chart-view.ts` é puro e deve ganhar testes junto.
+
+### Dúvidas e desvios da etapa 4 (tela de Grupo)
+
+- **`[DECIDIR]` "Dados indisponíveis":** a regra diz que membro sem dados não gera aviso no chart. Por isso o estado aparece (1) no chart, quando a semana fechou mas o chart dela não existe (histórico em processamento), e (2) na aba Membros, no membro que fechou a semana sem dados ("não contou"). Confirmar se é isso.
+- **`[DECIDIR]` Quem vê e copia o convite:** a aba Membros mostra código e link a todos os membros enquanto as entradas estão abertas. As regras não dizem se só o administrador convida.
+- **`[DECIDIR]` Remover membro:** "gestão de membros" está no mapa de telas, mas as regras não dão ao administrador o poder de remover alguém. Não foi implementado. A Configuração tem editar nome/tagline, abrir/fechar entradas, Iniciar grupo, transferir administração, sair e excluir.
+- **Plays por membro (aba Membros):** soma do ranking individual de artistas da última semana fechada. Segue o `[DECIDIR]` do resumo do Dashboard.
+- **`[DECIDIR]` Editar chart:** registrado em `regras-do-univer25.md` › Sem recálculo na v1. Fica para depois.
+- **Desvios do Figma aprovados (26/11):** sem botão "Aplicar" nos filtros; calendário no "Histórico"; Chart Run sem lista de ouvintes; números em mono também nos cards; `Alert` menor (14px semibold, ícone 16px; vale para o site todo).
+- **"Ouvido por" só com membros ativos:** quem saiu (como Rafa) ou teve a conta removida aparece nos avatares de semanas antigas, mas não está no filtro.
+- **Calendário sem captura no Figma:** se existir um calendário no arquivo do Figma, exportar para `design/` e ajustar.
+- **Ajuda ("?"):** o texto de exemplo do Figma fala em bônus de repeat e engajamento no feed, que não existem nas regras. O texto escrito explica a pontuação 25→1, desempate, top 25, siglas e Chart Run.
+- **Configuração × Figma:** o Figma permite trocar Top 5/10/25 e mostra "Público". Pelas regras, o tamanho (10/15/25) é definido na criação e fica só para leitura, e todo grupo é privado.
+- **"Plays/Semana" saiu do topo:** como muda com a categoria, foi para a linha Estreias/Subiram/Saíram do chart. "Semanas" e "Membros" ficaram no topo.
+- **Fora da Fase 1 (estão no Figma do Grupo):** Mix de gêneros, Match do grupo, Maiores ouvintes da semana, Exportar/playlist, "Próxima Atualização", balão de comentários dos itens, botão "Visitar" perfil. Compartilhar fica desabilitado.
+- **Excluir grupo:** pede o nome do grupo e avisa que os membros serão notificados, mas o aviso real depende das notificações (Fase 3).
+- **Top 15 sem dados:** nenhum grupo de 15 tem semana fechada na fixture; o corte por tamanho (`visibleEntries`) vale para 10, 15 e 25.
+- **Etiquetas "Top N" na expansão:** mostra Top 1, 5, 10 e o tamanho do grupo (no Figma: 1, 5, 10, 25).
 
 ## Próximo passo
 
-1. **Etapa 4, tela de Grupo com Chart** (`design/grupo.jpeg`, `filtro ranking 1/2.jpeg`, `interação item - chart run.jpeg`): rota do grupo, categorias, seletor de semanas, busca, filtros de movimento e de informações com etiquetas removíveis, expansão do item e Chart Run, a partir de `getGroupWeekChart`. Ligar "Abrir grupo", "Ver chart completo" e as setas dos cards "Top 1".
-2. Depois, a Parte B: motor do chart com testes, substituindo `fixtures/charts.ts`.
+A Parte A (layout com dados fictícios) está completa.
+
+1. Responder os `[DECIDIR]` abertos: dados indisponíveis, convite, remover membro, ranking do resumo do Dashboard e editar chart.
+2. **Parte B:** motor do chart com testes, substituindo `fixtures/charts.ts` (ver `prioridades.md` › Parte B). Escolher o executor de testes e incluir testes de `domain/chart-view.ts`, `domain/week-calendar.ts` e `domain/group-rules.ts`.
+3. Depois, a Parte C: teste pequeno com o Last.fm.

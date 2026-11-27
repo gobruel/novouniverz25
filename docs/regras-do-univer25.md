@@ -26,6 +26,9 @@ Decisões atualizadas em 24/11/2026.
 - O administrador pode sair do grupo e deixar outra pessoa administrando, ou pode excluir o grupo.
 - Excluir o grupo exige uma **confirmação forte** do administrador, e todos os membros **recebem aviso**.
 - O limite de 5 grupos conta os grupos em que o usuário participa (incluindo os que ele criou).
+- `[DECIDIR]` Quem pode ver e compartilhar o convite: só o administrador ou qualquer membro? (Parte A: qualquer membro, enquanto as entradas estão abertas.)
+- `[DECIDIR]` O administrador pode remover um membro? (Parte A: não implementado.)
+- `[DECIDIR]` Onde aparece "dados indisponíveis", já que o chart não avisa sobre membro sem dados? (Parte A: na aba Membros, por membro, e no chart só quando a semana fechou sem chart disponível.)
 
 ## Ciclo de vida do grupo
 
@@ -60,6 +63,8 @@ A data inicial é sempre ajustada para uma **sexta-feira**, a mais próxima da d
 ### Sem recálculo na v1
 
 Semanas fechadas **nunca são recalculadas** na v1. O único recálculo é o do rascunho, antes de o grupo ser iniciado. Se no futuro um recálculo for necessário, ele deve criar uma nova versão auditável (quem autorizou, quando, resultado anterior), sem sobrescrever o passado.
+
+`[DECIDIR]` **Editar chart.** Uma ferramenta para corrigir um chart (por exemplo, juntar itens que o Last.fm separou ou tirar um item errado). Fica para mais adiante. Em aberto: quem pode editar, quais edições são permitidas, se vale para semanas fechadas (e, nesse caso, como entra a versão auditável descrita acima) e como os membros ficam sabendo.
 
 
 ## Last.fm
@@ -165,17 +170,23 @@ Exemplo:
 5, 2, -, -, 1, -, 25, 24
 ```
 
+Exibição (decidido em 26/11/2026): semanas fora **seguidas** viram uma célula só, com a quantidade (`2x`, `100x`), para o histórico não encher de `-`. Uma semana fora sozinha continua `-`. O exemplo acima aparece como `5, 2, 2x, 1, -, 25, 24`.
+
 ## Ouvintes
 
 Ordena os ouvintes pela quantidade de reproduções individuais na semana, do maior para o menor. Só aparecem os membros que têm o item no top 25.
+
+Exibição (decidido em 26/11/2026): os ouvintes aparecem só como os avatares na linha do item. A expansão do item não tem lista de ouvintes.
 
 ## Busca e filtros
 
 ### Decidido
 
-- A busca filtra os itens da categoria pelo nome.
+- A busca filtra os itens da categoria pelo nome do item **ou do artista** (para músicas e álbuns), sem diferenciar acentos e maiúsculas. (Ampliada em 26/11/2026.)
 - Os filtros de movimento exibem apenas itens `new`, `re-entry`, `up`, `down` ou `same`.
 - O filtro de informações permite **mostrar ou ocultar dados no card** (plays, pontos e outros indicadores).
+- Filtro **"Ouvido por"** (26/11/2026): mostra os itens que estão no top 25 de qualquer um dos membros marcados. Lista os membros ativos do grupo.
+- Os filtros valem **na hora**, sem botão "Aplicar" (26/11/2026).
 - Filtros ativos aparecem como **etiquetas removíveis**, com opção de limpar tudo, porque a pesquisa apontou dificuldade em identificar e remover filtros.
 
 ## Match
