@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 4 de 7 prontas; migração da parte 4 ainda não aplicada no projeto de teste).
+Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 4 de 7 prontas).
 
 ## Fase 2 › etapa 2 — Last.fm real (em andamento, 27/11/2026)
 
@@ -47,8 +47,11 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a
 - `server/sync/worker.ts` (`SyncWorker`): backfill busca as semanas fechadas que faltam (da mais antiga para a mais recente), grava itens (só os do top 25), aliases, MBIDs e os rankings da semana, e atualiza o progresso; continua de onde parou depois de uma falha. Falha temporária: nova tentativa em 5, 15, 60, 180 min e depois a cada 6 h (`SYNC_RETRY`, **valores propostos em uso**); no erro 29, nunca antes do fim da pausa. Artista novo: foto pelo Deezer (`server/images/deezer.ts`).
 - `server/sync/supabase-store.ts`: leitura e gravação no Supabase. Semana gravada pelo backfill entra em `weeks` como "closed" (são semanas passadas; o "em fechamento" é da parte 5).
 - `npm run sync:rodar`: roda a fila até esvaziar. `SYNC_HISTORY_WEEKS=5` (só no projeto de teste) busca só as últimas 5 semanas.
-- Cadastro: depois de autorizar no Last.fm, a pessoa vai direto para o Dashboard (antes voltava para "Criar conta").
-- Testes: `npm test` = 200 (12 da fila no banco, 10 do processador).
+- Testes: `npm test` = 204 (12 da fila no banco, 10 do processador, 4 da sugestão de @).
+
+**Rodado de verdade (27/11):** migração aplicada no `univer25-test`; `SYNC_HISTORY_WEEKS=5 npm run sync:rodar` com a conta do Gabriel (sunpyre): 1 trabalho, 16 requisições, 53 s; 5 semanas × 3 categorias gravadas; estado "ok" com a última sincronização; foto do Deezer em 68 de 80 artistas; capas em 100% das músicas e álbuns.
+
+**Cadastro com "Seu perfil" (27/11, decidido em regras › Amizade e perfil):** Criar conta → Confirmar e-mail → Autorizar Last.fm (opcional) → **Seu perfil** (nome, @ e foto sugeridos pelo Last.fm, editáveis; sem Last.fm, na mão) → Dashboard. `components/auth/ProfileStep.tsx`; rota `/api/lastfm/perfil` (GET sugestão pelo `user.getInfo`; POST usa ou tira a foto do Last.fm, sempre buscada pelo servidor); `suggestHandleFromLastfm` em `domain/profile-rules.ts`; botão "Usar a foto do Last.fm" na Configuração. Conferido no navegador o caminho sem Last.fm (erros de nome vazio e @ em uso, Dashboard no fim). O caminho com Last.fm só foi conferido no servidor (`user.getInfo` de sunpyre traz nome real, @ e foto); a tela com a sugestão precisa de uma autorização de verdade.
 
 **Até a parte 4, nada processava a fila:** "Sincronização em andamento" significava só "na fila".
 

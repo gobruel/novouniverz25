@@ -39,7 +39,8 @@ Criar uma conta na plataforma.
 - termos de uso;
 - política de privacidade;
 - link para login;
-- etapa opcional para conectar o Last.fm por autorização (o vínculo também pode ser feito depois, no Dashboard).
+- etapa opcional para conectar o Last.fm por autorização (o vínculo também pode ser feito depois, no Dashboard);
+- etapa "Seu perfil" (27/11/2026): nome, @ e foto, sugeridos pelo Last.fm quando conectado; depois dela, o Dashboard.
 
 ### Estados
 

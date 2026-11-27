@@ -15,6 +15,7 @@ import type { Group, User } from "@/domain/types";
 import { DELETE_ACCOUNT_WORD, profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
+import { isSupabaseMode } from "@/lib/supabase";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
 
@@ -223,6 +224,18 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
     setBusy(false);
   }
 
+  /** Copia a foto atual do Last.fm (uma vez; não acompanha mudanças de lá). */
+  async function usePhoto() {
+    setBusy(true);
+    const ok = await profileService.useLastfmPhoto(user.id, true);
+    setBusy(false);
+    onFeedback(
+      ok
+        ? { tone: "success", text: "Foto do Last.fm aplicada ao seu perfil." }
+        : { tone: "error", text: "Não conseguimos buscar a foto no Last.fm. Tente de novo." },
+    );
+  }
+
   return (
     <Section title="Last.fm" description="A conexão é feita por autorização no próprio Last.fm.">
       {lastfm.status === "disconnected" ? (
@@ -243,6 +256,11 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
             {lastfm.status === "error" && lastfm.failure === "permanent" ? (
               <Button size="sm" onClick={connect} loading={busy}>
                 Reconectar
+              </Button>
+            ) : null}
+            {isSupabaseMode ? (
+              <Button variant="outline" size="sm" onClick={usePhoto} disabled={busy}>
+                Usar a foto do Last.fm
               </Button>
             ) : null}
             <Button variant="outline" size="sm" onClick={() => setConfirmOpen(true)} disabled={busy}>

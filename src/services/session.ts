@@ -49,7 +49,11 @@ export async function resetSimulation() {
  * Fim do cadastro simulado: cria o usuário no banco simulado e entra com ele,
  * para o cadastro terminar no Dashboard (vazio, sem grupos).
  */
-export function createSimulatedAccount(email: string, lastfmUsername?: string): string {
+export function createSimulatedAccount(
+  email: string,
+  lastfmUsername?: string,
+  profile?: { displayName: string; handle: string },
+): string {
   const local = email.trim().toLowerCase().split("@")[0] ?? "ouvinte";
   const base = (local.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9._]/g, "") || "ouvinte").slice(0, 16).padEnd(3, "0");
   const taken = new Set(getDb().users.map((u) => u.handle.toLowerCase()));
@@ -67,8 +71,8 @@ export function createSimulatedAccount(email: string, lastfmUsername?: string): 
         id,
         email: email.trim().toLowerCase(),
         memberSince: now,
-        displayName: firstName.charAt(0).toUpperCase() + firstName.slice(1, 40),
-        handle,
+        displayName: profile?.displayName.trim() || firstName.charAt(0).toUpperCase() + firstName.slice(1, 40),
+        handle: profile?.handle || handle,
         avatarColor: "#b9cfff",
         lastfm: lastfmUsername ? { status: "syncing", username: lastfmUsername } : { status: "disconnected" },
       },

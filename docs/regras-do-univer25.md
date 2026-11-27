@@ -78,6 +78,7 @@ Semanas fechadas **nunca são recalculadas** na v1. O único recálculo é o do 
 - O usuário poderá conectar o Last.fm durante o cadastro ou depois, no Dashboard.
 - A conexão é feita por **autorização no próprio Last.fm**, e não apenas digitando um nome de usuário. Isso prova que a pessoa é dona do perfil.
 - Cada usuário do Last.fm só pode estar ligado a **uma conta** da plataforma. É possível desconectar e reconectar. Semanas fechadas não mudam por causa da troca.
+- **Uma autorização só (27/11/2026):** a sessão que o Last.fm devolve não vence; a pessoa autoriza uma vez e a sincronização segue sozinha. Só precisa autorizar de novo se revogar o acesso no Last.fm (vira falha permanente, com "Reconectar") ou trocar de perfil. Quem pula no cadastro (ou cuja autorização falha) conecta depois pelo Dashboard ou pela Configuração.
 - Um usuário novo no Last.fm só terá dados a partir do momento em que começar a registrar histórico.
 - Quando não houver histórico suficiente, a aplicação avisa com uma mensagem amigável (texto como "Poxa, nenhum dado"; o texto final será definido no design).
 
@@ -362,6 +363,8 @@ Ninguém grava direto nas tabelas: toda alteração passa por funções do banco
 
 - **Pedido + aceite:** "Adicionar amigo" envia um pedido; vira amizade quando a outra pessoa aceita. Quem recebe pode recusar; quem envia pode cancelar.
 - **Encontrar amigos:** busca só pelo **@ completo** (não dá para listar quem tem conta) e sugestões de quem divide um grupo ativo com você.
+- **Nome, @ e foto no cadastro (decidido em 27/11/2026):** depois de autorizar o Last.fm, o cadastro tem a etapa "Seu perfil", com nome, @ e foto já preenchidos pelo perfil do Last.fm (nome real ou usuário; @ = usuário do Last.fm em minúsculas, com "-" virando "_"; foto do Last.fm), todos editáveis. Se o @ já estiver em uso, a pessoa escolhe outro. Quem pula o Last.fm preenche nome e @ na mão; a foto fica com as iniciais. Ordem: Criar conta → Confirmar e-mail → Autorizar Last.fm (opcional) → Seu perfil → Dashboard.
+- **Foto do Last.fm copiada uma vez:** guarda o endereço da foto no cadastro e não acompanha mudanças de lá. Na Configuração, "Usar a foto do Last.fm" copia a atual de novo. Envio de foto própria fica para depois.
 - **Editar perfil:** nome com até 40 caracteres; @ de 3 a 20 caracteres, com letras sem acento, números, ponto e sublinhado, único. E-mail troca com link de confirmação.
 - **Apagar o perfil:** quem administra um grupo com outros membros precisa passar a administração antes. Grupos em que a pessoa é a única participante são apagados junto.
 - Desfazer amizade, bloquear e denunciar ficam para a Fase 3.

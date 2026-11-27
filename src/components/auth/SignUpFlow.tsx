@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startPageLoading } from "@/components/layout/PageLoadingBar";
-import { CheckCircle2, MailCheck } from "lucide-react";
+import { MailCheck } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -13,22 +13,31 @@ import { validateAge, validateEmail, validateNewPassword } from "@/domain/auth-v
 import { MIN_AGE, PASSWORD_MIN_LENGTH } from "@/domain/constants";
 import { isSupabaseMode } from "@/lib/supabase";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
-import { authService } from "@/services/auth";
+import { normalizeHandle, suggestHandleFromLastfm, validateDisplayName, validateHandle } from "@/domain/profile-rules";
+import { authService, currentAuthUserId } from "@/services/auth";
+import { isHandleTaken, profileService } from "@/services/profile";
 import { createSimulatedAccount } from "@/services/session";
+import { ProfileStep, type ProfileValues, type ProfileSubmitResult } from "./ProfileStep";
 import { AuthHeading, authLinkClass } from "./AuthShell";
 import { SimulationNote } from "./SimulationNote";
 
-type Step = "form" | "confirm-email" | "lastfm" | "done";
+type Step = "form" | "confirm-email" | "lastfm" | "profile";
 type Errors = Partial<Record<"email" | "password" | "age", string>>;
 
 /**
  * Cadastro (fluxo de autenticação 1.jpeg + mapa-de-telas › Cadastro):
- * formulário → confirmação de e-mail → Last.fm opcional → sucesso.
+ * formulário → confirmação de e-mail → Last.fm opcional → "Seu perfil" (nome, @
+ * e foto, sugeridos pelo Last.fm) → Dashboard (decidido em 27/11/2026).
  */
 export function SignUpFlow() {
   const router = useRouter();
+  const params = useSearchParams();
   // ?etapa=lastfm: volta do link de confirmação do e-mail (/auth/retorno), segue para o Last.fm.
-  const initialStep: Step = useSearchParams().get("etapa") === "lastfm" ? "lastfm" : "form";
+  // ?etapa=perfil: volta da autorização no Last.fm. Se ela não deu certo, mostra de novo a etapa do Last.fm com o aviso.
+  const etapa = params.get("etapa");
+  const returned = params.get("lastfm");
+  const initialStep: Step =
+    etapa === "perfil" ? (returned && returned !== "conectado" ? "lastfm" : "profile") : etapa === "lastfm" ? "lastfm" : "form";
   const [step, setStep] = useState<Step>(initialStep);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,9 +73,46 @@ export function SignUpFlow() {
 
   async function connectLastfm() {
     setLastfm({ status: "loading" });
-    // No modo real a conta já existe: depois da autorização, a pessoa cai direto no Dashboard.
-    const result = await authService.connectLastfm("/dashboard");
-    setLastfm(result.ok ? { status: "connected", username: result.username } : { status: "idle" });
+    // No modo real a conta já existe: depois da autorização, a pessoa volta para "Seu perfil".
+    const result = await authService.connectLastfm("/cadastro?etapa=perfil");
+    if (result.ok) {
+      setLastfm({ status: "connected", username: result.username });
+      setStep("profile");
+    } else setLastfm({ status: "idle" });
+  }
+
+  // A volta do Last.fm já marcou "connected" (o parâmetro some da URL logo depois).
+  const connected = lastfm.status === "connected";
+
+  const loadSuggestion = useCallback(async () => {
+    if (isSupabaseMode) return connected ? profileService.lastfmSuggestion("") : null;
+    // Simulação: a conta só nasce no fim; a sugestão sai do usuário do Last.fm simulado.
+    if (!lastfm.username) return null;
+    const handle = suggestHandleFromLastfm(lastfm.username);
+    return { username: lastfm.username, displayName: lastfm.username, handle, handleAvailable: !isHandleTaken(handle, ""), imageUrl: null };
+  }, [connected, lastfm.username]);
+
+  async function saveProfile(values: ProfileValues): Promise<ProfileSubmitResult> {
+    if (isSupabaseMode) {
+      const userId = await currentAuthUserId();
+      if (!userId) return { ok: false, errors: {}, message: "Sua sessão terminou. Entre de novo para continuar." };
+      const result = await profileService.updateProfile(userId, { displayName: values.displayName, handle: values.handle });
+      if (!result.ok) return result;
+      if (values.useLastfmPhoto) await profileService.useLastfmPhoto(userId, true);
+    } else {
+      const errors = {
+        displayName: validateDisplayName(values.displayName) ?? undefined,
+        handle: validateHandle(values.handle, (h) => isHandleTaken(h, "")) ?? undefined,
+      };
+      if (errors.displayName || errors.handle) return { ok: false, errors };
+      createSimulatedAccount(email, lastfm.status === "connected" ? lastfm.username : undefined, {
+        displayName: values.displayName,
+        handle: normalizeHandle(values.handle),
+      });
+    }
+    startPageLoading();
+    router.push("/dashboard");
+    return { ok: true };
   }
 
   if (step === "confirm-email") {
@@ -101,7 +147,7 @@ export function SignUpFlow() {
             <Alert tone="success">
               {lastfm.username ? `Last.fm conectado como ${lastfm.username}.` : "Last.fm conectado. Seu histórico entrou na fila de sincronização."}
             </Alert>
-            <Button className="mt-6 w-full" size="lg" onClick={() => setStep("done")}>
+            <Button className="mt-6 w-full" size="lg" onClick={() => setStep("profile")}>
               Continuar
             </Button>
           </>
@@ -117,7 +163,7 @@ export function SignUpFlow() {
               disabled={lastfm.status === "loading"}
               onClick={() => {
                 setLastfm({ status: "skipped" });
-                setStep("done");
+                setStep("profile");
               }}
             >
               Fazer depois
@@ -128,29 +174,8 @@ export function SignUpFlow() {
     );
   }
 
-  if (step === "done") {
-    return (
-      <div>
-        <CheckCircle2 aria-hidden size={36} className="mb-4 text-secondary-500" />
-        <AuthHeading title="Conta criada!">
-          {lastfm.status === "connected"
-            ? "Tudo pronto. Agora é só criar um grupo ou entrar em um."
-            : "Sua conta está pronta. Lembre de conectar o Last.fm pelo Dashboard para aparecer nos charts."}
-        </AuthHeading>
-        <Button
-          size="lg"
-          className="mt-6 w-full"
-          onClick={() => {
-            // No modo real, a conta já existe desde o "Registrar".
-            if (!isSupabaseMode) createSimulatedAccount(email, lastfm.status === "connected" ? lastfm.username : undefined);
-            startPageLoading();
-            router.push("/dashboard");
-          }}
-        >
-          Ir para o Dashboard
-        </Button>
-      </div>
-    );
+  if (step === "profile") {
+    return <ProfileStep loadSuggestion={loadSuggestion} onSubmit={saveProfile} />;
   }
 
   return (

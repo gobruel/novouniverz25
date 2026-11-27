@@ -8,7 +8,7 @@ import { getDb, updateDb } from "@/data/mock-store";
 import { getUser, listGroupsForUser } from "@/data/repository";
 import { validateEmail } from "@/domain/auth-validation";
 import { activeMembers, isAdmin } from "@/domain/group-rules";
-import { groupsBlockingAccountDeletion, normalizeHandle, validateDisplayName, validateHandle } from "@/domain/profile-rules";
+import { groupsBlockingAccountDeletion, normalizeHandle, suggestHandleFromLastfm, validateDisplayName, validateHandle } from "@/domain/profile-rules";
 import type { Group, User } from "@/domain/types";
 import { refreshRemote } from "@/data/remote-store";
 import { dbErrorCode, isSupabaseMode, supabase } from "@/lib/supabase";
@@ -20,6 +20,15 @@ export type DeleteAccountResult =
   | { ok: true }
   | { ok: false; error: "admin-must-transfer"; groups: Group[] }
   | { ok: false; error: "confirmation" };
+
+/** Sugestão de perfil a partir do Last.fm (cadastro › "Seu perfil"). */
+export interface LastfmProfileSuggestion {
+  username: string;
+  displayName: string;
+  handle: string;
+  handleAvailable: boolean;
+  imageUrl: string | null;
+}
 
 /** Palavra que a pessoa digita para confirmar a exclusão. */
 export const DELETE_ACCOUNT_WORD = "EXCLUIR";
@@ -35,6 +44,22 @@ export function isHandleTaken(handle: string, exceptUserId: string) {
 }
 
 const mockProfileService = {
+  /** Simulado: o nome e o @ vêm do usuário do Last.fm; sem foto. */
+  async lastfmSuggestion(userId: string): Promise<LastfmProfileSuggestion | null> {
+    await wait(MOCK_LATENCY_MS / 3);
+    const lastfm = getUser(userId)?.lastfm;
+    if (!lastfm || lastfm.status === "disconnected") return null;
+    const handle = suggestHandleFromLastfm(lastfm.username);
+    return { username: lastfm.username, displayName: lastfm.username, handle, handleAvailable: !isHandleTaken(handle, userId), imageUrl: null };
+  },
+
+  /** Simulado: não há foto do Last.fm para usar. */
+  async useLastfmPhoto(userId: string, use: boolean): Promise<boolean> {
+    void userId;
+    void use;
+    return true;
+  },
+
   async updateProfile(userId: string, input: { displayName: string; handle: string }): Promise<UpdateProfileResult> {
     await wait();
     const displayName = validateDisplayName(input.displayName) ?? undefined;
@@ -104,12 +129,32 @@ const mockProfileService = {
   },
 };
 
+/** Chamada às rotas do servidor com o token da sessão. null = sem resposta (rede). */
+async function authorizedFetch(url: string, init: RequestInit) {
+  const { data } = await supabase().auth.getSession();
+  return fetch(url, {
+    ...init,
+    headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
+  }).catch(() => null);
+}
+
 const HANDLE_ERRORS: Record<string, string> = {
   "handle-taken": "Esse @usuário já está em uso.",
   "invalid-handle": "Use só letras sem acento, números, ponto e sublinhado.",
 };
 
 const supabaseProfileService: typeof mockProfileService = {
+  async lastfmSuggestion() {
+    const res = await authorizedFetch("/api/lastfm/perfil", { method: "GET" });
+    return res?.ok ? ((await res.json()) as LastfmProfileSuggestion) : null;
+  },
+
+  async useLastfmPhoto(_userId, use) {
+    const res = await authorizedFetch("/api/lastfm/perfil", { method: "POST", body: JSON.stringify({ usar: use }) });
+    if (res?.ok) await refreshRemote();
+    return Boolean(res?.ok);
+  },
+
   async updateProfile(userId, input) {
     // As mesmas regras na tela; o banco confere de novo (inclusive o @ de quem a pessoa não vê).
     const displayName = validateDisplayName(input.displayName) ?? undefined;

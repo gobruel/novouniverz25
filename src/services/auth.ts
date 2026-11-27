@@ -138,5 +138,11 @@ export const supabaseAuthService: AuthService = {
   },
 };
 
+/** ID da conta logada no Supabase (null sem sessão). */
+export async function currentAuthUserId(): Promise<string | null> {
+  const { data } = await supabase().auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
 export const authService: AuthService = isSupabaseMode ? supabaseAuthService : mockAuthService;
 
