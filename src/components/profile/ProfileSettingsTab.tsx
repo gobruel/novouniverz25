@@ -16,6 +16,7 @@ import { DELETE_ACCOUNT_WORD, profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
 import { isSupabaseMode } from "@/lib/supabase";
+import { useSyncPolling } from "@/data/use-sync-polling";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
 
@@ -198,6 +199,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const lastfm = user.lastfm;
+  useSyncPolling(lastfm);
 
   async function connect() {
     setBusy(true);
@@ -220,8 +222,9 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
 
   async function retry() {
     setBusy(true);
-    await profileService.retrySync(user.id);
+    const r = await profileService.retrySync(user.id);
     setBusy(false);
+    if (!r.ok) onFeedback({ tone: "error", text: r.message });
   }
 
   /** Copia a foto atual do Last.fm (uma vez; não acompanha mudanças de lá). */

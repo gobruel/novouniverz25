@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 5 de 7 prontas; próximo: parte 6, telas de sincronização).
+Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 6 de 7 prontas; próximo: parte 7, teste com os 4 perfis num grupo).
 
 ## Fase 2 › etapa 2 — Last.fm real (em andamento, 27/11/2026)
 
@@ -64,9 +64,17 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a
 - **Rodado no projeto de teste (27/11):** migrações aplicadas; `sync:rotina`: 24 fotos do Deezer e 24 charts congelados (Univerzais 16/10 a 20/11, Lados B e Coral 20/11). Conferido no navegador (gabriel@univer25.test): Univerzais semana 13/11 a partir do chart congelado. A semana 20/11 do Univerzais ficou congelada **vazia** (as contas fictícias não têm dados dela; a semana só existe por causa do sunpyre) — esperado com a semente.
 - Testes: `npm test` = 224.
 
+**Parte 6 pronta (telas de sincronização):**
+- `ui/SyncStatus.tsx`: "Na fila para sincronizar"; "Sincronizando: semana X de Y (N%)" com barra de progresso; falha temporária com a mensagem, "Nova tentativa automática em …" e "Tentar novamente" (só o dono; bloqueado até 15 min depois da última tentativa, com "Disponível em …"); falha permanente com a mensagem (e "Reconectar"). Regras puras em `domain/sync-status.ts`; hora atual só no navegador (`lib/use-now.ts`, por causa do pré-render).
+- `LastfmConnection` ganhou `queued`, `progress`, `nextRetryAt` e `lastAttemptAt` (lidos de `sync_state`). "Tentar novamente" chama `request_resync` (mensagens para "too-soon" etc.). Enquanto sincroniza ou espera nova tentativa, Dashboard e Configuração releem o banco a cada 10 s (`data/use-sync-polling.ts`).
+- Rodapé: "Dados musicais: Last.fm. Fotos de artistas: Deezer." (crédito exigido pelos termos do Last.fm).
+- Fotos com nome diferente no Deezer (Ke$ha × Kesha, 宇多田ヒカル × Hikaru Utada, Ajuliacosta × AJULLIACOSTA): aceitas só com 3+ músicas mais tocadas em comum com o Last.fm (ver regras › Imagens). As 4 ganharam foto no projeto de teste.
+- Conferido no navegador (build de produção): todos os estados na página `/design-system` e o crédito no rodapé. **Não visto ao vivo:** a barra andando numa sincronização real (a de 5 semanas leva ~15 s).
+- Testes: `npm test` = 232.
+
 **Até a parte 4, nada processava a fila:** "Sincronização em andamento" significava só "na fila".
 
-**Para depois (anotado do teste do Gabriel, 27/11):** mostrar o progresso em porcentagem ou "semana X de Y" (os dados já existem em `sync_state`; tela na parte 6); revisar o fluxo Criar → Verificar e-mail → Autorizar Last.fm → Dashboard quando o login for refeito; o que mostrar quando a pessoa não autoriza (hoje: "A autorização no Last.fm não foi concluída").
+**Para depois (anotado do teste do Gabriel, 27/11):** ~~progresso em porcentagem~~ (feito na parte 6); revisar o fluxo Criar → Verificar e-mail → Autorizar Last.fm → Dashboard quando o login for refeito; o que mostrar quando a pessoa não autoriza (hoje: "A autorização no Last.fm não foi concluída").
 
 **Limitações conhecidas:** o ritmo de 2 req/s vale por processo (a fila da parte 4 precisa coordenar entre instâncias); a pausa do erro 29 fica em 8 min depois do 4º erro seguido; a chamada assinada com `sk` ainda não foi testada de verdade (parte 3).
 

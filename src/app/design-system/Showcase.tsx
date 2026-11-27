@@ -190,10 +190,26 @@ export function DesignSystemShowcase() {
         </div>
         <div className="mt-6 flex flex-col gap-3">
           <SyncStatus connection={{ status: "connected", username: "x", lastSyncAt: "2026-11-20T03:12:00-03:00" }} />
+          <SyncStatus connection={{ status: "syncing", username: "x", queued: true }} />
           <SyncStatus connection={{ status: "syncing", username: "x" }} />
+          <SyncStatus connection={{ status: "syncing", username: "x", progress: { done: 3, total: 5 }, lastSyncAt: "2026-11-20T03:12:00-03:00" }} />
           <SyncStatus
-            connection={{ status: "error", username: "x", failure: "temporary", message: "", lastSyncAt: "2026-11-13T03:00:00-03:00" }}
+            connection={{
+              status: "error",
+              username: "x",
+              failure: "temporary",
+              message: "O Last.fm não respondeu.",
+              nextRetryAt: "2026-11-27T21:05:00-03:00",
+              lastAttemptAt: "2026-11-27T21:00:00-03:00",
+              lastSyncAt: "2026-11-13T03:00:00-03:00",
+            }}
             onRetry={() => {}}
+            now={new Date("2026-11-27T21:02:00-03:00")}
+          />
+          <SyncStatus
+            connection={{ status: "error", username: "x", failure: "temporary", message: "O Last.fm não respondeu.", lastAttemptAt: "2026-11-27T20:00:00-03:00" }}
+            onRetry={() => {}}
+            now={new Date("2026-11-27T21:02:00-03:00")}
           />
           <SyncStatus connection={{ status: "error", username: "x", failure: "permanent", message: "Perfil privado no Last.fm." }} />
           <SyncStatus connection={{ status: "disconnected" }} />

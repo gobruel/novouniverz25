@@ -22,6 +22,18 @@ export function Footer() {
           <p className="text-label2 text-fg-muted">
             © 2026 UNIVER25 <span aria-hidden>•</span> <span className="ml-2 text-fg">beta 1.0</span>
           </p>
+          {/* Crédito exigido pelos termos do Last.fm; fotos de artistas vêm do Deezer (regras › Imagens). */}
+          <p className="text-label3 text-fg-muted">
+            Dados musicais:{" "}
+            <a href="https://www.last.fm" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-secondary-500 hover:underline">
+              Last.fm
+            </a>
+            . Fotos de artistas:{" "}
+            <a href="https://www.deezer.com" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-secondary-500 hover:underline">
+              Deezer
+            </a>
+            .
+          </p>
         </div>
         {/* Link do Discord: endereço do servidor ainda não definido. */}
         <span title="Comunidade no Discord (em breve)" className="text-secondary-500" aria-label="Discord (em breve)" role="img">

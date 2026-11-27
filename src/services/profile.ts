@@ -7,6 +7,7 @@ import { MOCK_LATENCY_MS } from "@/data/fixtures/accounts";
 import { getDb, updateDb } from "@/data/mock-store";
 import { getUser, listGroupsForUser } from "@/data/repository";
 import { validateEmail } from "@/domain/auth-validation";
+import { SYNC_RETRY } from "@/domain/constants";
 import { activeMembers, isAdmin } from "@/domain/group-rules";
 import { groupsBlockingAccountDeletion, normalizeHandle, suggestHandleFromLastfm, validateDisplayName, validateHandle } from "@/domain/profile-rules";
 import type { Group, User } from "@/domain/types";
@@ -29,6 +30,14 @@ export interface LastfmProfileSuggestion {
   handleAvailable: boolean;
   imageUrl: string | null;
 }
+
+export type RetrySyncResult = { ok: true } | { ok: false; message: string };
+
+const RETRY_ERRORS: Record<string, string> = {
+  "too-soon": `Espere ${SYNC_RETRY.manualMinMinutes} minutos desde a última tentativa.`,
+  "not-failed": "A sincronização não está com falha.",
+  "not-connected": "Conecte o Last.fm primeiro.",
+};
 
 /** Palavra que a pessoa digita para confirmar a exclusão. */
 export const DELETE_ACCOUNT_WORD = "EXCLUIR";
@@ -92,13 +101,15 @@ const mockProfileService = {
   },
 
   /** "Tentar novamente" depois de uma falha: a sincronização volta para a fila. */
-  async retrySync(userId: string) {
+  /** "Tentar novamente" (falha temporária, depois do intervalo mínimo). */
+  async retrySync(userId: string): Promise<RetrySyncResult> {
     await wait(MOCK_LATENCY_MS / 2);
     updateUser(userId, (u) =>
       u.lastfm.status === "disconnected"
         ? u
         : { ...u, lastfm: { status: "syncing", username: u.lastfm.username, lastSyncAt: "lastSyncAt" in u.lastfm ? u.lastfm.lastSyncAt : undefined } },
     );
+    return { ok: true };
   },
 
   /**
@@ -191,8 +202,13 @@ const supabaseProfileService: typeof mockProfileService = {
     if (error) throw new Error(`disconnect_lastfm: ${dbErrorCode(error) ?? error.message}`);
     await refreshRemote();
   },
-  // "Tentar novamente" entra com a fila (parte 4 da etapa 2).
-  async retrySync() {},
+  async retrySync() {
+    const { error } = await supabase().rpc("request_resync");
+    const code = dbErrorCode(error);
+    if (code) return { ok: false, message: RETRY_ERRORS[code] ?? "Não deu para tentar de novo agora. Tente daqui a pouco." };
+    await refreshRemote();
+    return { ok: true };
+  },
 
   async deleteAccount(userId, typed) {
     if (typed.trim().toUpperCase() !== DELETE_ACCOUNT_WORD) return { ok: false, error: "confirmation" };

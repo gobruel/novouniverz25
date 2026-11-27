@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import type { User } from "@/domain/types";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
+import { useSyncPolling } from "@/data/use-sync-polling";
 import { profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
 
@@ -19,14 +20,23 @@ export function LastfmCard({ user }: { user: User }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const lastfmReturn = useLastfmReturn();
+  const [retryError, setRetryError] = useState<string | null>(null);
+  useSyncPolling(user.lastfm);
 
   if (user.lastfm.status !== "disconnected") {
     // Falha na sincronização: avisa e oferece ressincronizar (decidido em 27/11/2026).
     return (
       <div className="flex flex-col gap-3">
         <LastfmReturnNotice result={lastfmReturn} />
+        {retryError ? <Alert tone="warning">{retryError}</Alert> : null}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <SyncStatus connection={user.lastfm} onRetry={() => void profileService.retrySync(user.id)} />
+          <SyncStatus
+            connection={user.lastfm}
+            onRetry={async () => {
+              const r = await profileService.retrySync(user.id);
+              setRetryError(r.ok ? null : r.message);
+            }}
+          />
           {user.lastfm.status === "error" && user.lastfm.failure === "permanent" ? (
             <Link href="/perfil?aba=configuracao" className="text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
               Reconectar o Last.fm

@@ -18,7 +18,10 @@ import { getDb, replaceDb, type MockDb } from "./mock-store";
 interface ProfileRow { id: string; handle: string | null; display_name: string; avatar_color: string; avatar_url: string | null; removed_at: string | null }
 interface DetailsRow { user_id: string; member_since: string }
 interface LastfmRow { user_id: string; username: string; connected_at: string }
-interface SyncRow { user_id: string; status: string; failure_kind: "temporary" | "permanent" | null; last_success_at: string | null }
+interface SyncRow {
+  user_id: string; status: string; failure_kind: "temporary" | "permanent" | null; last_success_at: string | null;
+  last_attempt_at: string | null; next_retry_at: string | null; progress_done: number | null; progress_total: number | null;
+}
 interface SyncErrorRow { user_id: string; message: string | null }
 interface FriendshipRow { id: string; requester_id: string; addressee_id: string; status: "pending" | "accepted"; created_at: string; accepted_at: string | null }
 interface PrefsRow { user_id: string; primary_group_id: string | null }
@@ -104,6 +107,8 @@ const weekFromDate = (date: string): Week => weekFromFriday(date);
 function lastfmOf(conn: LastfmRow | undefined, sync: SyncRow | undefined, errorMessage: string | null | undefined): LastfmConnection {
   if (!conn) return { status: "disconnected" };
   const lastSyncAt = sync?.last_success_at ?? undefined;
+  const progress =
+    sync?.progress_total != null && sync.progress_total > 0 ? { done: sync.progress_done ?? 0, total: sync.progress_total } : undefined;
   if (sync?.status === "error") {
     return {
       status: "error",
@@ -112,9 +117,14 @@ function lastfmOf(conn: LastfmRow | undefined, sync: SyncRow | undefined, errorM
       failure: sync.failure_kind ?? "temporary",
       // O detalhe do erro é só do dono; os outros veem que falhou.
       message: errorMessage ?? "A sincronização falhou.",
+      ...(sync.next_retry_at ? { nextRetryAt: sync.next_retry_at } : {}),
+      ...(sync.last_attempt_at ? { lastAttemptAt: sync.last_attempt_at } : {}),
+      ...(progress ? { progress } : {}),
     };
   }
-  if (sync?.status === "queued" || sync?.status === "syncing") return { status: "syncing", username: conn.username, lastSyncAt };
+  if (sync?.status === "queued" || sync?.status === "syncing") {
+    return { status: "syncing", username: conn.username, lastSyncAt, queued: sync.status === "queued" && !progress, ...(progress ? { progress } : {}) };
+  }
   return { status: "connected", username: conn.username, lastSyncAt: lastSyncAt ?? conn.connected_at };
 }
 
@@ -215,7 +225,7 @@ async function readAll(): Promise<MockDb> {
       selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
       selectAll<DetailsRow>(sb, "profile_details", "user_id, member_since"),
       selectAll<LastfmRow>(sb, "lastfm_connections", "user_id, username, connected_at"),
-      selectAll<SyncRow>(sb, "sync_state", "user_id, status, failure_kind, last_success_at"),
+      selectAll<SyncRow>(sb, "sync_state", "user_id, status, failure_kind, last_success_at, last_attempt_at, next_retry_at, progress_done, progress_total"),
       selectAll<SyncErrorRow>(sb, "sync_error_details", "user_id, message"),
       selectAll<FriendshipRow>(sb, "friendships", "id, requester_id, addressee_id, status, created_at, accepted_at"),
       selectAll<PrefsRow>(sb, "user_preferences", "user_id, primary_group_id"),

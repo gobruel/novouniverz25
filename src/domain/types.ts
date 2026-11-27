@@ -15,7 +15,15 @@ export type Movement = "new" | "re-entry" | "up" | "down" | "same";
 
 export type LastfmConnection =
   | { status: "disconnected" }
-  | { status: "syncing"; username: string; lastSyncAt?: string }
+  | {
+      status: "syncing";
+      username: string;
+      lastSyncAt?: string;
+      /** Na fila, esperando a vez (ainda sem progresso). */
+      queued?: boolean;
+      /** Semanas buscadas / semanas a buscar. */
+      progress?: { done: number; total: number };
+    }
   | { status: "connected"; username: string; lastSyncAt: string }
   | {
       status: "error";
@@ -24,6 +32,11 @@ export type LastfmConnection =
       /** temporária: há nova tentativa automática; permanente: o usuário precisa corrigir. */
       failure: "temporary" | "permanent";
       message: string;
+      /** Falha temporária: quando o sistema tenta de novo sozinho. */
+      nextRetryAt?: string;
+      /** Última tentativa (o "Tentar novamente" respeita o intervalo mínimo a partir dela). */
+      lastAttemptAt?: string;
+      progress?: { done: number; total: number };
     };
 
 export interface User {
