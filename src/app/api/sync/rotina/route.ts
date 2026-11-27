@@ -38,6 +38,7 @@ async function handle(request: Request) {
   const report = await runRoutine({
     store: new SupabaseRoutineStore(admin),
     processQueue: (deadline) => worker.runUntilEmpty(deadline),
+    fillImages: (deadline) => worker.fillMissingArtistImages(100, deadline),
     deadline: Date.now() + 45_000,
     log: (m) => console.log(`[rotina] ${m}`),
   });

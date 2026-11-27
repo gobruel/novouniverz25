@@ -7,7 +7,7 @@ import { fakeClient, recentTracksBody, scrobble } from "./fake-lastfm";
 
 const WEEK = "w-2026-11-13";
 const { from, to } = weekWindow(weekFromFriday("2026-11-13"));
-const IMG = "https://lastfm.freetls.fastly.net/i/u/300x300/capa.jpg";
+const IMG = "https://lastfm.freetls.fastly.net/i/u/500x500/capa.jpg";
 const STAR = "https://lastfm.freetls.fastly.net/i/u/300x300/2a96cbd8b46e442fc41c2b86b821562f.png";
 
 let seq = 0;
@@ -188,5 +188,16 @@ describe("só o top 25 vira item guardado", () => {
     expect(catalog.names(again)?.name).toBe("Música 9");
     catalog.commit([]);
     expect(catalog.names(again)).toBeUndefined();
+  });
+});
+
+describe("tamanho das imagens do Last.fm", () => {
+  it("pede 500×500 (a URL aceita qualquer tamanho); outras fontes ficam como estão", () => {
+    expect(bestImage([{ "#text": "https://lastfm.freetls.fastly.net/i/u/300x300/abc.jpg" }])).toBe(
+      "https://lastfm.freetls.fastly.net/i/u/500x500/abc.jpg",
+    );
+    expect(bestImage([{ "#text": "https://cdn-images.dzcdn.net/images/artist/x/500x500.jpg" }])).toBe(
+      "https://cdn-images.dzcdn.net/images/artist/x/500x500.jpg",
+    );
   });
 });

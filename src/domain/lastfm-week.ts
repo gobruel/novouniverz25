@@ -32,10 +32,21 @@ export interface LfmScrobble {
 
 const asArray = <T>(x: T | T[] | undefined): T[] => (x == null ? [] : Array.isArray(x) ? x : [x]);
 
-/** Maior imagem disponível, ou null se faltar ou for a estrela cinza. */
+/**
+ * Tamanho das imagens do Last.fm: a URL aceita qualquer tamanho ("/i/u/300x300/…").
+ * 500×500 (~35 KB) cobre o maior uso atual (cards "Top 1") e é o mesmo da foto do Deezer.
+ */
+export const LASTFM_IMAGE_SIZE = "500x500";
+
+/** Pede a imagem do Last.fm no tamanho padrão (outras URLs ficam como estão). */
+export function sizedLastfmImage(url: string): string {
+  return url.replace(/(lastfm[^/]*\/i\/u\/)[^/]+\//, `$1${LASTFM_IMAGE_SIZE}/`);
+}
+
+/** Imagem do Last.fm no tamanho padrão, ou null se faltar ou for a estrela cinza. */
 export function bestImage(images: LfmImage | LfmImage[] | undefined): string | null {
   const url = asArray(images).map((i) => i["#text"]).filter(Boolean).at(-1);
-  return url && !url.includes(LASTFM_PLACEHOLDER_IMAGE) ? url : null;
+  return url && !url.includes(LASTFM_PLACEHOLDER_IMAGE) ? sizedLastfmImage(url) : null;
 }
 
 /** Janela da semana em segundos Unix: `from` entra, `to` (a próxima sexta 00h) não. */

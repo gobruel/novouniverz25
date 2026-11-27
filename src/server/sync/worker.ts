@@ -116,10 +116,43 @@ export class SyncWorker {
       }
       await this.saveCatalogChanges(catalog);
       await store.saveWeek(job.userId, friday, week.rankings);
+      await this.fillArtistImages(catalog, week.rankings.artist.map((e) => e.itemId));
       done++;
       await store.setProgress(job.userId, done, total);
     }
     return { outcome: "done" };
+  }
+
+  /**
+   * Artista que já existia (ex.: criado antes da busca no Deezer) e entrou no
+   * top 25 sem foto: procura uma vez. Falha do Deezer: tenta de novo outra vez.
+   */
+  private async fillArtistImages(catalog: MemoryItemCatalog, ids: string[]) {
+    for (const id of ids) {
+      const item = catalog.get(id);
+      if (!item || item.imageUrl || this.imageChecked.has(id)) continue;
+      const found = await this.deps.images.find(item.name);
+      if (!found.ok) continue;
+      item.imageUrl = found.url;
+      this.imageChecked.add(id);
+      await this.deps.store.saveImage(id, found.url);
+    }
+  }
+
+  /** Procura no Deezer a foto de artistas guardados sem foto e nunca procurados (até `limit` por vez). */
+  async fillMissingArtistImages(limit = 100, deadline?: number): Promise<number> {
+    let n = 0;
+    for (const a of await this.deps.store.artistsWithoutImage(limit)) {
+      if (deadline !== undefined && Date.now() >= deadline) break;
+      const found = await this.deps.images.find(a.name);
+      if (!found.ok) continue;
+      await this.deps.store.saveImage(a.id, found.url);
+      this.imageChecked.add(a.id);
+      const item = this.catalog?.get(a.id);
+      if (item) item.imageUrl = found.url;
+      if (found.url) n++;
+    }
+    return n;
   }
 
   /** Itens novos (com a foto do Deezer para artistas), aliases, MBIDs e imagens novas. */

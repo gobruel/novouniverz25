@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogChanges } from "@/domain/item-catalog";
 import { weekWindow } from "@/domain/lastfm-week";
-import type { Category, UserRankingEntry } from "@/domain/types";
+import type { Category, MusicItem, UserRankingEntry } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
 import { fakeClient, recentTracksBody, scrobble } from "@/server/lastfm/__tests__/fake-lastfm";
 import type { JobOutcome, NewItem, SyncJob, SyncStore } from "../store";
@@ -40,11 +40,19 @@ class MemoryStore implements SyncStore {
     return new Set([...this.weeks.keys()].filter((k) => k.startsWith(`${u}|`)).map((k) => k.split("|")[1]));
   }
   async loadCatalog() {
-    return { items: [], aliases: [], mbidLinks: [], imageChecked: new Set<string>() };
+    return { items: this.catalogItems, aliases: [], mbidLinks: [], imageChecked: new Set<string>() };
   }
   async saveCatalog(c: Omit<CatalogChanges, "newItems"> & { newItems: NewItem[] }) {
     this.items.push(...c.newItems);
     this.aliases.push(...c.newAliases);
+  }
+  images: [string, string | null][] = [];
+  async saveImage(id: string, url: string | null) {
+    this.images.push([id, url]);
+  }
+  catalogItems: MusicItem[] = [];
+  async artistsWithoutImage() {
+    return this.catalogItems.filter((i) => i.category === "artist" && !i.imageUrl).map((i) => ({ id: i.id, name: i.name }));
   }
   async saveWeek(u: string, friday: string, rankings: Record<Category, UserRankingEntry[]>) {
     this.weeks.set(`${u}|${friday}`, rankings);
@@ -113,6 +121,29 @@ describe("histórico na primeira conexão", () => {
     expect(store.items[0]).toMatchObject({ imageUrl: "https://deezer/rosalia.jpg" });
     expect(store.items[1]).toMatchObject({ imageUrl: "https://img/capa.jpg" });
     expect(store.items.every((i) => i.imageCheckedAt)).toBe(true);
+  });
+
+  it("artista que já existia sem foto (ex.: da semente) também ganha a foto do Deezer, uma vez", async () => {
+    const store = new MemoryStore();
+    store.catalogItems = [{ id: "beyonce", category: "artist", name: "Rosalía", imageUrl: null }];
+    store.jobs.push({ id: 1, userId: "u1", kind: "backfill", weekId: null, attempts: 0, status: "queued" });
+    const { w, images } = worker(store);
+    await w.runUntilEmpty();
+    expect(images.calls).toEqual(["Rosalía"]); // 5 semanas, uma busca só
+    expect(store.images).toEqual([["beyonce", "https://deezer/rosalia.jpg"]]);
+    expect(store.items.some((i) => i.category === "artist")).toBe(false); // não criou outro
+  });
+
+  it("procura a foto dos artistas guardados sem foto (fora da fila)", async () => {
+    const store = new MemoryStore();
+    store.catalogItems = [
+      { id: "a1", category: "artist", name: "Beyoncé", imageUrl: null },
+      { id: "a2", category: "artist", name: "Marina Sena", imageUrl: "https://ja/tem.jpg" },
+    ];
+    const { w, images } = worker(store);
+    expect(await w.fillMissingArtistImages()).toBe(1);
+    expect(images.calls).toEqual(["Beyoncé"]);
+    expect(store.images).toEqual([["a1", "https://deezer/rosalia.jpg"]]);
   });
 
   it("Deezer sem resultado: artista fica sem foto, mas marcado como procurado", async () => {

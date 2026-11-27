@@ -29,6 +29,7 @@ const t0 = Date.now();
 const report = await runRoutine({
   store: new SupabaseRoutineStore(admin),
   processQueue: () => worker.runUntilEmpty(),
+  fillImages: () => worker.fillMissingArtistImages(1000),
   log: (m) => console.log(m),
 });
 console.log(JSON.stringify(report));

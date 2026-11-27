@@ -48,6 +48,8 @@ export interface RoutineStore {
 export interface RoutineReport {
   opened: { week: string; queued: number };
   jobs: number;
+  /** Fotos de artista achadas no Deezer para itens que estavam sem. */
+  images: number;
   unavailable: number;
   charts: number;
   closedWeeks: string[];
@@ -57,19 +59,22 @@ export async function runRoutine(deps: {
   store: RoutineStore;
   /** Processa a fila até o horário (ms). */
   processQueue?: (deadline: number) => Promise<number>;
+  /** Procura fotos que faltam (até o horário). */
+  fillImages?: (deadline: number) => Promise<number>;
   now?: () => Date;
   deadline?: number;
   log?: (msg: string) => void;
 }): Promise<RoutineReport> {
   const { store } = deps;
   const now = () => deps.now?.() ?? new Date();
-  const report: RoutineReport = { opened: { week: weekToOpen(now()), queued: 0 }, jobs: 0, unavailable: 0, charts: 0, closedWeeks: [] };
+  const report: RoutineReport = { opened: { week: weekToOpen(now()), queued: 0 }, jobs: 0, images: 0, unavailable: 0, charts: 0, closedWeeks: [] };
 
   // 1. Abre a semana que acabou.
   report.opened.queued = await store.openWeek(report.opened.week);
 
   // 2. Fila.
   if (deps.processQueue) report.jobs = await deps.processQueue(deps.deadline ?? Date.now() + 50_000);
+  if (deps.fillImages) report.images = await deps.fillImages(deps.deadline ?? Date.now() + 50_000);
 
   // 3. Prazo de 48 h nas semanas em fechamento.
   const weeks = await store.weeks();

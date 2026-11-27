@@ -83,6 +83,8 @@ for (const username of usernames) {
       savedWeeks: (u) => store.savedWeeks(u),
       loadCatalog: () => store.loadCatalog(),
       saveCatalog: (c) => store.saveCatalog(c),
+      saveImage: (i, u) => store.saveImage(i, u),
+      artistsWithoutImage: (l) => store.artistsWithoutImage(l),
       saveWeek: (u, f, r) => store.saveWeek(u, f, r),
     },
     client,

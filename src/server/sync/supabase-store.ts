@@ -152,6 +152,23 @@ export class SupabaseSyncStore implements SyncStore {
     }
   }
 
+  async saveImage(itemId: string, imageUrl: string | null) {
+    must(
+      await this.db
+        .from("items")
+        .update({ ...(imageUrl ? { image_url: imageUrl } : {}), image_checked_at: new Date().toISOString() })
+        .eq("id", itemId),
+      "foto",
+    );
+  }
+
+  async artistsWithoutImage(limit: number) {
+    return must(
+      await this.db.from("items").select("id, name").eq("category", "artist").is("image_url", null).is("image_checked_at", null).limit(limit),
+      "artistas sem foto",
+    ) as { id: string; name: string }[];
+  }
+
   async saveWeek(userId: string, friday: string, rankings: Record<Category, { itemId: string; position: number; plays: number }[]>) {
     const week = weekFromFriday(friday);
     const start = new Date(week.start);
