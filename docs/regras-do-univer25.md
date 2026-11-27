@@ -52,6 +52,8 @@ A data inicial é sempre ajustada para uma **sexta-feira**, a mais próxima da d
 | Terça, quarta ou quinta | sexta seguinte |
 
 - A data inicial mínima é a primeira sexta-feira de 2025 (03/01/2025). Dados anteriores não entram na v1.
+- A data inicial é escolhida pelo administrador; 03/01/2025 é a **mais antiga permitida**, não a obrigatória. O histórico de cada membro só é buscado a partir da data inicial do grupo (a mais antiga, se a pessoa estiver em vários).
+- **Custo medido (27/11/2026):** a API do Last.fm não cobra. Buscar desde 03/01/2025 (cerca de 99 semanas) custa de 100 a 300 requisições por usuário comum, uma vez só, e cerca de 7.400 linhas de ranking (25 itens × 3 categorias × semana), na ordem de 1 MB por usuário no banco. Cabe no plano gratuito de hospedagem para centenas de usuários; se apertar, a data mais antiga é uma constante e pode subir. A conferir: o limite de armazenamento de dados do Last.fm citado nos termos ("Reasonable Usage Cap", 100 MB).
 - Se o ajuste para a sexta mais próxima cair antes do mínimo, usa-se a primeira sexta permitida.
 - A data pode ser no futuro. Nesse caso, o grupo espera o início.
 - O formulário não tem data padrão: a pessoa escolhe.
@@ -95,7 +97,12 @@ Decidido:
 - Falha temporária (Last.fm fora do ar, limite, falha interna): nova tentativa automática com intervalos crescentes, mostrada como "sincronizando".
 - Falha permanente (perfil privado, autorização revogada, conta inexistente): sem repetição, e o membro recebe aviso para corrigir.
 - Se a busca ainda falhar depois de 48h (constante), o chart fecha sem os dados desse membro: ele só não conta naquela semana (0 pontos), sem aviso no chart. Como o Last.fm não tem nada retroativo a recuperar, não há o que a pessoa fazer (decidido em 26/11/2026).
-- `[DECIDIR]` O limite real de requisições do Last.fm será medido no teste com perfis reais.
+- **Medido no teste da Parte C (27/11/2026):** os termos do Last.fm não publicam um número; o Last.fm define o limite e bloqueia com o erro 29. Rajadas curtas de até ~55 requisições por segundo não deram erro. Um usuário comum custa 1 a 3 requisições por semana; o histórico inteiro de um perfil grande, cerca de 1.500, uma vez só. Ver `lastfm-teste/relatorio.md`.
+- `[DECIDIR]` **Ritmo da fila.** Quantas requisições por segundo a fila faz (constante). Sugestão do teste: ritmo baixo e constante, bem abaixo do que a rajada aguentou, com espera crescente ao receber o erro 29.
+- **Perfil privado (medido em 27/11/2026):** o histórico de scrobbles devolve erro 17 (falha permanente). Os charts semanais prontos do mesmo perfil devolvem uma lista vazia, sem erro, que parece "não ouviu nada". A coleta precisa checar o histórico antes de aceitar uma semana vazia.
+- `[DECIDIR]` **Fonte da coleta.** (a) Histórico de scrobbles na janela exata, contando os plays no motor (usado no teste: passa pelas regras de identidade, traz capas e MBIDs, avisa o perfil privado; 1 a 3 requisições por semana por usuário comum). (b) Charts semanais prontos do Last.fm com a mesma janela (3 requisições por semana, qualquer que seja o volume, mas sem capas de álbum, com menos MBIDs e somando alguns artistas de outro jeito). O teste recomenda (a), com (b) como conferência.
+- **Termos de uso da API (decidido em 27/11/2026):** o UNIVER25 é **sem fins comerciais** (sem anúncio, assinatura ou venda), como pedem os termos do Last.fm. Ter receita no futuro exige antes um contrato de uso comercial com o Last.fm. O crédito ao Last.fm onde os dados aparecem é obrigatório; onde ele fica é detalhe do design (Fase 2).
+- **Perfil oculto e autorização (a testar):** como a conexão é feita por autorização, uma chamada assinada com a sessão da própria pessoa talvez leia o histórico mesmo com "ocultar histórico" ligado no Last.fm. Conferir no teste do fluxo de autorização antes de decidir o aviso.
 
 ## Semana
 
@@ -105,6 +112,8 @@ Decidido:
 - A semana atual aparece só depois de fechada.
 - **Sem plays atrasados.** O fechamento acontece depois da quinta 23h59, após a sincronização, e então congela. Plays fora do intervalo ou processados depois do fechamento não entram. O horário exato do fechamento é um parâmetro de configuração.
 - A janela de 24 ou 48 horas só entra no futuro se o teste com o Last.fm mostrar que faz falta.
+- **Medido no teste da Parte C (27/11/2026):** a janela exata funciona. O Last.fm aceita início e fim em qualquer segundo; o início entra e o fim não. A janela usada é de sexta 00h até a próxima sexta 00h (Brasília), sem incluir o fim. Os scrobbles de cada semana bateram 100% com a semana calculada pelo motor. O teste não mostrou necessidade da janela de 24 ou 48h.
+- Não medido: com que frequência chegam scrobbles atrasados (enviados depois, com data no passado). Pela regra, o que chega depois do fechamento não entra.
 
 ## Cálculo do ranking
 
@@ -123,7 +132,13 @@ Decidido:
 - **Desempate final (decidido em 27/11/2026):** se o nome normalizado também empatar (ex.: duas músicas "Intro" de artistas diferentes), compara o nome do artista normalizado; se ainda empatar, o ID interno, só para o resultado ser sempre o mesmo.
 - **"Estar no chart" é estar no Top N exibido (decidido em 27/11/2026).** Num grupo Top 10 ou Top 15, NEW, RE, subida, queda, pico, semanas no chart, Chart Run e "Saíram" olham só para os itens exibidos. Um item em 12º num Top 10 está fora do chart naquela semana.
 - **Quem conta em cada semana (decidido em 27/11/2026):** conta quem ainda é membro no fechamento da semana. Quem sai no meio de uma semana não conta nela. Quem saiu some só das semanas novas; as anteriores não são recalculadas (vale também no rascunho). No rascunho, quem entra conta desde a data inicial; depois de iniciado, a partir da próxima semana inteira.
-- **Empate no ranking individual (decidido em 27/11/2026):** itens com os mesmos plays no top 25 de uma pessoa usam o mesmo desempate do grupo: nome normalizado, artista normalizado e ID interno. A ordem do Last.fm não é usada.
+- **Empate no ranking individual (decidido em 27/11/2026, revisto no mesmo dia depois do teste da Parte C; substitui o desempate alfabético no ranking individual).** No teste, 22 ou 23 das 25 músicas do top 25 estavam empatadas em plays, e a ordem alfabética decidia quem entrava e quem levava mais pontos. Agora:
+  - **Mesmos plays, mesma posição:** itens empatados dividem a posição (ex.: 1º, 2º, 3º, 3º, 3º, 6º).
+  - **Pontos divididos:** os empatados recebem a média dos pontos das posições que ocupam (três itens nas posições 3, 4 e 5 recebem (23 + 22 + 21) ÷ 3 = 22 cada). Só contam as posições até a 25ª: se 23 músicas de 1 play ocupam da 3ª à 25ª, cada uma recebe a média de 23 a 1, 12 pontos. A soma dos pontos de cada pessoa continua 325, então ninguém ganha mais peso no grupo por ouvir pouco. A média pode dar meio ponto (ex.: 22,5); o total do grupo mostra uma casa decimal só quando precisa.
+  - **Quem entra no corte do 25º:** se o empate passa da 25ª posição, entram os itens que chegaram primeiro àquele número de plays na semana. Só se isso também empatar (ou se a fonte não tiver o horário dos plays, como a fixture), vale o desempate por nome normalizado, artista normalizado e ID interno.
+  - O ranking do **grupo** não muda: desempate pela soma dos plays e depois alfabético (empates na soma de todos os membros são raros).
+  - Telas que mostram um "top 5" pessoal pegam as posições até 5, o que pode trazer mais de 5 itens quando há empate.
+  - Implementação pendente (motor e testes), junto da fonte Last.fm.
 
 ## Categorias
 
@@ -247,7 +262,10 @@ O Last.fm às vezes muda o nome de uma faixa. Exemplo: "Cowboy Carter" (Beyoncé
 - Alfabetos não latinos são mantidos.
 - A tabela de aliases existe no modelo de dados, sem tela nem edição na v1. O sistema cria aliases automáticos para grafias novas reconhecidas por MBID (27/11/2026).
 - Adiado: quem cria aliases **manuais**, se valem para todos os grupos e como afetam o passado.
-- `[DECIDIR]` A frequência com que o Last.fm entrega o MBID será medida no teste real.
+- **Frequência do MBID (medida no teste da Parte C, 27/11/2026):** por scrobble, música 51–70%, artista 57–97%, álbum 32–66%. O nome continua essencial para reconhecer itens. Pedir os dados do Last.fm no formato "estendido" apaga o MBID do artista; a coleta deve usar o formato normal.
+- **MBID confiável (medido em 27/11/2026):** em duas semanas de três perfis, nenhum MBID de música ou artista apareceu com dois nomes diferentes. Os únicos MBIDs com vários nomes foram de álbuns com artistas diferentes por faixa, e aí juntar é o certo. O MBID é bom quando vem; o problema é só faltar.
+- **Grafias (medido em 27/11/2026):** variações da mesma música foram raras e a normalização uniu as que apareceram ("Mr. Bassie" e "Mr Bassie").
+- `[DECIDIR]` **Artistas combinados (achado no teste da Parte C, 27/11/2026).** O Last.fm manda o artista da faixa, que às vezes vem combinado ("Nubiyan Twist featuring Eniola", "Aesop Rock X Blockhead"). Cada combinação é outro artista no ranking de artistas, como no próprio site do Last.fm. Separar os nomes automaticamente não é seguro ("Simon & Garfunkel", "Earth, Wind & Fire" e "Tyler, The Creator" são um artista só). Nos **álbuns**, o MBID do álbum já resolve: as faixas de um álbum com artistas combinados chegam com o mesmo MBID, e o motor as junta num item só. A divisão só sobra para álbuns sem MBID (num perfil, "The Blueprint" apareceu com 11 artistas). Opções para esses: aceitar, ou buscar o artista do álbum no Last.fm uma vez por álbum e guardar.
 
 ## Armazenamento dos dados musicais
 
@@ -262,6 +280,8 @@ O Last.fm às vezes muda o nome de uma faixa. Exemplo: "Cowboy Carter" (Beyoncé
 
 - Agora: usar a imagem do Last.fm quando existir e um fallback visual quando faltar ou quebrar.
 - Fase 2: fonte alternativa e cache, depois do teste real e da checagem dos termos de uso.
+- **Medido no teste da Parte C (27/11/2026):** capas de música e álbum vêm em 86–100% dos scrobbles (o resto é a estrela cinza do Last.fm, que conta como imagem ausente). **Imagens de artista: nenhuma** (o Last.fm só manda a estrela). Os charts semanais prontos não trazem capa de álbum. Os termos do Last.fm deixam as imagens fora da licença dos dados; conferir antes de guardar em cache.
+- `[DECIDIR]` **Fonte das imagens e renovação (Fase 2).** Proposta: capas de álbum e música pelo Last.fm e, quando faltar, pelo Cover Art Archive (aberto, busca pelo MBID do álbum); fotos de artista por um serviço de música com API (Spotify ou Deezer, conferindo os termos de cada um, que também restringem uso e cache). Cada imagem guarda a data em que foi buscada; foto de artista é buscada de novo depois de um prazo (constante, por exemplo 6 meses), para não ficar anos com a mesma. Capa de álbum não muda e não precisa renovar.
 
 O sistema precisa de uma busca de imagens robusta. A API do Last.fm pode não retornar imagens de forma consistente, especialmente para artistas e algumas músicas.
 

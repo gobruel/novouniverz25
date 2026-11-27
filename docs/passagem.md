@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Parte B: motor do chart com testes; próximo: Parte C, teste com o Last.fm).
+Atualizado em 27/11/2026 (Parte C: teste pequeno com o Last.fm feito; próximo: decidir os `[DECIDIR]` do teste e seguir para a Fase 2).
 
 ## Como rodar
 
@@ -21,6 +21,18 @@ Stack: Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind CSS 4. Ícones
 Leia `AGENTS.md`: esta versão do Next tem mudanças; a documentação certa fica em `node_modules/next/dist/docs/`.
 
 Repositório: https://github.com/gobruel/novouniverz25 (privado). Branch `main`.
+
+## Fase 1 › Parte C — teste pequeno com o Last.fm (27/11/2026)
+
+Feito fora do app, em `lastfm-teste/` (README, scripts e **`relatorio.md`**, o relatório com resultados, riscos e recomendação). Nenhuma tela, nem o motor, foi alterado; os scripts importam `src/domain` direto. Três perfis públicos, um privado e um inexistente, semanas 13/11 e 20/11. Perfis reais ficam em `lastfm-teste/perfis.local.json` e os resultados em `lastfm-teste/saida/`, os dois fora do Git.
+
+**Conclusão:** a coleta é viável. A janela exata (sexta 00h até a próxima sexta 00h, sem incluir o fim) funciona; o ranking do motor bateu com o do Last.fm. Medidos e registrados em `regras-do-univer25.md`: limite de requisições, perfil privado, MBID, grafias, imagens e janela.
+
+**`[DECIDIR]` novos** (em `regras-do-univer25.md`): ritmo da fila, fonte da coleta (histórico × charts prontos), artistas combinados e artista do álbum (o empate no fim do top 25 foi decidido depois, ver abaixo).
+
+**Depois do relatório (27/11):** decidido que o UNIVER25 é sem fins comerciais (termos do Last.fm). Decidido também o novo empate do ranking individual (mesma posição, pontos pela média, corte por quem chegou primeiro) e que 03/01/2025 é a data inicial mais antiga permitida, não a obrigatória (custo medido: ~1 MB e 100 a 300 requisições por usuário). Medido que o MBID, quando vem, é confiável e já junta álbuns com artistas combinados. Novo `[DECIDIR]`: fonte das imagens e renovação da foto de artista (Fase 2). A testar: se a autorização lê um perfil com histórico oculto.
+
+**Não testado:** o fluxo de autorização com uma pessoa clicando em "autorizar" (só a assinatura com o segredo foi conferida) e a frequência de scrobbles atrasados.
 
 ## Fase 1 › Parte B — motor do chart (27/11/2026)
 
@@ -233,11 +245,8 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-Partes A e B prontas. Em aberto na Fase 1: **Editar chart** (adiado) e o `[DECIDIR]` do nome exibido.
+Partes A, B e C prontas. Em aberto na Fase 1: **Editar chart** (adiado) e o `[DECIDIR]` do nome exibido.
 
-1. **Parte C — teste pequeno com o Last.fm** (`prioridades.md` › Parte C):
-   - fonte Last.fm implementando `ScrobbleSource` (`domain/scrobble-source.ts`): `resolveItemId` + `learnIdentifiers` para chegar aos IDs internos (gravando aliases e MBIDs novos) e `buildIndividualRanking` para o top 25;
-   - medir o limite real de requisições e a frequência do MBID;
-   - as chaves ficam em `.env` (modelo em `.env.example`), lidas só no servidor;
-   - trocar a fonte fictícia pela real sem mudar telas nem motor.
-2. Depois, a Fase 2: modelo de dados e Supabase (o motor continua o mesmo; o repositório passa a ler e gravar os charts fechados).
+1. **Implementar o novo empate do ranking individual** (decidido em 27/11, `regras-do-univer25.md` › Cálculo do ranking): mesma posição e pontos divididos pela média; no corte do 25º, entra quem chegou primeiro ao número de plays. Muda `buildIndividualRanking`, `pointsForPosition` (pontos podem ter meio ponto) e os testes. Em aberto do teste do Last.fm: fonte da coleta, ritmo da fila, artistas combinados e fonte das imagens (o relatório recomenda um caminho para cada).
+2. **Fonte Last.fm no app**, implementando `ScrobbleSource` (`domain/scrobble-source.ts`) do jeito do teste: histórico de scrobbles na janela exata, sem o formato "estendido", `resolveItemId` + `learnIdentifiers` e `buildIndividualRanking`; perfil privado (erro 17) como falha permanente. Chaves no `.env`, lidas só no servidor. Trocar a fonte fictícia pela real sem mudar telas nem motor.
+3. Depois, a Fase 2: modelo de dados e Supabase (o motor continua o mesmo; o repositório passa a ler e gravar os charts fechados), com a rota de retorno da autorização do Last.fm (o fluxo completo ainda não foi testado).
