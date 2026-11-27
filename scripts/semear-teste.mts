@@ -70,7 +70,8 @@ for (const u of users) {
   await db.from("sync_error_details").delete().eq("user_id", id);
   const lf = u.lastfm;
   if (lf.status !== "disconnected") {
-    await must("lastfm", db.from("lastfm_connections").insert({ user_id: id, username: lf.username }));
+    // Usuários inventados: nunca buscar no Last.fm (podem existir de verdade).
+    await must("lastfm", db.from("lastfm_connections").insert({ user_id: id, username: lf.username, sync_enabled: false }));
     await must(
       "sync",
       db.from("sync_state").insert({
@@ -139,6 +140,8 @@ console.log(`Grupos (${groups.length})…`);
 for (const g of groups) {
   const id = uuid(g.id);
   const admin = g.memberships.find((m) => m.role === "admin" && !m.leftAt);
+  // Charts congelados pela rotina só saem apagando o grupo (os da semente mudam a cada semeadura).
+  await must(`limpar grupo ${g.slug}`, db.from("groups").delete().eq("id", id));
   await must(
     `grupo ${g.slug}`,
     db.from("groups").upsert({

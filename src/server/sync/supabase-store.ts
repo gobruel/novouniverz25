@@ -3,6 +3,7 @@
  * precisa: trabalhos, conexão, catálogo de itens e rankings da pessoa.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { SYNC } from "@/domain/constants";
 import { nameKey } from "@/domain/item-identity";
 import type { Category, ItemAlias, ItemMbidLink, MusicItem } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
@@ -154,15 +155,17 @@ export class SupabaseSyncStore implements SyncStore {
   async saveWeek(userId: string, friday: string, rankings: Record<Category, { itemId: string; position: number; plays: number }[]>) {
     const week = weekFromFriday(friday);
     const start = new Date(week.start);
-    // Semana passada: já fechou. A rotina semanal (parte 5) cuida do "em fechamento" da semana que acabou de terminar.
+    // Semana que acabou há menos de 48 h fica "em fechamento" (a rotina fecha); as mais antigas já entram fechadas.
+    const end = new Date(start.getTime() + 7 * 86_400_000);
+    const closing = Date.now() - end.getTime() < SYNC.unavailableAfterHours * 3_600_000;
     must(
       await this.db.from("weeks").upsert(
         {
           id: friday,
           start_at: start.toISOString(),
-          end_at: new Date(start.getTime() + 7 * 86_400_000).toISOString(),
-          status: "closed",
-          closed_at: new Date().toISOString(),
+          end_at: end.toISOString(),
+          status: closing ? "closing" : "closed",
+          closed_at: closing ? null : new Date().toISOString(),
         },
         { onConflict: "id", ignoreDuplicates: true },
       ),

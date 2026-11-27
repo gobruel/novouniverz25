@@ -86,10 +86,13 @@ export class SyncWorker {
     return true;
   }
 
-  /** Processa até a fila esvaziar (ou só ter trabalhos adiados). */
-  async runUntilEmpty(): Promise<number> {
+  /**
+   * Processa até a fila esvaziar (ou só ter trabalhos adiados). Com `deadline`
+   * (horário em ms), não pega trabalho novo depois dele (limite de tempo do servidor).
+   */
+  async runUntilEmpty(deadline?: number): Promise<number> {
     let n = 0;
-    while (await this.runOne()) n++;
+    while ((deadline === undefined || Date.now() < deadline) && (await this.runOne())) n++;
     return n;
   }
 
