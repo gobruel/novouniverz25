@@ -11,7 +11,8 @@ import type { Category, ChartListener, Friendship, Group, LastfmConnection, Move
 import { weekFromFriday } from "@/domain/week-calendar";
 import { supabase } from "@/lib/supabase";
 import type { SyncFailure } from "./fixtures/rankings";
-import { getDb, replaceDb, type MockDb } from "./mock-store";
+import { getDb, replaceDb, type MockDb, type RankingIndexEntry } from "./mock-store";
+import { rankingSlices, type Slices } from "./ranking-slices";
 
 // ---------- Linhas do banco ----------
 
@@ -49,6 +50,21 @@ async function selectAll<T>(sb: SupabaseClient, table: string, columns: string, 
     rows.push(...((data ?? []) as T[]));
     if (!data || data.length < PAGE) return rows;
   }
+}
+
+// ---------- O que carregar dos rankings ----------
+
+async function loadEntries(sb: SupabaseClient, slices: Slices): Promise<EntryRow[]> {
+  const cols = "user_id, week_id, category, item_id, position, plays";
+  const order = (q: any) => q.order("week_id").order("category").order("item_id"); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const jobs = [...slices].map(([user, weeks]) => () =>
+    weeks === "all"
+      ? selectAll<EntryRow>(sb, "user_ranking_entries", cols, (q) => order(q.eq("user_id", user)))
+      : selectAll<EntryRow>(sb, "user_ranking_entries", cols, (q) => order(q.eq("user_id", user).in("week_id", [...weeks]))),
+  );
+  const out: EntryRow[] = [];
+  for (let i = 0; i < jobs.length; i += 6) for (const rows of await Promise.all(jobs.slice(i, i + 6).map((j) => j()))) out.push(...rows);
+  return out;
 }
 
 // ---------- Conversões ----------
@@ -215,12 +231,12 @@ async function readAll(): Promise<MockDb> {
   const { data: { session } } = await sb.auth.getSession();
   const empty: MockDb = {
     groups: [], users: [], friendships: [], session: { userId: null, primaryGroupByUser: {} },
-    catalog: { items: [], weeks: [], rankings: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
+    catalog: { items: [], weeks: [], rankings: [], rankingIndex: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
   };
   if (!session) return empty;
   const me = session.user.id;
 
-  const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, entries, chartHeads, chartEntries, chartListeners, weekMembers] =
+  const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, chartHeads, chartEntries, chartListeners, weekMembers] =
     await Promise.all([
       selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
       selectAll<DetailsRow>(sb, "profile_details", "user_id, member_since"),
@@ -233,12 +249,10 @@ async function readAll(): Promise<MockDb> {
       selectAll<MemberRow>(sb, "group_members", "group_id, user_id, role, joined_at, counts_from_week, left_at", (q) => q.order("joined_at")),
       selectAll<InviteRow>(sb, "group_invites", "group_id, code"),
       selectAll<WeekRow>(sb, "weeks", "id, status", (q) => q.in("status", ["closed", "closing"]).order("id")),
+      // Índice leve (3 linhas por pessoa e semana): quem tem dados em que semana.
       // Ordem fixa pela chave: sem ela, a paginação pode repetir ou pular linhas.
       selectAll<RankingRow>(sb, "user_weekly_rankings", "user_id, week_id, category, status, failure_kind", (q) =>
         q.order("user_id").order("week_id").order("category"),
-      ),
-      selectAll<EntryRow>(sb, "user_ranking_entries", "user_id, week_id, category, item_id, position, plays", (q) =>
-        q.order("user_id").order("week_id").order("category").order("item_id"),
       ),
       // Charts gravados e congelados pelo servidor (só os dos grupos de que a pessoa participa).
       selectAll<ChartHeadRow>(sb, "group_week_charts", "group_id, week_id, category, status, stats"),
@@ -251,7 +265,11 @@ async function readAll(): Promise<MockDb> {
       selectAll<WeekMemberRow>(sb, "group_week_members", "group_id, week_id, user_id, had_data"),
     ]);
 
-  // Só os itens que aparecem nos rankings visíveis.
+  // As posições (o que pesa) só das semanas que as telas usam (ver rankingSlices).
+  const closedDates = weeks.filter((w) => w.status === "closed").map((w) => w.id);
+  const entries = await loadEntries(sb, rankingSlices({ me, rankings, groups, members, closedDates, chartHeads }));
+
+  // Só os itens que aparecem nos rankings carregados e nos charts gravados.
   const itemIds = [...new Set([...entries.map((e) => e.item_id), ...chartEntries.map((e) => e.item_id)])];
   // Lotes de 200 IDs (limite da URL), 8 lotes por vez.
   const items: ItemRow[] = [];
@@ -316,11 +334,17 @@ async function readAll(): Promise<MockDb> {
   }));
 
   const rankingKey = (u: string, w: string, c: string) => `${u}|${w}|${c}`;
+  const loaded = new Set(entries.map((e) => `${e.user_id}|${e.week_id}`));
   const rankingsOut = new Map<string, UserWeeklyRanking>();
   const syncFailures: SyncFailure[] = [];
+  const rankingIndex: RankingIndexEntry[] = [];
   for (const r of rankings) {
     if (r.status === "failed") syncFailures.push({ userId: r.user_id, weekId: weekIdOf(r.week_id), failure: r.failure_kind ?? "temporary" });
-    else rankingsOut.set(rankingKey(r.user_id, r.week_id, r.category), { userId: r.user_id, weekId: weekIdOf(r.week_id), category: r.category, entries: [] });
+    if (r.category === "artist") rankingIndex.push({ userId: r.user_id, weekId: weekIdOf(r.week_id), hasData: r.status === "ok" });
+    // Ranking vazio já é conhecido; com dados, só entra se as posições foram carregadas.
+    if (r.status === "empty" || (r.status === "ok" && loaded.has(`${r.user_id}|${r.week_id}`))) {
+      rankingsOut.set(rankingKey(r.user_id, r.week_id, r.category), { userId: r.user_id, weekId: weekIdOf(r.week_id), category: r.category, entries: [] });
+    }
   }
   for (const e of entries) {
     rankingsOut.get(rankingKey(e.user_id, e.week_id, e.category))?.entries.push({ itemId: e.item_id, position: e.position, plays: e.plays });
@@ -341,6 +365,7 @@ async function readAll(): Promise<MockDb> {
       items: itemsOut,
       weeks: weeks.filter((w) => w.status === "closed").map((w) => weekFromDate(w.id)),
       rankings: [...rankingsOut.values()],
+      rankingIndex,
       syncFailures,
       storedCharts: storedChartsOf(chartHeads, chartEntries, chartListeners, weekMembers),
       closingWeeks: weeks.filter((w) => w.status === "closing").map((w) => weekFromDate(w.id)),

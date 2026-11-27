@@ -109,6 +109,13 @@ export function listClosedWeeks(): Week[] {
   return getDb().catalog.weeks;
 }
 
+/** Semanas em que o usuário tem dados (pelo índice, sem depender das posições carregadas). */
+export function userWeeksWithData(userId: string): Set<string> {
+  const { rankingIndex, rankings } = getDb().catalog;
+  if (rankingIndex) return new Set(rankingIndex.filter((r) => r.userId === userId && r.hasData).map((r) => r.weekId));
+  return new Set(rankings.filter((r) => r.userId === userId && r.entries.length > 0).map((r) => r.weekId));
+}
+
 /** Rankings semanais do usuário (todas as categorias). */
 export function listUserRankings(userId: string): UserWeeklyRanking[] {
   return getDb().catalog.rankings.filter((r) => r.userId === userId);

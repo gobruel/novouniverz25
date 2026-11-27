@@ -27,11 +27,24 @@ export interface MockSession {
   primaryGroupByUser: Record<string, string>;
 }
 
+/** Quem tem dados em que semana (o índice leve; as posições podem não estar carregadas). */
+export interface RankingIndexEntry {
+  userId: string;
+  weekId: string;
+  hasData: boolean;
+}
+
 /** Itens, semanas e rankings: só leitura para o app (no Supabase, só o servidor grava). */
 export interface Catalog {
   items: MusicItem[];
   weeks: Week[];
   rankings: UserWeeklyRanking[];
+  /**
+   * No Supabase: o índice de todas as semanas com dados de quem a pessoa vê,
+   * mesmo quando as posições não foram carregadas (carregamento sob demanda).
+   * Na simulação: ausente (tudo está em `rankings`).
+   */
+  rankingIndex?: RankingIndexEntry[];
   syncFailures: SyncFailure[];
   /** Charts gravados e congelados pelo servidor (grupos iniciados). A simulação não tem. */
   storedCharts: StoredGroupChart[];

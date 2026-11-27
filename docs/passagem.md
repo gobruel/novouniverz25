@@ -81,10 +81,10 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 pronta: Last.fm real, partes 1 a 7; ve
 
 ### Pendências da etapa 2
 
-- **Carregar sob demanda (importante):** o app ainda lê no navegador todos os rankings visíveis (~7.500 posições por pessoa com histórico desde 2025). Com 4 perfis já leva ~10 s para abrir. Precisa ler só o necessário (o chart pessoal da semana aberta, os charts gravados do grupo, a semana atual de quem divide grupo).
+- ~~Carregar sob demanda~~ **(feito em 27/11):** o app lê o índice leve de semanas com dados de quem a pessoa vê e as posições só de: a própria pessoa (todas), grupos em rascunho (membros desde a data inicial), semanas de grupo iniciado ainda sem chart gravado e, dos outros, a última semana fechada e a última com dados (top 5, Match, plays). `data/ranking-slices.ts` (puro, com testes) e `catalog.rankingIndex` / `userWeeksWithData`. Dashboard da sunpyre@: **9,6 s → 1,2 s**; conferidos no navegador o chart do grupo, a aba Membros (plays) e o perfil visitado (top 5 e Match). Pior caso medido: conta com 99 semanas próprias lê as 7.106 posições dela em ~2,4 s (dá para paralelizar as páginas se pesar).
 - **Agendador:** `/api/sync/rotina` ainda não é chamada sozinha; só quando o app for publicado (Supabase pg_cron ou cron da hospedagem, a cada 5 min, com `SYNC_CRON_SECRET`). Até lá, `npm run sync:rotina`.
 - **Ritmo da fila por processo:** com várias instâncias do servidor ao mesmo tempo, o ritmo de 2 req/s precisa ser coordenado.
-- Autorização real com histórico oculto ainda não testada; o "Ops" da primeira autorização do Gabriel não teve causa conhecida (agora o servidor registra o motivo).
+- **Histórico oculto (LileBarros, 27/11):** sem autorização, `user.getRecentTracks` dá erro 17 (vira "histórico privado"), mas os charts semanais prontos e o top de artistas continuam públicos. Falta testar **com a autorização** da própria pessoa (a sessão assinada pode liberar o histórico). Autorização real com histórico oculto ainda não testada; o "Ops" da primeira autorização do Gabriel não teve causa conhecida (agora o servidor registra o motivo).
 - `[DECIDIR]` em aberto: nome exibido (primeira grafia × mais recente), artista de álbuns/músicas sem MBID com artista combinado, renovação das imagens, Editar chart.
 - Reconectar uma conta da semente (com `sync_enabled = false`) não religa a busca; só afeta o projeto de teste.
 

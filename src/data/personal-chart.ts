@@ -7,7 +7,7 @@ import { buildPersonalWeekChart } from "@/domain/personal-chart";
 import type { Category, ChartEntry, MusicItem, User, Week, WeekStats } from "@/domain/types";
 import type { ChartRow } from "./group-chart";
 import { memberWeekPlays } from "./group-chart";
-import { getItem, getUserWeeklyRanking, listClosedWeeks, listGroupsForUser, listUserRankings } from "./repository";
+import { getItem, getUserWeeklyRanking, listClosedWeeks, listGroupsForUser, userWeeksWithData } from "./repository";
 
 /** O chart pessoal é o ranking guardado: até 25 itens. */
 export const PERSONAL_CHART_SIZE = LIMITS.individualRankingSize;
@@ -32,7 +32,7 @@ export type PersonalWeekResult =
 /** Semanas fechadas desde a primeira semana com dados da pessoa. */
 export function personalWeeks(userId: string): Week[] {
   const all = listClosedWeeks();
-  const withData = new Set(listUserRankings(userId).filter((r) => r.entries.length > 0).map((r) => r.weekId));
+  const withData = userWeeksWithData(userId);
   const first = all.findIndex((w) => withData.has(w.id));
   return first >= 0 ? all.slice(first) : [];
 }
@@ -73,7 +73,7 @@ export interface ProfileSummary {
 /** Cabeçalho e resumo semanal do perfil. */
 export function profileSummary(user: User): ProfileSummary {
   const weeks = personalWeeks(user.id);
-  const withData = new Set(listUserRankings(user.id).filter((r) => r.entries.length > 0).map((r) => r.weekId));
+  const withData = userWeeksWithData(user.id);
   let weekIndex = weeks.length - 1;
   while (weekIndex >= 0 && !withData.has(weeks[weekIndex].id)) weekIndex--;
   const week = weeks[weekIndex] ?? null;
