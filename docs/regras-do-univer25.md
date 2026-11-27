@@ -52,7 +52,7 @@ A data inicial é sempre ajustada para uma **sexta-feira**, a mais próxima da d
 | Terça, quarta ou quinta | sexta seguinte |
 
 - A data inicial mínima é a primeira sexta-feira de 2025 (03/01/2025). Dados anteriores não entram na v1.
-- A data inicial é escolhida pelo administrador; 03/01/2025 é a **mais antiga permitida**, não a obrigatória. O histórico de cada membro só é buscado a partir da data inicial do grupo (a mais antiga, se a pessoa estiver em vários).
+- A data inicial é escolhida pelo administrador; 03/01/2025 é a **mais antiga permitida**, não a obrigatória. Nada anterior a essa data é buscado (ver `[DECIDIR]` "Até onde buscar o histórico" em Last.fm › Sincronização).
 - **Custo medido (27/11/2026):** a API do Last.fm não cobra. Buscar desde 03/01/2025 (cerca de 99 semanas) custa de 100 a 300 requisições por usuário comum, uma vez só, e cerca de 7.400 linhas de ranking (25 itens × 3 categorias × semana), na ordem de 1 MB por usuário no banco. Cabe no plano gratuito de hospedagem para centenas de usuários; se apertar, a data mais antiga é uma constante e pode subir. A conferir: o limite de armazenamento de dados do Last.fm citado nos termos ("Reasonable Usage Cap", 100 MB).
 - Se o ajuste para a sexta mais próxima cair antes do mínimo, usa-se a primeira sexta permitida.
 - A data pode ser no futuro. Nesse caso, o grupo espera o início.
@@ -87,6 +87,8 @@ Decidido:
 
 - Os rankings individuais pertencem ao **usuário**, não ao grupo. Quem participa de vários grupos é buscado no Last.fm **uma vez só**.
 - **Primeira conexão** (ou entrada em grupo com data inicial no passado): o histórico é buscado em segundo plano, em fila.
+- **Nunca o histórico inteiro do Last.fm.** Só semanas a partir de 03/01/2025 e só o top 25 de cada categoria por semana; scrobbles brutos não são guardados. Um perfil antigo (2007, 291 mil scrobbles) custaria cerca de 1.500 requisições e uns 10 MB por pessoa se tudo fosse buscado; desde 2025, de 100 a 300 requisições e cerca de 1 MB.
+- `[DECIDIR]` **Até onde buscar o histórico.** (a) Na primeira conexão, sempre desde 03/01/2025: o chart pessoal já nasce com história e entrar em qualquer grupo depois não custa nenhuma requisição nova (recomendado). (b) Só desde a data inicial mais antiga dos grupos da pessoa: mais barato para quem não está em grupo, mas o chart pessoal fica vazio até lá e cada grupo com data mais antiga pede uma busca nova.
 - **Rotina semanal automática:** depois do fechamento da semana, o sistema busca os dados de cada usuário uma vez, de forma **escalonada em fila**, para respeitar os limites do Last.fm.
 - O chart do grupo é calculado a partir dos rankings já guardados, **sem novas chamadas ao Last.fm**. Por isso não existe atualização manual do grupo.
 - Se a busca de um usuário falhar, o sistema tenta de novo automaticamente, avisa o usuário e oferece o botão "Tentar novamente", com intervalo mínimo entre usos.
