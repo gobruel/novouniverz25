@@ -3,8 +3,8 @@ import { suggestHandleFromLastfm, validateHandle } from "../profile-rules";
 
 describe("@ sugerido pelo Last.fm", () => {
   it.each([
-    ["sunpyre", "sunpyre"],
-    ["PedroFigueiroa", "pedrofigueiroa"],
+    ["perfil1", "perfil1"],
+    ["NomeMisto", "nomemisto"], // maiúsculas viram minúsculas
     ["dj-ze_rock", "dj_ze_rock"],
     ["ab", "ab_"], // curto demais: completa até o mínimo
   ])("%s → %s", (lastfm, handle) => {

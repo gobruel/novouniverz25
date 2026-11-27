@@ -3,7 +3,7 @@
  * sem a autorização (que só a dona do perfil pode dar), e busca o histórico.
  * Serve para ver o app com dados reais (prioridades › teste com perfis reais).
  *
- * Uso: npm run lastfm:ligar-teste -- sunpyre venuskimura …
+ * Uso: npm run lastfm:ligar-teste -- perfil1 perfil2 …
  * Sem nomes, usa os perfis de lastfm-teste/grupo.local.json.
  * Cada perfil vira a conta <usuário>@univer25.test, com a senha das contas de
  * teste (src/data/fixtures/accounts.ts), @ = usuário do Last.fm e a foto de lá.

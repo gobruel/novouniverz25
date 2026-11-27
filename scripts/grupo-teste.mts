@@ -3,7 +3,7 @@
  * pelo lastfm:ligar-teste, para ver o chart do grupo com dados reais.
  *
  * Uso: npm run grupo:teste -- <sexta inicial> <usuário admin> <usuário> …
- * Ex.: npm run grupo:teste -- 2026-10-23 sunpyre venuskimura Pocpisadeira PedroFigueiroa
+ * Ex.: npm run grupo:teste -- 2026-10-23 perfil1 perfil2 perfil3 perfil4
  * O grupo se chama "Teste Last.fm" (/grupo/teste-lastfm), Top 10, iniciado,
  * com todos entrando antes da data inicial (contam desde ela). Recriar apaga os
  * charts congelados dele; depois rode `npm run sync:rotina` para gravá-los.
