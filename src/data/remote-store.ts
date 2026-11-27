@@ -233,22 +233,38 @@ async function readAll(): Promise<MockDb> {
       selectAll<MemberRow>(sb, "group_members", "group_id, user_id, role, joined_at, counts_from_week, left_at", (q) => q.order("joined_at")),
       selectAll<InviteRow>(sb, "group_invites", "group_id, code"),
       selectAll<WeekRow>(sb, "weeks", "id, status", (q) => q.in("status", ["closed", "closing"]).order("id")),
-      selectAll<RankingRow>(sb, "user_weekly_rankings", "user_id, week_id, category, status, failure_kind"),
-      selectAll<EntryRow>(sb, "user_ranking_entries", "user_id, week_id, category, item_id, position, plays"),
+      // Ordem fixa pela chave: sem ela, a paginação pode repetir ou pular linhas.
+      selectAll<RankingRow>(sb, "user_weekly_rankings", "user_id, week_id, category, status, failure_kind", (q) =>
+        q.order("user_id").order("week_id").order("category"),
+      ),
+      selectAll<EntryRow>(sb, "user_ranking_entries", "user_id, week_id, category, item_id, position, plays", (q) =>
+        q.order("user_id").order("week_id").order("category").order("item_id"),
+      ),
       // Charts gravados e congelados pelo servidor (só os dos grupos de que a pessoa participa).
       selectAll<ChartHeadRow>(sb, "group_week_charts", "group_id, week_id, category, status, stats"),
-      selectAll<ChartEntryRow>(sb, "group_chart_entries", "group_id, week_id, category, item_id, position, points, plays, movement, delta, peak, weeks_on_chart"),
-      selectAll<ChartListenerRow>(sb, "group_chart_listeners", "group_id, week_id, category, item_id, user_id, plays"),
+      selectAll<ChartEntryRow>(sb, "group_chart_entries", "group_id, week_id, category, item_id, position, points, plays, movement, delta, peak, weeks_on_chart", (q) =>
+        q.order("group_id").order("week_id").order("category").order("item_id"),
+      ),
+      selectAll<ChartListenerRow>(sb, "group_chart_listeners", "group_id, week_id, category, item_id, user_id, plays", (q) =>
+        q.order("group_id").order("week_id").order("category").order("item_id").order("user_id"),
+      ),
       selectAll<WeekMemberRow>(sb, "group_week_members", "group_id, week_id, user_id, had_data"),
     ]);
 
   // Só os itens que aparecem nos rankings visíveis.
   const itemIds = [...new Set([...entries.map((e) => e.item_id), ...chartEntries.map((e) => e.item_id)])];
+  // Lotes de 200 IDs (limite da URL), 8 lotes por vez.
   const items: ItemRow[] = [];
-  for (let i = 0; i < itemIds.length; i += 200) {
-    const { data, error } = await sb.from("items").select("id, category, name, artist_name, image_url").in("id", itemIds.slice(i, i + 200));
-    if (error) throw error;
-    items.push(...((data ?? []) as ItemRow[]));
+  const chunks: string[][] = [];
+  for (let i = 0; i < itemIds.length; i += 200) chunks.push(itemIds.slice(i, i + 200));
+  for (let i = 0; i < chunks.length; i += 8) {
+    const results = await Promise.all(
+      chunks.slice(i, i + 8).map((ids) => sb.from("items").select("id, category, name, artist_name, image_url").in("id", ids)),
+    );
+    for (const { data, error } of results) {
+      if (error) throw error;
+      items.push(...((data ?? []) as ItemRow[]));
+    }
   }
 
   const byUser = <T extends { user_id: string }>(rows: T[]) => new Map(rows.map((r) => [r.user_id, r]));
@@ -363,6 +379,38 @@ export function refreshRemote(): Promise<void> {
     inFlight = null;
   })();
   return inFlight;
+}
+
+/**
+ * Leitura leve, só do estado da sincronização (para a tela acompanhar o
+ * progresso sem reler todos os rankings). Quando alguém termina de
+ * sincronizar, relê tudo (chegaram rankings novos).
+ */
+export async function refreshSyncStatus(): Promise<void> {
+  if (inFlight) return;
+  const sb = supabase();
+  try {
+    const [lastfm, sync, syncErrors] = await Promise.all([
+      selectAll<LastfmRow>(sb, "lastfm_connections", "user_id, username, connected_at"),
+      selectAll<SyncRow>(sb, "sync_state", "user_id, status, failure_kind, last_success_at, last_attempt_at, next_retry_at, progress_done, progress_total"),
+      selectAll<SyncErrorRow>(sb, "sync_error_details", "user_id, message"),
+    ]);
+    const lastfmBy = new Map(lastfm.map((r) => [r.user_id, r]));
+    const syncBy = new Map(sync.map((r) => [r.user_id, r]));
+    const errorBy = new Map(syncErrors.map((r) => [r.user_id, r]));
+    const db = getDb();
+    let finished = false;
+    const users = db.users.map((u) => {
+      if (!lastfmBy.has(u.id)) return u;
+      const next = lastfmOf(lastfmBy.get(u.id), syncBy.get(u.id), errorBy.get(u.id)?.message);
+      if (u.lastfm.status !== "connected" && next.status === "connected") finished = true;
+      return { ...u, lastfm: next };
+    });
+    if (finished) await refreshRemote();
+    else replaceDb({ ...db, users });
+  } catch (e) {
+    console.error("Falha ao ler o estado da sincronização", e);
+  }
 }
 
 export function lastRemoteError() {

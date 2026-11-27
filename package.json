@@ -15,7 +15,8 @@
     "lastfm:conferir": "tsx --env-file=.env scripts/lastfm-conferir-fonte.mts",
     "sync:rodar": "tsx --env-file=.env scripts/sync-rodar.mts",
     "lastfm:ligar-teste": "tsx --env-file=.env scripts/lastfm-ligar-teste.mts",
-    "sync:rotina": "tsx --env-file=.env scripts/sync-rotina.mts"
+    "sync:rotina": "tsx --env-file=.env scripts/sync-rotina.mts",
+    "grupo:teste": "tsx --env-file=.env scripts/grupo-teste.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

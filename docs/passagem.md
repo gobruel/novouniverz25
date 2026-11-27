@@ -1,9 +1,9 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 6 de 7 prontas; próximo: parte 7, teste com os 4 perfis num grupo).
+Atualizado em 27/11/2026 (Fase 2, etapa 2 pronta: Last.fm real, partes 1 a 7; ver "Pendências da etapa 2" e "Próximo passo").
 
-## Fase 2 › etapa 2 — Last.fm real (em andamento, 27/11/2026)
+## Fase 2 › etapa 2 — Last.fm real (pronta, 27/11/2026)
 
 **Decisões tomadas** (registradas em `regras-do-univer25.md`): histórico desde 03/01/2025 na primeira conexão (no teste, uma data mais recente por constante do ambiente); coleta pelo histórico de scrobbles; ritmo da fila 2 req/s com espera 1, 2, 4, 8… min no erro 29; artistas combinados cortados em feat/ft/featuring/part./participação (e parênteses com eles ou com remix) só no ranking de artistas; capas pela API. **`[DECIDIR]` novos:** artista de álbuns e músicas sem MBID com artista combinado; renovação das imagens. **Foto de artista** decidida depois: API pública do Deezer (ver regras › Imagens; implementar na parte 4, junto da gravação dos itens).
 
@@ -71,6 +71,22 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a
 - Fotos com nome diferente no Deezer (Ke$ha × Kesha, 宇多田ヒカル × Hikaru Utada, Ajuliacosta × AJULLIACOSTA): aceitas só com 3+ músicas mais tocadas em comum com o Last.fm (ver regras › Imagens). As 4 ganharam foto no projeto de teste.
 - Conferido no navegador (build de produção): todos os estados na página `/design-system` e o crédito no rodapé. **Não visto ao vivo:** a barra andando numa sincronização real (a de 5 semanas leva ~15 s).
 - Testes: `npm test` = 232.
+
+**Parte 7 pronta (teste com 4 perfis reais num grupo):**
+- Contas de teste (senha das contas de teste em `src/data/fixtures/accounts.ts`): `sunpyre@`, `venuskimura@`, `pocpisadeira@` e `pedrofigueiroa@univer25.test`. sunpyre e PedroFigueiroa com 5 semanas; **venuskimura e Pocpisadeira foram ligadas com o histórico inteiro** (99 semanas, desde 03/01/2025), sem `SYNC_HISTORY_WEEKS`.
+- `npm run grupo:teste -- 2026-10-23 sunpyre venuskimura Pocpisadeira PedroFigueiroa` cria o grupo iniciado "Teste Last.fm" (`/grupo/teste-lastfm`, Top 10, desde 23/10); `sync:rotina` gravou e congelou 15 charts (5 semanas × 3 categorias).
+- **Conferência:** os charts gravados batem com os montados direto do Last.fm na parte 2 em **145 de 150 linhas**. As 5 diferenças: 4 vêm de **um scrobble que sumiu do Last.fm** entre as duas buscas ("IZA — Girassol (Outro)", semana 20/11: IZA 86 → 85, ZAZA 68 → 67, troca de lugar entre Girassol e Postura) — mudança posterior que o congelamento protege; 1 é a grafia exibida ("Dancing On My Own" × "on"), pela regra da primeira aparição (`[DECIDIR]` do nome exibido).
+- **Achado de desempenho:** com o histórico desde 2025, a regra de acesso "perfil completo" rodava por linha e as leituras estouravam o tempo do banco (14 mil posições em 71 s e depois erro 57014). Migração `20261127170000_desempenho_rankings.sql`: mesma regra, calculada uma vez por consulta (`private.full_profile_ids()`); quebrar a função de propósito derrubou 4 testes de permissão. Leitura completa: **71 s+erro → 5 s**. Também: ordem fixa na paginação (`remote-store`), itens lidos em lotes paralelos e a atualização automática lendo só o estado da sincronização (`refreshSyncStatus`).
+- Conferido no navegador (build de produção, sunpyre@): Dashboard com o resumo do grupo (Charli xcx, Postura, WORST GIRL IN AMERICA) em ~9,6 s sem erros; tela do grupo com a semana #5 congelada (Charli xcx 48 pts, movimentos, pico, semanas, avatares dos 4).
+
+### Pendências da etapa 2
+
+- **Carregar sob demanda (importante):** o app ainda lê no navegador todos os rankings visíveis (~7.500 posições por pessoa com histórico desde 2025). Com 4 perfis já leva ~10 s para abrir. Precisa ler só o necessário (o chart pessoal da semana aberta, os charts gravados do grupo, a semana atual de quem divide grupo).
+- **Agendador:** `/api/sync/rotina` ainda não é chamada sozinha; só quando o app for publicado (Supabase pg_cron ou cron da hospedagem, a cada 5 min, com `SYNC_CRON_SECRET`). Até lá, `npm run sync:rotina`.
+- **Ritmo da fila por processo:** com várias instâncias do servidor ao mesmo tempo, o ritmo de 2 req/s precisa ser coordenado.
+- Autorização real com histórico oculto ainda não testada; o "Ops" da primeira autorização do Gabriel não teve causa conhecida (agora o servidor registra o motivo).
+- `[DECIDIR]` em aberto: nome exibido (primeira grafia × mais recente), artista de álbuns/músicas sem MBID com artista combinado, renovação das imagens, Editar chart.
+- Reconectar uma conta da semente (com `sync_enabled = false`) não religa a busca; só afeta o projeto de teste.
 
 **Até a parte 4, nada processava a fila:** "Sincronização em andamento" significava só "na fila".
 
@@ -347,8 +363,9 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-Fase 1 pronta e Fase 2 › etapa 1 (contas, grupos, regras de acesso) pronta. Em aberto: **Editar chart** (adiado) e o `[DECIDIR]` do nome exibido.
+Fase 2 › etapa 2 (Last.fm real) pronta. Sugestão de ordem:
 
-1. ~~Empate do ranking individual~~ (revisto na etapa 2, parte 1: segue o desempate do grupo, sem mudar posição nem pontos).
-2. ~~Decidir os `[DECIDIR]` do Last.fm~~ (decididos em 27/11, exceto artista de álbuns/músicas sem MBID e renovação das imagens).
-3. **Conectar o Last.fm no servidor (etapa 2, partes 2 a 7):** autorização com a rota de retorno (`LASTFM_CALLBACK_URL`), `lastfm_connections` + `private.lastfm_sessions`, fila em `private.sync_jobs`, `sync_state`, gravação dos rankings (`user_weekly_rankings`/`user_ranking_entries`) e dos charts fechados e congelados (`group_week_charts`…). Implementar `ScrobbleSource` do jeito do teste; perfil privado (erro 17) como falha permanente.
+1. **Carregar sob demanda** (pendência acima): antes de mais usuários reais.
+2. **Publicar no ambiente de teste** e ligar o agendador da rotina (`/api/sync/rotina` a cada 5 min).
+3. Decidir os `[DECIDIR]` restantes do Last.fm (nome exibido, artista de álbuns sem MBID) e revisar o fluxo de cadastro/login.
+4. Seguir `prioridades.md` (recursos sociais na Fase 3).
