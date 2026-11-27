@@ -9,8 +9,8 @@ import { CoverImage } from "@/components/ui/CoverImage";
 import { MovementBadge } from "@/components/ui/MovementBadge";
 import { Stat } from "@/components/ui/Stat";
 import { Tag } from "@/components/ui/Tag";
-import { getItem } from "@/data/repository";
-import { demoPreview, howItWorks, type HowItWorksTopic } from "@/data/landing";
+
+import { demoItem, demoPreview, howItWorks, type HowItWorksTopic } from "@/data/landing";
 import { cn } from "@/lib/cn";
 
 const icons = { top: Trophy, history: CalendarDays, winner: Crown };
@@ -83,7 +83,7 @@ function TopicPreview({ id }: { id: HowItWorksTopic["id"] }) {
         <p className="mt-2 text-h4">Semana #{demoPreview.weekNumber}</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
           {demoPreview.weekTops.map(({ label, itemId, category }) => {
-            const item = getItem(itemId)!;
+            const item = demoItem(itemId)!;
             return (
               <div key={label} className="flex min-w-0 flex-col gap-1.5">
                 <Tag className="w-fit px-2 py-0.5 text-[9px]">{label}</Tag>
@@ -98,7 +98,7 @@ function TopicPreview({ id }: { id: HowItWorksTopic["id"] }) {
   }
 
   if (id === "history") {
-    const item = getItem(demoPreview.chartRun.itemId)!;
+    const item = demoItem(demoPreview.chartRun.itemId)!;
     return (
       <div aria-hidden>
         <div className="flex items-center gap-3">
@@ -137,7 +137,7 @@ function TopicPreview({ id }: { id: HowItWorksTopic["id"] }) {
   }
 
   const row = demoPreview.rows[0];
-  const item = getItem(row.itemId)!;
+  const item = demoItem(row.itemId)!;
   return (
     <div aria-hidden className="flex flex-col items-center text-center">
       <Crown size={28} className="text-move-new" />

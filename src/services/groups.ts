@@ -1,6 +1,6 @@
 /**
- * Serviço de grupos simulado (Parte A). Na Fase 2 a mesma interface passa
- * a ser implementada com o Supabase, sem mudar as telas.
+ * Serviço de grupos. Simulado (Parte A) ou com o Supabase
+ * (services/supabase-groups.ts), com a mesma interface: as telas não mudam.
  *
  * O recálculo do chart de rascunho a cada entrada é do motor (Parte B):
  * aqui a entrada só é registrada.
@@ -21,6 +21,8 @@ import {
   type JoinBlock,
 } from "@/domain/group-rules";
 import type { ChartSize, Group, JoinPolicy } from "@/domain/types";
+import { isSupabaseMode } from "@/lib/supabase";
+import { supabaseGroupService } from "./supabase-groups";
 
 export interface CreateGroupInput {
   name: string;
@@ -241,4 +243,4 @@ export const mockGroupService: GroupService = {
   },
 };
 
-export const groupService: GroupService = mockGroupService;
+export const groupService: GroupService = isSupabaseMode ? supabaseGroupService : mockGroupService;

@@ -1,20 +1,37 @@
 /**
- * Banco simulado da Parte A. Começa com uma cópia da fixture e guarda as
- * alterações (grupos criados, entradas, "Iniciar grupo", amizades, perfil, sessão) no
- * localStorage, para sobreviverem à navegação. Na Fase 2 dá lugar ao Supabase.
+ * Banco em memória que as telas leem (pelo repository).
  *
- * Só o repository e os serviços simulados usam este módulo.
+ * - Modo simulado (Parte A): começa com uma cópia da fixture e guarda as
+ *   alterações (grupos criados, entradas, "Iniciar grupo", amizades, perfil,
+ *   sessão) no localStorage, para sobreviverem à navegação.
+ * - Modo Supabase: guarda o que a pessoa logada pode ver no banco real,
+ *   carregado por data/remote-store.ts com as regras de acesso aplicadas.
+ *   Fica "carregando" (versão -1) até a primeira leitura.
+ *
+ * Só o repository, os serviços e o remote-store usam este módulo.
  */
-import type { Friendship, Group, User } from "@/domain/types";
+import type { Friendship, Group, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import { isSupabaseMode } from "@/lib/supabase";
 import { friendships } from "./fixtures/friendships";
 import { groups } from "./fixtures/groups";
+import { items } from "./fixtures/items";
+import { syncFailures, userWeeklyRankings, type SyncFailure } from "./fixtures/rankings";
 import { users } from "./fixtures/users";
+import { weeks } from "./fixtures/weeks";
 
 export interface MockSession {
-  /** Usuário simulado logado. */
+  /** Usuário logado (no modo simulado, o escolhido em "Ver como"). */
   userId: string | null;
   /** Grupo principal escolhido por usuário. */
   primaryGroupByUser: Record<string, string>;
+}
+
+/** Itens, semanas e rankings: só leitura para o app (no Supabase, só o servidor grava). */
+export interface Catalog {
+  items: MusicItem[];
+  weeks: Week[];
+  rankings: UserWeeklyRanking[];
+  syncFailures: SyncFailure[];
 }
 
 export interface MockDb {
@@ -22,6 +39,7 @@ export interface MockDb {
   users: User[];
   friendships: Friendship[];
   session: MockSession;
+  catalog: Catalog;
 }
 
 /** v2: amizades, e-mail e novos usuários (dados v1 salvos são descartados). */
@@ -30,21 +48,55 @@ const STORAGE_KEY = "univer25.mock.v2";
 /** Sem login, a simulação abre como Gabriel. */
 export const DEFAULT_SIMULATED_USER = "u-gabriel";
 
-function seed(): MockDb {
-  return structuredClone({ groups, users, friendships, session: { userId: null, primaryGroupByUser: {} } });
+function fixtureCatalog(): Catalog {
+  return { items, weeks, rankings: userWeeklyRankings, syncFailures };
 }
 
-let db: MockDb = seed();
-let version = 0;
-let loaded = false;
+function seed(): MockDb {
+  return {
+    ...structuredClone({ groups, users, friendships, session: { userId: null, primaryGroupByUser: {} } }),
+    catalog: fixtureCatalog(),
+  };
+}
+
+function emptyDb(): MockDb {
+  return {
+    groups: [],
+    users: [],
+    friendships: [],
+    session: { userId: null, primaryGroupByUser: {} },
+    catalog: { items: [], weeks: [], rankings: [], syncFailures: [] },
+  };
+}
+
+let db: MockDb = isSupabaseMode ? emptyDb() : seed();
+let version = isSupabaseMode ? -1 : 0;
+let loaded = isSupabaseMode;
 const listeners = new Set<() => void>();
+
+function persist() {
+  if (isSupabaseMode) return;
+  try {
+    // O catálogo vem sempre da fixture; não precisa ir para o localStorage.
+    const saved: Partial<MockDb> = { ...db };
+    delete saved.catalog;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch {
+    // Sem localStorage: a alteração vale só até recarregar a página.
+  }
+}
+
+function notify() {
+  version++;
+  listeners.forEach((l) => l());
+}
 
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) db = JSON.parse(raw) as MockDb;
+    if (raw) db = { ...(JSON.parse(raw) as Omit<MockDb, "catalog">), catalog: fixtureCatalog() };
   } catch {
     db = seed();
   }
@@ -58,24 +110,23 @@ export function getDb(): MockDb {
 
 export function updateDb(change: (current: MockDb) => MockDb) {
   db = change(getDb());
-  version++;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  } catch {
-    // Sem localStorage: a alteração vale só até recarregar a página.
-  }
-  listeners.forEach((l) => l());
+  persist();
+  notify();
+}
+
+/** Modo Supabase: troca o banco inteiro pela leitura mais recente. */
+export function replaceDb(next: MockDb) {
+  db = next;
+  if (version < 0) version = 0;
+  notify();
 }
 
 /** Volta para a fixture original (botão do modo simulado). */
 export function resetDb() {
   const session = getDb().session;
   db = { ...seed(), session };
-  version++;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  } catch {}
-  listeners.forEach((l) => l());
+  persist();
+  notify();
 }
 
 export function subscribeDb(listener: () => void) {

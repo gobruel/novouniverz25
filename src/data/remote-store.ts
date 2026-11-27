@@ -1,0 +1,319 @@
+/**
+ * Modo Supabase: lê do banco real tudo o que a pessoa logada pode ver (as
+ * regras de acesso do banco decidem) e entrega às telas no mesmo formato do
+ * banco simulado. As telas não sabem de onde os dados vieram.
+ *
+ * Depois de cada alteração (funções do banco), os serviços chamam refreshRemote().
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Category, Friendship, Group, LastfmConnection, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import { supabase } from "@/lib/supabase";
+import type { SyncFailure } from "./fixtures/rankings";
+import { getDb, replaceDb, type MockDb } from "./mock-store";
+
+// ---------- Linhas do banco ----------
+
+interface ProfileRow { id: string; handle: string | null; display_name: string; avatar_color: string; avatar_url: string | null; removed_at: string | null }
+interface DetailsRow { user_id: string; member_since: string }
+interface LastfmRow { user_id: string; username: string; connected_at: string }
+interface SyncRow { user_id: string; status: string; failure_kind: "temporary" | "permanent" | null; last_success_at: string | null }
+interface SyncErrorRow { user_id: string; message: string | null }
+interface FriendshipRow { id: string; requester_id: string; addressee_id: string; status: "pending" | "accepted"; created_at: string; accepted_at: string | null }
+interface PrefsRow { user_id: string; primary_group_id: string | null }
+interface GroupRow {
+  id: string; slug: string; name: string; tagline: string | null; chart_size: 10 | 15 | 25; start_date: string;
+  policy: "next-full-week"; status: "draft" | "started"; started_at: string | null; entries_open: boolean; created_at: string;
+}
+interface MemberRow { group_id: string; user_id: string; role: "admin" | "member"; joined_at: string; counts_from_week: string | null; left_at: string | null }
+interface InviteRow { group_id: string; code: string }
+interface WeekRow { id: string }
+interface RankingRow { user_id: string; week_id: string; category: Category; status: "ok" | "empty" | "failed"; failure_kind: "temporary" | "permanent" | null }
+interface EntryRow { user_id: string; week_id: string; category: Category; item_id: string; position: number; plays: number }
+interface ItemRow { id: string; category: Category; name: string; artist_name: string | null; image_url: string | null }
+
+const PAGE = 1000;
+
+/** Lê a tabela inteira (o Supabase devolve no máximo 1000 linhas por vez). */
+async function selectAll<T>(sb: SupabaseClient, table: string, columns: string, filter?: (q: any) => any): Promise<T[]> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    let q = sb.from(table).select(columns).range(from, from + PAGE - 1);
+    if (filter) q = filter(q);
+    const { data, error } = await q;
+    if (error) throw error;
+    rows.push(...((data ?? []) as T[]));
+    if (!data || data.length < PAGE) return rows;
+  }
+}
+
+// ---------- Conversões ----------
+
+export const weekIdOf = (date: string) => `w-${date}`;
+export const dateOfWeekId = (weekId: string) => weekId.replace(/^w-/, "");
+
+function weekFromDate(date: string): Week {
+  const [y, m, d] = date.split("-").map(Number);
+  const end = new Date(Date.UTC(y, m - 1, d + 6)).toISOString().slice(0, 10);
+  return { id: weekIdOf(date), start: `${date}T00:00:00-03:00`, end: `${end}T23:59:59-03:00` };
+}
+
+function lastfmOf(conn: LastfmRow | undefined, sync: SyncRow | undefined, errorMessage: string | null | undefined): LastfmConnection {
+  if (!conn) return { status: "disconnected" };
+  const lastSyncAt = sync?.last_success_at ?? undefined;
+  if (sync?.status === "error") {
+    return {
+      status: "error",
+      username: conn.username,
+      lastSyncAt,
+      failure: sync.failure_kind ?? "temporary",
+      // O detalhe do erro é só do dono; os outros veem que falhou.
+      message: errorMessage ?? "A sincronização falhou.",
+    };
+  }
+  if (sync?.status === "queued" || sync?.status === "syncing") return { status: "syncing", username: conn.username, lastSyncAt };
+  return { status: "connected", username: conn.username, lastSyncAt: lastSyncAt ?? conn.connected_at };
+}
+
+function userOf(p: ProfileRow, extra: Partial<User> = {}): User {
+  return {
+    id: p.id,
+    displayName: p.display_name,
+    handle: p.handle ?? "",
+    avatarColor: p.avatar_color,
+    avatarUrl: p.avatar_url,
+    lastfm: { status: "disconnected" },
+    ...(p.removed_at ? { removed: true } : {}),
+    ...extra,
+  };
+}
+
+// ---------- Prévias de quem não aparece no banco da pessoa ----------
+
+/** Perfis abertos pelo @ (prévia pública) e grupos abertos pelo endereço sem acesso. */
+const previews = new Map<string, User | null>();
+const groupAccess = new Map<string, "member" | "private" | "missing">();
+const pending = new Set<string>();
+
+function extrasInto(db: MockDb): MockDb {
+  const ids = new Set(db.users.map((u) => u.id));
+  const users = [...db.users];
+  for (const u of previews.values()) if (u && !ids.has(u.id)) users.push(u);
+  const slugs = new Set(db.groups.map((g) => g.slug));
+  const groups = [...db.groups];
+  for (const [slug, access] of groupAccess) {
+    // Grupo que existe mas a pessoa não participa: só o suficiente para a tela "grupo privado".
+    if (access === "private" && !slugs.has(slug)) groups.push(privateGroupStub(slug));
+  }
+  return { ...db, users, groups };
+}
+
+function privateGroupStub(slug: string): Group {
+  return {
+    id: `privado:${slug}`, name: "Grupo privado", slug, createdAt: "", startDate: "", chartSize: 10,
+    policy: "next-full-week", status: "started", entriesOpen: false, inviteCode: "", memberships: [],
+  };
+}
+
+export function isLookupPending(key: string) {
+  return pending.has(key);
+}
+
+/** O @ já foi procurado (ou já está no banco da pessoa)? Antes disso, "não encontrado" não é definitivo. */
+export function isHandleResolved(handle: string) {
+  const h = handle.replace(/^@+/, "").toLowerCase();
+  return previews.has(h) || getDb().users.some((u) => !u.removed && u.handle.toLowerCase() === h);
+}
+
+/** O endereço do grupo já foi conferido (ou o grupo está no banco da pessoa)? */
+export function isSlugResolved(slug: string) {
+  return groupAccess.has(slug) || getDb().groups.some((g) => g.slug === slug);
+}
+
+/** Perfil pelo @ exato, para quem não aparece nas leituras normais (também sem login). */
+export async function lookupHandle(handle: string) {
+  const h = handle.replace(/^@+/, "").toLowerCase();
+  const key = `@${h}`;
+  if (previews.has(h) || pending.has(key)) return;
+  if (getDb().users.some((u) => !u.removed && u.handle.toLowerCase() === h)) return;
+  pending.add(key);
+  const { data } = await supabase().rpc("get_profile_preview", { p_handle: h });
+  previews.set(h, data ? userOf({ id: data.id, handle: data.handle, display_name: data.displayName, avatar_color: data.avatarColor, avatar_url: data.avatarUrl, removed_at: null }) : null);
+  pending.delete(key);
+  replaceDb(extrasInto(getDb()));
+}
+
+/** Diferencia "grupo privado" de "grupo inexistente" para quem não participa. */
+export async function lookupGroupSlug(slug: string) {
+  const key = `/${slug}`;
+  if (groupAccess.has(slug) || pending.has(key) || getDb().groups.some((g) => g.slug === slug)) return;
+  if (!getDb().session.userId) return;
+  pending.add(key);
+  const { data } = await supabase().rpc("group_access", { p_slug: slug });
+  groupAccess.set(slug, (data as "member" | "private" | "missing") ?? "missing");
+  pending.delete(key);
+  replaceDb(extrasInto(getDb()));
+}
+
+// ---------- Leitura completa ----------
+
+async function readAll(): Promise<MockDb> {
+  const sb = supabase();
+  const { data: { session } } = await sb.auth.getSession();
+  const empty: MockDb = {
+    groups: [], users: [], friendships: [], session: { userId: null, primaryGroupByUser: {} },
+    catalog: { items: [], weeks: [], rankings: [], syncFailures: [] },
+  };
+  if (!session) return empty;
+  const me = session.user.id;
+
+  const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, entries] =
+    await Promise.all([
+      selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
+      selectAll<DetailsRow>(sb, "profile_details", "user_id, member_since"),
+      selectAll<LastfmRow>(sb, "lastfm_connections", "user_id, username, connected_at"),
+      selectAll<SyncRow>(sb, "sync_state", "user_id, status, failure_kind, last_success_at"),
+      selectAll<SyncErrorRow>(sb, "sync_error_details", "user_id, message"),
+      selectAll<FriendshipRow>(sb, "friendships", "id, requester_id, addressee_id, status, created_at, accepted_at"),
+      selectAll<PrefsRow>(sb, "user_preferences", "user_id, primary_group_id"),
+      selectAll<GroupRow>(sb, "groups", "id, slug, name, tagline, chart_size, start_date, policy, status, started_at, entries_open, created_at"),
+      selectAll<MemberRow>(sb, "group_members", "group_id, user_id, role, joined_at, counts_from_week, left_at", (q) => q.order("joined_at")),
+      selectAll<InviteRow>(sb, "group_invites", "group_id, code"),
+      selectAll<WeekRow>(sb, "weeks", "id", (q) => q.eq("status", "closed").order("id")),
+      selectAll<RankingRow>(sb, "user_weekly_rankings", "user_id, week_id, category, status, failure_kind"),
+      selectAll<EntryRow>(sb, "user_ranking_entries", "user_id, week_id, category, item_id, position, plays"),
+    ]);
+
+  // Só os itens que aparecem nos rankings visíveis.
+  const itemIds = [...new Set(entries.map((e) => e.item_id))];
+  const items: ItemRow[] = [];
+  for (let i = 0; i < itemIds.length; i += 200) {
+    const { data, error } = await sb.from("items").select("id, category, name, artist_name, image_url").in("id", itemIds.slice(i, i + 200));
+    if (error) throw error;
+    items.push(...((data ?? []) as ItemRow[]));
+  }
+
+  const byUser = <T extends { user_id: string }>(rows: T[]) => new Map(rows.map((r) => [r.user_id, r]));
+  const detailsBy = byUser(details);
+  const lastfmBy = byUser(lastfm);
+  const syncBy = byUser(sync);
+  const errorBy = byUser(syncErrors);
+
+  const users: User[] = profiles.map((p) =>
+    userOf(p, {
+      memberSince: detailsBy.get(p.id)?.member_since,
+      email: p.id === me ? session.user.email : undefined,
+      lastfm: lastfmOf(lastfmBy.get(p.id), syncBy.get(p.id), errorBy.get(p.id)?.message),
+    }),
+  );
+
+  const inviteBy = new Map(invites.map((i) => [i.group_id, i.code]));
+  const groupsOut: Group[] = groups.map((g) => ({
+    id: g.id,
+    name: g.name,
+    tagline: g.tagline ?? undefined,
+    slug: g.slug,
+    createdAt: g.created_at,
+    startDate: g.start_date,
+    chartSize: g.chart_size,
+    policy: g.policy,
+    status: g.status,
+    startedAt: g.started_at ?? undefined,
+    entriesOpen: g.entries_open,
+    inviteCode: inviteBy.get(g.id) ?? "",
+    memberships: members
+      .filter((m) => m.group_id === g.id)
+      .map((m) => ({
+        userId: m.user_id,
+        role: m.role,
+        joinedAt: m.joined_at,
+        ...(m.counts_from_week ? { countsFromWeekId: weekIdOf(m.counts_from_week) } : {}),
+        ...(m.left_at ? { leftAt: m.left_at } : {}),
+      })),
+  }));
+
+  const friendshipsOut: Friendship[] = friendships.map((f) => ({
+    id: f.id,
+    requesterId: f.requester_id,
+    addresseeId: f.addressee_id,
+    status: f.status,
+    createdAt: f.created_at,
+    ...(f.accepted_at ? { acceptedAt: f.accepted_at } : {}),
+  }));
+
+  const rankingKey = (u: string, w: string, c: string) => `${u}|${w}|${c}`;
+  const rankingsOut = new Map<string, UserWeeklyRanking>();
+  const syncFailures: SyncFailure[] = [];
+  for (const r of rankings) {
+    if (r.status === "failed") syncFailures.push({ userId: r.user_id, weekId: weekIdOf(r.week_id), failure: r.failure_kind ?? "temporary" });
+    else rankingsOut.set(rankingKey(r.user_id, r.week_id, r.category), { userId: r.user_id, weekId: weekIdOf(r.week_id), category: r.category, entries: [] });
+  }
+  for (const e of entries) {
+    rankingsOut.get(rankingKey(e.user_id, e.week_id, e.category))?.entries.push({ itemId: e.item_id, position: e.position, plays: e.plays });
+  }
+  for (const r of rankingsOut.values()) r.entries.sort((a, b) => a.position - b.position || b.plays - a.plays);
+
+  const primary = prefs.find((p) => p.user_id === me)?.primary_group_id;
+  const itemsOut: MusicItem[] = items.map((i) => ({
+    id: i.id, category: i.category, name: i.name, ...(i.artist_name ? { artistName: i.artist_name } : {}), imageUrl: i.image_url,
+  }));
+
+  return {
+    users,
+    groups: groupsOut,
+    friendships: friendshipsOut,
+    session: { userId: me, primaryGroupByUser: primary ? { [me]: primary } : {} },
+    catalog: { items: itemsOut, weeks: weeks.map((w) => weekFromDate(w.id)), rankings: [...rankingsOut.values()], syncFailures },
+  };
+}
+
+// ---------- Atualização ----------
+
+let inFlight: Promise<void> | null = null;
+let again = false;
+let lastError: unknown = null;
+
+/** Relê o banco. Chamadas seguidas viram uma leitura a mais, não várias. */
+export function refreshRemote(): Promise<void> {
+  if (inFlight) {
+    again = true;
+    return inFlight;
+  }
+  inFlight = (async () => {
+    do {
+      again = false;
+      try {
+        const next = await readAll();
+        // Quem entrou ou saiu da sessão: as prévias e acessos antigos não valem mais.
+        if (next.session.userId !== getDb().session.userId) groupAccess.clear();
+        lastError = null;
+        replaceDb(extrasInto(next));
+      } catch (e) {
+        lastError = e;
+        console.error("Falha ao ler o Supabase", e);
+        // Mesmo com erro, sai do "carregando" para a tela poder mostrar o estado.
+        replaceDb(extrasInto(getDb()));
+      }
+    } while (again);
+    inFlight = null;
+  })();
+  return inFlight;
+}
+
+export function lastRemoteError() {
+  return lastError;
+}
+
+let started = false;
+
+/** Primeira leitura e acompanhamento da sessão (login, saída, troca de e-mail). */
+export function startRemoteSync() {
+  if (started || typeof window === "undefined") return;
+  started = true;
+  void refreshRemote();
+  supabase().auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+      // Fora do callback: o cliente do Supabase não deve ser chamado dentro dele.
+      setTimeout(() => void refreshRemote(), 0);
+    }
+  });
+}

@@ -24,6 +24,8 @@ import type { Category, Group, User } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { formatLongDate, formatNumber, formatWeekRange } from "@/lib/format";
 import { setPrimaryGroup } from "@/services/session";
+import { isHandleResolved, lookupHandle } from "@/data/remote-store";
+import { isSupabaseMode } from "@/lib/supabase";
 import { FriendButton } from "./FriendButton";
 import { InviteToGroup } from "./InviteToGroup";
 
@@ -33,28 +35,41 @@ const TOP_LABEL: Record<Category, string> = { artist: "Top Artista", track: "Top
 /**
  * Perfil visitado (perfil de usuário - visitado.jpeg + mapa-de-telas › Perfil visitado).
  * Completo para quem divide um grupo ativo ou é amigo; os demais veem só nome, @ e o botão de amizade.
+ * Também abre sem login (decidido em 27/11/2026): o visitante vê a mesma prévia e o convite para criar conta.
  */
 export function VisitedProfileScreen({ handle }: { handle: string }) {
   const ready = useMockDbReady();
   const router = useRouter();
+  // "" = visitante sem login (só no modo Supabase; no simulado sempre há alguém).
   const viewerId = ready ? getCurrentUserId() : null;
-  const result = ready && viewerId ? readVisitedProfile(viewerId, handle) : null;
+  const visitor = viewerId === "";
+  // Modo Supabase: quem não aparece nas leituras da pessoa é buscado pelo @ (prévia pública).
+  const resolved = !isSupabaseMode || (ready && isHandleResolved(handle));
+  const result = ready && viewerId !== null && resolved ? readVisitedProfile(viewerId, handle) : null;
+
+  useEffect(() => {
+    if (isSupabaseMode && ready) void lookupHandle(handle);
+  }, [ready, handle]);
 
   useEffect(() => {
     if (result?.status === "self") router.replace("/perfil");
   }, [result?.status, router]);
 
-  if (!ready || !viewerId || !result || result.status === "self") return <VisitedLoading />;
-  const viewer = getUser(viewerId);
-  const myGroups = listGroupsForUser(viewerId);
-  const primaryId = getPrimaryGroupId(viewerId);
+  if (!ready || viewerId === null || !result || result.status === "self") return <VisitedLoading />;
+  const viewer = visitor ? undefined : getUser(viewerId);
+  const myGroups = visitor ? [] : listGroupsForUser(viewerId);
+  const primaryId = visitor ? null : getPrimaryGroupId(viewerId);
 
   return (
     <>
       <Header
-        homeHref="/dashboard"
+        homeHref={visitor ? "/" : "/dashboard"}
         actions={
-          myGroups.length > 0 && primaryId ? (
+          visitor ? (
+            <Link href="/entrar" className={buttonClasses("ghost", "sm")}>
+              Entrar
+            </Link>
+          ) : myGroups.length > 0 && primaryId ? (
             <GroupSwitcher groups={myGroups} value={primaryId} onChange={(id) => setPrimaryGroup(viewerId, id)} />
           ) : null
         }
@@ -83,7 +98,24 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
               weekPlays={result.status === "ok" ? result.summary.weekPlays : null}
               groupCount={result.status === "ok" ? result.summary.groupCount : null}
             />
-            {result.status === "restricted" ? (
+            {result.status === "restricted" && visitor ? (
+              <EmptyState
+                className="mt-12"
+                icon={<Lock size={36} />}
+                title={`Quer ver os charts de ${result.user.displayName}?`}
+                description="Crie sua conta no UNIVER25 e adicione como amigo. Os charts e o Match aparecem para amigos e para quem divide um grupo."
+                action={
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <Link href="/cadastro" className={buttonClasses("primary", "md")}>
+                      Criar conta
+                    </Link>
+                    <Link href={`/entrar?voltar=${encodeURIComponent(`/perfil/${result.user.handle}`)}`} className={buttonClasses("ghost", "md")}>
+                      Já tenho conta
+                    </Link>
+                  </div>
+                }
+              />
+            ) : result.status === "restricted" ? (
               <EmptyState
                 className="mt-12"
                 icon={<Lock size={36} />}
@@ -175,7 +207,9 @@ function VisitedHeader({
             <Stat layout="label-first" size="lg" label="Grupos" value={groupCount} />
           </div>
         ) : null}
-        <FriendButton targetId={user.id} viewerId={viewerId} friend={friend} friendshipId={friendshipId} name={user.displayName} />
+        {viewerId ? (
+          <FriendButton targetId={user.id} viewerId={viewerId} friend={friend} friendshipId={friendshipId} name={user.displayName} />
+        ) : null}
       </div>
     </section>
   );

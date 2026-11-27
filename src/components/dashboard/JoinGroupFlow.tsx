@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
-import { AvatarStack } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Tag } from "@/components/ui/Tag";
@@ -195,7 +194,8 @@ function InvitePreview({
   onBack: () => void;
   onJoin: () => void;
 }) {
-  const members = listActiveMembers(group);
+  // Prévia do convite: só o número de membros, sem quem são (decidido em 27/11/2026).
+  const memberCount = group.memberCount ?? listActiveMembers(group).length;
   const user = getUser(userId);
   const started = group.status === "started";
   const future = group.startDate > localDay(new Date());
@@ -208,9 +208,8 @@ function InvitePreview({
       <h3 title={group.name} className="mt-1 line-clamp-3 font-display text-h3 break-words">{group.name}</h3>
       {group.tagline ? <p className="mt-1 text-body3 text-fg/90">{group.tagline}</p> : null}
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <AvatarStack people={members} size="sm" max={6} label={`${members.length} membros`} />
         <span className="text-label1 text-fg-muted">
-          {members.length}/{LIMITS.maxMembersPerGroup} membros
+          {memberCount}/{LIMITS.maxMembersPerGroup} membros
         </span>
         {started ? <Tag tone="neutral">Iniciado</Tag> : <Tag tone="warning">Rascunho</Tag>}
         <Tag tone="neutral">Top {group.chartSize}</Tag>

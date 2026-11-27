@@ -4,6 +4,15 @@
  * escritos a partir das regras decididas, e precisam de revisão.
  */
 import type { Category, Movement } from "@/domain/types";
+import { items } from "./fixtures/items";
+import { users } from "./fixtures/users";
+
+/**
+ * A prévia da Landing é uma demonstração: lê sempre a fixture, também no modo
+ * Supabase (não mostra dados de ninguém).
+ */
+export const demoItem = (id: string) => items.find((i) => i.id === id);
+export const demoUser = (id: string) => users.find((u) => u.id === id);
 
 export const hero = {
   titleParts: [

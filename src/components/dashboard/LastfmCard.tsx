@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import type { User } from "@/domain/types";
+import { lastfmConnectAvailable } from "@/services/auth";
 import { profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
 
@@ -56,9 +57,15 @@ export function LastfmCard({ user }: { user: User }) {
           ) : null}
         </div>
       </div>
-      <Button onClick={connect} loading={loading} className="self-start sm:self-auto">
-        Conectar Last.fm
-      </Button>
+      {lastfmConnectAvailable ? (
+        <Button onClick={connect} loading={loading} className="self-start sm:self-auto">
+          Conectar Last.fm
+        </Button>
+      ) : (
+        <Button disabled className="self-start sm:self-auto">
+          Em breve
+        </Button>
+      )}
     </div>
   );
 }

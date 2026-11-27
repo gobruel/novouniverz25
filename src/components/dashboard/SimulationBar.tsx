@@ -8,6 +8,7 @@ import { SIMULATED_USER_IDS, TEST_INVITES } from "@/data/simulation";
 import { LIMITS } from "@/domain/constants";
 import { isAdmin } from "@/domain/group-rules";
 import { resetSimulation, signInAs } from "@/services/session";
+import { isSupabaseMode } from "@/lib/supabase";
 
 function describe(userId: string) {
   const groups = listGroupsForUser(userId);
@@ -25,6 +26,12 @@ function describe(userId: string) {
  * restaura a fixture.
  */
 export function SimulationBar({ extra }: { extra?: ReactNode } = {}) {
+  // Com o Supabase, quem está logado é a conta real: não há "Ver como".
+  if (isSupabaseMode) return null;
+  return <SimulationBarInner extra={extra} />;
+}
+
+function SimulationBarInner({ extra }: { extra?: ReactNode }) {
   const [resetting, setResetting] = useState(false);
   const currentId = getCurrentUserId();
   // Inclui a conta criada no cadastro simulado, quando ela é a sessão atual.

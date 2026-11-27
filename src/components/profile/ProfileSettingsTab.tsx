@@ -14,6 +14,7 @@ import { ACCOUNT_DELETION_DAYS, PROFILE_LIMITS } from "@/domain/constants";
 import type { Group, User } from "@/domain/types";
 import { DELETE_ACCOUNT_WORD, profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
+import { lastfmConnectAvailable } from "@/services/auth";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
 
@@ -229,9 +230,13 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
             <Radio aria-hidden size={18} className="mt-0.5 shrink-0 text-primary-200" />
             Sem a conexão, seus plays não entram no seu chart nem nos charts dos seus grupos.
           </p>
-          <Button onClick={connect} loading={busy}>
-            Conectar Last.fm
-          </Button>
+          {lastfmConnectAvailable ? (
+            <Button onClick={connect} loading={busy}>
+              Conectar Last.fm
+            </Button>
+          ) : (
+            <Button disabled>Conectar Last.fm (em breve)</Button>
+          )}
         </div>
       ) : (
         <div className="flex flex-col gap-4">

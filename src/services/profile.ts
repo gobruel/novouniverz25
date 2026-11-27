@@ -1,7 +1,7 @@
 /**
- * Perfil simulado (Parte A): editar nome e @usuário, Last.fm (desconectar e
- * "Tentar novamente"), excluir conta e sair. Na Fase 2 a mesma interface
- * passa a usar o Supabase, sem mudar as telas.
+ * Perfil: editar nome e @usuário, e-mail, Last.fm (desconectar e "Tentar
+ * novamente"), excluir conta e sair. Simulado (Parte A) ou com o Supabase,
+ * com a mesma interface: as telas não mudam.
  */
 import { MOCK_LATENCY_MS } from "@/data/fixtures/accounts";
 import { getDb, updateDb } from "@/data/mock-store";
@@ -10,6 +10,8 @@ import { validateEmail } from "@/domain/auth-validation";
 import { activeMembers, isAdmin } from "@/domain/group-rules";
 import { groupsBlockingAccountDeletion, normalizeHandle, validateDisplayName, validateHandle } from "@/domain/profile-rules";
 import type { Group, User } from "@/domain/types";
+import { refreshRemote } from "@/data/remote-store";
+import { dbErrorCode, isSupabaseMode, supabase } from "@/lib/supabase";
 
 export type UpdateProfileResult =
   | { ok: true; user: User }
@@ -32,7 +34,7 @@ export function isHandleTaken(handle: string, exceptUserId: string) {
   return getDb().users.some((u) => u.id !== exceptUserId && !u.removed && u.handle.toLowerCase() === handle);
 }
 
-export const profileService = {
+const mockProfileService = {
   async updateProfile(userId: string, input: { displayName: string; handle: string }): Promise<UpdateProfileResult> {
     await wait();
     const displayName = validateDisplayName(input.displayName) ?? undefined;
@@ -102,7 +104,72 @@ export const profileService = {
   },
 };
 
-/** Sair: a sessão simulada termina (sem login, a simulação volta a abrir como Gabriel). */
+const HANDLE_ERRORS: Record<string, string> = {
+  "handle-taken": "Esse @usuário já está em uso.",
+  "invalid-handle": "Use só letras sem acento, números, ponto e sublinhado.",
+};
+
+const supabaseProfileService: typeof mockProfileService = {
+  async updateProfile(userId, input) {
+    // As mesmas regras na tela; o banco confere de novo (inclusive o @ de quem a pessoa não vê).
+    const displayName = validateDisplayName(input.displayName) ?? undefined;
+    const handle = validateHandle(input.handle, (h) => isHandleTaken(h, userId)) ?? undefined;
+    if (displayName || handle) return { ok: false, errors: { displayName, handle } };
+    const { error } = await supabase().rpc("update_profile", { p_display_name: input.displayName, p_handle: input.handle });
+    const code = dbErrorCode(error);
+    if (code === "invalid-display-name") return { ok: false, errors: { displayName: validateDisplayName("") ?? "Nome inválido." } };
+    if (code && HANDLE_ERRORS[code]) return { ok: false, errors: { handle: HANDLE_ERRORS[code] } };
+    if (code) throw new Error(`update_profile: ${code}`);
+    await refreshRemote();
+    return { ok: true, user: getUser(userId)! };
+  },
+
+  /** O e-mail só muda depois do clique no link de confirmação (se a confirmação estiver ligada no projeto). */
+  async updateEmail(_userId, email) {
+    const normalized = email.trim().toLowerCase();
+    const invalid = validateEmail(normalized);
+    if (invalid) return { ok: false, error: invalid };
+    const { error } = await supabase().auth.updateUser(
+      { email: normalized },
+      { emailRedirectTo: `${window.location.origin}/auth/retorno?para=${encodeURIComponent("/perfil?aba=configuracao")}` },
+    );
+    if (error) {
+      if (error.code === "email_exists" || /already/i.test(error.message)) return { ok: false, error: "Esse e-mail já está em uso." };
+      return { ok: false, error: "Não conseguimos trocar o e-mail agora. Tente de novo." };
+    }
+    await refreshRemote();
+    return { ok: true, email: normalized };
+  },
+
+  // Last.fm: a conexão real entra na próxima etapa. Nada a desconectar ou repetir ainda.
+  async disconnectLastfm() {},
+  async retrySync() {},
+
+  async deleteAccount(userId, typed) {
+    if (typed.trim().toUpperCase() !== DELETE_ACCOUNT_WORD) return { ok: false, error: "confirmation" };
+    const blocking = groupsBlockingAccountDeletion(listGroupsForUser(userId), userId);
+    if (blocking.length > 0) return { ok: false, error: "admin-must-transfer", groups: blocking };
+    const sb = supabase();
+    const { error } = await sb.rpc("delete_account", { p_confirm: typed });
+    const code = dbErrorCode(error);
+    if (code === "admin-must-transfer") return { ok: false, error: "admin-must-transfer", groups: blocking };
+    if (code) throw new Error(`delete_account: ${code}`);
+    // O login (auth.users) só o servidor apaga.
+    const { data } = await sb.auth.getSession();
+    await fetch("/api/conta/excluir", { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } });
+    await sb.auth.signOut({ scope: "local" });
+    await refreshRemote();
+    return { ok: true };
+  },
+};
+
+export const profileService = isSupabaseMode ? supabaseProfileService : mockProfileService;
+
+/** Sair. No modo simulado, sem login, a simulação volta a abrir como Gabriel. */
 export function signOut() {
+  if (isSupabaseMode) {
+    void supabase().auth.signOut().then(() => refreshRemote());
+    return;
+  }
   updateDb((db) => ({ ...db, session: { ...db.session, userId: null } }));
 }

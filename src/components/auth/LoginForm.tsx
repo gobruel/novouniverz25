@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button, buttonClasses } from "@/components/ui/Button";
@@ -14,11 +15,12 @@ import { AuthHeading, authLinkClass } from "./AuthShell";
 import { SimulationNote } from "./SimulationNote";
 
 type Errors = Partial<Record<"email" | "password", string>>;
-type FormError = "wrong-password" | "not-found" | "network" | null;
+type FormError = "wrong-password" | "not-found" | "email-not-confirmed" | "network" | null;
 
 const formErrorText: Record<Exclude<FormError, null>, string> = {
   "wrong-password": "E-mail ou senha incorretos.",
   "not-found": "Não encontramos uma conta com este e-mail.",
+  "email-not-confirmed": "Falta confirmar o e-mail. Abra o link que enviamos no cadastro e tente de novo.",
   network: "Ops. Não conseguimos nos conectar. Verifique sua internet e tente novamente.",
 };
 
@@ -30,6 +32,9 @@ export function LoginForm() {
   const [formError, setFormError] = useState<FormError>(null);
   const [loading, setLoading] = useState(false);
   const [signedInUserId, setSignedInUserId] = useState<string | null>(null);
+  // Veio de uma tela que pedia login: volta para ela (só caminhos do próprio site).
+  const voltar = useSearchParams().get("voltar");
+  const back = voltar && voltar.startsWith("/") && !voltar.startsWith("//") ? voltar : "/dashboard";
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -57,8 +62,8 @@ export function LoginForm() {
       <div>
         <CheckCircle2 aria-hidden size={36} className="mb-4 text-secondary-500" />
         <AuthHeading title={`Oi, ${user?.displayName ?? "de volta"}!`}>Login feito com sucesso.</AuthHeading>
-        <Link href="/dashboard" className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
-          Ir para o Dashboard
+        <Link href={back} className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
+          {back === "/dashboard" ? "Ir para o Dashboard" : "Continuar"}
         </Link>
       </div>
     );

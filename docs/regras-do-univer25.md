@@ -325,6 +325,34 @@ Outras regras:
 - **Conta apagada:** os dados pessoais são removidos em até **30 dias**, e as contribuições passadas aparecem como "Usuário removido".
 - Opções de privacidade do perfil visitado ficam para a Fase 3.
 - **Perfil visitado** (26/11/2026): completo só para amigos e para quem divide um grupo ativo; os demais veem nome, @ e o botão de amizade.
+- **Perfil para visitantes (decidido em 27/11/2026):** `/perfil/@x` abre também **sem login**, para a pessoa poder divulgar o perfil. Quem não é amigo nem divide grupo (logado ou não) vê a mesma **prévia**: nome, @ e avatar, num cartão bem estilizado. O logado pode adicionar como amigo; o visitante vê o convite para criar conta. Mostrar mais (como o top da semana) fica para as opções de privacidade da Fase 3, desligado por padrão.
+- **Ex-membro (decidido em 27/11/2026):** quem sai ou é removido perde o acesso ao grupo (que é privado), mas continua aparecendo nas semanas antigas.
+- **Prévia do convite (decidido em 27/11/2026):** quem tem o código vê nome, frase, número de membros, rascunho ou iniciado, data inicial e o motivo de um bloqueio (lotado, entradas fechadas, limite de grupos). Não vê membros nem chart.
+- **Estado de sincronização (decidido em 27/11/2026):** quem pode ver a pessoa (o dono, amigos e quem divide um grupo ativo) vê o estado: última sincronização, "sincronizando" ou "falhou". A mensagem detalhada do erro e o botão "Tentar novamente" são só do dono. Visitantes e usuários de fora não veem.
+- **Usuário do Last.fm (decidido em 27/11/2026):** visível para quem vê o perfil completo.
+- **Grupo:** dados, membros, charts e histórico só para os membros ativos. O código e o link de convite: qualquer membro com as entradas abertas; o administrador sempre.
+
+### Quem pode ver o quê (aprovado em 27/11/2026)
+
+"Usuário de fora" é quem está logado mas não é amigo nem divide um grupo ativo. As regras são aplicadas no banco (`supabase/migrations/`) e conferidas pelos testes de permissão (`supabase/tests/`).
+
+| Recurso | Visitante | Usuário de fora | Amigo | Membro do grupo | Administrador | Dono do perfil |
+|---|---|---|---|---|---|---|
+| Nome, @ e avatar (prévia) | sim | sim | sim | sim | sim | sim |
+| Perfil completo, rankings semanais, usuário do Last.fm | não | não | sim | sim, se divide grupo ativo | sim, se divide grupo ativo | sim |
+| E-mail | não | não | não | não | não | sim |
+| Chave da sessão do Last.fm | ninguém (só o servidor) | | | | | |
+| Estado da sincronização | não | não | sim | sim | sim | sim, com o detalhe do erro |
+| Amizades e pedidos | não | não | só as duas pessoas | | | sim |
+| Grupo: dados, membros, charts e histórico | não | não | não | sim | sim | — |
+| Prévia pelo convite | não | com o código | com o código | sim | sim | — |
+| Código e link de convite | não | não | não | com as entradas abertas | sempre | — |
+| Entrar no grupo | não | com o código, entradas abertas e dentro dos limites | | | | |
+| Sair do grupo | — | — | — | sim | depois de passar a administração, se houver outros | — |
+| Editar, abrir/fechar entradas, iniciar, remover, passar a administração, excluir | não | não | não | não | sim | — |
+| Editar o próprio perfil, trocar e-mail, apagar conta | — | — | — | — | — | sim |
+
+Ninguém grava direto nas tabelas: toda alteração passa por funções do banco que conferem a permissão e os limites. Rankings, charts, itens e sincronização só o servidor grava.
 
 ## Amizade e perfil (decidido em 26 e 27/11/2026)
 

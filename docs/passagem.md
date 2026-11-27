@@ -1,7 +1,34 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Parte C: teste pequeno com o Last.fm feito; próximo: decidir os `[DECIDIR]` do teste e seguir para a Fase 2).
+Atualizado em 27/11/2026 (Fase 2, etapa 1: contas, grupos e regras de acesso no Supabase; próximo: conectar o Last.fm).
+
+## Fase 2 › etapa 1 — contas, grupos e regras de acesso no Supabase (27/11/2026)
+
+Pronta. Sem Last.fm (a conexão aparece como "em breve" no modo real).
+
+**Decisões** (registradas): tabela "quem pode ver o quê" em `regras-do-univer25.md` › Privacidade e exclusão; ambientes, migrações, alterações pelo banco, limites e e-mail em `prioridades.md` › Decisões da Fase 2.
+
+**Banco** (`supabase/migrations/`, aplicadas no projeto `univer25-test`): tabelas (perfis, prévia pública × perfil completo, amizades, Last.fm e sincronização, semanas, itens, MBIDs, aliases, rankings do usuário, grupos, convites, membros com histórico, charts congeláveis), regras de acesso (o navegador só lê), funções que alteram dados (`create_group`, `join_group`, `start_group`, `leave_group`, `remove_member`, `transfer_admin`, `delete_group`, amizade, perfil, `delete_account`…), `app_limits()` e permissões do servidor.
+
+**Testes:** `npm test` = 113 (76 do motor + 37 de permissão em `supabase/tests/`, no PGlite, com as mesmas migrações; o "servidor" roda como `service_role`). Quebrar uma regra de acesso de propósito faz testes falharem (conferido).
+
+**Comandos novos** (só rodam se `NEXT_PUBLIC_SUPABASE_URL` for o projeto de `SUPABASE_TEST_PROJECT_REF` no `.env`):
+```
+npm run db:migrar    # aplica as migrações no projeto ligado (hoje: univer25-test)
+npm run db:semear    # coloca a fixture no projeto de teste (28 contas, senha em src/data/fixtures/accounts.ts)
+npm run db:conferir  # 12 conferências de acesso pelo Auth + API reais, com contas temporárias
+```
+
+**App:** `NEXT_PUBLIC_DATA_MODE=simulado` (ou sem chaves) mantém o modo simulado. No modo Supabase: `lib/supabase.ts` (cliente), `data/remote-store.ts` (lê o que a pessoa pode ver e entrega no formato do banco simulado; as telas não mudaram), serviços `supabase-*`, `SessionGate` (manda para `/entrar?voltar=`), `/auth/retorno` (links do e-mail), `/redefinir-senha`, `/api/conta/excluir` (apaga o login com a chave de serviço, só de quem já passou por `delete_account`). Perfil visitado abre sem login (prévia). Prévia do convite mostra só o número de membros (nos dois modos).
+
+**Conferido no navegador (build de produção, Supabase de teste):** login (certo e errado), voltar para a tela pedida, Dashboard e Grupo com chart do banco, grupo privado, grupo inexistente, perfil completo, prévia com pedido pendente, sair, visitante, cadastro (e-mail já usado e novo), entrar por convite, apagar conta (login apagado, "Usuário removido", saída registrada).
+
+**Não conferido:** o e-mail de recuperação de senha e o de confirmação (o envio gratuito do Supabase só manda para a equipe do projeto e a confirmação está desligada no teste). Para testar: pedir a recuperação com o seu próprio e-mail cadastrado no projeto.
+
+**Cuidado ao conferir no painel do navegador:** com o painel escondido, as rotas dinâmicas (`/grupo/…`, `/perfil/@…`, `/convite/…`) ficam em "Abrindo…" ao recarregar, porque a troca do conteúdo espera `requestAnimationFrame`. Não é bug do app: navegar por dentro do app ou deixar o painel visível resolve.
+
+**Pendências:** cartão mais estilizado da prévia do perfil (hoje usa o cabeçalho do perfil visitado); charts fechados ainda são calculados no navegador a partir dos rankings (gravar e congelar no servidor entra com o Last.fm; até lá, quem saiu do grupo some das semanas antigas no modo real, porque os rankings dele deixam de ser visíveis); `group_access` revela se um endereço de grupo existe (aceito para manter a tela "grupo privado"); rascunho parado (avisos e exclusão) ainda sem rotina; projeto de produção sem migrações (aplicar só quando for publicar).
 
 ## Como rodar
 
@@ -245,8 +272,8 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-Partes A, B e C prontas. Em aberto na Fase 1: **Editar chart** (adiado) e o `[DECIDIR]` do nome exibido.
+Fase 1 pronta e Fase 2 › etapa 1 (contas, grupos, regras de acesso) pronta. Em aberto: **Editar chart** (adiado) e o `[DECIDIR]` do nome exibido.
 
-1. **Implementar o novo empate do ranking individual** (decidido em 27/11, `regras-do-univer25.md` › Cálculo do ranking): mesma posição e pontos divididos pela média; no corte do 25º, entra quem chegou primeiro ao número de plays. Muda `buildIndividualRanking`, `pointsForPosition` (pontos podem ter meio ponto) e os testes. Em aberto do teste do Last.fm: até onde buscar o histórico, fonte da coleta, ritmo da fila, artistas combinados e fonte das imagens (o relatório recomenda um caminho para cada).
-2. **Fonte Last.fm no app**, implementando `ScrobbleSource` (`domain/scrobble-source.ts`) do jeito do teste: histórico de scrobbles na janela exata, sem o formato "estendido", `resolveItemId` + `learnIdentifiers` e `buildIndividualRanking`; perfil privado (erro 17) como falha permanente. Chaves no `.env`, lidas só no servidor. Trocar a fonte fictícia pela real sem mudar telas nem motor.
-3. Depois, a Fase 2: modelo de dados e Supabase (o motor continua o mesmo; o repositório passa a ler e gravar os charts fechados), com a rota de retorno da autorização do Last.fm (o fluxo completo ainda não foi testado).
+1. **Implementar o novo empate do ranking individual** (decidido em 27/11, `regras-do-univer25.md` › Cálculo do ranking): mesma posição e pontos divididos pela média; no corte do 25º, entra quem chegou primeiro ao número de plays. Muda `buildIndividualRanking`, `pointsForPosition` (pontos podem ter meio ponto, a coluna `points` já aceita) e os testes.
+2. **Decidir os `[DECIDIR]` do Last.fm** antes de conectar: até onde buscar o histórico, fonte da coleta, ritmo da fila, artistas combinados e fonte das imagens (o relatório da Parte C recomenda um caminho para cada).
+3. **Conectar o Last.fm no servidor:** autorização com a rota de retorno (`LASTFM_CALLBACK_URL`), `lastfm_connections` + `private.lastfm_sessions`, fila em `private.sync_jobs`, `sync_state`, gravação dos rankings (`user_weekly_rankings`/`user_ranking_entries`) e dos charts fechados e congelados (`group_week_charts`…). Implementar `ScrobbleSource` do jeito do teste; perfil privado (erro 17) como falha permanente.

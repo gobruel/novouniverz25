@@ -1,20 +1,31 @@
 /**
- * Sessão simulada (Parte A): quem está logado e o grupo principal.
- * Na Fase 2 vem da sessão do Supabase.
+ * Sessão: quem está logado e o grupo principal. No modo simulado, guardada
+ * no banco simulado; no modo Supabase, a sessão vem do Supabase Auth e o grupo
+ * principal fica em user_preferences.
  */
-import { getDb, resetDb, updateDb } from "@/data/mock-store";
+import { getDb, replaceDb, resetDb, updateDb } from "@/data/mock-store";
 import { MOCK_LATENCY_MS } from "@/data/fixtures/accounts";
+import { refreshRemote } from "@/data/remote-store";
+import { isSupabaseMode, supabase } from "@/lib/supabase";
 import { authService } from "./auth";
 
+/** Modo simulado: troca quem está logado. No modo Supabase, o login já criou a sessão. */
 export function signInAs(userId: string) {
+  if (isSupabaseMode) return;
   updateDb((db) => ({ ...db, session: { ...db.session, userId } }));
 }
 
 export function setPrimaryGroup(userId: string, groupId: string) {
-  updateDb((db) => ({
+  const change = (db: ReturnType<typeof getDb>) => ({
     ...db,
     session: { ...db.session, primaryGroupByUser: { ...db.session.primaryGroupByUser, [userId]: groupId } },
-  }));
+  });
+  if (!isSupabaseMode) return updateDb(change);
+  // Muda na tela na hora e grava no banco; se falhar, a releitura desfaz.
+  replaceDb(change(getDb()));
+  void supabase()
+    .rpc("set_primary_group", { p_group: groupId })
+    .then(({ error }) => (error ? refreshRemote() : undefined));
 }
 
 /** Autorização simulada no Last.fm; depois dela o histórico entra na fila ("sincronizando"). */

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { startPageLoading } from "@/components/layout/PageLoadingBar";
 import { CheckCircle2, MailCheck } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
@@ -11,7 +11,8 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { PasswordField, TextField } from "@/components/ui/TextField";
 import { validateAge, validateEmail, validateNewPassword } from "@/domain/auth-validation";
 import { MIN_AGE, PASSWORD_MIN_LENGTH } from "@/domain/constants";
-import { authService } from "@/services/auth";
+import { isSupabaseMode } from "@/lib/supabase";
+import { authService, lastfmConnectAvailable } from "@/services/auth";
 import { createSimulatedAccount } from "@/services/session";
 import { AuthHeading, authLinkClass } from "./AuthShell";
 import { SimulationNote } from "./SimulationNote";
@@ -25,7 +26,9 @@ type Errors = Partial<Record<"email" | "password" | "age", string>>;
  */
 export function SignUpFlow() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>("form");
+  // ?etapa=lastfm: volta do link de confirmação do e-mail (/auth/retorno), segue para o Last.fm.
+  const initialStep: Step = useSearchParams().get("etapa") === "lastfm" ? "lastfm" : "form";
+  const [step, setStep] = useState<Step>(initialStep);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [ageConfirmed, setAgeConfirmed] = useState(false);
@@ -50,7 +53,8 @@ export function SignUpFlow() {
     setLoading(true);
     const result = await authService.signUp({ email, password });
     setLoading(false);
-    if (result.ok) setStep("confirm-email");
+    // Com a confirmação desligada no projeto, a conta já entra direto.
+    if (result.ok) setStep(result.needsConfirmation ? "confirm-email" : "lastfm");
     else if (result.error === "email-taken") setErrors({ email: "Este e-mail já está cadastrado. Tente entrar." });
     else setFormError("network");
   }
@@ -68,9 +72,15 @@ export function SignUpFlow() {
         <AuthHeading title="Confirme seu e-mail">
           Enviamos um link de confirmação para <b>{email.trim()}</b>. Abra o e-mail e confirme para ativar sua conta.
         </AuthHeading>
-        <Button className="w-full" size="lg" onClick={() => setStep("lastfm")}>
-          Já confirmei (simulação)
-        </Button>
+        {isSupabaseMode ? (
+          <p className="text-body3 text-fg-muted">
+            Não chegou? Confira o spam. O link abre o UNIVER25 e continua o cadastro daqui.
+          </p>
+        ) : (
+          <Button className="w-full" size="lg" onClick={() => setStep("lastfm")}>
+            Já confirmei (simulação)
+          </Button>
+        )}
       </div>
     );
   }
@@ -82,7 +92,14 @@ export function SignUpFlow() {
           É do Last.fm que vêm os dados dos charts. A conexão é feita por autorização no próprio Last.fm. Se preferir,
           conecte depois, pelo Dashboard.
         </AuthHeading>
-        {lastfm.status === "connected" ? (
+        {!lastfmConnectAvailable ? (
+          <>
+            <Alert tone="info">A conexão com o Last.fm chega em breve. Você vai poder conectar pelo Dashboard.</Alert>
+            <Button className="mt-6 w-full" size="lg" onClick={() => setStep("done")}>
+              Continuar
+            </Button>
+          </>
+        ) : lastfm.status === "connected" ? (
           <>
             <Alert tone="success">Last.fm conectado como {lastfm.username}.</Alert>
             <Button className="mt-6 w-full" size="lg" onClick={() => setStep("done")}>
@@ -124,7 +141,8 @@ export function SignUpFlow() {
           size="lg"
           className="mt-6 w-full"
           onClick={() => {
-            createSimulatedAccount(email, lastfm.status === "connected" ? lastfm.username : undefined);
+            // No modo real, a conta já existe desde o "Registrar".
+            if (!isSupabaseMode) createSimulatedAccount(email, lastfm.status === "connected" ? lastfm.username : undefined);
             startPageLoading();
             router.push("/dashboard");
           }}

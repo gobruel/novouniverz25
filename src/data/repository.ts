@@ -2,15 +2,13 @@
  * Acesso aos dados. As telas usam estas funções, nunca a fixture direto.
  * Na Fase 2 a implementação troca para Supabase sem mudar as assinaturas.
  *
- * Grupos, usuários e sessão vêm do banco simulado (mutável na Parte A).
- * Itens, semanas e rankings vêm da fixture (somente leitura); os charts, do motor.
+ * Tudo vem do banco em memória (data/mock-store.ts): no modo simulado, a
+ * fixture; no modo Supabase, o que a pessoa logada pode ver. Os charts, do motor.
  */
 import type { Category, Friendship, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
 import { activeMembers } from "@/domain/group-rules";
 import { buildGroupCharts } from "@/domain/chart-engine";
-import { items } from "./fixtures/items";
-import { syncFailures, userWeeklyRankings } from "./fixtures/rankings";
-import { weeks } from "./fixtures/weeks";
+import { isSupabaseMode } from "@/lib/supabase";
 import { DEFAULT_SIMULATED_USER, getDb } from "./mock-store";
 
 // ---------- Usuários e sessão ----------
@@ -44,9 +42,12 @@ export function hasSession(): boolean {
   return getDb().session.userId !== null;
 }
 
-/** Usuário simulado logado (Gabriel quando ninguém fez login). */
+/**
+ * Usuário logado. No modo simulado, Gabriel quando ninguém fez login; no modo
+ * Supabase, "" sem login (as telas internas mandam para o login antes).
+ */
 export function getCurrentUserId(): string {
-  return getDb().session.userId ?? DEFAULT_SIMULATED_USER;
+  return getDb().session.userId ?? (isSupabaseMode ? "" : DEFAULT_SIMULATED_USER);
 }
 
 // ---------- Grupos ----------
@@ -85,33 +86,33 @@ export function getPrimaryGroupId(userId: string): string | null {
 // ---------- Itens ----------
 
 export function getItem(id: string): MusicItem | undefined {
-  return items.find((i) => i.id === id);
+  return getDb().catalog.items.find((i) => i.id === id);
 }
 
 // ---------- Semanas, rankings e charts ----------
 
 /** Semanas fechadas desde a data inicial do grupo, da mais antiga para a mais recente. */
 export function listWeeksForGroup(group: Group): Week[] {
-  return weeks.filter((w) => w.start.slice(0, 10) >= group.startDate);
+  return getDb().catalog.weeks.filter((w) => w.start.slice(0, 10) >= group.startDate);
 }
 
 /** Todas as semanas fechadas, da mais antiga para a mais recente. */
 export function listClosedWeeks(): Week[] {
-  return weeks;
+  return getDb().catalog.weeks;
 }
 
 /** Rankings semanais do usuário (todas as categorias). */
 export function listUserRankings(userId: string): UserWeeklyRanking[] {
-  return userWeeklyRankings.filter((r) => r.userId === userId);
+  return getDb().catalog.rankings.filter((r) => r.userId === userId);
 }
 
 export function getUserWeeklyRanking(userId: string, weekId: string, category: Category): UserWeeklyRanking | undefined {
-  return userWeeklyRankings.find((r) => r.userId === userId && r.weekId === weekId && r.category === category);
+  return getDb().catalog.rankings.find((r) => r.userId === userId && r.weekId === weekId && r.category === category);
 }
 
 /** A busca da semana do usuário falhou até o prazo (fecha sem os dados dele). */
 export function hasSyncFailure(userId: string, weekId: string): boolean {
-  return syncFailures.some((f) => f.userId === userId && f.weekId === weekId);
+  return getDb().catalog.syncFailures.some((f) => f.userId === userId && f.weekId === weekId);
 }
 
 /**

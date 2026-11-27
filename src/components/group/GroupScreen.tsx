@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, useEffect } from "react";
 import { ArrowLeft, Lock, SearchX } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
 import { SimulationBar } from "@/components/dashboard/SimulationBar";
@@ -20,6 +20,8 @@ import { isActiveMember } from "@/domain/group-rules";
 import { cn } from "@/lib/cn";
 import { getSimulatedChartFailure, setSimulatedChartFailure, subscribeSimulatedChartFailure } from "@/services/charts";
 import { setPrimaryGroup } from "@/services/session";
+import { isSlugResolved, lookupGroupSlug } from "@/data/remote-store";
+import { isSupabaseMode } from "@/lib/supabase";
 import { ChartTab } from "./ChartTab";
 import { ComingSoonTab } from "./ComingSoonTab";
 import { GroupHeader } from "./GroupHeader";
@@ -53,7 +55,12 @@ export function GroupScreen({ slug }: { slug: string }) {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  if (!ready) return <GroupLoading />;
+  // Modo Supabase: quem não participa não lê o grupo; o banco só diz se ele existe.
+  useEffect(() => {
+    if (isSupabaseMode && ready) void lookupGroupSlug(slug);
+  }, [ready, slug]);
+
+  if (!ready || (isSupabaseMode && !isSlugResolved(slug))) return <GroupLoading />;
 
   const userId = getCurrentUserId();
   const user = getUser(userId);

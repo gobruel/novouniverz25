@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Open_Sans } from "next/font/google";
 import { PageLoadingBar } from "@/components/layout/PageLoadingBar";
+import { SessionGate } from "@/components/layout/SessionGate";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* usePathname precisa de Suspense para não bloquear rotas dinâmicas (/convite/[codigo]). */}
         <Suspense fallback={null}>
           <PageLoadingBar />
+          <SessionGate />
         </Suspense>
         {children}
       </body>

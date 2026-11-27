@@ -1,15 +1,17 @@
 /**
- * Amizade simulada (pedido + aceite). Na Fase 2 a mesma interface usa o Supabase.
+ * Amizade (pedido + aceite). Simulada ou com o Supabase, com a mesma interface.
  */
 import { MOCK_LATENCY_MS } from "@/data/fixtures/accounts";
 import { getDb, updateDb } from "@/data/mock-store";
+import { refreshRemote } from "@/data/remote-store";
 import { friendshipBetween } from "@/domain/social-rules";
+import { isSupabaseMode, supabase } from "@/lib/supabase";
 
 export type FriendActionResult = { ok: true } | { ok: false; error: "invalid" };
 
 const wait = () => new Promise((r) => setTimeout(r, MOCK_LATENCY_MS / 2));
 
-export const socialService = {
+const mockSocialService = {
   /** Envia um pedido. Se a outra pessoa já tinha pedido, vira amizade. */
   async sendRequest(fromId: string, toId: string): Promise<FriendActionResult> {
     await wait();
@@ -57,3 +59,17 @@ export const socialService = {
     return { ok: true };
   },
 };
+
+async function call(fn: string, args: Record<string, unknown>): Promise<FriendActionResult> {
+  const { error } = await supabase().rpc(fn, args);
+  await refreshRemote();
+  return error ? { ok: false, error: "invalid" } : { ok: true };
+}
+
+const supabaseSocialService: typeof mockSocialService = {
+  sendRequest: (_fromId, toId) => call("send_friend_request", { p_to: toId }),
+  accept: (friendshipId) => call("accept_friend_request", { p_id: friendshipId }),
+  removeRequest: (friendshipId) => call("remove_friend_request", { p_id: friendshipId }),
+};
+
+export const socialService = isSupabaseMode ? supabaseSocialService : mockSocialService;

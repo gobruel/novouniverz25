@@ -129,6 +129,8 @@ export interface Group {
   entriesOpen: boolean;
   inviteCode: string;
   memberships: Membership[];
+  /** Só na prévia do convite (quem não é membro não vê os membros, só quantos são). */
+  memberCount?: number;
 }
 
 // ---------- Chart do grupo ----------

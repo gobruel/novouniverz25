@@ -176,6 +176,16 @@ Esse teste deve confirmar se a estratégia de coleta é viável. Ele não precis
 - cache de dados e imagens;
 - fallback de imagem sem quebrar a interface.
 
+### Decisões da Fase 2 (27/11/2026)
+
+- **Ordem:** primeiro contas, perfis, grupos, membros, ciclo de vida, regras de acesso e testes de permissão; o Last.fm entra depois.
+- **Ambientes:** dois projetos no Supabase, um de teste e um de produção. O `.env` desta máquina aponta só para o de **teste**; as chaves de produção ficam só na hospedagem.
+- **Migrações versionadas** em `supabase/migrations/`. Os testes de permissão rodam com o PGlite (um Postgres dentro do Node), aplicando as mesmas migrações, sem Docker e sem internet.
+- **Alterações pelo banco:** o navegador só lê (com as regras de acesso); toda alteração passa por funções do banco que conferem permissão e limites de uma vez (evita, por exemplo, duas entradas ao mesmo tempo na 20ª vaga).
+- **Limites:** `src/domain/constants.ts` é a fonte; o banco tem `app_limits()` com os mesmos valores e um teste falha se os dois divergirem.
+- **Modo simulado continua:** sem as chaves do Supabase no `.env`, o app roda com o banco simulado da Parte A.
+- **Confirmação de e-mail:** o fluxo existe no app, mas está **desligada no projeto de teste** (o envio gratuito do Supabase só manda para a equipe do projeto e poucos por hora). Antes do lançamento: serviço de envio (ex.: Resend), domínio próprio e confirmação ligada em produção. Sem ela, alguém pode criar conta com o e-mail de outra pessoa.
+
 ## Fechamento semanal, histórico e configuração do grupo
 
 O grupo nasce em **rascunho**, com zero membros. O administrador define a data inicial (ajustada para a sexta-feira mais próxima), o tamanho do chart e a política. À medida que os membros entram, o histórico deles é buscado e o chart de rascunho é recalculado. Quando o administrador clica em "Iniciar grupo", as semanas ficam congeladas.
