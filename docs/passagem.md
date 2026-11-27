@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 4 de 7 prontas).
+Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 5 de 7 prontas; próximo: parte 6, telas de sincronização).
 
 ## Fase 2 › etapa 2 — Last.fm real (em andamento, 27/11/2026)
 
@@ -54,6 +54,15 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a
 **Cadastro com "Seu perfil" (27/11, decidido em regras › Amizade e perfil):** Criar conta → Confirmar e-mail → Autorizar Last.fm (opcional) → **Seu perfil** (nome, @ e foto sugeridos pelo Last.fm, editáveis; sem Last.fm, na mão) → Dashboard. `components/auth/ProfileStep.tsx`; rota `/api/lastfm/perfil` (GET sugestão pelo `user.getInfo`; POST usa ou tira a foto do Last.fm, sempre buscada pelo servidor); `suggestHandleFromLastfm` em `domain/profile-rules.ts`; botão "Usar a foto do Last.fm" na Configuração. Conferido no navegador o caminho sem Last.fm (erros de nome vazio e @ em uso, Dashboard no fim). O caminho com Last.fm só foi conferido no servidor (`user.getInfo` de sunpyre traz nome real, @ e foto); a tela com a sugestão precisa de uma autorização de verdade.
 
 **Conta de teste com dados reais (27/11):** o Gabriel apagou a conta dele pelo app. `npm run lastfm:ligar-teste -- <usuários>` (só no projeto de teste) cria `<usuário>@univer25.test` com a senha das contas de teste (`src/data/fixtures/accounts.ts`), nome/@/foto do Last.fm, liga o perfil **sem autorização** (só a chave da API, perfil público) e busca o histórico (`SYNC_HISTORY_WEEKS=5` para 5 semanas). Criada `sunpyre@univer25.test` (5 semanas). Conferido no navegador: perfil com nome, @sunpyre, foto do Last.fm, 335 plays na semana, Top 1 com foto do Deezer e capas.
+
+**Parte 5 pronta (rotina semanal, fechamento e charts congelados):**
+- Migração `20261127150000_rotina_semanal.sql`: `open_week` (cria a semana "em fechamento" e põe na fila, uma vez, quem tem `sync_enabled`), `mark_week_unavailable` (prazo de 48 h: fecha sem dados), `save_group_week_chart` (chart, itens, ouvintes e quem contou, de uma vez; recusa regravar congelado), `close_week`. Coluna `lastfm_connections.sync_enabled`: **false nas contas fictícias da semente** (usuários inventados podem existir no Last.fm); `db:semear` grava false e apaga/recria os grupos (charts congelados só saem assim).
+- `server/sync/routine.ts` (`runRoutine`, idempotente): abre a semana que acabou, processa a fila até o limite de tempo, procura fotos que faltam, aplica as 48 h, grava e congela o chart de cada **grupo iniciado** quando todos os membros que contam têm o ranking (sem Last.fm conta sem dados; semanas antigas sem chart também), e fecha a semana quando ninguém mais está pendente. Rascunho continua calculado na hora. Regras puras em `domain/week-closing.ts`.
+- Rota `/api/sync/rotina` (`Authorization: Bearer SYNC_CRON_SECRET`, ~45 s por chamada) para um agendador chamar a cada 5 min quando o app for publicado (**agendador ainda não configurado**). Comando `npm run sync:rotina` (sem limite de tempo).
+- Telas (5b): `data/remote-store.ts` lê os charts gravados e as semanas em fechamento; `repository.ts` usa o chart gravado nos grupos iniciados (`domain/stored-charts.ts` monta o Chart Run com as semanas em volta) e mostra a semana em fechamento como "Semana em fechamento" (o Dashboard resume a última fechada). Resolve a pendência "quem saiu some das semanas antigas no modo real".
+- Fotos: artista que já existia sem foto também é procurado no Deezer (na fila, ao entrar num top 25, e na rotina, até 100 por vez). Antes só artista novo era procurado; por isso Beyoncé, Marina Sena etc. (vindos da semente) estavam sem foto. Hoje: 462 de 466 artistas com foto (faltam 宇多田ヒカル, 아이유, Ke$ha — "Kesha" no Deezer — e Ajuliacosta). Imagens do Last.fm em **500×500** (a URL aceita qualquer tamanho: 300 = 16 KB, 500 = 35 KB, 770 = 68 KB, original = 2,4 MB); migração `20261127160000_imagens_500.sql` converteu as gravadas.
+- **Rodado no projeto de teste (27/11):** migrações aplicadas; `sync:rotina`: 24 fotos do Deezer e 24 charts congelados (Univerzais 16/10 a 20/11, Lados B e Coral 20/11). Conferido no navegador (gabriel@univer25.test): Univerzais semana 13/11 a partir do chart congelado. A semana 20/11 do Univerzais ficou congelada **vazia** (as contas fictícias não têm dados dela; a semana só existe por causa do sunpyre) — esperado com a semente.
+- Testes: `npm test` = 224.
 
 **Até a parte 4, nada processava a fila:** "Sincronização em andamento" significava só "na fila".
 

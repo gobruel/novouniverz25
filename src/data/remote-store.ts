@@ -6,7 +6,8 @@
  * Depois de cada alteração (funções do banco), os serviços chamam refreshRemote().
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Category, Friendship, Group, LastfmConnection, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import type { StoredGroupChart } from "@/domain/stored-charts";
+import type { Category, ChartListener, Friendship, Group, LastfmConnection, Movement, MusicItem, User, UserWeeklyRanking, Week, WeekStats } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
 import { supabase } from "@/lib/supabase";
 import type { SyncFailure } from "./fixtures/rankings";
@@ -27,7 +28,7 @@ interface GroupRow {
 }
 interface MemberRow { group_id: string; user_id: string; role: "admin" | "member"; joined_at: string; counts_from_week: string | null; left_at: string | null }
 interface InviteRow { group_id: string; code: string }
-interface WeekRow { id: string }
+interface WeekRow { id: string; status: "closed" | "closing" }
 interface RankingRow { user_id: string; week_id: string; category: Category; status: "ok" | "empty" | "failed"; failure_kind: "temporary" | "permanent" | null }
 interface EntryRow { user_id: string; week_id: string; category: Category; item_id: string; position: number; plays: number }
 interface ItemRow { id: string; category: Category; name: string; artist_name: string | null; image_url: string | null }
@@ -48,6 +49,52 @@ async function selectAll<T>(sb: SupabaseClient, table: string, columns: string, 
 }
 
 // ---------- Conversões ----------
+
+interface ChartHeadRow { group_id: string; week_id: string; category: Category; status: string; stats: Partial<WeekStats> | null }
+interface ChartEntryRow {
+  group_id: string; week_id: string; category: Category; item_id: string; position: number; points: number | string; plays: number;
+  movement: Movement; delta: number | null; peak: number; weeks_on_chart: number;
+}
+interface ChartListenerRow { group_id: string; week_id: string; category: Category; item_id: string; user_id: string; plays: number }
+interface WeekMemberRow { group_id: string; week_id: string; user_id: string; had_data: boolean }
+
+/** Charts gravados no formato do app (o Chart Run é montado depois, com as semanas em volta). */
+function storedChartsOf(heads: ChartHeadRow[], entries: ChartEntryRow[], listeners: ChartListenerRow[], members: WeekMemberRow[]): StoredGroupChart[] {
+  const key = (g: string, w: string, c?: string) => `${g}|${w}|${c ?? ""}`;
+  const listenersBy = new Map<string, ChartListener[]>();
+  for (const l of listeners) {
+    const k = `${key(l.group_id, l.week_id, l.category)}|${l.item_id}`;
+    listenersBy.set(k, [...(listenersBy.get(k) ?? []), { userId: l.user_id, plays: l.plays }]);
+  }
+  const entriesBy = new Map<string, StoredGroupChart["entries"]>();
+  for (const e of entries) {
+    const k = key(e.group_id, e.week_id, e.category);
+    entriesBy.set(k, [
+      ...(entriesBy.get(k) ?? []),
+      {
+        itemId: e.item_id,
+        position: e.position,
+        points: Number(e.points),
+        plays: e.plays,
+        movement: e.movement,
+        ...(e.delta !== null ? { delta: e.delta } : {}),
+        peak: e.peak,
+        weeksOnChart: e.weeks_on_chart,
+        listeners: (listenersBy.get(`${k}|${e.item_id}`) ?? []).sort((a, b) => b.plays - a.plays),
+      },
+    ]);
+  }
+  return heads
+    .filter((h) => h.status === "closed")
+    .map((h) => ({
+      groupId: h.group_id,
+      weekId: weekIdOf(h.week_id),
+      category: h.category,
+      entries: (entriesBy.get(key(h.group_id, h.week_id, h.category)) ?? []).sort((a, b) => a.position - b.position),
+      stats: { debuts: 0, climbers: 0, dropouts: 0, totalPlays: 0, ...(h.stats ?? {}) },
+      unavailableUserIds: members.filter((m) => m.group_id === h.group_id && m.week_id === h.week_id && !m.had_data).map((m) => m.user_id),
+    }));
+}
 
 export const weekIdOf = (date: string) => `w-${date}`;
 export const dateOfWeekId = (weekId: string) => weekId.replace(/^w-/, "");
@@ -158,12 +205,12 @@ async function readAll(): Promise<MockDb> {
   const { data: { session } } = await sb.auth.getSession();
   const empty: MockDb = {
     groups: [], users: [], friendships: [], session: { userId: null, primaryGroupByUser: {} },
-    catalog: { items: [], weeks: [], rankings: [], syncFailures: [] },
+    catalog: { items: [], weeks: [], rankings: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
   };
   if (!session) return empty;
   const me = session.user.id;
 
-  const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, entries] =
+  const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, entries, chartHeads, chartEntries, chartListeners, weekMembers] =
     await Promise.all([
       selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
       selectAll<DetailsRow>(sb, "profile_details", "user_id, member_since"),
@@ -175,13 +222,18 @@ async function readAll(): Promise<MockDb> {
       selectAll<GroupRow>(sb, "groups", "id, slug, name, tagline, chart_size, start_date, policy, status, started_at, entries_open, created_at"),
       selectAll<MemberRow>(sb, "group_members", "group_id, user_id, role, joined_at, counts_from_week, left_at", (q) => q.order("joined_at")),
       selectAll<InviteRow>(sb, "group_invites", "group_id, code"),
-      selectAll<WeekRow>(sb, "weeks", "id", (q) => q.eq("status", "closed").order("id")),
+      selectAll<WeekRow>(sb, "weeks", "id, status", (q) => q.in("status", ["closed", "closing"]).order("id")),
       selectAll<RankingRow>(sb, "user_weekly_rankings", "user_id, week_id, category, status, failure_kind"),
       selectAll<EntryRow>(sb, "user_ranking_entries", "user_id, week_id, category, item_id, position, plays"),
+      // Charts gravados e congelados pelo servidor (só os dos grupos de que a pessoa participa).
+      selectAll<ChartHeadRow>(sb, "group_week_charts", "group_id, week_id, category, status, stats"),
+      selectAll<ChartEntryRow>(sb, "group_chart_entries", "group_id, week_id, category, item_id, position, points, plays, movement, delta, peak, weeks_on_chart"),
+      selectAll<ChartListenerRow>(sb, "group_chart_listeners", "group_id, week_id, category, item_id, user_id, plays"),
+      selectAll<WeekMemberRow>(sb, "group_week_members", "group_id, week_id, user_id, had_data"),
     ]);
 
   // Só os itens que aparecem nos rankings visíveis.
-  const itemIds = [...new Set(entries.map((e) => e.item_id))];
+  const itemIds = [...new Set([...entries.map((e) => e.item_id), ...chartEntries.map((e) => e.item_id)])];
   const items: ItemRow[] = [];
   for (let i = 0; i < itemIds.length; i += 200) {
     const { data, error } = await sb.from("items").select("id, category, name, artist_name, image_url").in("id", itemIds.slice(i, i + 200));
@@ -259,7 +311,14 @@ async function readAll(): Promise<MockDb> {
     groups: groupsOut,
     friendships: friendshipsOut,
     session: { userId: me, primaryGroupByUser: primary ? { [me]: primary } : {} },
-    catalog: { items: itemsOut, weeks: weeks.map((w) => weekFromDate(w.id)), rankings: [...rankingsOut.values()], syncFailures },
+    catalog: {
+      items: itemsOut,
+      weeks: weeks.filter((w) => w.status === "closed").map((w) => weekFromDate(w.id)),
+      rankings: [...rankingsOut.values()],
+      syncFailures,
+      storedCharts: storedChartsOf(chartHeads, chartEntries, chartListeners, weekMembers),
+      closingWeeks: weeks.filter((w) => w.status === "closing").map((w) => weekFromDate(w.id)),
+    },
   };
 }
 

@@ -33,7 +33,8 @@ export function getLatestGroupSummary(group: Group): GroupWeekSummary | null {
       Category,
       ReturnType<typeof getGroupWeekChart>
     >;
-    if (!CATEGORIES.some((c) => charts[c])) continue;
+    // Semana em fechamento ainda não tem resumo: o Dashboard mostra a última fechada.
+    if (!CATEGORIES.some((c) => charts[c]?.status === "closed")) continue;
 
     const top = {} as Record<Category, TopItem | null>;
     const debuts = {} as Record<Category, number>;

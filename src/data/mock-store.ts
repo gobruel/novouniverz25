@@ -11,6 +11,7 @@
  * Só o repository, os serviços e o remote-store usam este módulo.
  */
 import type { Friendship, Group, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import type { StoredGroupChart } from "@/domain/stored-charts";
 import { isSupabaseMode } from "@/lib/supabase";
 import { friendships } from "./fixtures/friendships";
 import { groups } from "./fixtures/groups";
@@ -32,6 +33,10 @@ export interface Catalog {
   weeks: Week[];
   rankings: UserWeeklyRanking[];
   syncFailures: SyncFailure[];
+  /** Charts gravados e congelados pelo servidor (grupos iniciados). A simulação não tem. */
+  storedCharts: StoredGroupChart[];
+  /** Semanas em fechamento (a rotina ainda espera alguém). A simulação não tem. */
+  closingWeeks: Week[];
 }
 
 export interface MockDb {
@@ -49,7 +54,7 @@ const STORAGE_KEY = "univer25.mock.v2";
 export const DEFAULT_SIMULATED_USER = "u-gabriel";
 
 function fixtureCatalog(): Catalog {
-  return { items, weeks, rankings: userWeeklyRankings, syncFailures };
+  return { items, weeks, rankings: userWeeklyRankings, syncFailures, storedCharts: [], closingWeeks: [] };
 }
 
 function seed(): MockDb {
@@ -65,7 +70,7 @@ function emptyDb(): MockDb {
     users: [],
     friendships: [],
     session: { userId: null, primaryGroupByUser: {} },
-    catalog: { items: [], weeks: [], rankings: [], syncFailures: [] },
+    catalog: { items: [], weeks: [], rankings: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
   };
 }
 

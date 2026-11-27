@@ -6,6 +6,7 @@
  * fixture; no modo Supabase, o que a pessoa logada pode ver. Os charts, do motor.
  */
 import type { Category, Friendship, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import { closingChart, withStoredCharts } from "@/domain/stored-charts";
 import { activeMembers } from "@/domain/group-rules";
 import { buildGroupCharts } from "@/domain/chart-engine";
 import { isSupabaseMode } from "@/lib/supabase";
@@ -92,8 +93,15 @@ export function getItem(id: string): MusicItem | undefined {
 // ---------- Semanas, rankings e charts ----------
 
 /** Semanas fechadas desde a data inicial do grupo, da mais antiga para a mais recente. */
+/**
+ * Semanas do grupo, da mais antiga para a mais recente. Grupo iniciado também
+ * mostra a semana em fechamento (a rotina ainda espera alguém); no rascunho,
+ * o chart só existe para semanas fechadas.
+ */
 export function listWeeksForGroup(group: Group): Week[] {
-  return getDb().catalog.weeks.filter((w) => w.start.slice(0, 10) >= group.startDate);
+  const { weeks, closingWeeks } = getDb().catalog;
+  const all = group.status === "started" ? [...weeks, ...closingWeeks].sort((a, b) => a.id.localeCompare(b.id)) : weeks;
+  return all.filter((w) => w.start.slice(0, 10) >= group.startDate);
 }
 
 /** Todas as semanas fechadas, da mais antiga para a mais recente. */
@@ -127,14 +135,24 @@ function groupCharts(group: Group, category: Category): GroupWeekChart[] {
   if (!byCategory) chartCache.set(group, (byCategory = new Map()));
   let charts = byCategory.get(category);
   if (!charts) {
-    charts = buildGroupCharts({
+    const { closingWeeks, storedCharts } = getDb().catalog;
+    const closing = new Set(closingWeeks.map((w) => w.id));
+    const weeks = listWeeksForGroup(group);
+    const closedWeeks = weeks.filter((w) => !closing.has(w.id));
+    const computed = buildGroupCharts({
       group,
-      weeks: listWeeksForGroup(group),
+      weeks: closedWeeks,
       category,
       rankingOf: (userId, weekId) => getUserWeeklyRanking(userId, weekId, category)?.entries,
       syncFailed: hasSyncFailure,
       names: getItem,
     });
+    // Grupo iniciado: vale o chart gravado e congelado pelo servidor; semana fechando sem chart = "em fechamento".
+    const stored = new Map(storedCharts.filter((c) => c.groupId === group.id && c.category === category).map((c) => [c.weekId, c]));
+    charts = group.status === "started" ? withStoredCharts(weeks, computed, stored) : computed;
+    if (group.status === "started") {
+      for (const w of weeks) if (closing.has(w.id) && !stored.has(w.id)) charts.push(closingChart(group.id, w.id, category));
+    }
     byCategory.set(category, charts);
   }
   return charts;
