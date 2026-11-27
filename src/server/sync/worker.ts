@@ -55,6 +55,17 @@ export class SyncWorker {
 
   constructor(private readonly deps: WorkerDeps) {}
 
+  /** Músicas mais tocadas no Last.fm, para confirmar uma foto do Deezer com nome diferente. null = falhou. */
+  private topTracksOf = async (artist: string): Promise<string[] | null> => {
+    const r = await this.deps.client.call<{ toptracks?: { track?: { name: string }[] } }>("artist.getTopTracks", {
+      artist,
+      limit: 50,
+      autocorrect: 0,
+    });
+    if (!r.ok) return r.error.code === "6" ? [] : null;
+    return (r.data.toptracks?.track ?? []).map((t) => t.name);
+  };
+
   private now() {
     return this.deps.now?.() ?? new Date();
   }
@@ -131,7 +142,7 @@ export class SyncWorker {
     for (const id of ids) {
       const item = catalog.get(id);
       if (!item || item.imageUrl || this.imageChecked.has(id)) continue;
-      const found = await this.deps.images.find(item.name);
+      const found = await this.deps.images.find(item.name, this.topTracksOf);
       if (!found.ok) continue;
       item.imageUrl = found.url;
       this.imageChecked.add(id);
@@ -144,7 +155,7 @@ export class SyncWorker {
     let n = 0;
     for (const a of await this.deps.store.artistsWithoutImage(limit)) {
       if (deadline !== undefined && Date.now() >= deadline) break;
-      const found = await this.deps.images.find(a.name);
+      const found = await this.deps.images.find(a.name, this.topTracksOf);
       if (!found.ok) continue;
       await this.deps.store.saveImage(a.id, found.url);
       this.imageChecked.add(a.id);
@@ -162,7 +173,7 @@ export class SyncWorker {
     for (const item of changes.newItems) {
       let checkedAt: Date | null = this.now();
       if (item.category === "artist" && !item.imageUrl) {
-        const found = await this.deps.images.find(item.name);
+        const found = await this.deps.images.find(item.name, this.topTracksOf);
         if (found.ok) item.imageUrl = found.url;
         else checkedAt = null; // o Deezer falhou: procurar de novo depois
       }
