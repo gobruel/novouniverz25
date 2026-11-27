@@ -3,13 +3,13 @@
  * Na Fase 2 a implementação troca para Supabase sem mudar as assinaturas.
  *
  * Grupos, usuários e sessão vêm do banco simulado (mutável na Parte A).
- * Itens, semanas, rankings e charts vêm direto da fixture (somente leitura).
+ * Itens, semanas e rankings vêm da fixture (somente leitura); os charts, do motor.
  */
 import type { Category, Friendship, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
 import { activeMembers } from "@/domain/group-rules";
-import { groupWeekCharts } from "./fixtures/charts";
+import { buildGroupCharts } from "@/domain/chart-engine";
 import { items } from "./fixtures/items";
-import { userWeeklyRankings } from "./fixtures/rankings";
+import { syncFailures, userWeeklyRankings } from "./fixtures/rankings";
 import { weeks } from "./fixtures/weeks";
 import { DEFAULT_SIMULATED_USER, getDb } from "./mock-store";
 
@@ -109,9 +109,41 @@ export function getUserWeeklyRanking(userId: string, weekId: string, category: C
   return userWeeklyRankings.find((r) => r.userId === userId && r.weekId === weekId && r.category === category);
 }
 
-/** Chart do grupo na semana (provisório até a Parte B). */
+/** A busca da semana do usuário falhou até o prazo (fecha sem os dados dele). */
+export function hasSyncFailure(userId: string, weekId: string): boolean {
+  return syncFailures.some((f) => f.userId === userId && f.weekId === weekId);
+}
+
+/**
+ * Charts calculados pelo motor, guardados enquanto o grupo não muda.
+ * No banco simulado, toda alteração troca o objeto do grupo; no rascunho,
+ * isso recalcula o chart a cada entrada ou saída.
+ */
+const chartCache = new WeakMap<Group, Map<Category, GroupWeekChart[]>>();
+
+function groupCharts(group: Group, category: Category): GroupWeekChart[] {
+  let byCategory = chartCache.get(group);
+  if (!byCategory) chartCache.set(group, (byCategory = new Map()));
+  let charts = byCategory.get(category);
+  if (!charts) {
+    charts = buildGroupCharts({
+      group,
+      weeks: listWeeksForGroup(group),
+      category,
+      rankingOf: (userId, weekId) => getUserWeeklyRanking(userId, weekId, category)?.entries,
+      syncFailed: hasSyncFailure,
+      names: getItem,
+    });
+    byCategory.set(category, charts);
+  }
+  return charts;
+}
+
+/** Chart do grupo na semana, calculado pelo motor a partir dos rankings guardados. */
 export function getGroupWeekChart(groupId: string, weekId: string, category: Category): GroupWeekChart | undefined {
-  return groupWeekCharts.find((c) => c.groupId === groupId && c.weekId === weekId && c.category === category);
+  const group = getGroup(groupId);
+  if (!group) return undefined;
+  return groupCharts(group, category).find((c) => c.weekId === weekId);
 }
 
 /** Grupo pelo identificador da URL. */

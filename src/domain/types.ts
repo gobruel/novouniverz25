@@ -56,9 +56,21 @@ export interface MusicItem {
   imageUrl?: string | null;
 }
 
-/** Une nomes diferentes ao mesmo item (sem tela na v1). */
+/** Liga um MBID ao item (um item pode ter vários: o Last.fm troca o MBID entre edições). */
+export interface ItemMbidLink {
+  mbid: string;
+  category: Category;
+  itemId: string;
+}
+
+/**
+ * Une nomes diferentes ao mesmo item (sem tela na v1). Criado pelo sistema a cada
+ * grafia nova reconhecida (por MBID) e, no futuro, à mão.
+ */
 export interface ItemAlias {
   normalizedName: string;
+  /** Músicas e álbuns: artista normalizado (a chave é artista + título). */
+  normalizedArtist?: string;
   category: Category;
   itemId: string;
 }
@@ -161,7 +173,7 @@ export interface GroupWeekChart {
   weekId: string;
   category: Category;
   status: GroupWeekStatus;
-  /** Resultado escrito à mão na fixture até o motor (Parte B). */
+  /** Resultado provisório (fora do motor). O motor sempre entrega false. */
   provisional: boolean;
   entries: GroupChartEntry[];
   stats: WeekStats;

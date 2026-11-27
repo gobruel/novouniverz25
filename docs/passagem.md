@@ -1,7 +1,7 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Parte A concluída e decisões fechadas; próximo: Parte B).
+Atualizado em 27/11/2026 (Parte B: motor do chart com testes; próximo: Parte C, teste com o Last.fm).
 
 ## Como rodar
 
@@ -11,6 +11,7 @@ npm run dev        # http://localhost:3000
 npm run build      # build de produção
 npm run start      # serve o build (o painel do navegador tem a configuração "prod" na porta 3005)
 npm run lint
+npm test           # testes do motor (Vitest), uma vez; `npm run test:watch` fica observando
 npx tsc --noEmit   # checagem de tipos (rodar depois de um build, dev ou `npx next typegen`)
 ```
 
@@ -20,6 +21,32 @@ Stack: Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind CSS 4. Ícones
 Leia `AGENTS.md`: esta versão do Next tem mudanças; a documentação certa fica em `node_modules/next/dist/docs/`.
 
 Repositório: https://github.com/gobruel/novouniverz25 (privado). Branch `main`.
+
+## Fase 1 › Parte B — motor do chart (27/11/2026)
+
+Pronta. O chart dos grupos é **calculado pelo motor** a partir dos rankings individuais da fixture; `fixtures/charts.ts` (provisório) foi apagado. Antes de apagá-lo, o resultado do motor foi comparado com ele: as 24 combinações grupo × semana × categoria saíram idênticas (posições, pontos, plays, ouvintes, movimentos, pico, semanas, Chart Run, estatísticas e membros indisponíveis). O visual não mudou; só sumiu a nota "chart provisório, a partir de dados fictícios" (Grupo e Dashboard), porque o motor entrega `provisional: false`.
+
+| Arquivo | O que faz |
+|---|---|
+| `domain/chart-engine.ts` | Quem conta em cada semana (`countsFromWeekStart`, `membershipCountsInWeek`, `countingMemberIds`), ranking do grupo com pontos e desempate (`rankGroupWeek`), charts de todas as semanas (`buildGroupCharts`, corta no Top N) |
+| `domain/chart-history.ts` | NEW/RE/subida/queda/estável, pico, semanas no chart, Chart Run e estatísticas da semana. Usado pelo grupo e pelo chart pessoal |
+| `domain/weekly-ranking.ts` | Semana de um instante (Brasília), agrupar reproduções por semana, ranking individual (top 25), pontos 25→1 |
+| `domain/item-identity.ts` | Nome normalizado, chave do item (artista + título para músicas e álbuns), reconhecimento por MBID ou grafia (`resolveItemId`), aprender MBIDs e grafias novas (`learnIdentifiers`), desempate alfabético (`compareItemsByName`) |
+| `domain/scrobble-source.ts` | Interface `ScrobbleSource` (a fonte Last.fm entra na Parte C) |
+| `data/fixture-scrobble-source.ts` | Fonte fictícia: rankings e falhas de sincronização da fixture |
+| `data/repository.ts` | `getGroupWeekChart` chama o motor e guarda o resultado enquanto o grupo não muda (no rascunho, cada entrada ou saída recalcula) |
+| `fixtures/rankings.ts` | Ganhou `syncFailures` (Theo, 13/11) |
+
+**Testes** (`npm test`, Vitest, 76 casos em 5 arquivos): `src/domain/__tests__/` (motor, semanas e ranking, identidade, chart pessoal e exibição) e `src/data/__tests__/fixture-charts.test.ts` (o motor aplicado à fixture). Para conferir que os testes pegam erro, a regra de pontos foi quebrada de propósito uma vez: 6 testes falharam; voltou ao normal.
+
+**Mudanças de comportamento a saber:**
+- Grupo criado na simulação com data inicial no passado agora **tem chart** (o motor calcula com os rankings dos membros). Antes ele mostrava "Dados indisponíveis"; esse estado continua no código para o chart real que ainda não fechou, mas a simulação não tem mais um jeito de mostrá-lo.
+- Entrar num rascunho na simulação agora recalcula o chart de verdade.
+- `@types/node` subiu para a versão 24 (exigência do Vitest). O alias da fixture virou "Act II: Cowboy Carter" (a normalização sozinha já une "COWBOY CARTER").
+
+**Decidido nesta etapa (27/11)** e registrado em `regras-do-univer25.md` › Cálculo do ranking e Identidade dos itens: estar no chart = estar no Top N exibido; conta quem é membro no fechamento da semana e quem sai some só das semanas novas (também no rascunho); desempate final por artista e depois ID interno; músicas e álbuns identificados por artista + título.
+
+**Decidido depois (27/11):** empate no ranking individual usa o desempate do grupo; o histórico de um item não se divide (cada item guarda todos os MBIDs e grafias já vistos; grafia nova reconhecida por MBID vira alias automático). **`[DECIDIR]` em aberto:** nome exibido quando o Last.fm muda a escrita (primeira aparição ou a mais recente).
 
 ## Fase 1 › Parte A — andamento
 
@@ -121,7 +148,7 @@ src/
 - Autenticação simulada: os e-mails de teste que disparam cada estado aparecem na própria tela ("Modo simulado") e estão em `src/data/fixtures/accounts.ts`.
 - **Modo simulado do Dashboard:** a faixa azul tem "Ver como" (Gabriel: admin do Univerzais e membro do rascunho; Solange: admin do rascunho e no limite de 5 grupos; Theo; Lia: sem Last.fm; Bia: sem grupos), a lista de convites de teste e "Restaurar dados". Sem login, a simulação abre como Gabriel.
 - **Convites de teste:** `UNIV-7K2Q` iniciado, `MADR-3XP9` rascunho, `DOUZ-12PT` rascunho com início no futuro, `LADO-B4B4` entradas fechadas, `CORA-2020` lotado. Qualquer outro código é inválido. O campo aceita código ou link.
-- **Chart provisório:** `fixtures/charts.ts` foi gerado uma vez a partir de `fixtures/rankings.ts` por um script descartável (fora do repositório), seguindo as regras de pontuação e desempate. Não editar à mão; a Parte B troca pelo motor com testes. Os grupos Douze Points, Lados B e Coral não têm semana fechada e mostram o estado vazio.
+- **Chart do grupo:** calculado pelo motor (Parte B) a partir de `fixtures/rankings.ts`. Para mudar um chart, mude os rankings. Os grupos Douze Points, Lados B e Coral não têm semana fechada e mostram o estado vazio.
 - **Estados da tela de Grupo e como vê-los:** carregamento (toda troca de semana ou categoria tem latência simulada); erro ("Simular erro no chart" na faixa azul, depois trocar a categoria; "Tentar novamente" recarrega); "Poxa, nenhum dado ainda" (Lados B, vendo como Solange ou Theo); "Dados indisponíveis" (grupo com semana fechada mas sem chart, como um grupo criado na simulação com data inicial no passado); "Nada por aqui" (busca ou filtros sem resultado); categoria sem itens; grupo privado (Gabriel abrindo `/grupo/lados-b`); grupo inexistente. "Semana em fechamento" aparece se o chart vier com `status: "closing"` (nenhum na fixture).
 - **Filtros do chart:** tudo vale na hora, sem "Aplicar". A busca procura no nome do item e do artista (sem acento e sem maiúsculas). O painel tem Estatísticas (mostrar/ocultar no card), Movimento e "Ouvido por" (membros ativos; mostra itens no top 25 de quem foi marcado). Os filtros valem enquanto a tela está aberta e não vão para a URL.
 - **Calendário ("Histórico"):** calendário comum, de domingo a sábado. Cada dia é um botão que abre a semana do chart que o contém; a semana (sexta a quinta) fica destacada em duas linhas, e o rodapé mostra "Semana #N · datas". Dias sem chart fechado ficam apagados. Não há calendário nas capturas do Figma.
@@ -150,14 +177,14 @@ Registradas nos próprios documentos:
 
 - **Plays e tamanho do chart:** como os plays somam só o ranking exibido, o Univerzais (Top 10) e o rascunho (Top 25) mostram totais diferentes para os mesmos ouvintes. É esperado.
 - **Semana vazia:** coberta por um membro (Solange não ouviu nada em 23/10). Nenhum grupo da fixture tem uma semana inteira sem dados, porque os rankings pertencem ao usuário e Gabriel está nos dois grupos. O estado vazio do grupo aparece nos grupos sem semana fechada.
-- **Sem recálculo real do rascunho:** entrar num grupo em rascunho registra a entrada e mostra o aviso, mas o chart só é recalculado pelo motor da Parte B. Grupos criados na simulação não têm chart.
+- **Recálculo do rascunho:** resolvido na Parte B (o motor recalcula a cada entrada ou saída).
 - **Sem textos de apoio nos tamanhos de chart:** o Figma mostra "Alta rotatividade / Equilíbrio e disputa / Recomendado" para Top 5/10/25. Como os tamanhos agora são 10/15/25 e não há recomendação decidida, os botões mostram só "Top 10/15/25" e nenhum vem marcado.
 - **Fora desta etapa (estão no Figma do Dashboard):** "Ouvinte do momento", "+10% mais Pop" (mix de gêneros) e "1 atualiza hoje" (contagem para a próxima atualização) não aparecem. O compartilhar aparece desabilitado.
 - **Convite expirado:** o modelo não tem validade de convite; código desconhecido aparece como "Convite inválido ou expirado".
 - **Assets do Figma ainda não exportados:** o logo (hoje em texto), os avatares ilustrados (hoje iniciais sobre a cor) e os ícones (hoje Lucide, parecidos com os do Figma).
 - **Body 4 da escala tipográfica:** o style guide diz "Black. 45"; usei 12px. Confirmar.
 - **Sem tema claro e sem notificações:** os botões aparecem desabilitados. O link do Discord ainda não tem endereço.
-- **Sem testes automáticos:** eles entram com o motor do chart (Parte B). `domain/chart-view.ts` é puro e deve ganhar testes junto.
+- **Testes automáticos:** entraram na Parte B (Vitest). Ver "Fase 1 › Parte B".
 
 ### Dúvidas e desvios da etapa 4 (tela de Grupo)
 
@@ -198,20 +225,19 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ### Pendências que seguem abertas
 
-- **Testes:** `buildPersonalWeekChart`, `profile-rules.ts`, `social-rules.ts` (inclusive `matchLabel`), `chart-view.ts`, `week-calendar.ts` e `group-rules.ts` entram na bateria da Parte B.
-- **Fase 3:** desfazer amizade, bloquear e denunciar; Comparar com amigo; convite por notificação interna; reagir e comentar de verdade; Tutoriais e ticket do Suporte; opções de privacidade; Últimas conquistas e Exportar.
+- **Testes que ainda faltam:** `profile-rules.ts`, `social-rules.ts` (inclusive `matchLabel`) e `week-calendar.ts`. Motor, `buildPersonalWeekChart`, `chart-view.ts` (Chart Run, estreia, Top N) e as datas de `group-rules.ts` já têm testes.
+- **Fase 3:** desfazer amizade, bloquear e denunciar; Comparar com amigo; convite para grupo por notificação interna (a pessoa recebe o aviso na plataforma e aceita ali, além do código e do link); reagir e comentar de verdade; Tutoriais e ticket do Suporte; opções de privacidade; Últimas conquistas e Exportar.
 - **Etiquetas de movimento:** branco sobre vermelho/laranja dá 3,9:1 em texto pequeno (cores do Figma). Não foi decidido mexer.
 - **Assets do Figma:** logo, avatares ilustrados e ícones ainda precisam ser exportados para `design/` ou `public/`.
 - **Termos e Privacidade:** texto provisório; precisa de revisão jurídica (LGPD) antes do lançamento.
 
 ## Próximo passo
 
-A Parte A (layout com dados fictícios) está completa e sem `[DECIDIR]` bloqueando. O único em aberto da Fase 1 é **Editar chart**, adiado.
+Partes A e B prontas. Em aberto na Fase 1: **Editar chart** (adiado) e o `[DECIDIR]` do nome exibido.
 
-1. **Parte B — motor do chart com testes** (`prioridades.md` › Parte B):
-   - escolher o executor de testes (sugestão: Vitest, que roda TypeScript direto);
-   - funções puras em `src/domain/`: agrupar por semana, posições individuais e do grupo, pontos 25→1, desempate (plays, depois ordem alfabética do nome normalizado), NEW/RE/subida/queda/estável, pico, semanas no chart, Chart Run, estatísticas da semana, recálculo do rascunho a cada entrada, semana em que um novo membro passa a contar, identidade dos itens (ID, MBID, nome normalizado, aliases);
-   - testes com os casos da fixture (`prioridades.md` › Fixture inicial recomendada);
-   - trocar `fixtures/charts.ts` (provisório) pelo resultado do motor, sem mudar as telas;
-   - definir a interface `ScrobbleSource` com a fonte fictícia.
-2. Depois, a **Parte C**: teste pequeno com o Last.fm.
+1. **Parte C — teste pequeno com o Last.fm** (`prioridades.md` › Parte C):
+   - fonte Last.fm implementando `ScrobbleSource` (`domain/scrobble-source.ts`): `resolveItemId` + `learnIdentifiers` para chegar aos IDs internos (gravando aliases e MBIDs novos) e `buildIndividualRanking` para o top 25;
+   - medir o limite real de requisições e a frequência do MBID;
+   - as chaves ficam em `.env` (modelo em `.env.example`), lidas só no servidor;
+   - trocar a fonte fictícia pela real sem mudar telas nem motor.
+2. Depois, a Fase 2: modelo de dados e Supabase (o motor continua o mesmo; o repositório passa a ler e gravar os charts fechados).

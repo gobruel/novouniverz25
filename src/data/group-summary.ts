@@ -1,6 +1,6 @@
 /**
  * Resumo semanal de um grupo para o Dashboard, montado a partir do chart
- * já calculado (provisório até a Parte B). Não calcula pontos nem posições.
+ * já calculado pelo motor (domain/chart-engine). Não calcula pontos nem posições.
  */
 import type { Category, Group, GroupChartEntry, MusicItem, Week } from "@/domain/types";
 import { getGroupWeekChart, getItem, listWeeksForGroup } from "./repository";

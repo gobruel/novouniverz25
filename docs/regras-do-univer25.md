@@ -16,7 +16,7 @@ Decisões atualizadas em 24/11/2026.
 - Um grupo possui um administrador, normalmente a pessoa que o criou.
 - O administrador pode alterar as configurações do grupo.
 - Membros comuns podem visualizar e sair do grupo.
-- Todos os grupos são **privados e só entram por convite**. O convite pode usar código, link ou notificação interna.
+- Todos os grupos são **privados e só entram por convite**. O convite pode usar código, link ou notificação interna. A **notificação interna** (convidar alguém pela plataforma, que recebe o aviso e aceita ali mesmo, além do código) entra na Fase 3, junto com as notificações; na Fase 1 só código e link.
 - Grupos públicos e descoberta de grupos ficam **adiados** para um futuro distante.
 - Limites iniciais, guardados em uma constante única e fáceis de mudar:
   - até **20 membros** por grupo;
@@ -120,6 +120,10 @@ Decidido:
 - O chart do grupo pode ter **10, 15 ou 25** itens, definido na criação. A pontuação não muda (o 1º individual continua valendo 25): só diminui a quantidade de itens exibidos. Os rankings individuais continuam com 25 itens.
 
 - Desempate: soma dos plays do item entre os membros que o têm no top 25. Se persistir, ordem alfabética do nome normalizado.
+- **Desempate final (decidido em 27/11/2026):** se o nome normalizado também empatar (ex.: duas músicas "Intro" de artistas diferentes), compara o nome do artista normalizado; se ainda empatar, o ID interno, só para o resultado ser sempre o mesmo.
+- **"Estar no chart" é estar no Top N exibido (decidido em 27/11/2026).** Num grupo Top 10 ou Top 15, NEW, RE, subida, queda, pico, semanas no chart, Chart Run e "Saíram" olham só para os itens exibidos. Um item em 12º num Top 10 está fora do chart naquela semana.
+- **Quem conta em cada semana (decidido em 27/11/2026):** conta quem ainda é membro no fechamento da semana. Quem sai no meio de uma semana não conta nela. Quem saiu some só das semanas novas; as anteriores não são recalculadas (vale também no rascunho). No rascunho, quem entra conta desde a data inicial; depois de iniciado, a partir da próxima semana inteira.
+- **Empate no ranking individual (decidido em 27/11/2026):** itens com os mesmos plays no top 25 de uma pessoa usam o mesmo desempate do grupo: nome normalizado, artista normalizado e ID interno. A ordem do Last.fm não é usada.
 
 ## Categorias
 
@@ -226,13 +230,23 @@ O Last.fm às vezes muda o nome de uma faixa. Exemplo: "Cowboy Carter" (Beyoncé
 - Remix e "feat" são **itens distintos** por padrão.
 - Uma tabela de **aliases** (um atalho que diz "estes dois nomes são o mesmo item") permite unir manualmente casos como "Cowboy Carter" e "COWBOY CARTER".
 
-- O nome exibido nunca é alterado. Mostra-se o nome da primeira aparição.
+- O nome exibido nunca é alterado. Mostra-se o nome da primeira aparição. (Em revisão: ver `[DECIDIR]` "Nome exibido", abaixo.)
 - Comparação só por igualdade exata após normalizar (minúsculas, sem acento das letras latinas, sem pontuação). Nomes apenas parecidos não são unidos.
-- MBID sempre tem prioridade. O nome normalizado só entra quando não há MBID.
+- MBID sempre tem prioridade. ~~O nome normalizado só entra quando não há MBID.~~ (Substituído em 27/11/2026: ver "O histórico não se divide", logo abaixo.)
+- **Músicas e álbuns (decidido em 27/11/2026):** sem MBID, a chave é **artista + título** normalizados. "Intro" de dois artistas são itens diferentes. Artistas usam só o nome.
+- **O histórico não se divide (decidido em 27/11/2026).** Cada item guarda **todos os identificadores já vistos**: os MBIDs e as grafias. Qualquer um deles reconhece o item:
+  - MBID já conhecido → o item dele (vence a grafia).
+  - MBID ainda desconhecido, ou sem MBID → a grafia normalizada (do item ou de um alias). Se a grafia for conhecida, o MBID novo é ligado ao item.
+  - Grafia nova reconhecida pelo MBID → vira um alias automático, e passa a reconhecer o item mesmo sem MBID.
+  - Nem MBID nem grafia conhecidos → item novo.
+  - Um item pode ter vários MBIDs (o Last.fm troca o MBID entre edições do mesmo álbum).
+  - Isso substitui "o nome normalizado só entra quando não há MBID": o MBID continua com prioridade, mas não impede o reconhecimento pelo nome.
+  - O que segue sem solução automática: uma grafia nova **e** sem MBID que a normalização não une (ex.: "Cowboy Carter" → "Act II: Cowboy Carter"). Esse caso precisa de alias manual (quem cria continua adiado) ou da ferramenta "Editar chart".
+- `[DECIDIR]` **Nome exibido quando o Last.fm muda a escrita.** Hoje mostra a primeira aparição, para sempre. Como o histórico fica ligado pelo ID interno, daria para mostrar a grafia mais recente sem dividir nada (o Last.fm atualiza; os dados guardados aqui não). Manter a primeira ou passar a mostrar a mais recente?
 - Se o nome ficar vazio após normalizar (como "!!!"), usa-se o nome original como chave.
 - Alfabetos não latinos são mantidos.
-- A tabela de aliases existe no modelo de dados, sem tela nem edição na v1.
-- Adiado: quem cria aliases, se valem para todos os grupos e como afetam o passado.
+- A tabela de aliases existe no modelo de dados, sem tela nem edição na v1. O sistema cria aliases automáticos para grafias novas reconhecidas por MBID (27/11/2026).
+- Adiado: quem cria aliases **manuais**, se valem para todos os grupos e como afetam o passado.
 - `[DECIDIR]` A frequência com que o Last.fm entrega o MBID será medida no teste real.
 
 ## Armazenamento dos dados musicais

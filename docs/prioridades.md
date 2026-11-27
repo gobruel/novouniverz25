@@ -207,7 +207,7 @@ As regras devem ser aplicadas no banco e verificadas por testes. Não considerar
 - Feed;
 - comentários e reações;
 - Chart Run detalhado;
-- notificações (incluindo "chart fechado");
+- notificações (incluindo "chart fechado" e o convite para grupo pela plataforma, aceito pela própria notificação);
 - perfil visitado básico, com opções de privacidade;
 - Match do grupo e Match entre amigos (Match Mode);
 - compartilhamento e exportação;

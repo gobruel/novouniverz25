@@ -1,6 +1,6 @@
 /**
  * Monta o que a tela de Grupo exibe a partir do chart já calculado
- * (provisório até a Parte B). Não calcula pontos nem posições.
+ * pelo motor (domain/chart-engine). Não calcula pontos nem posições.
  */
 import { visibleEntries } from "@/domain/chart-view";
 import type { Category, ChartEntry, Group, GroupChartEntry, GroupWeekChart, MusicItem, User, Week } from "@/domain/types";
@@ -75,7 +75,7 @@ export function readGroupWeek(group: Group, weekId: string | null, category: Cat
 
 /**
  * Plays do membro na semana: soma do ranking individual de artistas
- * (top 25). Mesma categoria padrão do resumo do Dashboard ([DECIDIR] em aberto).
+ * (top 25), decidido em 27/11/2026 (regras › Plays da semana).
  * null = o membro não tem ranking nessa semana.
  */
 export function memberWeekPlays(userId: string, weekId: string): number | null {

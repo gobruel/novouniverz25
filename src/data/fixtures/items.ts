@@ -79,5 +79,7 @@ export const items: MusicItem[] = [
 ];
 
 export const itemAliases: ItemAlias[] = [
-  { normalizedName: "cowboy carter", category: "album", itemId: "al-cowboy-carter" },
+  // A normalização já une "COWBOY CARTER" a "Cowboy Carter". O alias une o título
+  // que o Last.fm também usou para o mesmo álbum, que só a mão reconhece.
+  { normalizedName: "act ii cowboy carter", normalizedArtist: "beyonce", category: "album", itemId: "al-cowboy-carter" },
 ];

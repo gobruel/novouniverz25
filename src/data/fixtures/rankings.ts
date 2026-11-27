@@ -20,6 +20,13 @@ import type { Category, UserWeeklyRanking } from "@/domain/types";
 
 type Row = [itemId: string, plays: number];
 
+/** Busca que falhou até o prazo de 48h: o membro fecha a semana sem dados (0 pontos). */
+export interface SyncFailure {
+  userId: string;
+  weekId: string;
+  failure: "temporary" | "permanent";
+}
+
 function rank(userId: string, weekId: string, category: Category, rows: Row[]): UserWeeklyRanking {
   return { userId, weekId, category, entries: rows.map(([itemId, plays], i) => ({ itemId, position: i + 1, plays })) };
 }
@@ -173,3 +180,6 @@ export const userWeeklyRankings: UserWeeklyRanking[] = [
   rank("u-laura", W4, "track", [["t-pink-pony", 28], ["t-espresso", 20], ["t-dancing-own", 9]]),
   rank("u-laura", W4, "album", [["al-midwest", 30], ["al-short-n-sweet", 14]]),
 ];
+
+/** Theo: a busca de 13/11 falhou e o chart fechou sem os dados dele. */
+export const syncFailures: SyncFailure[] = [{ userId: "u-theo", weekId: W5, failure: "temporary" }];
