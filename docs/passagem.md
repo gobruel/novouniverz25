@@ -1,11 +1,11 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 e 2 de 7 prontas).
+Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 a 3 de 7 prontas; migração da parte 3 ainda não aplicada no projeto de teste).
 
 ## Fase 2 › etapa 2 — Last.fm real (em andamento, 27/11/2026)
 
-**Decisões tomadas** (registradas em `regras-do-univer25.md`): histórico desde 03/01/2025 na primeira conexão (no teste, uma data mais recente por constante do ambiente); coleta pelo histórico de scrobbles; ritmo da fila 2 req/s com espera 1, 2, 4, 8… min no erro 29; artistas combinados cortados em feat/ft/featuring/part./participação (e parênteses com eles ou com remix) só no ranking de artistas; capas pela API. **`[DECIDIR]` novos:** artista de álbuns e músicas sem MBID com artista combinado; foto de artista (os termos do site do Last.fm não permitem ler e guardar a foto da página; artista fica no fallback).
+**Decisões tomadas** (registradas em `regras-do-univer25.md`): histórico desde 03/01/2025 na primeira conexão (no teste, uma data mais recente por constante do ambiente); coleta pelo histórico de scrobbles; ritmo da fila 2 req/s com espera 1, 2, 4, 8… min no erro 29; artistas combinados cortados em feat/ft/featuring/part./participação (e parênteses com eles ou com remix) só no ranking de artistas; capas pela API. **`[DECIDIR]` novos:** artista de álbuns e músicas sem MBID com artista combinado; renovação das imagens. **Foto de artista** decidida depois: API pública do Deezer (ver regras › Imagens; implementar na parte 4, junto da gravação dos itens).
 
 **Propostos, ainda sem aprovação explícita:** intervalo mínimo do "Tentar novamente" de 15 min; novas tentativas automáticas em 5 min, 15 min, 1h, 3h e depois a cada 6h até as 48h.
 
@@ -31,6 +31,14 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 em andamento: Last.fm real; partes 1 e
 **Conferência real** (`npm run lastfm:conferir`, perfis em `lastfm-teste/grupo.local.json`, fora do Git; resultado em `lastfm-teste/saida/fonte-real.json`): 4 perfis × 5 semanas (23/10 a 20/11) em **56 requisições e ~47 s**; 905 itens guardados (antes do lote, eram 9.058, um por coisa ouvida); imagem em 99% das músicas e álbuns, 0% dos artistas. Chart de grupo Top 10 montado pelo motor com dados reais nas 3 categorias.
 
 **Testes:** `npm test` = 160 (26 novos em `src/server/lastfm/__tests__/`, com um Last.fm falso, sem internet).
+
+**Parte 3 pronta (autorização):**
+- Migração `20261127130000_lastfm_conexao.sql`: `connect_lastfm(user, username, sessão)` (só o servidor; um perfil do Last.fm por conta, sem diferenciar maiúsculas; primeira conexão ou troca de perfil põe `backfill` na fila e `sync_state` em `queued`; reconectar o mesmo perfil só troca a sessão e tira o erro) e `disconnect_lastfm()` (a própria pessoa; rankings guardados ficam). **Ainda não aplicada no `univer25-test`:** a CLI pede confirmação (`npx supabase db push --remote --yes`).
+- Rotas: `POST /api/lastfm/conectar` (token da sessão no cabeçalho; guarda quem pediu num cookie assinado HMAC de 10 min, só em `/api/lastfm`; devolve a URL de autorização) e `GET /api/lastfm/callback` (`LASTFM_CALLBACK_URL`; confere o cookie, `auth.getSession` assinado, `connect_lastfm`, volta para a tela de origem com `?lastfm=conectado|em-uso|negado|expirado|erro`). `server/lastfm/auth-state.ts`, `session.ts`, `server/supabase-admin.ts`.
+- Telas: cadastro (etapa Last.fm), Dashboard e Configuração do perfil conectam de verdade no modo Supabase (sumiu o "em breve"); aviso da volta em `ui/LastfmReturnNotice.tsx` (textos em `data/lastfm-messages.ts`); desconectar chama `disconnect_lastfm`.
+- `.claude/launch.json` ganhou `prod-3000` (o retorno do Last.fm vai para a porta 3000).
+- Conferido no navegador (build de produção, conta de teste Lia): o botão leva à página de login/autorização do Last.fm; volta sem token mostra "não foi concluída"; volta sem o cookie (link forjado) mostra "expirou" e não liga nada. **Falta:** a autorização de verdade (precisa da sua conta do Last.fm e da migração aplicada) e conferir se a sessão lê histórico oculto.
+- Testes: `npm test` = 178 (8 do banco em `supabase/tests/lastfm-conexao.test.ts`, 10 do cookie em `auth-state.test.ts`).
 
 **Limitações conhecidas:** o ritmo de 2 req/s vale por processo (a fila da parte 4 precisa coordenar entre instâncias); a pausa do erro 29 fica em 8 min depois do 4º erro seguido; a chamada assinada com `sk` ainda não foi testada de verdade (parte 3).
 

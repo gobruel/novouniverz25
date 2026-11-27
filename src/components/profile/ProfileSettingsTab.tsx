@@ -14,7 +14,7 @@ import { ACCOUNT_DELETION_DAYS, PROFILE_LIMITS } from "@/domain/constants";
 import type { Group, User } from "@/domain/types";
 import { DELETE_ACCOUNT_WORD, profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
-import { lastfmConnectAvailable } from "@/services/auth";
+import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
 
@@ -24,9 +24,10 @@ type Feedback = { tone: "success" | "error"; text: string } | null;
  */
 export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: User; startEditing: boolean; onDeleted: () => void }) {
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const lastfmReturn = useLastfmReturn();
   return (
     <div className="flex flex-col gap-6">
-      {feedback ? <Alert tone={feedback.tone}>{feedback.text}</Alert> : null}
+      {feedback ? <Alert tone={feedback.tone}>{feedback.text}</Alert> : <LastfmReturnNotice result={lastfmReturn} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <InfoCard user={user} startEditing={startEditing} onFeedback={setFeedback} />
         <PrivacyCard />
@@ -230,13 +231,9 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
             <Radio aria-hidden size={18} className="mt-0.5 shrink-0 text-primary-200" />
             Sem a conexão, seus plays não entram no seu chart nem nos charts dos seus grupos.
           </p>
-          {lastfmConnectAvailable ? (
-            <Button onClick={connect} loading={busy}>
-              Conectar Last.fm
-            </Button>
-          ) : (
-            <Button disabled>Conectar Last.fm (em breve)</Button>
-          )}
+          <Button onClick={connect} loading={busy}>
+            Conectar Last.fm
+          </Button>
         </div>
       ) : (
         <div className="flex flex-col gap-4">

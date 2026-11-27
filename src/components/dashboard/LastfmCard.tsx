@@ -7,28 +7,32 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import type { User } from "@/domain/types";
-import { lastfmConnectAvailable } from "@/services/auth";
+import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
 import { profileService } from "@/services/profile";
 import { connectLastfm } from "@/services/session";
 
 /**
  * Conexão com o Last.fm no Dashboard. Sem conexão: convite para conectar
- * (autorização simulada). Com conexão: só a última sincronização.
+ * (autorização no Last.fm; simulada no modo simulado). Com conexão: só a última sincronização.
  */
 export function LastfmCard({ user }: { user: User }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const lastfmReturn = useLastfmReturn();
 
   if (user.lastfm.status !== "disconnected") {
     // Falha na sincronização: avisa e oferece ressincronizar (decidido em 27/11/2026).
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <SyncStatus connection={user.lastfm} onRetry={() => void profileService.retrySync(user.id)} />
-        {user.lastfm.status === "error" && user.lastfm.failure === "permanent" ? (
-          <Link href="/perfil?aba=configuracao" className="text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
-            Reconectar o Last.fm
-          </Link>
-        ) : null}
+      <div className="flex flex-col gap-3">
+        <LastfmReturnNotice result={lastfmReturn} />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <SyncStatus connection={user.lastfm} onRetry={() => void profileService.retrySync(user.id)} />
+          {user.lastfm.status === "error" && user.lastfm.failure === "permanent" ? (
+            <Link href="/perfil?aba=configuracao" className="text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
+              Reconectar o Last.fm
+            </Link>
+          ) : null}
+        </div>
       </div>
     );
   }
@@ -50,6 +54,7 @@ export function LastfmCard({ user }: { user: User }) {
           <p className="mt-1 text-label1 text-fg-muted">
             Sem a conexão, seus plays não entram nos charts dos seus grupos. A autorização é feita no próprio Last.fm.
           </p>
+          <LastfmReturnNotice result={error ? null : lastfmReturn} className="mt-3" />
           {error ? (
             <Alert tone="error" className="mt-3">
               Ops. Não conseguimos falar com o Last.fm. Tente novamente.
@@ -57,15 +62,9 @@ export function LastfmCard({ user }: { user: User }) {
           ) : null}
         </div>
       </div>
-      {lastfmConnectAvailable ? (
-        <Button onClick={connect} loading={loading} className="self-start sm:self-auto">
-          Conectar Last.fm
-        </Button>
-      ) : (
-        <Button disabled className="self-start sm:self-auto">
-          Em breve
-        </Button>
-      )}
+      <Button onClick={connect} loading={loading} className="self-start sm:self-auto">
+        Conectar Last.fm
+      </Button>
     </div>
   );
 }

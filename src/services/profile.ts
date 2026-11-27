@@ -141,8 +141,12 @@ const supabaseProfileService: typeof mockProfileService = {
     return { ok: true, email: normalized };
   },
 
-  // Last.fm: a conexão real entra na próxima etapa. Nada a desconectar ou repetir ainda.
-  async disconnectLastfm() {},
+  async disconnectLastfm() {
+    const { error } = await supabase().rpc("disconnect_lastfm");
+    if (error) throw new Error(`disconnect_lastfm: ${dbErrorCode(error) ?? error.message}`);
+    await refreshRemote();
+  },
+  // "Tentar novamente" entra com a fila (parte 4 da etapa 2).
   async retrySync() {},
 
   async deleteAccount(userId, typed) {

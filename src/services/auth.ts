@@ -23,7 +23,11 @@ export interface AuthService {
   requestPasswordReset(email: string): Promise<RecoveryResult>;
   /** Nova senha, depois do link do e-mail de recuperação. */
   setNewPassword(password: string): Promise<NewPasswordResult>;
-  /** Simula a autorização no próprio Last.fm. */
+  /**
+   * Autorização no próprio Last.fm. Simulada: responde na hora. Real: leva a
+   * pessoa para o Last.fm (a promessa não termina) e ela volta para a mesma
+   * tela com "?lastfm=" (conectado, em-uso, negado, expirado ou erro).
+   */
   connectLastfm(): Promise<LastfmConnectResult>;
 }
 
@@ -117,12 +121,21 @@ export const supabaseAuthService: AuthService = {
   },
 
   async connectLastfm() {
-    // A conexão real com o Last.fm entra na próxima etapa.
-    return { ok: false, error: "network" };
+    const { data } = await supabase().auth.getSession();
+    const back = new URL(window.location.href);
+    back.searchParams.delete("lastfm");
+    const res = await fetch("/api/lastfm/conectar", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ voltar: back.pathname + back.search }),
+    }).catch(() => null);
+    const body = res?.ok ? ((await res.json().catch(() => null)) as { url?: string } | null) : null;
+    if (!body?.url) return { ok: false, error: "network" };
+    window.location.assign(body.url);
+    // A página vai para o Last.fm: o botão fica carregando até sair.
+    return new Promise<LastfmConnectResult>(() => {});
   },
 };
 
 export const authService: AuthService = isSupabaseMode ? supabaseAuthService : mockAuthService;
 
-/** A conexão com o Last.fm existe neste modo? (No modo real, só na próxima etapa.) */
-export const lastfmConnectAvailable = !isSupabaseMode;

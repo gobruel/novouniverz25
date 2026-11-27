@@ -12,7 +12,8 @@ import { PasswordField, TextField } from "@/components/ui/TextField";
 import { validateAge, validateEmail, validateNewPassword } from "@/domain/auth-validation";
 import { MIN_AGE, PASSWORD_MIN_LENGTH } from "@/domain/constants";
 import { isSupabaseMode } from "@/lib/supabase";
-import { authService, lastfmConnectAvailable } from "@/services/auth";
+import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
+import { authService } from "@/services/auth";
 import { createSimulatedAccount } from "@/services/session";
 import { AuthHeading, authLinkClass } from "./AuthShell";
 import { SimulationNote } from "./SimulationNote";
@@ -35,8 +36,10 @@ export function SignUpFlow() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<"network" | null>(null);
   const [loading, setLoading] = useState(false);
+  // Volta da autorização real no Last.fm (/cadastro?etapa=lastfm&lastfm=…).
+  const lastfmReturn = useLastfmReturn();
   const [lastfm, setLastfm] = useState<{ status: "idle" | "loading" | "connected" | "skipped"; username?: string }>({
-    status: "idle",
+    status: lastfmReturn === "conectado" ? "connected" : "idle",
   });
 
   async function onSubmit(e: FormEvent) {
@@ -92,24 +95,20 @@ export function SignUpFlow() {
           É do Last.fm que vêm os dados dos charts. A conexão é feita por autorização no próprio Last.fm. Se preferir,
           conecte depois, pelo Dashboard.
         </AuthHeading>
-        {!lastfmConnectAvailable ? (
+        {lastfm.status === "connected" ? (
           <>
-            <Alert tone="info">A conexão com o Last.fm chega em breve. Você vai poder conectar pelo Dashboard.</Alert>
-            <Button className="mt-6 w-full" size="lg" onClick={() => setStep("done")}>
-              Continuar
-            </Button>
-          </>
-        ) : lastfm.status === "connected" ? (
-          <>
-            <Alert tone="success">Last.fm conectado como {lastfm.username}.</Alert>
+            <Alert tone="success">
+              {lastfm.username ? `Last.fm conectado como ${lastfm.username}.` : "Last.fm conectado. Seu histórico entrou na fila de sincronização."}
+            </Alert>
             <Button className="mt-6 w-full" size="lg" onClick={() => setStep("done")}>
               Continuar
             </Button>
           </>
         ) : (
           <div className="flex flex-col gap-3">
+            <LastfmReturnNotice result={lastfmReturn} />
             <Button size="lg" loading={lastfm.status === "loading"} onClick={connectLastfm}>
-              {lastfm.status === "loading" ? "Aguardando autorização…" : "Autorizar no Last.fm (simulação)"}
+              {lastfm.status === "loading" ? "Aguardando autorização…" : isSupabaseMode ? "Autorizar no Last.fm" : "Autorizar no Last.fm (simulação)"}
             </Button>
             <Button
               size="lg"

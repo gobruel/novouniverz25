@@ -1,0 +1,43 @@
+/**
+ * Retorno da autorização no Last.fm (LASTFM_CALLBACK_URL): o Last.fm manda
+ * "?token=". Confere o cookie do pedido, troca o token pela sessão, liga o
+ * perfil à conta (connect_lastfm, que põe o histórico na fila) e volta para
+ * a tela de origem com "?lastfm=" conectado, em-uso, negado, expirado ou erro.
+ */
+import { lastfmClient } from "@/server/lastfm/client";
+import { AUTH_STATE_COOKIE, clearAuthStateCookie, decodeAuthState, readCookie } from "@/server/lastfm/auth-state";
+import { getLastfmSession } from "@/server/lastfm/session";
+import { supabaseAdmin } from "@/server/supabase-admin";
+
+function back(request: Request, path: string, result: string) {
+  const url = new URL(path, process.env.APP_URL || request.url);
+  url.searchParams.set("lastfm", result);
+  const secure = url.protocol === "https:";
+  return new Response(null, {
+    status: 303,
+    headers: { Location: url.toString(), "Set-Cookie": clearAuthStateCookie(secure), "Cache-Control": "no-store" },
+  });
+}
+
+export async function GET(request: Request) {
+  const state = decodeAuthState(readCookie(request, AUTH_STATE_COOKIE));
+  // Sem pedido válido (expirou, outro navegador, ou um link forjado): não liga nada.
+  if (!state) return back(request, "/dashboard", "expirado");
+
+  const token = new URL(request.url).searchParams.get("token");
+  if (!token) return back(request, state.back, "negado");
+
+  const admin = supabaseAdmin();
+  if (!admin) return back(request, state.back, "erro");
+
+  const session = await getLastfmSession(lastfmClient(), token);
+  if (!session.ok) return back(request, state.back, session.error.code === "14" || session.error.code === "15" ? "negado" : "erro");
+
+  const { error } = await admin.rpc("connect_lastfm", {
+    p_user: state.userId,
+    p_username: session.data.username,
+    p_session_key: session.data.sessionKey,
+  });
+  if (error) return back(request, state.back, /lastfm-taken/.test(error.message) ? "em-uso" : "erro");
+  return back(request, state.back, "conectado");
+}
