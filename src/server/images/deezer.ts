@@ -50,7 +50,8 @@ export class DeezerArtistImages {
       const match = (body.data ?? [])
         .filter((a) => nameKey(a.name) === key)
         .sort((a, b) => (b.nb_fan ?? 0) - (a.nb_fan ?? 0))[0];
-      const url = match?.picture_xl || match?.picture_big || null;
+      // 500×500 basta para os cards e o chart (a de 1000×1000 pesa e demora).
+      const url = match?.picture_big || match?.picture_xl || null;
       return { ok: true, url: url && !isPlaceholder(url) ? url : null };
     } catch {
       return { ok: false };

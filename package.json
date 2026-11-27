@@ -13,7 +13,8 @@
     "db:semear": "tsx scripts/semear-teste.mts",
     "db:conferir": "node scripts/conferir-supabase.mjs",
     "lastfm:conferir": "tsx --env-file=.env scripts/lastfm-conferir-fonte.mts",
-    "sync:rodar": "tsx --env-file=.env scripts/sync-rodar.mts"
+    "sync:rodar": "tsx --env-file=.env scripts/sync-rodar.mts",
+    "lastfm:ligar-teste": "tsx --env-file=.env scripts/lastfm-ligar-teste.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
