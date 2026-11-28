@@ -35,7 +35,7 @@ export function UserMenu({ user }: { user: User }) {
           aria-label={`Menu da conta de ${user.displayName}`}
           className="group flex rounded-full"
         >
-          <Avatar person={user} size="md" className={cn("ring-0 sm:size-14", AVATAR_HOVER)} />
+          <Avatar person={user} size="md" className={cn("ring-0", AVATAR_HOVER)} />
         </button>
       )}
     >

@@ -9,7 +9,7 @@ import { LIMITS } from "@/domain/constants";
 import { isAdmin } from "@/domain/group-rules";
 import type { Group } from "@/domain/types";
 import { CreateGroupForm } from "./CreateGroupForm";
-import { CreateGroupTile, GroupCard } from "./GroupCard";
+import { GroupCard } from "./GroupCard";
 import { JoinGroupFlow } from "./JoinGroupFlow";
 
 export type GroupsTab = "list" | "join" | "create";
@@ -50,12 +50,12 @@ export function GroupsSection({
             Escolha um{" "}
             <em className="bg-gradient-to-r from-secondary-500 to-secondary-50 bg-clip-text pr-1 text-transparent">grupo</em>
           </h2>
-          <p className="mt-1 text-label1 text-fg/90">
+          <p className="mt-1 text-body3 text-fg-muted">
             {groups.length === 0
               ? "Você ainda não participa de nenhum grupo."
               : `Você tem ${groups.length} ${groups.length === 1 ? "grupo" : "grupos"} de ${LIMITS.maxGroupsPerUser}.`}
             {drafts > 0 ? (
-              <span className="text-primary-200"> {drafts === 1 ? "1 está em rascunho." : `${drafts} estão em rascunho.`}</span>
+              <span className="text-primary-300"> {drafts === 1 ? "1 está em rascunho." : `${drafts} estão em rascunho.`}</span>
             ) : null}
           </p>
         </div>
@@ -90,8 +90,7 @@ export function GroupsSection({
                     onSetPrimary={() => onSetPrimary(g.id)}
                   />
                 ))}
-                {/* O aviso de limite só aparece ao tentar criar ou entrar (decidido em 27/11/2026). */}
-                <CreateGroupTile onClick={() => onTabChange("create")} />
+                {/* Redesign: sem o "+ Criar novo grupo" (o seletor ao lado já tem "Criar"). O aviso de limite só aparece ao tentar criar ou entrar (decidido em 27/11/2026). */}
               </div>
             </>
           )

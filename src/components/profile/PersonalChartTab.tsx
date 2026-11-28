@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { CalendarX2, Music2, Radio } from "lucide-react";
 import { ActiveFilters } from "@/components/group/ActiveFilters";
 import { ChartRow, type ChartRowPanel } from "@/components/group/ChartRow";
-import { ChartSidebar } from "@/components/group/ChartSidebar";
 import { ChartError, ChartListSkeleton, ChartNoResults } from "@/components/group/ChartStates";
 import { SyncLine, WeekStats } from "@/components/group/ChartTab";
 import { ChartToolbar } from "@/components/group/ChartToolbar";
@@ -19,7 +18,6 @@ import type { Category, User } from "@/domain/types";
 import { chartService, type PersonalChartLoadResult } from "@/services/charts";
 import { ProfileWeekSummary, SummaryToggle } from "./ProfileWeekSummary";
 import { CATEGORY_OPTIONS } from "@/data/categories";
-import { PROFILE_SIDEBAR } from "@/data/coming-soon";
 import { useStoredToggle } from "@/lib/use-stored-toggle";
 
 /** O chart pessoal não tem pontos (prioridades › Decisões da Parte A › Perfil pessoal). */
@@ -83,7 +81,8 @@ export function PersonalChartTab({
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
+    <div>
+      {/* Redesign: sem a coluna "Em breve" (Últimas conquistas, Exportar); o chart ocupa a largura toda. */}
       <div className="min-w-0">
         <ProfileWeekSummary summary={summary} open={summaryOpen} onToggle={toggleSummary} />
 
@@ -99,8 +98,16 @@ export function PersonalChartTab({
           </div>
         ) : null}
 
-        <div className="mt-8 flex flex-col gap-4">
-          <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
+        <div className="mt-6 flex flex-col gap-3">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <SegmentedControl
+            label="Categoria do chart"
+            options={CATEGORY_OPTIONS}
+            value={category}
+            onChange={selectCategory}
+            size="sm"
+            className="w-full justify-between md:w-fit [&>button]:flex-1 md:[&>button]:flex-none"
+          />
           <ChartToolbar
             filters={filters}
             onFiltersChange={setFilters}
@@ -110,12 +117,13 @@ export function PersonalChartTab({
             searchLabel="Buscar no seu chart"
             help={<PersonalChartHelp />}
           />
+          </div>
           <ActiveFilters filters={filters} onChange={setFilters} />
         </div>
 
         <SyncLine lastSyncAt={lastSyncAt} syncingNames={user.lastfm.status === "syncing" ? [user.displayName] : []} />
 
-        <div className="mt-6" aria-live="polite" aria-busy={loading}>
+        <div className="mt-4" aria-live="polite" aria-busy={loading}>
           {loading ? (
             <ChartListSkeleton />
           ) : result?.status === "error" ? (
@@ -178,9 +186,6 @@ export function PersonalChartTab({
             </>
           ) : null}
         </div>
-      </div>
-      <div className="mt-2">
-        <ChartSidebar slots={PROFILE_SIDEBAR} />
       </div>
     </div>
   );
