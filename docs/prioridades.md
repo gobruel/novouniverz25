@@ -231,6 +231,30 @@ As regras devem ser aplicadas no banco e verificadas por testes. Não considerar
 - exportação dos dados do usuário;
 - exclusão de conta e dados.
 
+### Plano da Fase 3 (28/11/2026)
+
+Decidido: terminar a Fase 3 no ambiente de teste (https://univer25-teste.vercel.app) antes de migrar para produção. Nome novo e domínio ficam para depois. As regras estão em `regras-do-univer25.md` › Social da Fase 3 e Match.
+
+**Fora da Fase 3** (decidido em 28/11/2026): Comparar com amigo (ver depois), compartilhar e exportar (imagem e playlist; visual não definido), Conquistas, tema claro (sem paleta no Figma), Editar chart e ticket do Suporte (Discord, no futuro). Já existem: transferir a administração, exclusão de conta e dados, Chart Run.
+
+**Toda fatia:** plano curto antes (objetivo, arquivos, riscos, testes); dados fixos em `src/data`; estados de carregamento, vazio e erro; celular e teclado; alteração só por função do banco, com RLS e teste de acesso (`supabase/tests/`); regras puras em `src/domain` com testes; no fim, `tsc`, lint, `npm test`, build, conferência no navegador, `passagem.md`, commit e envio.
+
+| # | Fatia | Objetivo | Arquivos principais | Riscos | Testes |
+|---|---|---|---|---|---|
+| 1 | Desfazer amizade, bloquear e denunciar | menu no botão "Amigos"; bloqueio corta o contato social; denúncia gravada | migração (`blocks`, `reports`, funções; regras de leitura de perfil, pedidos e sugestões passam a olhar o bloqueio), `services/social.ts`, `domain/social-rules.ts`, `FriendButton`, aba Amigos, Configuração (desbloquear) | o bloqueio mexe nas regras de quem vê o perfil (matriz de acesso); não esconder o chart do grupo | bloqueado não vê perfil completo nem envia pedido; denúncia só grava; ninguém lê denúncias pelo navegador |
+| 2 | Notificações | painel do sino; pedido de amizade e chart fechado | migração (`notifications`, funções `mark_read`, criação só pelo banco/servidor; limpeza de 90 dias na rotina diária), `server/sync/routine.ts` (chart fechado), `layout/Header.tsx`, componente do painel, `data/notifications.ts` (textos) | volume (um aviso por membro por grupo a cada semana); leitura a cada 60 s no plano gratuito | só o dono lê as suas; tipos e textos; limpeza |
+| 3 | Convite para grupo pela plataforma | convidar pelo @ completo; aceitar pela notificação | migração (`group_invitations`, 7 dias), aba Membros/convite, painel de notificações | limites de 5 grupos e 20 membros na hora de aceitar; convite a quem bloqueou | convite expirado, entradas fechadas, lotado, bloqueado; só membro com entradas abertas convida |
+| 4 | Privacidade do perfil | os 4 interruptores | migração (colunas em `profile_details` + regras de leitura), Configuração › Privacidade, prévia do perfil (Top 1) | a prévia pública com Top 1 abre leitura de ranking a visitante: limitar ao Top 1 da última semana | cada interruptor nas regras de acesso, inclusive visitante sem login |
+| 5 | Reações e comentários no item | o balão de interação passa a funcionar | migração (`item_reactions`, `item_comments`), `data/interactions.ts`, `data/reactions.ts` (8 emojis), painel do item, menção → notificação | menção a quem não é membro; bloqueio esconde comentários | só membros ativos leem e escrevem; autor edita e apaga; admin apaga; 280 caracteres |
+| 6 | Feed: posts | aba Feed com posts, anexo (item da semana ou Spotify) e reações | migração (`group_posts`, `post_reactions`), rota de servidor do oEmbed do Spotify (aceita só `open.spotify.com`), `components/group/FeedTab.tsx` | oEmbed fora do ar; link malicioso (validar host no servidor) | acesso; 500 caracteres; um anexo só; validação do link |
+| 7 | Feed: atividade | coluna lateral automática | migração (`group_events`, gravados pelas funções de entrar/sair e pela rotina), lateral do Feed | eventos de semanas antigas não existem (começa vazio) | só membros leem; ninguém grava pelo navegador |
+| 8 | Maiores ouvintes e Ouvinte do momento | blocos da coluna do grupo e do Dashboard | `domain` (regra pura), `repository.ts`, `data/coming-soon.ts` | semanas antigas sem plays por membro carregados | top 3, empate alfabético, só top 25 |
+| 9 | Match do grupo | bloco + "Ver comparação completa" | `domain/social-rules.ts` (média dos pares), tela/modal da comparação | grupo de 20 = 190 pares (rápido na memória) | média, membros sem dados, frases |
+| 10 | Mix de gêneros | bloco do grupo e frase do Dashboard | `server/lastfm` (`artist.getTopTags`), fila e rotina (junto da foto), migração (`items.genre`), `data/genres.ts` | requisições a mais na fila; tags ruins ou vazias ("seen live") | escolha da tag pela lista; contagem por gênero |
+| 11 | Suporte: tutoriais | aba Tutoriais com guias em texto | `data/support.ts`, `components/support` | — | conteúdo e teclado |
+| 12 | Histórico pessoal por partes | o chart pessoal abre sem esperar as ~99 semanas | `data/remote-store.ts`, `repository.ts`, perfil | pico, semanas e Chart Run precisam do histórico: carregar o resto depois ou calcular no banco | mesmo resultado que o carregamento completo |
+| 13 | Convite por código e dados do usuário | renovar ou cancelar o código; exportar os dados do usuário (LGPD) | a definir no plano da fatia | formato da exportação é `[DECIDIR]` | a definir |
+
 ## Fase 4 — Evolução
 
 - PWA antes de aplicativo nativo;

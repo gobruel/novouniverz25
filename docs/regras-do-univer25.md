@@ -222,7 +222,7 @@ Nos documentos anteriores, "Math do grupo" era o Match do grupo. Os dois ficam p
 - Match entre amigos: itens em comum no top 25 das duas pessoas ÷ 25, por categoria. O resultado é a média das três categorias.
 - Match entre amigos, período (Parte A, 26/11/2026): a última semana fechada em que as duas pessoas têm dados.
 - **Frase do Match** (decidido em 27/11/2026): 0–14 "Gostos diferentes", 15–29 "Tem coisa em comum", 30–49 "Boa sintonia", 50–69 "Já é amizade sincera!", 70+ "Quase perfeito!".
-- O Match do grupo ainda não tem definição.
+- **Match do grupo (decidido em 28/11/2026):** média do Match entre amigos de todos os pares de membros que têm dados na semana mostrada; mesmas frases. "Ver comparação completa" abre uma tabela com o Match de cada par e os itens que todos ouviram.
 
 ## Charts especiais
 
@@ -368,7 +368,59 @@ Ninguém grava direto nas tabelas: toda alteração passa por funções do banco
 - **Foto do Last.fm copiada uma vez:** guarda o endereço da foto no cadastro e não acompanha mudanças de lá. Na Configuração, "Usar a foto do Last.fm" copia a atual de novo. Envio de foto própria fica para depois.
 - **Editar perfil:** nome com até 40 caracteres; @ de 3 a 20 caracteres, com letras sem acento, números, ponto e sublinhado, único. E-mail troca com link de confirmação.
 - **Apagar o perfil:** quem administra um grupo com outros membros precisa passar a administração antes. Grupos em que a pessoa é a única participante são apagados junto.
-- Desfazer amizade, bloquear e denunciar ficam para a Fase 3.
+- **Desfazer amizade (decidido em 28/11/2026):** pelo botão "Amigos" (perfil visitado e aba Amigos), num menu com Desfazer amizade, Bloquear e Denunciar; confirmação simples; o outro não é avisado.
+
+## Social da Fase 3 (decidido em 28/11/2026)
+
+### Notificações
+
+- Painel no sino com as 30 mais recentes; atualiza ao abrir a página e a cada 60 s (sem tempo real); abrir o painel marca como lidas; apagadas depois de 90 dias. Sem e-mail (Fase 4).
+- Tipos: chart fechado, convite para grupo, pedido de amizade (recebido e aceito), @menção em comentário.
+- **Convite pela plataforma:** qualquer membro, com as entradas abertas, convida pelo **@ completo** (como na busca de amigos). Vale 7 dias, respeita os limites, o bloqueio e a privacidade de quem recebe; aceito pela própria notificação.
+
+### Bloquear e denunciar
+
+- **Bloquear:** desfaz a amizade e os pedidos; nenhum dos dois vê o perfil completo do outro nem manda pedido ou convite; comentários e posts um do outro ficam ocultos. Num grupo em comum, o chart não muda (os dados continuam contando). Silencioso: o outro não é avisado. Desbloquear na Configuração.
+- **Denunciar** (pessoa, comentário ou post): motivo de uma lista curta + texto opcional, gravado no banco; lido pelo painel do Supabase. Sem tela de moderação; aviso por e-mail quando houver o envio próprio.
+
+### Reações e comentários no item do chart
+
+- **Reações:** 8 emojis fixos (lista em `src/data`); cada pessoa marca vários, um de cada; clicar de novo tira. O "+" abre a lista. As mesmas reações valem nos posts do Feed.
+- **Comentários:** por grupo + semana + item; só membros ativos comentam e veem; até 280 caracteres; o autor edita e apaga; o administrador apaga qualquer um; @menção de membro gera notificação. Ex-membro continua aparecendo nos comentários antigos.
+
+### Feed do grupo
+
+- **Posts** (como tópicos de fórum, **sem respostas**): texto até 500 caracteres, com anexo opcional de **um** dos dois: card de um item de uma semana do chart (como no Figma) ou link do Spotify. Reações nos posts. Mais novo primeiro. Só membros ativos. Editar, apagar e @menção como nos comentários.
+- **Link do Spotify:** aceita só `open.spotify.com` (faixa, álbum, artista, playlist). O servidor busca título e capa no oEmbed público do Spotify uma vez e guarda no post; se falhar, aparece só o botão "Ouvir no Spotify". O Spotify não é fonte de dados do chart.
+- **Atividade** (coluna ao lado, automática): entrou e saiu membro, chart da semana fechado, comentário em item. Conquistas entram quando existirem.
+
+### Estatísticas do grupo
+
+- **Maiores ouvintes da semana:** top 3 membros pela soma do top 25 de artistas na semana mostrada (só o que foi coletado no top 25); empate pelo nome, em ordem alfabética.
+- **Ouvinte do momento** (Dashboard): o #1 dos Maiores ouvintes da última semana fechada, com o artista mais ouvido dele e os plays. Sem "horas ouvidas" (o Last.fm não dá a duração das faixas sem milhares de chamadas).
+- **Mix de gêneros:** o gênero do artista é a tag mais forte do Last.fm (`artist.getTopTags`) que estiver numa lista curta de gêneros em `src/data`; buscado uma vez por artista que entra num top 25 e renovado junto com a foto (90 dias). O Mix conta os itens do chart da semana por gênero (os 4 maiores); álbum e música herdam o gênero do artista.
+
+### Privacidade do perfil
+
+Interruptores na Configuração do perfil:
+
+- Top 1 da semana na prévia (para quem não é amigo nem divide grupo, e para visitantes): **desligado** por padrão.
+- Quem pode pedir amizade: todos (padrão) ou só quem divide um grupo.
+- Aparecer em "Dos seus grupos" (sugestões): **ligado** por padrão.
+- Quem pode convidar para grupo: todos (padrão) ou só amigos.
+
+### Suporte
+
+- Tutoriais: guias curtos em texto, com passos (`src/data`), sem vídeo.
+- Ticket: **Adiado**; no futuro, um canal do Discord. Até lá, "Abrir ticket" fica "em breve".
+
+### Adiados (28/11/2026)
+
+- **Comparar com amigo:** fica para depois (ver junto).
+- **Compartilhar e exportar** (imagem e playlist): fica para depois; o visual ainda não está definido.
+- **Conquistas:** depois da Fase 3 (continuam com as perguntas de Conquistas).
+- **Tema claro:** o Figma não tem a paleta clara; o botão continua desabilitado.
+- **Editar chart:** depois da Fase 3 (continua `[DECIDIR]`).
 
 A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assunto antes do lançamento.
 

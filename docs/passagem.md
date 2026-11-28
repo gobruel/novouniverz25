@@ -412,6 +412,8 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
+**Fase 3 — planejamento feito (28/11):** decisões em `regras-do-univer25.md` › Social da Fase 3 (e Match do grupo); 13 fatias em `prioridades.md` › Plano da Fase 3. Fora da Fase 3: Comparar com amigo, compartilhar/exportar, Conquistas, tema claro, Editar chart, ticket. **Próximo:** fatia 1 (desfazer amizade, bloquear e denunciar), depois da aprovação do Gabriel.
+
 **Feito em 28/11:** revisão geral antes da Fase 3 (Partes 1 e 2, ver no topo).
 
 **Decidido em 28/11:** terminar a plataforma (Fase 3) no ambiente de teste antes de migrar para produção; o nome novo e o domínio ficam para depois (até lá, UNIVER25). Próxima sessão: Fase 3, começando pelo planejamento das regras com o Gabriel.
