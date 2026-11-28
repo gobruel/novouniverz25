@@ -42,17 +42,17 @@ export function ListenerOfMomentBlock({ group, week }: { group: Group; week: Wee
           </Link>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             <div className="flex min-w-0 flex-col">
-              <dt className="order-2 text-[10px] font-bold tracking-wide text-fg-muted uppercase">Mais ouvido</dt>
+              <dt className="order-2 text-caption text-fg-subtle">Mais ouvido</dt>
               <dd title={moment.artist.name} className="truncate font-mono text-label2 font-bold">
                 {moment.artist.name}
               </dd>
             </div>
             <div className="flex flex-col">
-              <dt className="order-2 text-[10px] font-bold tracking-wide text-fg-muted uppercase">Plays</dt>
+              <dt className="order-2 text-caption text-fg-subtle">Plays</dt>
               <dd className="font-mono text-label2 font-bold tabular-nums">{formatNumber(moment.artistPlays)}</dd>
             </div>
             <div className="flex flex-col">
-              <dt className="order-2 text-[10px] font-bold tracking-wide text-fg-muted uppercase">Da semana</dt>
+              <dt className="order-2 text-caption text-fg-subtle">Da semana</dt>
               <dd className="font-mono text-label2 font-bold tabular-nums">{moment.share}%</dd>
             </div>
           </dl>

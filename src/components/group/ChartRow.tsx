@@ -64,7 +64,7 @@ export function ChartRow({
       <dl className="grid w-fit gap-x-4 gap-y-1 sm:gap-x-7" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(2.75rem, auto))` }}>
         {shown.map((s) => (
           <div key={s} className="flex flex-col items-center text-center">
-            <dt className="order-2 text-[10px] font-bold tracking-wide text-fg-muted uppercase">{STAT_LABEL[s]}</dt>
+            <dt className="order-2 text-caption text-fg-subtle">{STAT_LABEL[s]}</dt>
             <dd className="font-mono text-body3 font-bold tabular-nums sm:text-[1.0625rem]">{values[s]}</dd>
           </div>
         ))}
@@ -89,7 +89,7 @@ export function ChartRow({
     >
       <MessageCircle aria-hidden size={18} />
       {comments + reactions > 0 ? (
-        <span aria-hidden className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary-500 px-1 text-[10px] font-bold text-neutral-950 tabular-nums">
+        <span aria-hidden className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary-500 px-1 text-xs font-bold text-neutral-950 tabular-nums">
           {comments + reactions}
         </span>
       ) : null}
@@ -120,7 +120,7 @@ export function ChartRow({
           {panel === "details" ? <Minus aria-hidden size={16} strokeWidth={2.5} /> : <Plus aria-hidden size={16} strokeWidth={2.5} />}
         </button>
         <div className="flex w-10 shrink-0 flex-col items-center gap-1 sm:w-12">
-          <span className="text-[1.75rem] leading-none font-black tabular-nums sm:text-[2.25rem]">
+          <span className="text-[1.75rem] leading-none font-extrabold tabular-nums sm:text-[2.25rem]">
             {entry.position}
             <span className="sr-only">º lugar</span>
           </span>
@@ -134,7 +134,7 @@ export function ChartRow({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="min-w-0">
-            <h3 title={item.name} className={cn("line-clamp-2 font-black break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
+            <h3 title={item.name} className={cn("line-clamp-2 font-extrabold break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
               {item.name}
             </h3>
             {item.artistName ? <p title={item.artistName} className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}

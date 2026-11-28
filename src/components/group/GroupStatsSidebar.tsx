@@ -47,7 +47,7 @@ export function GroupStatsSidebar({ group, weekId, category }: { group: Group; w
       <section className="rounded-card border border-dashed border-primary-700/70 p-5">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-body3 font-bold text-fg/80">Exportar e compartilhar</h3>
-          <Tag tone="neutral" className="shrink-0 px-2 py-0.5 text-[10px]">
+          <Tag tone="neutral" className="shrink-0 px-2 py-0.5 text-xs">
             Em breve
           </Tag>
         </div>
@@ -85,7 +85,7 @@ function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: stri
         </ul>
       )}
       {data && data.unknown > 0 && top.length > 0 ? (
-        <p className="mt-2 text-[11px] text-fg-muted">
+        <p className="mt-2 text-xs text-fg-muted">
           {data.unknown} {data.unknown === 1 ? "item ainda sem gênero" : "itens ainda sem gênero"}.
         </p>
       ) : null}
@@ -107,7 +107,7 @@ function MatchBlock({ group, weekId }: { group: Group; weekId: string }) {
             {match.percent}
             <span className="text-[2rem]">%</span>
           </p>
-          <p className="mt-2 inline-block rounded-full border border-secondary-500 px-3 py-0.5 text-[11px] font-semibold text-secondary-500">
+          <p className="mt-2 inline-block rounded-full border border-secondary-500 px-3 py-0.5 text-xs font-semibold text-secondary-500">
             {matchLabel(match.percent)}
           </p>
           <Button size="sm" className="mt-4 w-full" onClick={() => setOpen(true)}>
@@ -145,7 +145,7 @@ function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatc
               </span>
               <span className="text-right">
                 <span className="block font-mono text-body3 font-bold">{p.percent}%</span>
-                <span className="block text-[10px] text-fg-muted">{matchLabel(p.percent)}</span>
+                <span className="block text-xs text-fg-muted">{matchLabel(p.percent)}</span>
               </span>
             </li>
           );
@@ -155,7 +155,7 @@ function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatc
       <div className="mt-2 flex flex-col gap-3">
         {(["artist", "track", "album"] as Category[]).map((c) => (
           <div key={c}>
-            <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{CATEGORY_LABEL[c]}</p>
+            <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">{CATEGORY_LABEL[c]}</p>
             {match.common[c].length ? (
               <p className="text-body3">
                 {match.common[c]
@@ -194,11 +194,11 @@ function ListenersBlock({ group, weekId }: { group: Group; weekId: string }) {
                 <Link href={profileHref(l.user)} className="block truncate text-body3 font-bold hover:text-secondary-500">
                   {l.user.displayName}
                 </Link>
-                <span className="block truncate text-[11px] text-fg-muted">@{l.user.handle}</span>
+                <span className="block truncate text-xs text-fg-muted">@{l.user.handle}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end">
                 <span className="font-mono text-body3 font-bold tabular-nums">{formatNumber(l.plays)}</span>
-                <span className="text-[9px] font-bold tracking-wide text-fg-muted uppercase">Plays</span>
+                <span className="text-caption text-fg-subtle">Plays</span>
               </span>
             </li>
           ))}

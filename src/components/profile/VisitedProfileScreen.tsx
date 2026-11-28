@@ -243,11 +243,11 @@ function TopFiveColumn({ category, entries }: { category: Category; entries: Top
                 <span title={e.item.name} className="block truncate text-label1 font-bold">
                   {e.item.name}
                 </span>
-                {e.item.artistName ? <span className="block truncate text-[11px] text-fg-muted">{e.item.artistName}</span> : null}
+                {e.item.artistName ? <span className="block truncate text-xs text-fg-muted">{e.item.artistName}</span> : null}
               </span>
               <span className="flex shrink-0 flex-col items-center">
                 <span className="font-mono text-label1 font-bold tabular-nums">{formatNumber(e.plays)}</span>
-                <span className="text-[9px] font-bold tracking-wide text-fg-muted uppercase">Plays</span>
+                <span className="text-caption text-fg-subtle">Plays</span>
               </span>
             </li>
           ))}
@@ -278,7 +278,7 @@ function VisitedSidebar({
       <section className="w-full rounded-card border border-dashed border-primary-700/70 p-5">
         <div className="flex items-center justify-center gap-2">
           <h2 className="text-body3 font-bold text-fg/80">Últimas conquistas</h2>
-          <Tag tone="neutral" className="px-2 py-0.5 text-[10px]">
+          <Tag tone="neutral" className="px-2 py-0.5 text-xs">
             Em breve
           </Tag>
         </div>
@@ -310,10 +310,10 @@ function VisitedSidebar({
               {match.percent}
               <span className="text-[2rem] text-secondary-500">%</span>
             </p>
-            <p className="mt-2 inline-block rounded-full border border-secondary-500 px-3 py-0.5 text-[11px] font-semibold text-secondary-500">
+            <p className="mt-2 inline-block rounded-full border border-secondary-500 px-3 py-0.5 text-xs font-semibold text-secondary-500">
               {matchLabel(match.percent)}
             </p>
-            <p className="mt-2 text-[11px] text-fg-muted">Semana de {formatWeekRange(match.week.start, match.week.end)}</p>
+            <p className="mt-2 text-xs text-fg-muted">Semana de {formatWeekRange(match.week.start, match.week.end)}</p>
           </>
         ) : (
           <p className="mt-2 text-label2 text-fg-muted">Sem semana com dados de vocês dois.</p>

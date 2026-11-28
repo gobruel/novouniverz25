@@ -64,7 +64,7 @@ export function WeekPicker({
             <button
               type="button"
               {...props}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary-500 px-4 text-[11px] font-bold tracking-wide text-neutral-950 uppercase hover:bg-secondary-200"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary-500 px-4 text-xs font-bold tracking-wide text-neutral-950 uppercase hover:bg-secondary-200"
             >
               Histórico <ChevronDown aria-hidden size={16} />
             </button>

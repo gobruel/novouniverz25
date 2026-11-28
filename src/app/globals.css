@@ -16,8 +16,8 @@
 
   --color-primary-50: #f5eeff;
   --color-primary-200: #d3b8ff;
-  /* Roxo de texto sobre o fundo escuro (5,5:1). Fundos e etiquetas seguem no 500 (decidido em 27/11/2026). */
-  --color-primary-300: #a66bff;
+  /* Roxo de texto sobre o fundo escuro (7:1). Fundos e etiquetas seguem no 500 (decidido em 27/11/2026; clareado no redesign). */
+  --color-primary-300: #b47cff;
   --color-primary-500: #7901c5;
   --color-primary-700: #4c007e;
   --color-primary-950: #250141;
@@ -58,71 +58,85 @@
   --color-error-700: #8c0e12;
   --color-error-950: #2e0406;
 
-  /* Movimentos do chart (grupo.jpeg) */
-  --color-move-up: #1cc95d;
-  --color-move-down: #f82947;
-  --color-move-re: #e35100;
-  --color-move-same: #566061;
-  --color-move-new: #fab205;
+  /* Movimentos do chart (redesign): cores de texto sobre o fundo escuro (todas acima de 7:1).
+     A etiqueta usa a cor com 16% de opacidade no fundo e a cor cheia no texto. */
+  --color-move-up: #4fe38a;
+  --color-move-down: #ff7489;
+  --color-move-re: #ff9d63;
+  --color-move-same: #a99bbf;
+  --color-move-new: #ffcb47;
 
-  /* Superfícies semânticas (tema escuro) */
-  --color-bg: #0f0023;
-  --color-surface: #20013c;
-  --color-surface-strong: #2a0548;
-  --color-field: #0d0d0d;
-  --color-fg: #ffffff;
-  --color-fg-muted: #9389a2;
-  --color-border: #3b2a52;
+  /* Superfícies (redesign): profundidade por camadas de cor, não por bordas e brilhos.
+     bg → surface (cards) → surface-strong (campos, botão secundário) → surface-raised (hover, ativo). */
+  --color-bg: #0d0119;
+  --color-surface: #170629;
+  --color-surface-strong: #210b38;
+  --color-surface-raised: #2c1249;
+  --color-field: #120320;
+  /* Texto: três níveis, todos AA sobre bg, surface e surface-strong. */
+  --color-fg: #f6f2ff;
+  --color-fg-muted: #b3a6c9;
+  --color-fg-subtle: #8c7ca6;
+  --color-border: #2e1d45;
+  --color-border-strong: #4a3566;
+
+  /*
+   * Papel das cores (redesign, 28/11/2026):
+   * - secondary-500 (verde): só a ação principal da tela e o que é "bom" (Match, subiu). Não é estado ativo.
+   * - primary-500 (roxo): marca; etiquetas e preenchimentos.
+   * - primary-300: texto de destaque, links, "#N", contadores e estado ativo de abas e filtros.
+   * - fg (quase branco): estado ativo do seletor (Artista/Música/Álbum).
+   * - error/warning/info/success: só para avisos e ações de risco.
+   */
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-open-sans), var(--font-geist-sans), sans-serif;
 
+  /* Raios: sm 8 (capa pequena, etiqueta), md 12 (campo, linha, card pequeno), card 20 (card, modal), full (botão, pílula). */
   --radius-card: 1.25rem;
+  --shadow-float: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -16px rgb(0 0 0 / 0.7);
 }
 
-/* Escala tipográfica (design/escala tipográfica.jpeg).
-   Tamanhos maiores reduzem no celular para manter a leitura. */
+/* Escala tipográfica (redesign, 28/11/2026). Mínimo de 12 px; pesos de 400 a 800.
+   Open Sans (display) só em Display, H1 e no que leva `font-display`: Landing, nome do grupo e do
+   perfil, "Semana #N", login/cadastro e Suporte. O resto em Geist; Geist Mono só em números. */
 @utility text-display {
   font-family: var(--font-display);
   font-weight: 800;
   font-style: italic;
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  font-size: clamp(2.5rem, 6vw, 4rem);
   line-height: 1.05;
 }
-/* Open Sans só nos títulos de destaque: Display, H1 e o que leva `font-display`
-   (Landing, nome do grupo e do perfil, "Semana #N", login/cadastro, Suporte).
-   H2 a H4 usam Geist, como os cards e nomes de item do Figma (decidido em
-   28/11/2026). Open Sans vai até Extrabold (800). */
 @utility text-h1 {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2rem, 4.5vw, 2.5rem);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
   line-height: 1.1;
 }
 @utility text-h2 {
-  font-weight: 800;
-  font-size: clamp(1.625rem, 4vw, 2rem);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3vw, 1.75rem);
   line-height: 1.15;
 }
 @utility text-h3 {
-  font-weight: 900;
-  font-size: clamp(1.625rem, 4vw, 2rem);
-  line-height: 1.15;
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.2;
 }
 @utility text-h4 {
-  font-weight: 900;
-  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  font-weight: 700;
+  font-size: 1.25rem;
   line-height: 1.2;
 }
 @utility text-body1 {
   font-weight: 400;
-  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
-  line-height: 1.4;
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.5;
 }
 @utility text-body2 {
-  font-weight: 900;
-  font-size: 1.125rem;
+  font-weight: 700;
+  font-size: 1rem;
   line-height: 1.35;
 }
 @utility text-body3 {
@@ -131,24 +145,32 @@
   line-height: 1.45;
 }
 @utility text-body4 {
-  font-weight: 900;
+  font-weight: 700;
   font-size: 0.75rem;
   line-height: 1.3;
 }
 @utility text-label1 {
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.3;
 }
 @utility text-label2 {
   font-weight: 500;
   font-size: 0.75rem;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 @utility text-label3 {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.75rem;
   line-height: 1.3;
+}
+/* Rótulo de número (PLAYS, PONTOS…): 12 px, caixa alta, espaçado. */
+@utility text-caption {
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 html {
