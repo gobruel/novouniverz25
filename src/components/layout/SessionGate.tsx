@@ -2,9 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getDbVersion, getDb, subscribeDb } from "@/data/mock-store";
+import { getDbVersion, getDb, subscribeDb } from "@/data/store";
 import { startRemoteSync } from "@/data/remote-store";
-import { isSupabaseMode } from "@/lib/supabase";
 
 /** Telas que pedem login. O perfil visitado (/perfil/@x) abre para visitantes. */
 function needsLogin(path: string) {
@@ -12,15 +11,14 @@ function needsLogin(path: string) {
 }
 
 /**
- * Modo Supabase: começa a leitura do banco e acompanha a sessão. Quem abre uma
- * tela interna sem login vai para /entrar e volta depois. No modo simulado, nada.
+ * Começa a leitura do banco e acompanha a sessão. Quem abre uma tela interna
+ * sem login vai para /entrar e volta depois.
  */
 export function SessionGate() {
   const path = usePathname();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isSupabaseMode) return;
     startRemoteSync();
     const check = () => {
       // Só decide depois da primeira leitura (versão -1 = ainda carregando).

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Headphones, LogOut, Settings, UserRound } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
+import { AVATAR_HOVER, Avatar } from "@/components/ui/Avatar";
+import { cn } from "@/lib/cn";
 import { Popover } from "@/components/ui/Popover";
 import type { User } from "@/domain/types";
 import { signOut } from "@/services/profile";
@@ -32,9 +33,9 @@ export function UserMenu({ user }: { user: User }) {
           type="button"
           {...props}
           aria-label={`Menu da conta de ${user.displayName}`}
-          className="flex rounded-full transition-shadow hover:ring-2 hover:ring-primary-300"
+          className="group flex rounded-full"
         >
-          <Avatar person={user} size="md" className="ring-0 sm:size-14" />
+          <Avatar person={user} size="md" className={cn("ring-0 sm:size-14", AVATAR_HOVER)} />
         </button>
       )}
     >

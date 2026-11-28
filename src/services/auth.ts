@@ -1,11 +1,6 @@
-/**
- * Autenticação. Simulada (Parte A, nenhuma conta real) ou com o Supabase Auth
- * (cadastro, login, recuperação de senha e confirmação de e-mail reais), com a
- * mesma interface: as telas não mudam.
- */
-import { MOCK_LATENCY_MS, OFFLINE_EMAIL, mockAccounts } from "@/data/fixtures/accounts";
+/** Autenticação pelo Supabase Auth: cadastro, login, recuperação de senha e confirmação de e-mail. */
 import { refreshRemote } from "@/data/remote-store";
-import { isSupabaseMode, supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 
 export type SignUpResult =
   | { ok: true; email: string; /** O Supabase pede a confirmação por e-mail antes de entrar. */ needsConfirmation: boolean }
@@ -24,47 +19,14 @@ export interface AuthService {
   /** Nova senha, depois do link do e-mail de recuperação. */
   setNewPassword(password: string): Promise<NewPasswordResult>;
   /**
-   * Autorização no próprio Last.fm. Simulada: responde na hora. Real: leva a
-   * pessoa para o Last.fm (a promessa não termina) e ela volta para a mesma
+   * Autorização no próprio Last.fm: leva a pessoa para o Last.fm (a promessa não termina) e ela volta para a mesma
    * tela com "?lastfm=" (conectado, em-uso, negado, expirado ou erro), ou
    * para `back`, se vier (o cadastro volta direto para o Dashboard).
    */
   connectLastfm(back?: string): Promise<LastfmConnectResult>;
 }
 
-const wait = () => new Promise((r) => setTimeout(r, MOCK_LATENCY_MS));
 const norm = (email: string) => email.trim().toLowerCase();
-
-export const mockAuthService: AuthService = {
-  async signUp({ email }) {
-    await wait();
-    if (norm(email) === OFFLINE_EMAIL) return { ok: false, error: "network" };
-    if (mockAccounts.some((a) => a.email === norm(email))) return { ok: false, error: "email-taken" };
-    return { ok: true, email: norm(email), needsConfirmation: true };
-  },
-  async signIn({ email, password }) {
-    await wait();
-    if (norm(email) === OFFLINE_EMAIL) return { ok: false, error: "network" };
-    const account = mockAccounts.find((a) => a.email === norm(email));
-    if (!account) return { ok: false, error: "not-found" };
-    if (account.password !== password) return { ok: false, error: "wrong-password" };
-    return { ok: true, userId: account.userId };
-  },
-  async requestPasswordReset(email) {
-    await wait();
-    if (norm(email) === OFFLINE_EMAIL) return { ok: false, error: "network" };
-    // Sempre "enviado", exista a conta ou não, para não revelar quem tem cadastro.
-    return { ok: true };
-  },
-  async setNewPassword() {
-    await wait();
-    return { ok: true };
-  },
-  async connectLastfm() {
-    await wait();
-    return { ok: true, username: "novo.ouvinte" };
-  },
-};
 
 /** Para onde os links dos e-mails (confirmação e recuperação) voltam. */
 function returnUrl(next: string) {
@@ -76,7 +38,7 @@ function isNetworkError(error: { name?: string; status?: number } | null) {
   return Boolean(error && (error.name === "AuthRetryableFetchError" || error.status === 0 || error.status === undefined));
 }
 
-export const supabaseAuthService: AuthService = {
+export const authService: AuthService = {
   async signUp({ email, password }) {
     const { data, error } = await supabase().auth.signUp({
       email: norm(email),
@@ -144,5 +106,4 @@ export async function currentAuthUserId(): Promise<string | null> {
   return data.session?.user.id ?? null;
 }
 
-export const authService: AuthService = isSupabaseMode ? supabaseAuthService : mockAuthService;
 

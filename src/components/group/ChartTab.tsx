@@ -18,13 +18,9 @@ import { ChartSidebar } from "./ChartSidebar";
 import { ChartError, ChartListSkeleton, ChartNoHistory, ChartNoResults, ChartUnavailable, EmptyCategory } from "./ChartStates";
 import { ChartToolbar } from "./ChartToolbar";
 import { CATEGORY_PARAM, parseCategory } from "./group-url";
+import { CATEGORY_OPTIONS } from "@/data/categories";
+import { GROUP_SIDEBAR } from "@/data/coming-soon";
 import { WeekPicker } from "./WeekPicker";
-
-const CATEGORY_OPTIONS: { value: Category; label: string }[] = [
-  { value: "artist", label: "Artista" },
-  { value: "track", label: "Música" },
-  { value: "album", label: "Álbum" },
-];
 
 /** Aba Chart: categorias, semanas, busca, filtros e ranking. */
 export function ChartTab({
@@ -149,14 +145,6 @@ export function ChartTab({
     </div>
   );
 }
-
-/** Blocos do grupo.jpeg que entram depois da Fase 1. */
-const GROUP_SIDEBAR = [
-  { title: "Mix de gêneros" },
-  { title: "Match do grupo" },
-  { title: "Maiores ouvintes da semana" },
-  { title: "Exportar e compartilhar" },
-];
 
 /** Estreias / Subiram / Saíram e plays da semana (soma do ranking exibido). */
 export function WeekStats({ loading, stats }: { loading: boolean; stats: { debuts: number; climbers: number; dropouts: number; totalPlays: number } | null }) {

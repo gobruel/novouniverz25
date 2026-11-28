@@ -3,16 +3,26 @@
  * Textos dos tópicos 2 e 3 não existem no Figma: são provisórios,
  * escritos a partir das regras decididas, e precisam de revisão.
  */
-import type { Category, Movement } from "@/domain/types";
-import { items } from "./fixtures/items";
-import { users } from "./fixtures/users";
+import type { Category, Movement, MusicItem } from "@/domain/types";
 
-/**
- * A prévia da Landing é uma demonstração: lê sempre a fixture, também no modo
- * Supabase (não mostra dados de ninguém).
- */
-export const demoItem = (id: string) => items.find((i) => i.id === id);
-export const demoUser = (id: string) => users.find((u) => u.id === id);
+/** Itens e pessoas da demonstração da Landing (ilustrativos; não mostram dados de ninguém). */
+const DEMO_ITEMS: MusicItem[] = [
+  { id: "a-madonna", category: "artist", name: "Madonna", imageUrl: null },
+  { id: "a-charli", category: "artist", name: "Charli xcx", imageUrl: null },
+  { id: "a-glee", category: "artist", name: "Glee Cast", imageUrl: null },
+  { id: "a-kaya", category: "artist", name: "Kaya Conky", imageUrl: null },
+  { id: "t-360", category: "track", name: "360", artistName: "Charli xcx", imageUrl: null },
+  { id: "al-brat", category: "album", name: "BRAT", artistName: "Charli xcx", imageUrl: null },
+];
+const DEMO_USERS = [
+  { id: "d-1", displayName: "Gabriel", avatarColor: "#f2552c" },
+  { id: "d-2", displayName: "Solange", avatarColor: "#f7c6d9" },
+  { id: "d-3", displayName: "Theo", avatarColor: "#bdebc9" },
+  { id: "d-4", displayName: "Lia", avatarColor: "#fbe7a5" },
+];
+
+export const demoItem = (id: string) => DEMO_ITEMS.find((i) => i.id === id);
+export const demoUser = (id: string) => DEMO_USERS.find((u) => u.id === id);
 
 export const hero = {
   titleParts: [
@@ -72,7 +82,7 @@ export const demoPreview = {
   weekNumber: 78,
   weekRange: "03 de jul – 09 de jul",
   stats: { weeks: 78, playsPerWeek: 1058 },
-  memberIds: ["u-gabriel", "u-solange", "u-theo", "u-lia"],
+  memberIds: DEMO_USERS.map((u) => u.id),
   rows: [
     { itemId: "a-madonna", position: 1, movement: "up" as Movement, delta: 6, plays: 68, points: 81 },
     { itemId: "a-charli", position: 2, movement: "up" as Movement, delta: 6, plays: 31, points: 53 },

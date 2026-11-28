@@ -1,6 +1,0 @@
-{
-  "_comentario": "Copie para perfis.local.json (fora do Git) e preencha com perfis públicos do Last.fm.",
-  "publicos": ["perfil1", "perfil2", "perfil3"],
-  "privado": "um-perfil-privado",
-  "inexistente": "um-nome-que-nao-existe-123456"
-}

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { inviteLink } from "@/components/dashboard/invite-link";
 import { Alert } from "@/components/ui/Alert";
-import { Avatar } from "@/components/ui/Avatar";
+import { AVATAR_HOVER, Avatar } from "@/components/ui/Avatar";
+import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SyncStatus } from "@/components/ui/SyncStatus";
@@ -119,8 +120,8 @@ function MemberCard({
       {user.removed ? (
         <Avatar person={user} size="lg" className="size-20 shrink-0 text-xl ring-0" />
       ) : (
-        <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="shrink-0 self-start rounded-full hover:ring-2 hover:ring-primary-300">
-          <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
+        <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="group flex shrink-0 self-start rounded-full">
+          <Avatar person={user} size="lg" className={cn("size-20 text-xl ring-0", AVATAR_HOVER)} />
         </Link>
       )}
       <div className="min-w-0 flex-1">

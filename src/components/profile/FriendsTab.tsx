@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Search, UserX, Users } from "lucide-react";
-import { Avatar } from "@/components/ui/Avatar";
+import { AVATAR_HOVER, Avatar } from "@/components/ui/Avatar";
+import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TextField } from "@/components/ui/TextField";
@@ -33,7 +34,7 @@ export function FriendsTab({ user }: { user: User }) {
         <FriendSection title="Pedidos de amizade" count={incoming.length}>
           {incoming.map((f) => (
             <PersonCard key={f.friendshipId} user={f.user} caption={`Pedido em: ${formatLongDate(f.since)}`}>
-              <RequestActions friend={f} userId={user.id} kind="incoming" />
+              <RequestActions friend={f} kind="incoming" />
             </PersonCard>
           ))}
         </FriendSection>
@@ -73,7 +74,7 @@ export function FriendsTab({ user }: { user: User }) {
           {suggestions.map((c) => (
             <PersonCard key={c.user.id} user={c.user} caption={sharedCaption(c)}>
               <div className="mt-2">
-                <FriendButton targetId={c.user.id} viewerId={user.id} friend={c.friend} friendshipId={c.friendshipId} name={c.user.displayName} size="sm" />
+                <FriendButton targetId={c.user.id} friend={c.friend} friendshipId={c.friendshipId} name={c.user.displayName} size="sm" />
               </div>
             </PersonCard>
           ))}
@@ -84,7 +85,7 @@ export function FriendsTab({ user }: { user: User }) {
         <FriendSection title="Pedidos enviados" count={outgoing.length}>
           {outgoing.map((f) => (
             <PersonCard key={f.friendshipId} user={f.user} caption={`Enviado em: ${formatLongDate(f.since)}`}>
-              <RequestActions friend={f} userId={user.id} kind="outgoing" />
+              <RequestActions friend={f} kind="outgoing" />
             </PersonCard>
           ))}
         </FriendSection>
@@ -157,7 +158,6 @@ function FindFriends({ viewerId }: { viewerId: string }) {
                 <div className="mt-2">
                   <FriendButton
                     targetId={found.user.id}
-                    viewerId={viewerId}
                     friend={found.friend}
                     friendshipId={found.friendshipId}
                     name={found.user.displayName}
@@ -189,8 +189,8 @@ function PersonCard({ user, caption, badge, children }: { user: User; caption: s
   const href = profileHref(user);
   return (
     <li className="relative flex items-center gap-4">
-      <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-full hover:ring-2 hover:ring-primary-300">
-        <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
+      <Link href={href} tabIndex={-1} aria-hidden className="group flex shrink-0 rounded-full">
+        <Avatar person={user} size="lg" className={cn("size-20 text-xl ring-0", AVATAR_HOVER)} />
       </Link>
       <div className="min-w-0 flex-1">
         <Link href={href} title={user.displayName} className="block truncate text-body3 font-extrabold hover:text-secondary-500 hover:underline">
@@ -207,13 +207,13 @@ function PersonCard({ user, caption, badge, children }: { user: User; caption: s
   );
 }
 
-function RequestActions({ friend, userId, kind }: { friend: FriendView; userId: string; kind: "incoming" | "outgoing" }) {
+function RequestActions({ friend, kind }: { friend: FriendView; kind: "incoming" | "outgoing" }) {
   const [busy, setBusy] = useState<"accept" | "remove" | null>(null);
   const name = friend.user.displayName;
   async function run(action: "accept" | "remove") {
     setBusy(action);
-    if (action === "accept") await socialService.accept(friend.friendshipId, userId);
-    else await socialService.removeRequest(friend.friendshipId, userId);
+    if (action === "accept") await socialService.accept(friend.friendshipId);
+    else await socialService.removeRequest(friend.friendshipId);
     setBusy(null);
   }
   return (

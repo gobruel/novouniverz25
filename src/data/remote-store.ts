@@ -1,7 +1,6 @@
 /**
- * Modo Supabase: lê do banco real tudo o que a pessoa logada pode ver (as
- * regras de acesso do banco decidem) e entrega às telas no mesmo formato do
- * banco simulado. As telas não sabem de onde os dados vieram.
+ * Lê do Supabase tudo o que a pessoa logada pode ver (as regras de acesso do
+ * banco decidem) e entrega ao banco em memória (data/store.ts).
  *
  * Depois de cada alteração (funções do banco), os serviços chamam refreshRemote().
  */
@@ -10,8 +9,7 @@ import type { StoredGroupChart } from "@/domain/stored-charts";
 import type { Category, ChartListener, Friendship, Group, LastfmConnection, Movement, MusicItem, User, UserWeeklyRanking, Week, WeekStats } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
 import { supabase } from "@/lib/supabase";
-import type { SyncFailure } from "./fixtures/rankings";
-import { getDb, replaceDb, type MockDb, type RankingIndexEntry } from "./mock-store";
+import { getDb, replaceDb, type AppDb, type RankingIndexEntry, type SyncFailure } from "./store";
 import { rankingSlices, type Slices } from "./ranking-slices";
 
 // ---------- Linhas do banco ----------
@@ -116,7 +114,6 @@ function storedChartsOf(heads: ChartHeadRow[], entries: ChartEntryRow[], listene
 }
 
 export const weekIdOf = (date: string) => `w-${date}`;
-export const dateOfWeekId = (weekId: string) => weekId.replace(/^w-/, "");
 
 const weekFromDate = (date: string): Week => weekFromFriday(date);
 
@@ -164,7 +161,7 @@ const previews = new Map<string, User | null>();
 const groupAccess = new Map<string, "member" | "private" | "missing">();
 const pending = new Set<string>();
 
-function extrasInto(db: MockDb): MockDb {
+function extrasInto(db: AppDb): AppDb {
   const ids = new Set(db.users.map((u) => u.id));
   const users = [...db.users];
   for (const u of previews.values()) if (u && !ids.has(u.id)) users.push(u);
@@ -182,10 +179,6 @@ function privateGroupStub(slug: string): Group {
     id: `privado:${slug}`, name: "Grupo privado", slug, createdAt: "", startDate: "", chartSize: 10,
     policy: "next-full-week", status: "started", entriesOpen: false, inviteCode: "", memberships: [],
   };
-}
-
-export function isLookupPending(key: string) {
-  return pending.has(key);
 }
 
 /** O @ já foi procurado (ou já está no banco da pessoa)? Antes disso, "não encontrado" não é definitivo. */
@@ -226,10 +219,10 @@ export async function lookupGroupSlug(slug: string) {
 
 // ---------- Leitura completa ----------
 
-async function readAll(): Promise<MockDb> {
+async function readAll(): Promise<AppDb> {
   const sb = supabase();
   const { data: { session } } = await sb.auth.getSession();
-  const empty: MockDb = {
+  const empty: AppDb = {
     groups: [], users: [], friendships: [], session: { userId: null, primaryGroupByUser: {} },
     catalog: { items: [], weeks: [], rankings: [], rankingIndex: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
   };
@@ -377,7 +370,6 @@ async function readAll(): Promise<MockDb> {
 
 let inFlight: Promise<void> | null = null;
 let again = false;
-let lastError: unknown = null;
 
 /** Relê o banco. Chamadas seguidas viram uma leitura a mais, não várias. */
 export function refreshRemote(): Promise<void> {
@@ -392,10 +384,8 @@ export function refreshRemote(): Promise<void> {
         const next = await readAll();
         // Quem entrou ou saiu da sessão: as prévias e acessos antigos não valem mais.
         if (next.session.userId !== getDb().session.userId) groupAccess.clear();
-        lastError = null;
         replaceDb(extrasInto(next));
       } catch (e) {
-        lastError = e;
         console.error("Falha ao ler o Supabase", e);
         // Mesmo com erro, sai do "carregando" para a tela poder mostrar o estado.
         replaceDb(extrasInto(getDb()));
@@ -436,10 +426,6 @@ export async function refreshSyncStatus(): Promise<void> {
   } catch (e) {
     console.error("Falha ao ler o estado da sincronização", e);
   }
-}
-
-export function lastRemoteError() {
-  return lastError;
 }
 
 let started = false;

@@ -9,14 +9,12 @@ import { socialService } from "@/services/social";
 /** Adicionar amigo → Pedido enviado (cancelável); Aceitar pedido; Amigos. */
 export function FriendButton({
   targetId,
-  viewerId,
   friend,
   friendshipId,
   name,
   size = "md",
 }: {
   targetId: string;
-  viewerId: string;
   friend: FriendStatus;
   friendshipId?: string;
   name: string;
@@ -38,7 +36,7 @@ export function FriendButton({
   if (friend === "outgoing" && friendshipId) {
     return (
       <div className="flex flex-col items-start gap-1">
-        <Button size={size} variant="ghost" loading={busy} onClick={() => run(() => socialService.removeRequest(friendshipId, viewerId))}>
+        <Button size={size} variant="ghost" loading={busy} onClick={() => run(() => socialService.removeRequest(friendshipId))}>
           Cancelar pedido
         </Button>
         <span role="status" className="text-label2 text-fg-muted">
@@ -50,17 +48,17 @@ export function FriendButton({
   if (friend === "incoming" && friendshipId) {
     return (
       <div className="flex flex-wrap gap-2">
-        <Button size={size} loading={busy} onClick={() => run(() => socialService.accept(friendshipId, viewerId))}>
+        <Button size={size} loading={busy} onClick={() => run(() => socialService.accept(friendshipId))}>
           Aceitar pedido
         </Button>
-        <Button size={size} variant="ghost" disabled={busy} onClick={() => run(() => socialService.removeRequest(friendshipId, viewerId))}>
+        <Button size={size} variant="ghost" disabled={busy} onClick={() => run(() => socialService.removeRequest(friendshipId))}>
           Recusar
         </Button>
       </div>
     );
   }
   return (
-    <Button size={size} loading={busy} onClick={() => run(() => socialService.sendRequest(viewerId, targetId))}>
+    <Button size={size} loading={busy} onClick={() => run(() => socialService.sendRequest(targetId))}>
       Adicionar amigo
     </Button>
   );

@@ -18,22 +18,12 @@ import { EMPTY_FILTERS, filterChartEntries, type ChartFilters, type StatKey } fr
 import type { Category, User } from "@/domain/types";
 import { chartService, type PersonalChartLoadResult } from "@/services/charts";
 import { ProfileWeekSummary, SummaryToggle } from "./ProfileWeekSummary";
+import { CATEGORY_OPTIONS } from "@/data/categories";
+import { PROFILE_SIDEBAR } from "@/data/coming-soon";
 import { useStoredToggle } from "@/lib/use-stored-toggle";
-
-const CATEGORY_OPTIONS: { value: Category; label: string }[] = [
-  { value: "artist", label: "Artista" },
-  { value: "track", label: "Música" },
-  { value: "album", label: "Álbum" },
-];
 
 /** O chart pessoal não tem pontos (prioridades › Decisões da Parte A › Perfil pessoal). */
 const PERSONAL_STATS: StatKey[] = ["plays", "peak", "weeks"];
-
-/** Blocos do perfil de usuário.jpeg que entram depois da Fase 1. */
-const PROFILE_SIDEBAR = [
-  { title: "Últimas conquistas" },
-  { title: "Exportar e compartilhar" },
-];
 
 const noneOf: Record<Category, string> = { artist: "Nenhum artista", track: "Nenhuma música", album: "Nenhum álbum" };
 

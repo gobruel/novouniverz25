@@ -1,6 +1,6 @@
 # Relatório — teste pequeno com o Last.fm (Parte C)
 
-Data: 27/11/2026. Teste feito fora do app, em `lastfm-teste/`. Nenhuma tela foi alterada.
+Data: 27/11/2026. Teste feito fora do app, com scripts temporários (removidos em 28/11/2026, depois da integração real). Nenhuma tela foi alterada.
 
 **O que foi testado:** 3 perfis públicos (aqui chamados de A, B e C), um perfil privado e um perfil que não existe. Período: as duas últimas semanas fechadas do chart, 13/11 a 19/11 e 20/11 a 26/11 (sexta 00h a quinta 23h59, Brasília). Os perfis têm entre 112 mil e 291 mil scrobbles, desde 2002, 2006 e 2007. Cerca de 290 requisições por rodada completa.
 
@@ -47,4 +47,4 @@ Antes da Fase 2, decidir: os artistas combinados e o ritmo da fila. Não há mot
 
 ## Como repetir o teste
 
-Ver `lastfm-teste/README.md`.
+Os scripts do teste foram removidos; a integração real está em `src/server/lastfm/`.

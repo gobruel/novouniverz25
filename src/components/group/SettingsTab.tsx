@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Lock } from "lucide-react";
 import { StartGroupDialog } from "@/components/dashboard/StartGroupDialog";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { ConfirmDialog, Modal } from "@/components/ui/Modal";
 import { Switch } from "@/components/ui/Switch";
 import { TextField } from "@/components/ui/TextField";
@@ -15,6 +14,7 @@ import { canStartGroup, isAdmin } from "@/domain/group-rules";
 import type { Group } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { formatDayLong } from "@/lib/format";
+import { SettingsField, SettingsSection } from "@/components/ui/SettingsCard";
 import { groupService } from "@/services/groups";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
@@ -50,28 +50,6 @@ export function SettingsTab({ group, userId, onLeft }: { group: Group; userId: s
   );
 }
 
-function Section({ title, description, children, className }: { title: string; description?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <Card className={cn("p-6 sm:p-8", className)}>
-      <h2 className="text-h4">{title}</h2>
-      {description ? <p className="mt-1 text-label2 text-fg-muted">{description}</p> : null}
-      <div className="mt-5">{children}</div>
-    </Card>
-  );
-}
-
-function Field({ label, value, action }: { label: string; value: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="flex items-end justify-between gap-4 py-2">
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{label}</p>
-        <div className="mt-0.5 text-body3 break-words">{value}</div>
-      </div>
-      {action}
-    </div>
-  );
-}
-
 function InfoCard({ group, userId, admin, onFeedback }: { group: Group; userId: string; admin: boolean; onFeedback: (f: Feedback) => void }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(group.name);
@@ -98,7 +76,7 @@ function InfoCard({ group, userId, admin, onFeedback }: { group: Group; userId: 
   }
 
   return (
-    <Section title="Informações">
+    <SettingsSection title="Informações">
       {editing ? (
         <form onSubmit={save} className="flex flex-col gap-4" noValidate>
           <TextField label="Nome" value={name} onChange={(e) => setName(e.target.value)} error={error} maxLength={80} autoFocus />
@@ -123,9 +101,9 @@ function InfoCard({ group, userId, admin, onFeedback }: { group: Group; userId: 
         </form>
       ) : (
         <>
-          <Field label="Nome" value={group.name} />
-          <Field label="Tagline" value={group.tagline ?? <span className="text-fg-muted">Sem tagline</span>} />
-          <Field
+          <SettingsField label="Nome" value={group.name} />
+          <SettingsField label="Tagline" value={group.tagline ?? <span className="text-fg-muted">Sem tagline</span>} />
+          <SettingsField
             label="Visibilidade"
             value={
               <span className="inline-flex items-center gap-1.5">
@@ -133,7 +111,7 @@ function InfoCard({ group, userId, admin, onFeedback }: { group: Group; userId: 
               </span>
             }
           />
-          <Field label="Data inicial" value={formatDayLong(group.startDate)} />
+          <SettingsField label="Data inicial" value={formatDayLong(group.startDate)} />
           {admin ? (
             <div className="mt-3 flex justify-end">
               <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
@@ -143,14 +121,14 @@ function InfoCard({ group, userId, admin, onFeedback }: { group: Group; userId: 
           ) : null}
         </>
       )}
-    </Section>
+    </SettingsSection>
   );
 }
 
 /** Tamanho do chart: definido na criação, somente leitura. */
 function ChartFormatCard({ group }: { group: Group }) {
   return (
-    <Section title="Formato do chart" description="Quantos itens o chart do grupo exibe. Definido na criação; a pontuação não muda.">
+    <SettingsSection title="Formato do chart" description="Quantos itens o chart do grupo exibe. Definido na criação; a pontuação não muda.">
       <ul className="grid grid-cols-3 gap-3">
         {CHART_SIZES.map((size) => {
           const active = size === group.chartSize;
@@ -169,7 +147,7 @@ function ChartFormatCard({ group }: { group: Group }) {
           );
         })}
       </ul>
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -190,8 +168,8 @@ function EntriesCard({ group, userId, admin, onFeedback }: { group: Group; userI
   }
 
   return (
-    <Section title="Política e entradas">
-      <Field
+    <SettingsSection title="Política e entradas">
+      <SettingsField
         label={group.status === "started" ? "Política (fixa desde o início)" : "Política"}
         value="Quem entra depois do início fica de fora do passado e conta a partir da próxima semana inteira."
       />
@@ -230,7 +208,7 @@ function EntriesCard({ group, userId, admin, onFeedback }: { group: Group; userI
           onFeedback({ tone: "success", text: "Grupo iniciado! As semanas fechadas agora estão congeladas." });
         }}
       />
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -255,7 +233,7 @@ function AdminCard({ group, userId, onFeedback }: { group: Group; userId: string
   }
 
   return (
-    <Section title="Administração" description="O grupo tem um administrador. Passe a função para outra pessoa antes de sair.">
+    <SettingsSection title="Administração" description="O grupo tem um administrador. Passe a função para outra pessoa antes de sair.">
       {others.length === 0 ? (
         <p className="text-body3 text-fg-muted">Ainda não há outros membros para assumir a administração.</p>
       ) : (
@@ -287,7 +265,7 @@ function AdminCard({ group, userId, onFeedback }: { group: Group; userId: string
         onConfirm={transfer}
         onCancel={() => setConfirm(false)}
       />
-    </Section>
+    </SettingsSection>
   );
 }
 

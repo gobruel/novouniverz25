@@ -5,11 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ArrowLeft, Lock, Music2, SearchX } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
-import { SimulationBar } from "@/components/dashboard/SimulationBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { UserMenu } from "@/components/layout/UserMenu";
-import { Avatar } from "@/components/ui/Avatar";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -18,19 +16,18 @@ import { Stat } from "@/components/ui/Stat";
 import { Tag } from "@/components/ui/Tag";
 import { getCurrentUserId, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
 import { readVisitedProfile, type MatchView, type TopListEntry } from "@/data/social";
-import { useMockDbReady } from "@/data/use-mock-db";
+import { useStoreReady } from "@/data/use-store";
 import { matchLabel, type FriendStatus } from "@/domain/social-rules";
 import type { Category, Group, User } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { formatLongDate, formatNumber, formatWeekRange } from "@/lib/format";
+import { formatNumber, formatWeekRange } from "@/lib/format";
 import { setPrimaryGroup } from "@/services/session";
 import { isHandleResolved, lookupHandle } from "@/data/remote-store";
-import { isSupabaseMode } from "@/lib/supabase";
 import { FriendButton } from "./FriendButton";
+import { CATEGORIES, CATEGORY_LABEL } from "@/data/categories";
+import { ProfileIdentity } from "./ProfileIdentity";
 import { InviteToGroup } from "./InviteToGroup";
 
-const CATEGORIES: Category[] = ["artist", "track", "album"];
-const TOP_LABEL: Record<Category, string> = { artist: "Top Artista", track: "Top Música", album: "Top Álbum" };
 
 /**
  * Perfil visitado (perfil de usuário - visitado.jpeg + mapa-de-telas › Perfil visitado).
@@ -38,17 +35,17 @@ const TOP_LABEL: Record<Category, string> = { artist: "Top Artista", track: "Top
  * Também abre sem login (decidido em 27/11/2026): o visitante vê a mesma prévia e o convite para criar conta.
  */
 export function VisitedProfileScreen({ handle }: { handle: string }) {
-  const ready = useMockDbReady();
+  const ready = useStoreReady();
   const router = useRouter();
-  // "" = visitante sem login (só no modo Supabase; no simulado sempre há alguém).
+  // "" = visitante sem login.
   const viewerId = ready ? getCurrentUserId() : null;
   const visitor = viewerId === "";
-  // Modo Supabase: quem não aparece nas leituras da pessoa é buscado pelo @ (prévia pública).
-  const resolved = !isSupabaseMode || (ready && isHandleResolved(handle));
+  // Quem não aparece nas leituras da pessoa é buscado pelo @ (prévia pública).
+  const resolved = ready && isHandleResolved(handle);
   const result = ready && viewerId !== null && resolved ? readVisitedProfile(viewerId, handle) : null;
 
   useEffect(() => {
-    if (isSupabaseMode && ready) void lookupHandle(handle);
+    if (ready) void lookupHandle(handle);
   }, [ready, handle]);
 
   useEffect(() => {
@@ -75,7 +72,6 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
         }
         avatar={viewer ? <UserMenu user={viewer} /> : null}
       />
-      <SimulationBar key={`sim-${viewerId}`} />
       <main key={viewerId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-20 sm:px-8 lg:px-16 lg:pt-12">
         <button type="button" onClick={() => router.back()} aria-label="Voltar" className={cn(buttonClasses("ghost", "sm"), "w-12")}>
           <ArrowLeft aria-hidden size={14} />
@@ -184,22 +180,7 @@ function VisitedHeader({
 }) {
   return (
     <section aria-labelledby="visitado-titulo" className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8 lg:mt-12">
-      <div className="flex min-w-0 items-center gap-4 sm:gap-7">
-        <Avatar person={user} size="lg" className="size-20 shrink-0 text-2xl ring-0 sm:size-32 sm:text-4xl" />
-        <div className="min-w-0">
-          {user.memberSince && groupCount !== null ? <p className="font-mono text-label2 text-fg/90">Membro desde {formatLongDate(user.memberSince)}</p> : null}
-          <h1
-            id="visitado-titulo"
-            title={user.displayName}
-            className="mt-1 line-clamp-2 font-display text-[2rem] leading-[1.05] font-extrabold break-words sm:text-[3rem] lg:text-[4rem]"
-          >
-            {user.displayName}
-          </h1>
-          <p title={`@${user.handle}`} className="mt-1 truncate text-body1 text-fg/80">
-            @{user.handle}
-          </p>
-        </div>
-      </div>
+      <ProfileIdentity user={user} titleId="visitado-titulo" showMemberSince={groupCount !== null} />
       <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
         {groupCount !== null ? (
           <div className="flex items-start gap-8 sm:gap-10">
@@ -208,7 +189,7 @@ function VisitedHeader({
           </div>
         ) : null}
         {viewerId ? (
-          <FriendButton targetId={user.id} viewerId={viewerId} friend={friend} friendshipId={friendshipId} name={user.displayName} />
+          <FriendButton targetId={user.id} friend={friend} friendshipId={friendshipId} name={user.displayName} />
         ) : null}
       </div>
     </section>
@@ -219,9 +200,9 @@ function VisitedHeader({
 function TopFiveColumn({ category, entries }: { category: Category; entries: TopListEntry[] }) {
   const [first, ...rest] = entries;
   return (
-    <article aria-label={TOP_LABEL[category]} className="relative">
+    <article aria-label={`Top ${CATEGORY_LABEL[category]}`} className="relative">
       <span className="absolute -top-3 -left-3 z-10 rounded-t-lg rounded-br-lg bg-primary-500 px-3 py-1.5 text-label2 font-bold">
-        {TOP_LABEL[category]}
+        {`Top ${CATEGORY_LABEL[category]}`}
       </span>
       <div className="relative overflow-hidden rounded-md">
         <CoverImage src={first?.item.imageUrl} alt={first?.item.name ?? "Sem item nesta semana"} category={category} className="w-full" />

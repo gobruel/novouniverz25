@@ -59,10 +59,6 @@ export function nextFullWeekStart(joinedAt: Date): string {
   return addDays(today, days);
 }
 
-export function weekIdFromStart(friday: string) {
-  return `w-${friday}`;
-}
-
 /** Membros ativos (sem quem saiu). */
 export function activeMembers(group: Group) {
   return group.memberships.filter((m) => !m.leftAt);
@@ -76,24 +72,11 @@ export function isAdmin(group: Group, userId: string) {
   return activeMembers(group).some((m) => m.userId === userId && m.role === "admin");
 }
 
-export function hasReachedGroupLimit(activeGroupCount: number) {
-  return activeGroupCount >= LIMITS.maxGroupsPerUser;
-}
-
 export function isGroupFull(group: Group) {
   return activeMembers(group).length >= LIMITS.maxMembersPerGroup;
 }
 
 export type JoinBlock = "already-member" | "group-limit" | "entries-closed" | "group-full";
-
-/** Motivo que impede a entrada, na ordem em que deve ser explicado; null se pode entrar. */
-export function joinBlock(group: Group, userId: string, activeGroupCount: number): JoinBlock | null {
-  if (isActiveMember(group, userId)) return "already-member";
-  if (hasReachedGroupLimit(activeGroupCount)) return "group-limit";
-  if (!group.entriesOpen) return "entries-closed";
-  if (isGroupFull(group)) return "group-full";
-  return null;
-}
 
 /** "Iniciar grupo": só o administrador, só em rascunho. */
 export function canStartGroup(group: Group, userId: string) {
@@ -112,15 +95,3 @@ export function parseInviteInput(input: string): string | null {
   return /^[A-Z0-9]{2,}(-[A-Z0-9]+)*$/.test(code) ? code : null;
 }
 
-/** Identificador do grupo a partir do nome. */
-export function slugify(name: string) {
-  return (
-    name
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "grupo"
-  );
-}

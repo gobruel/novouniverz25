@@ -1,5 +1,5 @@
 /**
- * Clientes do Supabase para os scripts que gravam dados (semente e conferência).
+ * Clientes do Supabase para os scripts que gravam dados (conferência de acesso).
  * Só rodam contra o projeto de TESTE: NEXT_PUBLIC_SUPABASE_URL precisa ser
  * https://<SUPABASE_TEST_PROJECT_REF>.supabase.co. Assim um .env de produção
  * nunca recebe dados de teste por engano.

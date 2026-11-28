@@ -11,9 +11,7 @@ import { validateEmail } from "@/domain/auth-validation";
 import { getUser } from "@/data/repository";
 import { authService } from "@/services/auth";
 import { profileService } from "@/services/profile";
-import { signInAs } from "@/services/session";
 import { AuthHeading, authLinkClass } from "./AuthShell";
-import { SimulationNote } from "./SimulationNote";
 
 type Errors = Partial<Record<"email" | "password", string>>;
 type FormError = "wrong-password" | "not-found" | "email-not-confirmed" | "network" | null;
@@ -53,10 +51,7 @@ export function LoginForm() {
     const result = await authService.signIn({ email, password });
     if (result.ok) setFinishProfile(!(await profileService.profileConfirmed()));
     setLoading(false);
-    if (result.ok) {
-      signInAs(result.userId);
-      setSignedInUserId(result.userId);
-    }
+    if (result.ok) setSignedInUserId(result.userId);
     else setFormError(result.error);
   }
 
@@ -138,7 +133,6 @@ export function LoginForm() {
           </Link>
         </p>
       </form>
-      <SimulationNote flow="login" />
     </div>
   );
 }

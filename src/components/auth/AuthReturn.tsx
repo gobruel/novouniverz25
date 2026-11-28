@@ -7,7 +7,7 @@ import { TriangleAlert } from "lucide-react";
 import { buttonClasses } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { refreshRemote } from "@/data/remote-store";
-import { isSupabaseMode, supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { AuthHeading } from "./AuthShell";
 
 /** Só caminhos do próprio site. */
@@ -24,8 +24,8 @@ export function AuthReturn() {
   const params = useSearchParams();
   const code = params.get("code");
   const next = safeNext(params.get("para"));
-  // Link sem código, com erro do Supabase, ou no modo simulado: não há o que trocar.
-  const invalid = !isSupabaseMode || !code || Boolean(params.get("error"));
+  // Link sem código ou com erro do Supabase: não há o que trocar.
+  const invalid = !code || Boolean(params.get("error"));
   const [failed, setFailed] = useState(false);
   // O código só vale uma vez (o React roda o efeito duas vezes em desenvolvimento).
   const exchanged = useRef(false);

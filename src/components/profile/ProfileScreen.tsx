@@ -4,9 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
-import { SimulationBar } from "@/components/dashboard/SimulationBar";
 import { ComingSoonTab } from "@/components/group/ComingSoonTab";
-import { ChartFailureToggle } from "@/components/group/GroupScreen";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { startPageLoading } from "@/components/layout/PageLoadingBar";
@@ -16,7 +14,7 @@ import { Skeleton } from "@/components/ui/Spinner";
 import { Tabs } from "@/components/ui/Tabs";
 import { profileSummary } from "@/data/personal-chart";
 import { getCurrentUserId, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
-import { useMockDbReady } from "@/data/use-mock-db";
+import { useStoreReady } from "@/data/use-store";
 import { cn } from "@/lib/cn";
 import { setPrimaryGroup } from "@/services/session";
 import { FriendsTab } from "./FriendsTab";
@@ -34,7 +32,7 @@ const TAB_LABEL: Record<ProfileTab, string> = {
 
 /** Perfil pessoal (perfil de usuário.jpeg + mapa-de-telas › Perfil pessoal). */
 export function ProfileScreen() {
-  const ready = useMockDbReady();
+  const ready = useStoreReady();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -74,7 +72,6 @@ export function ProfileScreen() {
         }
         avatar={<UserMenu user={user} />}
       />
-      <SimulationBar key={`sim-${userId}`} extra={<ChartFailureToggle />} />
       <main key={userId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-20 sm:px-8 lg:px-16 lg:pt-12">
         <Link href="/dashboard" aria-label="Voltar para grupos" className={cn(buttonClasses("ghost", "sm"), "w-12")}>
           <ArrowLeft aria-hidden size={14} />

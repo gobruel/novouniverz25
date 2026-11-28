@@ -4,11 +4,10 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { TopItemCard } from "@/components/dashboard/TopItemCard";
 import { CATEGORY_PARAM } from "@/components/group/group-url";
 import type { ProfileSummary } from "@/data/personal-chart";
-import type { Category } from "@/domain/types";
 import { cn } from "@/lib/cn";
+import { CATEGORIES } from "@/data/categories";
 import { formatWeekRange } from "@/lib/format";
 
-const CATEGORIES: Category[] = ["artist", "track", "album"];
 
 /**
  * Resumo semanal do perfil (perfil de usuário.jpeg): Top 1 de cada categoria

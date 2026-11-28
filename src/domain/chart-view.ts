@@ -108,10 +108,6 @@ export function removeFilter(filters: ChartFilters, key: FilterChipKey): ChartFi
   return { ...filters, hiddenStats: filters.hiddenStats.filter((s) => s !== key.value) };
 }
 
-export function hasActiveFilters(filters: ChartFilters) {
-  return activeFilterChips(filters).length > 0;
-}
-
 // ---------- Ranking exibido ----------
 
 /** O grupo exibe 10, 15 ou 25 itens; a pontuação não muda. */

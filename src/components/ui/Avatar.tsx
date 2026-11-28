@@ -22,15 +22,31 @@ function initials(name: string) {
  * Avatar redondo. Sem imagem (ou com imagem quebrada) mostra as iniciais
  * sobre a cor do avatar. Os avatares ilustrados do Figma ainda não foram
  * exportados como arquivos.
+ *
+ * Avatar clicável: o link/botão leva `group` e o avatar recebe `AVATAR_HOVER`,
+ * para o anel ficar em volta do círculo (não da caixa do link).
  */
-export function Avatar({ person, size = "md", className }: { person: AvatarPerson; size?: keyof typeof sizes; className?: string }) {
+export const AVATAR_HOVER = "transition-shadow group-hover:ring-2 group-hover:ring-secondary-500";
+
+export function Avatar({
+  person,
+  size = "md",
+  className,
+  tooltip = false,
+}: {
+  person: AvatarPerson;
+  size?: keyof typeof sizes;
+  className?: string;
+  /** Nome em dica ao passar o mouse: só onde o nome não aparece ao lado (pilhas). */
+  tooltip?: boolean;
+}) {
   const [broken, setBroken] = useState(false);
   const name = person.removed ? "Usuário removido" : person.displayName;
   const showImage = person.avatarUrl && !broken && !person.removed;
 
   return (
     <span
-      title={name}
+      title={tooltip ? name : undefined}
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-neutral-950 ring-2 ring-bg",
         sizes[size],
@@ -66,7 +82,7 @@ export function AvatarStack({
   return (
     <span role="group" aria-label={label} className="inline-flex items-center">
       {shown.map((p, i) => (
-        <Avatar key={p.id} person={p} size={size} className={i > 0 ? "-ml-2" : undefined} />
+        <Avatar key={p.id} person={p} size={size} tooltip className={i > 0 ? "-ml-2" : undefined} />
       ))}
       {rest > 0 ? (
         <span

@@ -1,7 +1,7 @@
 /**
  * Fonte dos rankings semanais (prioridades.md › Parte B — Fonte de dados).
- * A fonte fictícia (data/fixture-scrobble-source.ts) serve ao desenvolvimento
- * e aos testes; a fonte Last.fm (server/lastfm/source.ts) usa a mesma interface.
+ * Implementada pela fonte Last.fm (server/lastfm/source.ts); os testes usam
+ * fontes falsas com a mesma interface.
  * Trocar de fonte não muda as telas nem o motor.
  */
 import type { Category, UserRankingEntry } from "./types";

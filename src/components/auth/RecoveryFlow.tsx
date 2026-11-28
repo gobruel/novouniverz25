@@ -8,7 +8,6 @@ import { TextField } from "@/components/ui/TextField";
 import { validateEmail } from "@/domain/auth-validation";
 import { authService } from "@/services/auth";
 import { AuthHeading, authLinkClass } from "./AuthShell";
-import { SimulationNote } from "./SimulationNote";
 
 /** Recuperação de senha (fluxo de autenticação 2 e 4.jpeg). */
 export function RecoveryFlow() {
@@ -84,7 +83,6 @@ export function RecoveryFlow() {
           Voltar para o login
         </Link>
       </form>
-      <SimulationNote flow="recovery" />
     </div>
   );
 }

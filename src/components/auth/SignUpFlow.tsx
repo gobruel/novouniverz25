@@ -11,15 +11,11 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { PasswordField, TextField } from "@/components/ui/TextField";
 import { validateAge, validateEmail, validateNewPassword } from "@/domain/auth-validation";
 import { MIN_AGE, PASSWORD_MIN_LENGTH } from "@/domain/constants";
-import { isSupabaseMode } from "@/lib/supabase";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
-import { normalizeHandle, suggestHandleFromLastfm, validateDisplayName, validateHandle } from "@/domain/profile-rules";
 import { authService, currentAuthUserId } from "@/services/auth";
-import { isHandleTaken, profileService } from "@/services/profile";
-import { createSimulatedAccount } from "@/services/session";
+import { profileService } from "@/services/profile";
 import { ProfileStep, type ProfileValues, type ProfileSubmitResult } from "./ProfileStep";
 import { AuthHeading, authLinkClass } from "./AuthShell";
-import { SimulationNote } from "./SimulationNote";
 
 type Step = "form" | "confirm-email" | "lastfm" | "profile";
 type Errors = Partial<Record<"email" | "password" | "age", string>>;
@@ -84,7 +80,7 @@ export function SignUpFlow() {
   // A etapa fica na URL: quem sai para o Last.fm e volta pelo navegador sem autorizar
   // cai de novo na etapa do Last.fm, e não no formulário (a conta já existe).
   useEffect(() => {
-    if (!isSupabaseMode || (step !== "lastfm" && step !== "profile")) return;
+    if (step !== "lastfm" && step !== "profile") return;
     const want = step === "lastfm" ? "lastfm" : "perfil";
     if (new URLSearchParams(window.location.search).get("etapa") === want) return;
     const next = new URLSearchParams(window.location.search);
@@ -96,31 +92,15 @@ export function SignUpFlow() {
   const connected = lastfm.status === "connected";
 
   const loadSuggestion = useCallback(async () => {
-    if (isSupabaseMode) return connected ? profileService.lastfmSuggestion("") : null;
-    // Simulação: a conta só nasce no fim; a sugestão sai do usuário do Last.fm simulado.
-    if (!lastfm.username) return null;
-    const handle = suggestHandleFromLastfm(lastfm.username);
-    return { username: lastfm.username, displayName: lastfm.username, handle, handleAvailable: !isHandleTaken(handle, ""), imageUrl: null };
-  }, [connected, lastfm.username]);
+    return connected ? profileService.lastfmSuggestion() : null;
+  }, [connected]);
 
   async function saveProfile(values: ProfileValues): Promise<ProfileSubmitResult> {
-    if (isSupabaseMode) {
-      const userId = await currentAuthUserId();
-      if (!userId) return { ok: false, errors: {}, message: "Sua sessão terminou. Entre de novo para continuar." };
-      const result = await profileService.updateProfile(userId, { displayName: values.displayName, handle: values.handle });
-      if (!result.ok) return result;
-      if (values.useLastfmPhoto) await profileService.useLastfmPhoto(userId, true);
-    } else {
-      const errors = {
-        displayName: validateDisplayName(values.displayName) ?? undefined,
-        handle: validateHandle(values.handle, (h) => isHandleTaken(h, "")) ?? undefined,
-      };
-      if (errors.displayName || errors.handle) return { ok: false, errors };
-      createSimulatedAccount(email, lastfm.status === "connected" ? lastfm.username : undefined, {
-        displayName: values.displayName,
-        handle: normalizeHandle(values.handle),
-      });
-    }
+    const userId = await currentAuthUserId();
+    if (!userId) return { ok: false, errors: {}, message: "Sua sessão terminou. Entre de novo para continuar." };
+    const result = await profileService.updateProfile(userId, { displayName: values.displayName, handle: values.handle });
+    if (!result.ok) return result;
+    if (values.useLastfmPhoto) await profileService.useLastfmPhoto(true);
     startPageLoading();
     router.push("/dashboard");
     return { ok: true };
@@ -133,15 +113,7 @@ export function SignUpFlow() {
         <AuthHeading title="Confirme seu e-mail">
           Enviamos um link de confirmação para <b>{email.trim()}</b>. Abra o e-mail e confirme para ativar sua conta.
         </AuthHeading>
-        {isSupabaseMode ? (
-          <p className="text-body3 text-fg-muted">
-            Não chegou? Confira o spam. O link abre o UNIVER25 e continua o cadastro daqui.
-          </p>
-        ) : (
-          <Button className="w-full" size="lg" onClick={() => setStep("lastfm")}>
-            Já confirmei (simulação)
-          </Button>
-        )}
+        <p className="text-body3 text-fg-muted">Não chegou? Confira o spam. O link abre o UNIVER25 e continua o cadastro daqui.</p>
       </div>
     );
   }
@@ -166,7 +138,7 @@ export function SignUpFlow() {
           <div className="flex flex-col gap-3">
             <LastfmReturnNotice result={lastfmReturn} />
             <Button size="lg" loading={lastfm.status === "loading"} onClick={connectLastfm}>
-              {lastfm.status === "loading" ? "Aguardando autorização…" : isSupabaseMode ? "Autorizar no Last.fm" : "Autorizar no Last.fm (simulação)"}
+              {lastfm.status === "loading" ? "Aguardando autorização…" : "Autorizar no Last.fm"}
             </Button>
             <Button
               size="lg"
@@ -240,7 +212,6 @@ export function SignUpFlow() {
           </Link>
         </p>
       </form>
-      <SimulationNote flow="signup" />
     </div>
   );
 }

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useSyncExternalStore, useEffect } from "react";
+import { useEffect } from "react";
 import { ArrowLeft, Lock, SearchX } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
-import { SimulationBar } from "@/components/dashboard/SimulationBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { UserMenu } from "@/components/layout/UserMenu";
@@ -14,14 +13,12 @@ import { buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Spinner";
 import { Tabs } from "@/components/ui/Tabs";
-import { useMockDbReady } from "@/data/use-mock-db";
+import { useStoreReady } from "@/data/use-store";
 import { getCurrentUserId, getGroup, getGroupBySlug, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
 import { isActiveMember } from "@/domain/group-rules";
 import { cn } from "@/lib/cn";
-import { getSimulatedChartFailure, setSimulatedChartFailure, subscribeSimulatedChartFailure } from "@/services/charts";
 import { setPrimaryGroup } from "@/services/session";
 import { isSlugResolved, lookupGroupSlug } from "@/data/remote-store";
-import { isSupabaseMode } from "@/lib/supabase";
 import { ChartTab } from "./ChartTab";
 import { ComingSoonTab } from "./ComingSoonTab";
 import { GroupHeader } from "./GroupHeader";
@@ -39,7 +36,7 @@ const TAB_LABEL: Record<GroupTab, string> = {
 
 /** Tela de Grupo (grupo.jpeg + mapa-de-telas › Grupo). */
 export function GroupScreen({ slug }: { slug: string }) {
-  const ready = useMockDbReady();
+  const ready = useStoreReady();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -55,12 +52,12 @@ export function GroupScreen({ slug }: { slug: string }) {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  // Modo Supabase: quem não participa não lê o grupo; o banco só diz se ele existe.
+  // Quem não participa não lê o grupo; o banco só diz se ele existe.
   useEffect(() => {
-    if (isSupabaseMode && ready) void lookupGroupSlug(slug);
+    if (ready) void lookupGroupSlug(slug);
   }, [ready, slug]);
 
-  if (!ready || (isSupabaseMode && !isSlugResolved(slug))) return <GroupLoading />;
+  if (!ready || !isSlugResolved(slug)) return <GroupLoading />;
 
   const userId = getCurrentUserId();
   const user = getUser(userId);
@@ -91,7 +88,6 @@ export function GroupScreen({ slug }: { slug: string }) {
         }
         avatar={user ? <UserMenu user={user} /> : null}
       />
-      <SimulationBar key={`sim-${userId}`} extra={<ChartFailureToggle />} />
       <main key={userId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-20 sm:px-8 lg:px-16 lg:pt-12">
         <Link href="/dashboard" className={cn(buttonClasses("ghost", "sm"), "gap-1.5")}>
           <ArrowLeft aria-hidden size={14} /> Voltar para grupos
@@ -152,22 +148,6 @@ export function GroupScreen({ slug }: { slug: string }) {
       </main>
       <Footer />
     </>
-  );
-}
-
-/** Modo simulado: força a falha na leitura do chart. */
-export function ChartFailureToggle() {
-  const on = useSyncExternalStore(subscribeSimulatedChartFailure, getSimulatedChartFailure, () => false);
-  return (
-    <label className="flex cursor-pointer items-center gap-2">
-      <input
-        type="checkbox"
-        checked={on}
-        onChange={(e) => setSimulatedChartFailure(e.target.checked)}
-        className="accent-info-500"
-      />
-      Simular erro no chart
-    </label>
   );
 }
 

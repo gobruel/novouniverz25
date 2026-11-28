@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { CoverImage } from "@/components/ui/CoverImage";
+import { CATEGORY_LABEL } from "@/data/categories";
 import type { Category, MusicItem } from "@/domain/types";
 
-const label: Record<Category, string> = { artist: "Top 1 Artista", track: "Top 1 Música", album: "Top 1 Álbum" };
+const label = (c: Category) => `Top 1 ${CATEGORY_LABEL[c]}`;
 
 /** Card "Top 1" do resumo (dashboard.jpeg). A seta abre a categoria no chart do grupo. */
 export function TopItemCard({
@@ -21,7 +22,7 @@ export function TopItemCard({
   return (
     <article className="relative flex min-w-0 items-center gap-4 sm:block">
       <span className="absolute -top-3 -left-3 z-10 rounded-t-lg rounded-br-lg bg-primary-500 px-3 py-1.5 text-label2 font-bold">
-        {label[category]}
+        {label(category)}
       </span>
       {item ? (
         <CoverImage src={item.imageUrl} alt={item.name} category={category} className="w-28 rounded-md sm:w-full" />
@@ -37,7 +38,7 @@ export function TopItemCard({
         </div>
         <Link
           href={href}
-          aria-label={`Abrir ${label[category]} ${linkLabel}`}
+          aria-label={`Abrir ${label(category)} ${linkLabel}`}
           className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-secondary-500 text-secondary-500 hover:bg-secondary-500/15"
         >
           <ChevronRight aria-hidden size={20} />

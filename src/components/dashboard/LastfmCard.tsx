@@ -10,11 +10,11 @@ import type { User } from "@/domain/types";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
 import { useSyncPolling } from "@/data/use-sync-polling";
 import { profileService } from "@/services/profile";
-import { connectLastfm } from "@/services/session";
+import { authService } from "@/services/auth";
 
 /**
  * Conexão com o Last.fm no Dashboard. Sem conexão: convite para conectar
- * (autorização no Last.fm; simulada no modo simulado). Com conexão: só a última sincronização.
+ * (autorização no Last.fm). Com conexão: só a última sincronização.
  */
 export function LastfmCard({ user }: { user: User }) {
   const [loading, setLoading] = useState(false);
@@ -33,7 +33,7 @@ export function LastfmCard({ user }: { user: User }) {
           <SyncStatus
             connection={user.lastfm}
             onRetry={async () => {
-              const r = await profileService.retrySync(user.id);
+              const r = await profileService.retrySync();
               setRetryError(r.ok ? null : r.message);
             }}
           />
@@ -50,7 +50,7 @@ export function LastfmCard({ user }: { user: User }) {
   async function connect() {
     setLoading(true);
     setError(false);
-    const result = await connectLastfm(user.id);
+    const result = await authService.connectLastfm();
     setLoading(false);
     if (!result.ok) setError(true);
   }

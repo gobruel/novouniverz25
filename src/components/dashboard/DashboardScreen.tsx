@@ -5,19 +5,18 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { Skeleton } from "@/components/ui/Spinner";
-import { useMockDbReady } from "@/data/use-mock-db";
+import { useStoreReady } from "@/data/use-store";
 import { getCurrentUserId, getGroup, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
 import type { Group } from "@/domain/types";
 import { setPrimaryGroup } from "@/services/session";
 import { GroupSwitcher } from "./GroupSwitcher";
 import { GroupsSection, type GroupsTab } from "./GroupsSection";
 import { LastfmCard } from "./LastfmCard";
-import { SimulationBar } from "./SimulationBar";
 import { WeekSummary } from "./WeekSummary";
 
 /** Dashboard (dashboard.jpeg + mapa-de-telas › Dashboard). */
 export function DashboardScreen() {
-  const ready = useMockDbReady();
+  const ready = useStoreReady();
   const [tab, setTab] = useState<GroupsTab>("list");
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -53,8 +52,7 @@ export function DashboardScreen() {
         }
         avatar={user ? <UserMenu user={user} /> : null}
       />
-      {/* key: ao trocar de usuário simulado, os fluxos abertos recomeçam. */}
-      <SimulationBar key={`sim-${userId}`} />
+      {/* key: ao trocar de conta, os fluxos abertos recomeçam. */}
       <main key={userId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-10 pb-20 sm:px-8 lg:px-16 lg:pt-16">
         <div ref={topRef} className="scroll-mt-28" />
         {user ? (

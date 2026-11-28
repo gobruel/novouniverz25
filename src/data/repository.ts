@@ -1,16 +1,13 @@
 /**
- * Acesso aos dados. As telas usam estas funções, nunca a fixture direto.
- * Na Fase 2 a implementação troca para Supabase sem mudar as assinaturas.
- *
- * Tudo vem do banco em memória (data/mock-store.ts): no modo simulado, a
- * fixture; no modo Supabase, o que a pessoa logada pode ver. Os charts, do motor.
+ * Acesso aos dados para as telas. Tudo vem do banco em memória (data/store.ts),
+ * com o que a pessoa logada pode ver no Supabase. Os charts, do motor ou
+ * gravados pelo servidor.
  */
 import type { Category, Friendship, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
 import { closingChart, withStoredCharts } from "@/domain/stored-charts";
 import { activeMembers } from "@/domain/group-rules";
 import { buildGroupCharts } from "@/domain/chart-engine";
-import { isSupabaseMode } from "@/lib/supabase";
-import { DEFAULT_SIMULATED_USER, getDb } from "./mock-store";
+import { getDb } from "./store";
 
 // ---------- Usuários e sessão ----------
 
@@ -43,22 +40,15 @@ export function hasSession(): boolean {
   return getDb().session.userId !== null;
 }
 
-/**
- * Usuário logado. No modo simulado, Gabriel quando ninguém fez login; no modo
- * Supabase, "" sem login (as telas internas mandam para o login antes).
- */
+/** Usuário logado ("" sem login; as telas internas mandam para o login antes). */
 export function getCurrentUserId(): string {
-  return getDb().session.userId ?? (isSupabaseMode ? "" : DEFAULT_SIMULATED_USER);
+  return getDb().session.userId ?? "";
 }
 
 // ---------- Grupos ----------
 
 export function getGroup(id: string): Group | undefined {
   return getDb().groups.find((g) => g.id === id);
-}
-
-export function findGroupByInviteCode(code: string): Group | undefined {
-  return getDb().groups.find((g) => g.inviteCode.toUpperCase() === code.toUpperCase());
 }
 
 /** Grupos em que o usuário participa (sem os que ele já deixou). */
@@ -116,11 +106,6 @@ export function userWeeksWithData(userId: string): Set<string> {
   return new Set(rankings.filter((r) => r.userId === userId && r.entries.length > 0).map((r) => r.weekId));
 }
 
-/** Rankings semanais do usuário (todas as categorias). */
-export function listUserRankings(userId: string): UserWeeklyRanking[] {
-  return getDb().catalog.rankings.filter((r) => r.userId === userId);
-}
-
 export function getUserWeeklyRanking(userId: string, weekId: string, category: Category): UserWeeklyRanking | undefined {
   return getDb().catalog.rankings.find((r) => r.userId === userId && r.weekId === weekId && r.category === category);
 }
@@ -132,7 +117,7 @@ export function hasSyncFailure(userId: string, weekId: string): boolean {
 
 /**
  * Charts calculados pelo motor, guardados enquanto o grupo não muda.
- * No banco simulado, toda alteração troca o objeto do grupo; no rascunho,
+ * Cada releitura do banco troca o objeto do grupo; no rascunho,
  * isso recalcula o chart a cada entrada ou saída.
  */
 const chartCache = new WeakMap<Group, Map<Category, GroupWeekChart[]>>();

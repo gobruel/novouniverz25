@@ -1,7 +1,24 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 28/11/2026 (revisão geral antes da Fase 3: Parte 1, visual, pronta; Parte 2, código, a seguir).
+Atualizado em 28/11/2026 (revisão geral antes da Fase 3: Parte 1, visual, e Parte 2, código, prontas).
+
+## Revisão geral antes da Fase 3 › Parte 2 — código (28/11/2026)
+
+Pedido do Gabriel: apagar tudo o que for inútil pensando na publicação oficial, e melhorar a manutenção.
+
+- **Modo simulado e dados fictícios removidos.** O app só roda com o Supabase (as chaves do `.env`; na Vercel, as variáveis do projeto). Saíram `data/fixtures/`, `data/simulation.ts`, `data/fixture-scrobble-source.ts`, `SimulationBar`, `SimulationNote`, a latência simulada, "Ver como", "Simular erro no chart", `npm run db:semear` e o teste dos dados fictícios. Os serviços (`auth`, `groups`, `profile`, `social`, `session`, `charts`) têm só a versão real; `supabase-groups.ts` virou `groups.ts`. O chart deixou de esperar a latência falsa de ~0,5 s.
+- **Banco em memória:** `mock-store.ts` → `store.ts` (`AppDb`, sem localStorage); `use-mock-db.ts` → `use-store.ts` (`useStoreReady`). `SyncFailure` mora em `store.ts`.
+- **Landing:** a demonstração tem dados próprios em `data/landing.ts`. **Balão de interação:** abre vazio até a Fase 3 (`data/interactions.ts`).
+- **Banco de teste limpo:** apagados os 5 grupos da semente (Univerzais, Douze Points, Lados B, Coral da Firma, Clube da Madrugada), 35 perfis e 29 logins de teste (semente, coral, `perfil.etapa`, `perfil.teste`, perfis já removidos) e 13 itens sem uso. Ficaram as 4 contas ligadas ao Last.fm e o grupo Teste Last.fm. O `lastfm:ligar-teste` lê a senha de `TEST_ACCOUNT_PASSWORD` (`.env`).
+- **`lastfm-teste/`:** os scripts da exploração da Parte C saíram; o relatório foi para `docs/relatorio-teste-lastfm.md`. A pasta guarda só `grupo.local.json` (fora do Git) para os scripts de teste.
+- **Repetições:** `ui/SettingsCard.tsx` (`SettingsSection`, `SettingsField`) nas duas Configurações; `profile/ProfileIdentity.tsx` (avatar, membro desde, nome, @) no perfil próprio e visitado; `data/categories.ts` (categorias e rótulos, antes em 6 lugares); `data/coming-soon.ts` (blocos "Em breve").
+- **Código morto:** `findGroupByInviteCode`, `listUserRankings`, `joinBlock`, `slugify`, `weekIdFromStart`, `hasReachedGroupLimit`, `hasActiveFilters`, `isLookupPending`, `lastRemoteError`, `dateOfWeekId` (as regras de entrada e limite ficam no banco). Props sem uso em `FriendButton`/`FriendsTab`.
+- **Servidor:** `/api/conta/excluir` usa `supabaseAdmin()` e `userIdFromRequest()` como as outras rotas. `/design-system` só abre em desenvolvimento. Segurança conferida: RLS nas 22 tabelas, `search_path` fixo nas funções com permissão de dono, chave de serviço só no servidor, identidade sempre pelo token.
+- **Hover do avatar:** sem a dica nativa do navegador (o "nome embaixo" que parecia o hover fora do lugar; agora só nas pilhas de avatares) e anel verde no próprio círculo (`AVATAR_HOVER`, com `group` no link).
+- **Testes novos:** `domain/__tests__/profile-social-calendar.test.ts` (nome/@, exclusão de conta, amizade, quem vê o perfil, Match e frases, calendário). `npm test` = 239.
+
+**Conferido:** `tsc`, lint, `npm test` = 239, build; no navegador (servidor local, `sunpyre@`): Dashboard, Grupo › Membros (hover), Perfil › Amigos e Configuração, perfil visitado. **Fica para depois:** `import "server-only"` nos módulos de `src/server` (os scripts `tsx` também os importam; precisa separar antes); limitar `/api/sync/acordar` por pessoa se houver abuso (hoje qualquer pessoa logada acorda a rotina, que é idempotente).
 
 ## Revisão geral antes da Fase 3 › Parte 1 — visual (28/11/2026)
 
@@ -107,7 +124,7 @@ Revisadas no ambiente de teste (conta `sunpyre@univer25.test`, grupo `/grupo/tes
 - Testes: `npm test` = 232.
 
 **Parte 7 pronta (teste com 4 perfis reais num grupo):**
-- Contas de teste (senha das contas de teste em `src/data/fixtures/accounts.ts`): `perfil1@`, `perfil2@`, `perfil3@` e `perfil4@univer25.test`. perfil1 e perfil4 com 5 semanas; **perfil2 e perfil3 foram ligadas com o histórico inteiro** (99 semanas, desde 03/01/2025), sem `SYNC_HISTORY_WEEKS`.
+- Contas de teste (senha em `TEST_ACCOUNT_PASSWORD` do `.env`; antes, nas fixtures): `perfil1@`, `perfil2@`, `perfil3@` e `perfil4@univer25.test`. perfil1 e perfil4 com 5 semanas; **perfil2 e perfil3 foram ligadas com o histórico inteiro** (99 semanas, desde 03/01/2025), sem `SYNC_HISTORY_WEEKS`.
 - `npm run grupo:teste -- 2026-10-23 perfil1 perfil2 perfil3 perfil4` cria o grupo iniciado "Teste Last.fm" (`/grupo/teste-lastfm`, Top 10, desde 23/10); `sync:rotina` gravou e congelou 15 charts (5 semanas × 3 categorias).
 - **Conferência:** os charts gravados batem com os montados direto do Last.fm na parte 2 em **145 de 150 linhas**. As 5 diferenças: 4 vêm de **um scrobble que sumiu do Last.fm** entre as duas buscas ("IZA — Girassol (Outro)", semana 20/11: IZA 86 → 85, ZAZA 68 → 67, troca de lugar entre Girassol e Postura) — mudança posterior que o congelamento protege; 1 é a grafia exibida ("Dancing On My Own" × "on"), pela regra da primeira aparição (`[DECIDIR]` do nome exibido).
 - **Achado de desempenho:** com o histórico desde 2025, a regra de acesso "perfil completo" rodava por linha e as leituras estouravam o tempo do banco (14 mil posições em 71 s e depois erro 57014). Migração `20261127170000_desempenho_rankings.sql`: mesma regra, calculada uma vez por consulta (`private.full_profile_ids()`); quebrar a função de propósito derrubou 4 testes de permissão. Leitura completa: **71 s+erro → 5 s**. Também: ordem fixa na paginação (`remote-store`), itens lidos em lotes paralelos e a atualização automática lendo só o estado da sincronização (`refreshSyncStatus`).
@@ -143,7 +160,6 @@ Pronta. Sem Last.fm (a conexão aparece como "em breve" no modo real).
 **Comandos novos** (só rodam se `NEXT_PUBLIC_SUPABASE_URL` for o projeto de `SUPABASE_TEST_PROJECT_REF` no `.env`):
 ```
 npm run db:migrar    # aplica as migrações no projeto ligado (hoje: univer25-test)
-npm run db:semear    # coloca a fixture no projeto de teste (28 contas, senha em src/data/fixtures/accounts.ts)
 npm run db:conferir  # 12 conferências de acesso pelo Auth + API reais, com contas temporárias
 ```
 
@@ -162,7 +178,7 @@ npm run db:conferir  # 12 conferências de acesso pelo Auth + API reais, com con
 ```
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # build de produção
+npm run build      # build de produção (precisa do .env com o Supabase)
 npm run start      # serve o build (o painel do navegador tem a configuração "prod" na porta 3005)
 npm run lint
 npm test           # testes do motor (Vitest), uma vez; `npm run test:watch` fica observando
@@ -253,20 +269,20 @@ src/
     ui/                 componentes reutilizáveis (Button, IconButton, Card, Tabs, SegmentedControl,
                         TextField/PasswordField/SearchField, Checkbox, Alert, Modal/ConfirmDialog,
                         Avatar/AvatarStack, CoverImage, MovementBadge, Tag/FilterChip, Stat/CountTile,
-                        EmptyState, Spinner/Skeleton, SyncStatus, Popover, Switch)
+                        EmptyState, Spinner/Skeleton, SyncStatus, Popover, Switch, SettingsCard)
     layout/             Header, Footer, PageLoadingBar, UserMenu (menu do avatar), AccountHeader (páginas abertas)
     brand/              Logo (provisório, em texto)
     landing/            ProductPreview, HowItWorks
-    auth/               AuthShell, SignUpFlow, LoginForm, RecoveryFlow, SimulationNote
+    auth/               AuthShell, SignUpFlow, LoginForm, RecoveryFlow, ProfileStep, AuthReturn
     dashboard/          DashboardScreen, WeekSummary, TopItemCard, StartGroupDialog, GroupsSection,
                         GroupCard, CreateGroupForm, JoinGroupFlow, InviteScreen, GroupSwitcher,
-                        LastfmCard, SimulationBar (aceita controles extras, ex.: "Simular erro no chart")
+                        LastfmCard
     group/              GroupScreen (rota, abas, grupo inexistente/privado), GroupHeader, ChartTab,
                         WeekPicker + WeekCalendar (setas e "Histórico" em calendário), ChartToolbar (busca,
                         Filtro com "Ouvido por", Ajuda), ActiveFilters, ChartRow, ChartItemDetails (estreia,
                         Top N, Chart Run), ItemInteraction (balão), ChartSidebar (coluna reservada), ChartStates,
                         MembersTab (remover membro), SettingsTab, ComingSoonTab (Feed/Conquistas), group-url
-    profile/            ProfileScreen, ProfileHeader, ProfileWeekSummary, PersonalChartTab, ProfileSettingsTab,
+    profile/            ProfileScreen, ProfileHeader, ProfileIdentity, ProfileWeekSummary, PersonalChartTab, ProfileSettingsTab,
                         FriendsTab (encontrar amigos, pedidos), FriendButton, InviteToGroup, VisitedProfileScreen
     support/            SupportScreen (FAQ)
     legal/              LegalPage (Termos e Privacidade provisórios)
@@ -280,27 +296,27 @@ src/
                         profile-rules.ts (validação de nome/@, bloqueio de exclusão de conta),
                         social-rules.ts (amizade, quem vê o perfil, grupos em comum, Match e frase)
   data/
-    fixtures/           users, groups, weeks, items, rankings (rankings individuais), charts (chart provisório),
-                        accounts (contas de teste), friendships (amizades e pedidos), interactions (reações e
-                        comentários de exemplo)
-    repository.ts       único ponto de acesso aos dados; as telas não importam a fixture direto
-    mock-store.ts       banco simulado: grupos, usuários, amizades e sessão, no localStorage (chave v2)
-    use-mock-db.ts      hook que faz as telas acompanharem o banco simulado
+    repository.ts       único ponto de acesso aos dados para as telas
+    store.ts            banco em memória: o que a pessoa logada vê no Supabase (preenchido pelo remote-store)
+    remote-store.ts     leitura do Supabase (carregamento sob demanda com ranking-slices.ts)
+    use-store.ts        hook que faz as telas acompanharem o banco em memória
+    categories.ts       categorias e rótulos (Artista/Música/Álbum)
+    coming-soon.ts      blocos "Em breve" da coluna ao lado do ranking
     group-summary.ts    resumo semanal do grupo para o Dashboard (lê o chart pronto, não calcula)
     group-chart.ts      semana do grupo para a tela de Grupo: "ok", "no-history" (nenhum dado) ou
                         "unavailable" (semana fechada sem chart); plays por membro
     personal-chart.ts   semanas e chart pessoal, resumo do perfil
     social.ts           amigos, pedidos, sugestões, busca por @, top 5 e Match do perfil visitado
-    interactions.ts     reações e comentários de um item
+    interactions.ts     reações e comentários de um item (vazio até a Fase 3)
     support.ts          perguntas do FAQ
-    simulation.ts       usuários do "Ver como" e convites de teste
     landing.ts          textos e dados de demonstração da Landing
-  services/             auth.ts, groups.ts (GroupService simulado: prévia, entrar, criar, iniciar, editar
-                        informações, abrir/fechar entradas, transferir administração, remover membro, sair, excluir),
-                        charts.ts (ChartService simulado com latência e falha forçável),
-                        session.ts (usuário simulado, grupo principal, conexão Last.fm, conta do cadastro),
+  services/             auth.ts (Supabase Auth e autorização no Last.fm), groups.ts (funções do banco: prévia,
+                        entrar, criar, iniciar, editar, entradas, administração, remover membro, sair, excluir),
+                        charts.ts (semana do grupo e pessoal), session.ts (grupo principal),
                         profile.ts (editar perfil e e-mail, Last.fm, apagar perfil, sair), social.ts (pedidos de amizade)
-  lib/                  cn (classes), format (datas em horário de Brasília)
+  lib/                  cn (classes), format (datas em horário de Brasília), supabase (cliente do navegador),
+                        use-now, use-stored-toggle (liga/desliga lembrado no navegador)
+  server/               só no servidor: lastfm/ (cliente, fonte, autorização), sync/ (fila, rotina), images/ (Deezer)
 ```
 
 ## Convenções adotadas
@@ -311,16 +327,13 @@ src/
 - **Botões em peso Medium (500)**.
 - A linha roxa no topo é a **barra de carregamento da página** (`PageLoadingBar`), não um enfeite. Para navegação por código, chamar `startPageLoading()`.
 - Dados fixos ficam em `src/data/`, nunca dentro dos componentes. Limites ficam em `src/domain/constants.ts`.
-- Autenticação simulada: os e-mails de teste que disparam cada estado aparecem na própria tela ("Modo simulado") e estão em `src/data/fixtures/accounts.ts`.
-- **Modo simulado do Dashboard:** a faixa azul tem "Ver como" (Gabriel: admin do Univerzais e membro do rascunho; Solange: admin do rascunho e no limite de 5 grupos; Theo; Lia: sem Last.fm; Bia: sem grupos), a lista de convites de teste e "Restaurar dados". Sem login, a simulação abre como Gabriel.
-- **Convites de teste:** `UNIV-7K2Q` iniciado, `MADR-3XP9` rascunho, `DOUZ-12PT` rascunho com início no futuro, `LADO-B4B4` entradas fechadas, `CORA-2020` lotado. Qualquer outro código é inválido. O campo aceita código ou link.
-- **Chart do grupo:** calculado pelo motor (Parte B) a partir de `fixtures/rankings.ts`. Para mudar um chart, mude os rankings. Os grupos Douze Points, Lados B e Coral não têm semana fechada e mostram o estado vazio.
-- **Estados da tela de Grupo e como vê-los:** carregamento (toda troca de semana ou categoria tem latência simulada); erro ("Simular erro no chart" na faixa azul, depois trocar a categoria; "Tentar novamente" recarrega); "Poxa, nenhum dado ainda" (Lados B, vendo como Solange ou Theo); "Dados indisponíveis" (grupo com semana fechada mas sem chart, como um grupo criado na simulação com data inicial no passado); "Nada por aqui" (busca ou filtros sem resultado); categoria sem itens; grupo privado (Gabriel abrindo `/grupo/lados-b`); grupo inexistente. "Semana em fechamento" aparece se o chart vier com `status: "closing"` (nenhum na fixture).
+- **Chart do grupo:** grupo iniciado usa o chart gravado e congelado pelo servidor; rascunho e semanas sem chart gravado são calculados pelo motor a partir dos rankings individuais.
+- **Estados da tela de Grupo:** carregamento (esqueleto), erro ("Tentar novamente"), "Poxa, nenhum dado", "Dados indisponíveis", "Nada por aqui" (busca/filtros), grupo privado, grupo inexistente e "Semana em fechamento".
 - **Filtros do chart:** tudo vale na hora, sem "Aplicar". A busca procura no nome do item e do artista (sem acento e sem maiúsculas). O painel tem Estatísticas (mostrar/ocultar no card), Movimento e "Ouvido por" (membros ativos; mostra itens no top 25 de quem foi marcado). Os filtros valem enquanto a tela está aberta e não vão para a URL.
 - **Calendário ("Histórico"):** calendário comum, de domingo a sábado. Cada dia é um botão que abre a semana do chart que o contém; a semana (sexta a quinta) fica destacada em duas linhas, e o rodapé mostra "Semana #N · datas". Dias sem chart fechado ficam apagados. Não há calendário nas capturas do Figma.
 - **Coluna reservada (`ChartSidebar`):** ao lado do ranking, no Grupo e no Perfil, com cards compactos "Em breve" tracejados e o texto "Chega numa próxima versão" (sem barras que pareçam carregamento). Só aparece no desktop (lg).
 - **Chart Run (`ChartItemDetails`):** segue o print aprovado em 26/11: blocos "Top N" compactos (número 32px em fonte de título, roxo 500), células de 32–36px, legenda pequena e o item aberto vira um card (`bg-surface`).
-- **Menu do avatar (`UserMenu`):** Exibir perfil, Configurações, Suporte (404 por enquanto) e Sair. Sair encerra a sessão simulada e volta para a Landing (sem login, a simulação abre como Gabriel).
+- **Menu do avatar (`UserMenu`):** Exibir perfil, Configurações, Suporte e Sair (volta para a Landing).
 - **Perfil:** `components/profile/` (ProfileScreen, ProfileHeader, ProfileWeekSummary, PersonalChartTab, ProfileSettingsTab). Chart pessoal em `domain/personal-chart.ts` (puro) e `data/personal-chart.ts`. Semana vazia = nenhuma categoria com itens (Solange em 23/10; Theo em 13/11). Sem histórico: Bia (conectada) e Lia (sem Last.fm, com botão para a Configuração).
 - **Painéis no celular:** Filtro e Ajuda usam `Popover` com `mobileFullWidth` e ocupam a largura da barra; no desktop ficam alinhados ao botão. `Popover` recebe a largura pela prop `width` (o `cn` não mescla classes conflitantes do Tailwind).
 - **Números em Geist Mono:** valores de estatísticas, contadores da semana e etiquetas de movimento.
@@ -399,7 +412,7 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-**Agora:** revisão geral antes da Fase 3 › **Parte 2 — revisão de código** (componentes duplicados, dados fixos fora de `src/data` — ex.: `GROUP_SIDEBAR`/`PROFILE_SIDEBAR` dentro dos componentes —, separação dados/regras/apresentação, código morto, segurança das rotas `/api` e da chave de serviço, desempenho das leituras do Supabase e do bundle, testes de `profile-rules`, `social-rules` e `week-calendar`). Entregar a lista priorizada antes de mudar. Depois, retomar a ordem abaixo.
+**Feito em 28/11:** revisão geral antes da Fase 3 (Partes 1 e 2, ver no topo). **Agora:** retomar a ordem abaixo (conferências do Gabriel, e-mail próprio, produção) e depois a Fase 3.
 
 Fase 2 › etapa 2 (Last.fm real) pronta e publicada no teste. Próxima: **Fase 2 › etapa 3 — fechar a Fase 2**. Ordem sugerida (cada item com plano curto antes, como de costume):
 
@@ -411,4 +424,4 @@ Fase 2 › etapa 2 (Last.fm real) pronta e publicada no teste. Próxima: **Fase 
 6. **`[DECIDIR]` acumulados** (rever juntos numa sessão curta): nome exibido quando o Last.fm muda a escrita; artista de álbuns e músicas sem MBID com artista combinado; renovação das imagens; Editar chart; histórico oculto (se o teste do item 1 falhar).
 7. Depois: **Fase 3** (`prioridades.md`): Feed, comentários e reações, notificações ("chart fechado"), Match do grupo, compartilhar/exportar, bloquear/denunciar, opções de privacidade, Suporte completo.
 
-**Como testar no ambiente publicado:** https://univer25-teste.vercel.app, contas `perfil1…perfil4@univer25.test` reais estão em `lastfm-teste/grupo.local.json` (fora do Git; os e-mails são `<usuário do Last.fm>@univer25.test`) com a senha das contas de teste (`src/data/fixtures/accounts.ts`); grupo "Teste Last.fm" em `/grupo/teste-lastfm`. Comandos úteis: `npm run sync:rotina`, `npm run lastfm:ligar-teste -- <usuários>` (use `SYNC_HISTORY_WEEKS=5`), `npm run grupo:teste -- <sexta> <usuários>`.
+**Como testar no ambiente publicado:** https://univer25-teste.vercel.app. As 4 contas de teste são `<usuário do Last.fm>@univer25.test` (ex.: `sunpyre@univer25.test`; lista em `lastfm-teste/grupo.local.json`, fora do Git), com a senha de `TEST_ACCOUNT_PASSWORD` (`.env`). São as únicas contas do projeto de teste desde 28/11; grupo "Teste Last.fm" em `/grupo/teste-lastfm`. Comandos úteis: `npm run sync:rotina`, `npm run lastfm:ligar-teste -- <usuários>` (use `SYNC_HISTORY_WEEKS=5`), `npm run grupo:teste -- <sexta> <usuários>`.

@@ -6,12 +6,11 @@
  * Uso: npm run lastfm:ligar-teste -- perfil1 perfil2 …
  * Sem nomes, usa os perfis de lastfm-teste/grupo.local.json.
  * Cada perfil vira a conta <usuário>@univer25.test, com a senha das contas de
- * teste (src/data/fixtures/accounts.ts), @ = usuário do Last.fm e a foto de lá.
+ * teste (TEST_ACCOUNT_PASSWORD no .env), @ = usuário do Last.fm e a foto de lá.
  * O histórico segue SYNC_HISTORY_WEEKS (ex.: 5) ou, sem ele, desde 03/01/2025.
  * Sem sessão do Last.fm, a busca usa só a chave da API (perfil público).
  */
 import { readFileSync } from "node:fs";
-import { mockAccounts } from "../src/data/fixtures/accounts";
 import { suggestHandleFromLastfm } from "../src/domain/profile-rules";
 import { DeezerArtistImages } from "../src/server/images/deezer";
 import { lastfmClient } from "../src/server/lastfm/client";
@@ -29,6 +28,12 @@ if (!admin || !testRef || !url.includes(`${testRef}.supabase.co`)) {
   process.exit(1);
 }
 
+const password = process.env.TEST_ACCOUNT_PASSWORD ?? "";
+if (password.length < 8) {
+  console.error("Defina TEST_ACCOUNT_PASSWORD (8+ caracteres) no .env. Nada foi feito.");
+  process.exit(1);
+}
+
 const args = process.argv.slice(2);
 const usernames: string[] = args.length ? args : JSON.parse(readFileSync("lastfm-teste/grupo.local.json", "utf8")).perfis;
 const client = lastfmClient();
@@ -43,7 +48,7 @@ async function ensureAccount(username: string): Promise<string> {
   if (existing) return existing.id;
   const created = await admin!.auth.admin.createUser({
     email,
-    password: mockAccounts[0].password,
+    password,
     email_confirm: true,
     user_metadata: { age_confirmed: true },
   });

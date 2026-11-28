@@ -1,28 +1,16 @@
 /**
- * Serviço de grupos. Simulado (Parte A) ou com o Supabase
- * (services/supabase-groups.ts), com a mesma interface: as telas não mudam.
+ * Serviço de grupos: cada ação chama uma função do banco
+ * (supabase/migrations/20261127120200_funcoes.sql), que confere permissão e
+ * limites. Depois, relê o banco para as telas.
  *
- * O recálculo do chart de rascunho a cada entrada é do motor (Parte B):
- * aqui a entrada só é registrada.
+ * O recálculo do chart de rascunho a cada entrada é do motor: aqui a entrada
+ * só é registrada.
  */
-import { MOCK_LATENCY_MS } from "@/data/fixtures/accounts";
-import { getDb, updateDb } from "@/data/mock-store";
-import { findGroupByInviteCode, getGroup, listGroupsForUser } from "@/data/repository";
-import {
-  adjustStartDate,
-  canStartGroup,
-  hasReachedGroupLimit,
-  isActiveMember,
-  isAdmin,
-  joinBlock,
-  nextFullWeekStart,
-  slugify,
-  weekIdFromStart,
-  type JoinBlock,
-} from "@/domain/group-rules";
+import { getGroup } from "@/data/repository";
+import { refreshRemote } from "@/data/remote-store";
+import type { JoinBlock } from "@/domain/group-rules";
 import type { ChartSize, Group, JoinPolicy } from "@/domain/types";
-import { isSupabaseMode } from "@/lib/supabase";
-import { supabaseGroupService } from "./supabase-groups";
+import { dbErrorCode, supabase } from "@/lib/supabase";
 
 export interface CreateGroupInput {
   name: string;
@@ -70,177 +58,125 @@ export interface GroupService {
   deleteGroup(groupId: string, typedName: string, userId: string): Promise<DeleteResult>;
 }
 
-const wait = () => new Promise((r) => setTimeout(r, MOCK_LATENCY_MS));
+const JOIN_BLOCKS: JoinBlock[] = ["already-member", "group-limit", "entries-closed", "group-full"];
 
-function replaceGroup(next: Group) {
-  updateDb((db) => ({ ...db, groups: db.groups.map((g) => (g.id === next.id ? next : g)) }));
+async function call(fn: string, args: Record<string, unknown>) {
+  const { data, error } = await supabase().rpc(fn, args);
+  return { data, code: dbErrorCode(error) };
 }
 
-function newInviteCode(name: string) {
-  const prefix = (slugify(name).replace(/-/g, "").toUpperCase() + "GRUP").slice(0, 4);
-  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  let code: string;
-  do {
-    const suffix = Array.from({ length: 4 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
-    code = `${prefix}-${suffix}`;
-  } while (findGroupByInviteCode(code));
-  return code;
+/** Relê o banco e devolve o grupo atualizado. */
+async function reloaded(groupId: string): Promise<Group | undefined> {
+  await refreshRemote();
+  return getGroup(groupId);
 }
 
-function uniqueSlug(name: string) {
-  const base = slugify(name);
-  const taken = new Set(getDb().groups.map((g) => g.slug));
-  let slug = base;
-  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
-  return slug;
+interface PreviewRow {
+  id: string;
+  name: string;
+  tagline: string | null;
+  status: "draft" | "started";
+  startDate: string;
+  chartSize: 10 | 15 | 25;
+  entriesOpen: boolean;
+  memberCount: number;
+  block: JoinBlock | null;
+  slug: string | null;
 }
 
-export const mockGroupService: GroupService = {
-  async previewInvite(code, userId) {
-    await wait();
-    const group = findGroupByInviteCode(code);
-    if (!group) return { ok: false, error: "invalid-invite" };
-    return { ok: true, group, block: joinBlock(group, userId, listGroupsForUser(userId).length) };
-  },
-
-  async joinGroup(code, userId) {
-    await wait();
-    const group = findGroupByInviteCode(code);
-    if (!group) return { ok: false, error: "invalid-invite" };
-    const block = joinBlock(group, userId, listGroupsForUser(userId).length);
-    if (block) return { ok: false, error: block };
-
-    const now = new Date();
-    // Depois do início, conta a partir da próxima semana inteira.
-    const countsFrom = group.status === "started" ? nextFullWeekStart(now) : undefined;
-    const next: Group = {
-      ...group,
-      memberships: [
-        ...group.memberships.filter((m) => m.userId !== userId),
-        {
-          userId,
-          role: "member",
-          joinedAt: now.toISOString(),
-          ...(countsFrom ? { countsFromWeekId: weekIdFromStart(countsFrom) } : {}),
-        },
-      ],
-    };
-    replaceGroup(next);
-    return { ok: true, group: next, countsFromWeekStart: countsFrom };
-  },
-
-  async createGroup(input, userId) {
-    await wait();
-    if (hasReachedGroupLimit(listGroupsForUser(userId).length)) return { ok: false, error: "group-limit" };
-    const now = new Date().toISOString();
+export const groupService: GroupService = {
+  async previewInvite(code) {
+    const { data, code: err } = await call("preview_invite", { p_code: code });
+    if (err || !data) return { ok: false, error: "invalid-invite" };
+    const p = data as PreviewRow;
+    // Prévia: sem membros e sem chart; só o que o banco devolve.
     const group: Group = {
-      id: `g-${Date.now().toString(36)}`,
-      name: input.name.trim(),
-      tagline: input.tagline?.trim() || undefined,
-      slug: uniqueSlug(input.name),
-      createdAt: now,
-      startDate: adjustStartDate(input.chosenStartDate).date,
-      chartSize: input.chartSize,
-      policy: input.policy,
-      status: "draft",
-      entriesOpen: true,
-      inviteCode: newInviteCode(input.name),
-      // Quem cria entra como administrador (regras › Ciclo de vida do grupo).
-      memberships: [{ userId, role: "admin", joinedAt: now }],
+      id: p.id,
+      name: p.name,
+      tagline: p.tagline ?? undefined,
+      slug: p.slug ?? "",
+      createdAt: "",
+      startDate: p.startDate,
+      chartSize: p.chartSize,
+      policy: "next-full-week",
+      status: p.status,
+      entriesOpen: p.entriesOpen,
+      inviteCode: code.toUpperCase(),
+      memberships: [],
+      memberCount: p.memberCount,
     };
-    updateDb((db) => ({
-      ...db,
-      groups: [...db.groups, group],
-      session: { ...db.session, primaryGroupByUser: { ...db.session.primaryGroupByUser, [userId]: group.id } },
-    }));
+    return { ok: true, group, block: p.block };
+  },
+
+  async joinGroup(code) {
+    const { data, code: err } = await call("join_group", { p_code: code });
+    if (err) {
+      return { ok: false, error: JOIN_BLOCKS.includes(err as JoinBlock) ? (err as JoinBlock) : "invalid-invite" };
+    }
+    const joined = data as { id: string; countsFromWeek: string | null };
+    const group = await reloaded(joined.id);
+    if (!group) return { ok: false, error: "invalid-invite" };
+    return { ok: true, group, ...(joined.countsFromWeek ? { countsFromWeekStart: joined.countsFromWeek } : {}) };
+  },
+
+  async createGroup(input) {
+    const { data, code } = await call("create_group", {
+      p_name: input.name,
+      p_tagline: input.tagline ?? null,
+      p_start_date: input.chosenStartDate,
+      p_chart_size: input.chartSize,
+    });
+    if (code === "group-limit") return { ok: false, error: "group-limit" };
+    if (code || !data) throw new Error(`create_group: ${code}`);
+    const group = await reloaded((data as { id: string }).id);
+    if (!group) throw new Error("create_group: grupo não encontrado depois de criar");
     return { ok: true, group };
   },
 
-  async startGroup(groupId, userId) {
-    await wait();
-    const group = getGroup(groupId);
-    if (!group || !canStartGroup(group, userId)) return { ok: false, error: "not-allowed" };
-    const next: Group = { ...group, status: "started", startedAt: new Date().toISOString() };
-    replaceGroup(next);
-    return { ok: true, group: next };
+  async startGroup(groupId) {
+    const { code } = await call("start_group", { p_group: groupId });
+    const group = await reloaded(groupId);
+    return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 
-  async updateInfo(groupId, input, userId) {
-    await wait();
-    const group = getGroup(groupId);
-    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
-    const name = input.name.trim();
-    if (!name) return { ok: false, error: "invalid" };
-    const next: Group = { ...group, name, tagline: input.tagline?.trim() || undefined };
-    replaceGroup(next);
-    return { ok: true, group: next };
+  async updateInfo(groupId, input) {
+    const { code } = await call("update_group_info", { p_group: groupId, p_name: input.name, p_tagline: input.tagline ?? null });
+    const group = await reloaded(groupId);
+    if (code === "invalid") return { ok: false, error: "invalid" };
+    return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 
-  async setEntriesOpen(groupId, open, userId) {
-    await wait();
-    const group = getGroup(groupId);
-    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
-    const next: Group = { ...group, entriesOpen: open };
-    replaceGroup(next);
-    return { ok: true, group: next };
+  async setEntriesOpen(groupId, open) {
+    const { code } = await call("set_entries_open", { p_group: groupId, p_open: open });
+    const group = await reloaded(groupId);
+    return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 
-  async transferAdmin(groupId, toUserId, userId) {
-    await wait();
-    const group = getGroup(groupId);
-    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
-    if (toUserId === userId || !isActiveMember(group, toUserId)) return { ok: false, error: "invalid" };
-    const next: Group = {
-      ...group,
-      memberships: group.memberships.map((m) => {
-        if (m.leftAt) return m;
-        if (m.userId === toUserId) return { ...m, role: "admin" };
-        if (m.userId === userId) return { ...m, role: "member" };
-        return m;
-      }),
-    };
-    replaceGroup(next);
-    return { ok: true, group: next };
+  async transferAdmin(groupId, toUserId) {
+    const { code } = await call("transfer_admin", { p_group: groupId, p_to: toUserId });
+    const group = await reloaded(groupId);
+    if (code === "invalid") return { ok: false, error: "invalid" };
+    return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 
-  async leaveGroup(groupId, userId) {
-    await wait();
-    const group = getGroup(groupId);
-    if (!group || !isActiveMember(group, userId)) return { ok: false, error: "not-member" };
-    if (isAdmin(group, userId)) return { ok: false, error: "admin-must-transfer" };
-    // As semanas fechadas ficam intactas; a pessoa deixa de aparecer nas futuras.
-    const now = new Date().toISOString();
-    const next: Group = {
-      ...group,
-      memberships: group.memberships.map((m) => (m.userId === userId && !m.leftAt ? { ...m, leftAt: now } : m)),
-    };
-    replaceGroup(next);
-    return { ok: true };
+  async leaveGroup(groupId) {
+    const { code } = await call("leave_group", { p_group: groupId });
+    await refreshRemote();
+    if (code === "admin-must-transfer") return { ok: false, error: "admin-must-transfer" };
+    return code ? { ok: false, error: "not-member" } : { ok: true };
   },
 
-  async removeMember(groupId, memberId, userId) {
-    await wait();
-    const group = getGroup(groupId);
-    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
-    if (memberId === userId || !isActiveMember(group, memberId)) return { ok: false, error: "invalid" };
-    const now = new Date().toISOString();
-    const next: Group = {
-      ...group,
-      memberships: group.memberships.map((m) => (m.userId === memberId && !m.leftAt ? { ...m, leftAt: now } : m)),
-    };
-    replaceGroup(next);
-    return { ok: true, group: next };
+  async removeMember(groupId, memberId) {
+    const { code } = await call("remove_member", { p_group: groupId, p_member: memberId });
+    const group = await reloaded(groupId);
+    if (code === "invalid") return { ok: false, error: "invalid" };
+    return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 
-  async deleteGroup(groupId, typedName, userId) {
-    await wait();
-    const group = getGroup(groupId);
-    if (!group || !isAdmin(group, userId)) return { ok: false, error: "not-allowed" };
-    if (typedName.trim() !== group.name.trim()) return { ok: false, error: "name-mismatch" };
-    // O aviso aos membros depende das notificações (Fase 3).
-    updateDb((db) => ({ ...db, groups: db.groups.filter((g) => g.id !== groupId) }));
-    return { ok: true };
+  async deleteGroup(groupId, typedName) {
+    const { code } = await call("delete_group", { p_group: groupId, p_typed_name: typedName });
+    await refreshRemote();
+    if (code === "name-mismatch") return { ok: false, error: "name-mismatch" };
+    return code ? { ok: false, error: "not-allowed" } : { ok: true };
   },
 };
-
-export const groupService: GroupService = isSupabaseMode ? supabaseGroupService : mockGroupService;

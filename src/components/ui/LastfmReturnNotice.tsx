@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Alert } from "@/components/ui/Alert";
 import { LASTFM_RETURN_MESSAGES, parseLastfmReturn, type LastfmReturn } from "@/data/lastfm-messages";
 import { refreshRemote } from "@/data/remote-store";
-import { isSupabaseMode } from "@/lib/supabase";
 
 /**
  * Lê o resultado da volta do Last.fm ("?lastfm=") uma vez, recarrega os dados
@@ -19,7 +18,7 @@ export function useLastfmReturn(): LastfmReturn | null {
 
   useEffect(() => {
     if (!params.has("lastfm")) return;
-    if (isSupabaseMode) void refreshRemote();
+    void refreshRemote();
     const next = new URLSearchParams(params.toString());
     next.delete("lastfm");
     const query = next.toString();

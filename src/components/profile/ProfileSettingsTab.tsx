@@ -13,9 +13,9 @@ import { TextField } from "@/components/ui/TextField";
 import { ACCOUNT_DELETION_DAYS, PROFILE_LIMITS } from "@/domain/constants";
 import type { Group, User } from "@/domain/types";
 import { DELETE_ACCOUNT_WORD, profileService } from "@/services/profile";
-import { connectLastfm } from "@/services/session";
+import { authService } from "@/services/auth";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
-import { isSupabaseMode } from "@/lib/supabase";
+import { SettingsField, SettingsSection } from "@/components/ui/SettingsCard";
 import { useSyncPolling } from "@/data/use-sync-polling";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
@@ -52,7 +52,7 @@ export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: Us
 /** Privacidade: explica o que os outros veem. As opções chegam na Fase 3. */
 function PrivacyCard() {
   return (
-    <Section title="Privacidade" description="Configurações de privacidade e segurança">
+    <SettingsSection title="Privacidade" description="Configurações de privacidade e segurança">
       <ul className="flex list-disc flex-col gap-2 pl-5 text-body3 text-fg/90">
         <li>Quem divide um grupo com você ou é seu amigo vê o seu perfil completo.</li>
         <li>Os outros veem só seu nome, seu @ e o botão de amizade.</li>
@@ -64,26 +64,7 @@ function PrivacyCard() {
         </Tag>
         Escolher quem vê o seu perfil.
       </p>
-    </Section>
-  );
-}
-
-function Section({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
-  return (
-    <Card className="p-6 sm:p-8">
-      <h2 className="text-h4">{title}</h2>
-      {description ? <p className="mt-1 text-label2 text-fg-muted">{description}</p> : null}
-      <div className="mt-5">{children}</div>
-    </Card>
-  );
-}
-
-function Field({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="py-2">
-      <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{label}</p>
-      <div className="mt-0.5 text-body3 break-words">{value}</div>
-    </div>
+    </SettingsSection>
   );
 }
 
@@ -92,7 +73,7 @@ type InfoField = "name" | "handle" | "email";
 const FIELD_LABEL: Record<InfoField, string> = { name: "Nome", handle: "Arroba", email: "E-mail" };
 const FIELDS: InfoField[] = ["name", "handle", "email"];
 
-/** Informações: cada campo tem o próprio "Editar". O e-mail é simulado (decidido em 26/11/2026). */
+/** Informações: cada campo tem o próprio "Editar". O e-mail troca depois do link de confirmação. */
 function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing: boolean; onFeedback: (f: Feedback) => void }) {
   const current: Record<InfoField, string> = { name: user.displayName, handle: user.handle, email: user.email ?? "" };
   const [editing, setEditing] = useState<InfoField | null>(startEditing ? "name" : null);
@@ -111,11 +92,11 @@ function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing
     if (!editing) return;
     setSaving(true);
     if (editing === "email") {
-      const result = await profileService.updateEmail(user.id, value);
+      const result = await profileService.updateEmail(value);
       setSaving(false);
       if (!result.ok) return setError(result.error);
       setEditing(null);
-      onFeedback({ tone: "success", text: `Enviamos um link de confirmação para ${result.email} (simulado).` });
+      onFeedback({ tone: "success", text: `Enviamos um link de confirmação para ${result.email}.` });
       return;
     }
     const result = await profileService.updateProfile(user.id, {
@@ -140,7 +121,7 @@ function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing
   };
 
   return (
-    <Section title="Informações">
+    <SettingsSection title="Informações">
       <ul className="flex flex-col">
         {FIELDS.map((field) => (
           <li key={field}>
@@ -175,7 +156,7 @@ function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing
             ) : (
               <div className="flex items-end justify-between gap-4">
                 <div className="min-w-0">
-                  <Field label={FIELD_LABEL[field]} value={shown[field]} />
+                  <SettingsField label={FIELD_LABEL[field]} value={shown[field]} />
                 </div>
                 <button
                   type="button"
@@ -190,7 +171,7 @@ function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing
           </li>
         ))}
       </ul>
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -203,7 +184,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
 
   async function connect() {
     setBusy(true);
-    const result = await connectLastfm(user.id);
+    const result = await authService.connectLastfm();
     setBusy(false);
     onFeedback(
       result.ok
@@ -214,7 +195,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
 
   async function disconnect() {
     setBusy(true);
-    await profileService.disconnectLastfm(user.id);
+    await profileService.disconnectLastfm();
     setBusy(false);
     setConfirmOpen(false);
     onFeedback({ tone: "success", text: "Last.fm desconectado. A sincronização parou." });
@@ -222,7 +203,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
 
   async function retry() {
     setBusy(true);
-    const r = await profileService.retrySync(user.id);
+    const r = await profileService.retrySync();
     setBusy(false);
     if (!r.ok) onFeedback({ tone: "error", text: r.message });
   }
@@ -230,7 +211,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
   /** Copia a foto atual do Last.fm (uma vez; não acompanha mudanças de lá). */
   async function usePhoto() {
     setBusy(true);
-    const ok = await profileService.useLastfmPhoto(user.id, true);
+    const ok = await profileService.useLastfmPhoto(true);
     setBusy(false);
     onFeedback(
       ok
@@ -240,7 +221,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
   }
 
   return (
-    <Section title="Last.fm" description="A conexão é feita por autorização no próprio Last.fm.">
+    <SettingsSection title="Last.fm" description="A conexão é feita por autorização no próprio Last.fm.">
       {lastfm.status === "disconnected" ? (
         <div className="flex flex-col items-start gap-4">
           <p className="flex items-start gap-2 text-body3 text-fg/90">
@@ -253,7 +234,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <Field label="Conta" value={lastfm.username} />
+          <SettingsField label="Conta" value={lastfm.username} />
           <SyncStatus connection={lastfm} onRetry={retry} retryDisabled={busy} />
           <div className="flex flex-wrap justify-end gap-3">
             {lastfm.status === "error" && lastfm.failure === "permanent" ? (
@@ -261,11 +242,9 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
                 Reconectar
               </Button>
             ) : null}
-            {isSupabaseMode ? (
-              <Button variant="outline" size="sm" onClick={usePhoto} disabled={busy}>
-                Usar a foto do Last.fm
-              </Button>
-            ) : null}
+            <Button variant="outline" size="sm" onClick={usePhoto} disabled={busy}>
+              Usar a foto do Last.fm
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setConfirmOpen(true)} disabled={busy}>
               Desconectar
             </Button>
@@ -281,7 +260,7 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
         onConfirm={disconnect}
         onCancel={() => setConfirmOpen(false)}
       />
-    </Section>
+    </SettingsSection>
   );
 }
 
