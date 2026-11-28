@@ -1,7 +1,22 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 28/11/2026 (Fase 3 terminada no ambiente de teste: fatias 1 a 13; ver Ideias para depois em prioridades.md).
+Atualizado em 28/11/2026 (redesign de UX/UI no branch `redesign`; ver a primeira seção).
+
+**Plano até o lançamento (28/11/2026):** `prioridades.md` › Até o lançamento e depois › **Checklist do lançamento do teste** (6 a 8 pessoas, nome UNIVER25, sem e-mail, sem planos pagos, idade 18). Lotes L1 segurança → L2 Termos/Privacidade/idade → L3 prontidão → L4 ensaio geral → L5 produção. Nada implementado. Produção: novouniver25.vercel.app + Supabase univer25-prod; backup manual antes de cada migração; contato "Em breve". **Próximo:** o Gabriel faz os passos dele do checklist; depois, L1.
+
+## Redesign de UX/UI no branch `redesign` (28/11/2026)
+
+- **Branch `redesign`** (a partir do `main`; nada no `main` sem o ok do Gabriel). Quatro commits: (1) tokens de cor e escala tipográfica, (2) componentes de `components/ui`, (3) Grupo, (4) topo, Dashboard, Membros, perfis e fim dos placeholders. Sem mudança de regra, banco ou textos de regra; ícones iguais.
+- **Tokens** (`globals.css`): superfícies `bg` → `surface` → `surface-strong` → `surface-raised`; texto `fg`, `fg-muted`, `fg-subtle`; `border` e `border-strong`; roxo de texto `#b47cff`; cores de movimento novas (etiqueta suave). Papel das cores documentado no arquivo: verde só para a ação principal e o que é "bom"; roxo-claro para ativo, links e "#N"; seletor ativo em quase branco. Tipografia com mínimo de 12 px e pesos até 800; `text-caption` para rótulos de números.
+- **Componentes:** Button (secundário em superfície, contorno roxo-claro, perigo translúcido; 32/40/48), SegmentedControl, Tabs (sublinhado fino), Alert escuro, Tag, IconButton, Card único, MovementBadge suave, CountTile como número colorido, **Select** novo.
+- **Grupo:** cabeçalho compacto com **"Próximo chart"** (`NextChartCountdown`; `currentWeekEnd`/`timeUntil` em `domain/week-closing.ts`, com testes: sexta 00h de Brasília); categoria + busca + filtro + compartilhar + ajuda numa linha; linha do chart com grade única (o #1 só muda capa e fundo; "+" e balão à direita; celular compacto); **Chart Run** em quadrados por faixa de posição, anel na semana exibida, ponto no pico e a semana embaixo (painel da esquerda igual); coluna lateral em cards.
+- **Resto:** topo mais baixo e seletor de grupo compacto (inicial + nome); Dashboard com Novas entradas e Ouvinte do momento em card (foto, frase, barra da fatia); "Remover do grupo" no menu "⋯"; perfil visitado no estilo do resto (Top 5 da semana em cards, Match e Grupos em comum em cards).
+- **Placeholders retirados:** abas Conquistas (grupo e perfil; `?aba=conquistas` cai em Charts), coluna "Em breve" do perfil, Exportar da coluna do grupo, Personalização, botão de tema, compartilhar do Resumo, "Comparar com amigo" desativado. O compartilhar da barra do chart ficou (desativado), porque o Gabriel gostou dele ali.
+- **Propostas (só no computador; `revisao-visual/` está no .gitignore):** `revisao-visual/redesign/proposta.html` (1, diagnóstico), `proposta-2.html` (A Edição), `proposta-3-cards.html` e `proposta-4-resumao.html` (cards de exportar), `proposta-5-pendencias.html` (cores de movimento A–D, Conquistas como passaporte/mural de recordes, janela de Exportar, modo claro "negativo" em 3 intensidades, Personalização, o que falta e outras sugestões). Para ver: `preview` "proposta" (`scripts/servir-proposta.mjs`, porta 4321). Prints antes/depois em `revisao-visual/redesign/antes` e `depois`.
+- **[DECIDIR] abertos:** cores de movimento (A no app; B, C, D na proposta 5); regras de Conquistas; o que entra na Personalização; qual modo claro; nos cards de exportar, foto de artista do Deezer na imagem, nomes de membros, marcos e variação de plays.
+- **Testes:** `npm test` = 347 (4 novos em `domain/__tests__/week-countdown.test.ts`); `tsc` e lint limpos; build de produção ok.
+- **Próximo:** o Gabriel revisa a pré-visualização da Vercel do branch e manda o diagnóstico dele para fecharmos a versão final.
 
 ## Fase 3 › lote D — tutoriais, novo código e exportação (fatias 11 e 13) + mais gêneros (28/11/2026)
 
