@@ -414,6 +414,8 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 **Feito em 28/11:** revisão geral antes da Fase 3 (Partes 1 e 2, ver no topo).
 
+**Decidido em 28/11:** terminar a plataforma (Fase 3) no ambiente de teste antes de migrar para produção; o nome novo e o domínio ficam para depois (até lá, UNIVER25). Próxima sessão: Fase 3, começando pelo planejamento das regras com o Gabriel.
+
 **Roteiro da publicação oficial (28/11; passos do Gabriel marcados com G):**
 1. G: Vercel › Settings › Cron Jobs › Run em /api/sync/rotina (401 = CRON_SECRET ausente ou curto).
 2. G: Supabase (teste) › Authentication › URL Configuration: Site URL = endereço publicado; Redirect URLs = <endereço>/auth/retorno. Testar "Esqueci a senha" com um e-mail seu.
