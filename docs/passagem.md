@@ -5,12 +5,14 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 pronta: Last.fm real, partes 1 a 7; ve
 
 ## Fase 2 › etapa 3 — fechar a Fase 2 (em andamento)
 
+**Próximo:** sessão curta dos `[DECIDIR]`. **Logo depois:** e-mail próprio (Resend + domínio) para ligar a confirmação de e-mail.
+
 **Itens 2 e 3 (cadastro e telas novas), 27/11:**
 - Cadastro: etapa na URL (`?etapa=lastfm|perfil`, só no modo Supabase), então voltar do Last.fm pelo navegador não cai mais no formulário. Texto do "não autorizou" diz que dá para seguir sem o Last.fm. Link de confirmação inválido tem texto próprio (vai ao login, não à recuperação de senha). `ProfileStep`: aviso quando o Last.fm está conectado mas a sugestão não veio; não fica girando se a busca der erro.
-- Decidido: cadastro interrompido vai ao Dashboard (regras › Amizade e perfil). Confirmação de e-mail fica desligada (2 e-mails/h no Supabase; prioridades › Decisões da Fase 2).
+- Decidido: cadastro interrompido leva a "Terminar meu perfil" no login (regras › Amizade e perfil). Migração `20261127180000_perfil_confirmado.sql` (`profile_details.profile_confirmed_at`, marcada pelo `update_profile`; `profile_confirmed()`), aplicada no `univer25-test`; teste em `supabase/tests/perfil-confirmado.test.ts`. `npm test` = 237. Confirmação de e-mail fica desligada (2 e-mails/h no Supabase; prioridades › Decisões da Fase 2).
 - Microinterações (leves, desligadas com movimento reduzido): botões encolhem um pouco ao clicar; avisos (`Alert`) e etapas do cadastro entram com fade curto (`animate-enter`, no `@theme` de `globals.css`).
 - Figma: não há captura de "Seu perfil", etapa do Last.fm, sincronização nem "Semana em fechamento"; seguem o style guide.
-- Conferido: `tsc`, lint, `npm test` = 235, build; no navegador, o link inválido do cadastro no celular. **Não conferido:** a volta real do Last.fm sem autorizar (precisa de conta real); o "expirado" ainda volta para o Dashboard (aceito pela decisão acima).
+- Conferido: `tsc`, lint, `npm test` = 235, build; no navegador, o link inválido do cadastro no celular. **Não conferido:** a volta real do Last.fm sem autorizar (precisa de conta real); o "expirado" ainda volta para o Dashboard (cai no Dashboard com o aviso; no próximo login, o perfil é cobrado).
 
 
 

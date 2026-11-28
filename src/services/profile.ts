@@ -53,6 +53,10 @@ export function isHandleTaken(handle: string, exceptUserId: string) {
 }
 
 const mockProfileService = {
+  /** Simulado: a conta só nasce no fim do cadastro, já com o perfil confirmado. */
+  async profileConfirmed(): Promise<boolean> {
+    return true;
+  },
   /** Simulado: o nome e o @ vêm do usuário do Last.fm; sem foto. */
   async lastfmSuggestion(userId: string): Promise<LastfmProfileSuggestion | null> {
     await wait(MOCK_LATENCY_MS / 3);
@@ -155,6 +159,11 @@ const HANDLE_ERRORS: Record<string, string> = {
 };
 
 const supabaseProfileService: typeof mockProfileService = {
+  /** Cadastro interrompido antes de "Seu perfil"? Na dúvida (erro), não desvia. */
+  async profileConfirmed() {
+    const { data, error } = await supabase().rpc("profile_confirmed");
+    return error ? true : data !== false;
+  },
   async lastfmSuggestion() {
     const res = await authorizedFetch("/api/lastfm/perfil", { method: "GET" });
     return res?.ok ? ((await res.json()) as LastfmProfileSuggestion) : null;

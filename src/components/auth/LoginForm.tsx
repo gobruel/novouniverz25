@@ -10,6 +10,7 @@ import { PasswordField, TextField } from "@/components/ui/TextField";
 import { validateEmail } from "@/domain/auth-validation";
 import { getUser } from "@/data/repository";
 import { authService } from "@/services/auth";
+import { profileService } from "@/services/profile";
 import { signInAs } from "@/services/session";
 import { AuthHeading, authLinkClass } from "./AuthShell";
 import { SimulationNote } from "./SimulationNote";
@@ -32,6 +33,8 @@ export function LoginForm() {
   const [formError, setFormError] = useState<FormError>(null);
   const [loading, setLoading] = useState(false);
   const [signedInUserId, setSignedInUserId] = useState<string | null>(null);
+  // Saiu do cadastro antes de "Seu perfil": vai terminar o perfil (decidido em 27/11/2026).
+  const [finishProfile, setFinishProfile] = useState(false);
   // Veio de uma tela que pedia login: volta para ela (só caminhos do próprio site).
   const voltar = useSearchParams().get("voltar");
   const back = voltar && voltar.startsWith("/") && !voltar.startsWith("//") ? voltar : "/dashboard";
@@ -48,6 +51,7 @@ export function LoginForm() {
 
     setLoading(true);
     const result = await authService.signIn({ email, password });
+    if (result.ok) setFinishProfile(!(await profileService.profileConfirmed()));
     setLoading(false);
     if (result.ok) {
       signInAs(result.userId);
@@ -58,6 +62,19 @@ export function LoginForm() {
 
   if (signedInUserId) {
     const user = getUser(signedInUserId);
+    if (finishProfile) {
+      return (
+        <div className="animate-enter">
+          <CheckCircle2 aria-hidden size={36} className="mb-4 text-secondary-500" />
+          <AuthHeading title={`Oi, ${user?.displayName ?? "de volta"}!`}>
+            Falta pouco: confira seu nome e seu @ para terminar o cadastro.
+          </AuthHeading>
+          <Link href="/perfil?aba=configuracao&editar=1" className={`${buttonClasses("primary", "lg")} mt-6 w-full`}>
+            Terminar meu perfil
+          </Link>
+        </div>
+      );
+    }
     return (
       <div>
         <CheckCircle2 aria-hidden size={36} className="mb-4 text-secondary-500" />
