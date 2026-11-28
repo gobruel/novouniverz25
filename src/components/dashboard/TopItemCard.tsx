@@ -30,7 +30,7 @@ export function TopItemCard({
       )}
       <div className="flex min-w-0 flex-1 items-start justify-between gap-3 sm:mt-3">
         <div className="min-w-0">
-          <h3 className="line-clamp-2 font-display text-body1 leading-tight lg:text-[1.375rem] font-extrabold break-words" title={item?.name}>
+          <h3 className="truncate text-body1 leading-tight font-black lg:text-[1.375rem]" title={item?.name}>
             {item?.name ?? "Poxa, nenhum dado"}
           </h3>
           {item?.artistName ? <p title={item.artistName} className="truncate text-body3 text-fg/90">{item.artistName}</p> : null}

@@ -184,7 +184,7 @@ function VisitedHeader({
 }) {
   return (
     <section aria-labelledby="visitado-titulo" className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8 lg:mt-12">
-      <div className="flex min-w-0 flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+      <div className="flex min-w-0 items-center gap-4 sm:gap-7">
         <Avatar person={user} size="lg" className="size-20 shrink-0 text-2xl ring-0 sm:size-32 sm:text-4xl" />
         <div className="min-w-0">
           {user.memberSince && groupCount !== null ? <p className="font-mono text-label2 text-fg/90">Membro desde {formatLongDate(user.memberSince)}</p> : null}
@@ -227,7 +227,7 @@ function TopFiveColumn({ category, entries }: { category: Category; entries: Top
         <CoverImage src={first?.item.imageUrl} alt={first?.item.name ?? "Sem item nesta semana"} category={category} className="w-full" />
         {first ? (
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-4 pt-12 pb-3">
-            <p className="font-display text-body1 leading-tight font-extrabold">
+            <p className="text-body1 leading-tight font-extrabold">
               <span className="block">#1</span>
               <span title={first.item.name} className="line-clamp-2 break-words">
                 {first.item.name}
@@ -241,7 +241,7 @@ function TopFiveColumn({ category, entries }: { category: Category; entries: Top
         <ol className="mt-1">
           {rest.map((e) => (
             <li key={e.item.id} className="flex items-center gap-3 border-b border-white/10 py-2.5">
-              <span className="w-8 shrink-0 font-display text-body1 font-extrabold">#{e.position}</span>
+              <span className="w-8 shrink-0 text-body1 font-extrabold">#{e.position}</span>
               <span className="min-w-0 flex-1">
                 <span title={e.item.name} className="block truncate text-label1 font-bold">
                   {e.item.name}
@@ -294,7 +294,7 @@ function VisitedSidebar({
           <ul className="mt-2 flex flex-col gap-1">
             {shared.map((g) => (
               <li key={g.id}>
-                <Link href={`/grupo/${g.slug}`} title={g.name} className="block truncate font-display text-body1 font-extrabold hover:text-secondary-500">
+                <Link href={`/grupo/${g.slug}`} title={g.name} className="block truncate text-body1 font-extrabold hover:text-secondary-500">
                   {g.name}
                 </Link>
               </li>
@@ -310,7 +310,7 @@ function VisitedSidebar({
         <h2 className="text-body3 font-bold">Match com você</h2>
         {match ? (
           <>
-            <p className="mt-1 font-display text-[4.5rem] leading-none font-extrabold text-secondary-50">
+            <p className="mt-1 text-[4.5rem] leading-none font-extrabold text-secondary-50">
               {match.percent}
               <span className="text-[2rem] text-secondary-500">%</span>
             </p>

@@ -207,7 +207,7 @@ function ChartHelp() {
   return (
     <div className="max-h-[60vh] space-y-4 overflow-y-auto text-body3 text-fg/90">
       <section>
-        <h3 className="font-display text-body1 font-extrabold text-fg">Como funciona o chart?</h3>
+        <h3 className="text-body1 font-extrabold text-fg">Como funciona o chart?</h3>
         <p className="mt-2">
           Toda semana (sexta 00h a quinta 23h59, horário de Brasília) cada membro tem o seu top 25. O 1º lugar vale 25
           pontos, o 2º vale 24, e assim até o 25º, que vale 1. O chart do grupo soma os pontos de todos os membros.

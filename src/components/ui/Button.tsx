@@ -37,7 +37,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
     "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-[color,background-color,border-color,box-shadow,transform] duration-150 enabled:active:scale-[0.97]",
-    "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-neutral-200 disabled:text-neutral-500",
+    // Desabilitado vira contorno apagado (não chama mais atenção que o botão principal).
+    // Carregando (aria-busy) mantém a cor da variante.
+    "disabled:cursor-not-allowed aria-busy:cursor-wait",
+    "[&:disabled:not([aria-busy])]:border [&:disabled:not([aria-busy])]:border-fg-muted/40 [&:disabled:not([aria-busy])]:bg-transparent [&:disabled:not([aria-busy])]:text-fg-muted",
     variants[variant],
     sizes[size],
   );

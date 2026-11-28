@@ -44,7 +44,7 @@ export function GroupCard({
         {isAdmin ? <Tag tone="neutral">Administrador</Tag> : null}
         {!group.entriesOpen ? <Tag tone="neutral">Entradas fechadas</Tag> : null}
       </div>
-      <h3 className="mt-6 line-clamp-2 font-display text-h3 break-words" title={group.name}>
+      <h3 className="mt-6 line-clamp-2 text-h3 break-words" title={group.name}>
         {group.name}
       </h3>
       {group.tagline ? <p title={group.tagline} className="mt-3 line-clamp-2 text-body3 text-fg/90">{group.tagline}</p> : null}

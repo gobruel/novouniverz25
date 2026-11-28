@@ -32,7 +32,7 @@ export function UserMenu({ user }: { user: User }) {
           type="button"
           {...props}
           aria-label={`Menu da conta de ${user.displayName}`}
-          className="rounded-full transition-shadow hover:ring-2 hover:ring-secondary-500"
+          className="flex rounded-full transition-shadow hover:ring-2 hover:ring-secondary-500"
         >
           <Avatar person={user} size="md" className="ring-0 sm:size-14" />
         </button>

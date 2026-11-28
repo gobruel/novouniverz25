@@ -126,12 +126,12 @@ function MemberCard({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {user.removed ? (
-            <p className="truncate font-display text-body1 font-extrabold">Usuário removido</p>
+            <p className="truncate text-body1 font-extrabold">Usuário removido</p>
           ) : (
             <Link
               href={isYou ? "/perfil" : profileHref(user)}
               title={`Ver o perfil de ${user.displayName}`}
-              className="truncate font-display text-body1 font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline"
+              className="truncate text-body1 font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline"
             >
               {user.displayName}
             </Link>

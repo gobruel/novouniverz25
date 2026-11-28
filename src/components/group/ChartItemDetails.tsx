@@ -60,7 +60,7 @@ export function ChartItemDetails({
           {thresholds.map((n) => (
             <div key={n} className="flex w-[5rem] flex-col items-center rounded-lg bg-white/[0.03] py-3">
               <dt className="order-2 mt-1 text-label2 font-bold uppercase">Top {n}</dt>
-              <dd className="font-display text-[2rem] leading-none font-extrabold text-primary-300 tabular-nums">
+              <dd className="text-[2rem] leading-none font-extrabold text-primary-300 tabular-nums">
                 {String(weeksInTop(entry.chartRun, n)).padStart(2, "0")}
               </dd>
             </div>
@@ -109,7 +109,7 @@ export function ChartItemDetails({
                   <span
                     title={`${when}: ${what}`}
                     className={cn(
-                      "inline-flex size-8 items-center justify-center rounded-[3px] font-display font-extrabold tabular-nums sm:size-9",
+                      "inline-flex size-8 items-center justify-center rounded-[3px] font-extrabold tabular-nums sm:size-9",
                       out ? "text-label1" : "text-body2 sm:text-[1.25rem]",
                       CELL_STYLE[cell.kind],
                       cell.kind === "current" && cell.isPeak && "ring-2 ring-fg ring-offset-2 ring-offset-surface",

@@ -90,8 +90,10 @@
   font-size: clamp(2.5rem, 6vw, 4.25rem);
   line-height: 1.05;
 }
-/* Títulos em Open Sans (confirmado: Landing, Dashboard, autenticação...).
-   Open Sans vai até Extrabold (800); os "Black" do style guide usam 800. */
+/* Open Sans só nos títulos de destaque: Display, H1 e o que leva `font-display`
+   (Landing, nome do grupo e do perfil, "Semana #N", login/cadastro, Suporte).
+   H2 a H4 usam Geist, como os cards e nomes de item do Figma (decidido em
+   28/11/2026). Open Sans vai até Extrabold (800). */
 @utility text-h1 {
   font-family: var(--font-display);
   font-weight: 800;
@@ -99,20 +101,17 @@
   line-height: 1.1;
 }
 @utility text-h2 {
-  font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(1.625rem, 4vw, 2rem);
   line-height: 1.15;
 }
 @utility text-h3 {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 900;
   font-size: clamp(1.625rem, 4vw, 2rem);
   line-height: 1.15;
 }
 @utility text-h4 {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 900;
   font-size: clamp(1.25rem, 3vw, 1.625rem);
   line-height: 1.2;
 }
@@ -162,9 +161,12 @@ body {
   font-family: var(--font-sans);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-secondary-500);
-  outline-offset: 2px;
+/* Na camada base para que um campo possa mover o foco para a borda (TextField). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-secondary-500);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

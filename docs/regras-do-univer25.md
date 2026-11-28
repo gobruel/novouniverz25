@@ -177,7 +177,7 @@ Cada item pode exibir:
 - `down`: caiu em relação à semana anterior.
 - `same`: manteve a posição.
 
-A aplicação pode apresentar uma diferença numérica, como `+2` ou `-5`, e os rótulos `NEW` ou `RE`.
+A aplicação pode apresentar uma diferença numérica, como `+2` ou `-5`, e os rótulos `NEW` ou `RE`. Na etiqueta, `NEW` leva uma estrela e o texto é escuro em todas as cores, para o contraste (decidido em 28/11/2026).
 
 ## Chart Run
 

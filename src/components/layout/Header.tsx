@@ -37,7 +37,10 @@ export function Header({
             <IconButton label="Tema claro (em breve)" icon={<Sun size={18} />} disabled />
           </span>
           {variant === "app" ? (
-            <IconButton label="Notificações (em breve)" icon={<Bell size={18} />} disabled />
+            // Desabilitado: some no celular para o seletor de grupo caber.
+            <span className="hidden sm:contents">
+              <IconButton label="Notificações (em breve)" icon={<Bell size={18} />} disabled />
+            </span>
           ) : (
             <Link href="/entrar" className={cn(buttonClasses("ghost", "md"), "px-7")}>
               Login

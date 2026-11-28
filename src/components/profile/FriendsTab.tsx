@@ -120,7 +120,7 @@ function FindFriends({ viewerId }: { viewerId: string }) {
 
   return (
     <section aria-labelledby="encontrar-amigos">
-      <h2 id="encontrar-amigos" className="font-display text-body1 font-extrabold">
+      <h2 id="encontrar-amigos" className="text-body1 font-extrabold">
         Encontrar amigos
       </h2>
       <p className="mt-1 text-label2 text-fg-muted">Busque pelo @ completo, do jeito que a pessoa usa no UNIVER25.</p>
@@ -176,7 +176,7 @@ function FindFriends({ viewerId }: { viewerId: string }) {
 function FriendSection({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <h2 className="font-display text-body1 font-extrabold">
+      <h2 className="text-body1 font-extrabold">
         {title} <span className="font-mono text-label2 font-normal text-fg-muted">({count})</span>
       </h2>
       <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</ul>
@@ -193,7 +193,7 @@ function PersonCard({ user, caption, badge, children }: { user: User; caption: s
         <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
       </Link>
       <div className="min-w-0 flex-1">
-        <Link href={href} title={user.displayName} className="block truncate font-display text-body3 font-extrabold hover:text-secondary-500 hover:underline">
+        <Link href={href} title={user.displayName} className="block truncate text-body3 font-extrabold hover:text-secondary-500 hover:underline">
           {user.displayName}
         </Link>
         <p title={`@${user.handle}`} className="truncate text-label2 text-fg/90">

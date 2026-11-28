@@ -31,7 +31,7 @@ export function GroupHeader({ group }: { group: Group }) {
           >
             {group.name}
           </h1>
-          {group.tagline ? <p className="mt-2 text-body1 text-fg/90">{group.tagline}</p> : null}
+          {group.tagline ? <p className="mt-2 text-base text-fg-muted sm:text-lg">{group.tagline}</p> : null}
         </div>
         <div className="flex items-start gap-8 sm:gap-10">
           <Stat layout="label-first" size="lg" label="Semanas" value={weeks} />

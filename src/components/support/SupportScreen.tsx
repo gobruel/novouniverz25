@@ -23,7 +23,7 @@ export function SupportScreen() {
       <p className="mt-2 text-body1 text-fg/90">FAQ, tutoriais e abertura de ticket.</p>
 
       <div className="mt-10">
-        <SegmentedControl label="Seções do suporte" options={TABS} value={tab} onChange={setTab} size="sm" />
+        <SegmentedControl label="Seções do suporte" options={TABS} value={tab} onChange={setTab} />
       </div>
 
       <div className="mt-10 max-w-4xl">
@@ -32,7 +32,7 @@ export function SupportScreen() {
             {faq.map((item) => (
               <li key={item.id}>
                 <details className="group rounded-2xl border border-fg-muted/50 open:border-fg-muted">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 font-display text-body1 font-bold sm:px-9 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-body1 font-bold sm:px-9 [&::-webkit-details-marker]:hidden">
                     {item.question}
                     <Plus aria-hidden size={22} className="shrink-0 transition-transform group-open:rotate-45" />
                   </summary>

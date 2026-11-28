@@ -164,7 +164,7 @@ function ChartFormatCard({ group }: { group: Group }) {
               )}
             >
               {active ? <span className="text-[10px] font-bold tracking-wide text-secondary-500 uppercase">Ativo</span> : null}
-              <span className="font-display text-[1.75rem] leading-tight font-extrabold sm:text-[2.25rem]">Top {size}</span>
+              <span className="text-[1.75rem] leading-tight font-extrabold sm:text-[2.25rem]">Top {size}</span>
             </li>
           );
         })}
@@ -322,7 +322,7 @@ function DangerZone({ group, userId, admin, onLeft }: { group: Group; userId: st
     <section aria-label="Zona de perigo" className="rounded-card border-2 border-error-500 bg-bg p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-h4 text-error-500">Zona de perigo</h2>
+          <h2 className="text-h4 text-error-500">Zona de perigo</h2>
           <p className="mt-1 text-body3 text-fg/90">
             {admin
               ? "Apagar não pode ser desfeito. Seu grupo vai virar pó!"

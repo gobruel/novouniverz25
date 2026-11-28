@@ -42,7 +42,7 @@ export function ComingSoonTab({ kind }: { kind: keyof typeof CONTENT }) {
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {c.sections.map((s) => (
           <li key={s} className="rounded-card border border-dashed border-primary-700 p-6">
-            <p className="font-display text-body1 font-extrabold text-fg/80">{s}</p>
+            <p className="text-body1 font-extrabold text-fg/80">{s}</p>
             <div aria-hidden className="mt-4 space-y-2">
               <span className="block h-3 w-3/4 rounded-full bg-white/5" />
               <span className="block h-3 w-1/2 rounded-full bg-white/5" />

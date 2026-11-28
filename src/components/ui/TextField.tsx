@@ -28,7 +28,8 @@ export function TextField({ label, hideLabel, hint, error, leading, trailing, cl
       <div
         className={cn(
           "flex h-12 items-center gap-2 rounded-xl border bg-field px-4 transition-colors",
-          "focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500",
+          // Foco na borda do campo (não no input de dentro), no verde do foco do site.
+          "focus-within:border-primary-500 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-secondary-500",
           error ? "border-error-500" : "border-neutral-700",
         )}
       >
@@ -86,7 +87,8 @@ export function SearchField({
     <div
       className={cn(
         "flex h-10 items-center gap-2 rounded-full border border-fg-muted/40 px-4",
-        "focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500",
+        // Foco na borda do campo (não no input de dentro), no verde do foco do site.
+          "focus-within:border-primary-500 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-secondary-500",
         className,
       )}
     >

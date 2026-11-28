@@ -152,10 +152,10 @@ export function ChartTab({
 
 /** Blocos do grupo.jpeg que entram depois da Fase 1. */
 const GROUP_SIDEBAR = [
-  { title: "Mix de gêneros", size: "sm" as const },
-  { title: "Match do grupo", size: "lg" as const },
-  { title: "Maiores ouvintes da semana", size: "md" as const },
-  { title: "Exportar e compartilhar", size: "sm" as const },
+  { title: "Mix de gêneros" },
+  { title: "Match do grupo" },
+  { title: "Maiores ouvintes da semana" },
+  { title: "Exportar e compartilhar" },
 ];
 
 /** Estreias / Subiram / Saíram e plays da semana (soma do ranking exibido). */

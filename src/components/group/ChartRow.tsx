@@ -114,7 +114,7 @@ export function ChartRow({
           {panel === "details" ? <Minus aria-hidden size={16} strokeWidth={2.5} /> : <Plus aria-hidden size={16} strokeWidth={2.5} />}
         </button>
         <div className="flex w-10 shrink-0 flex-col items-center gap-1 sm:w-12">
-          <span className="font-display text-[1.75rem] leading-none font-extrabold tabular-nums sm:text-[2.25rem]">
+          <span className="text-[1.75rem] leading-none font-black tabular-nums sm:text-[2.25rem]">
             {entry.position}
             <span className="sr-only">º lugar</span>
           </span>
@@ -128,7 +128,7 @@ export function ChartRow({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="min-w-0">
-            <h3 title={item.name} className={cn("line-clamp-2 font-display font-extrabold break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
+            <h3 title={item.name} className={cn("line-clamp-2 font-black break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
               {item.name}
             </h3>
             {item.artistName ? <p title={item.artistName} className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}

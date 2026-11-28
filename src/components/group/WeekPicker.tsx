@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { Popover } from "@/components/ui/Popover";
@@ -13,7 +13,18 @@ import { formatWeekRange } from "@/lib/format";
  * "Semana #N" com setas e "Histórico" em calendário (grupo.jpeg). Só aparecem semanas
  * fechadas; a mais recente leva a etiqueta "Atual".
  */
-export function WeekPicker({ weeks, index, onSelect }: { weeks: Week[]; index: number; onSelect: (weekId: string) => void }) {
+export function WeekPicker({
+  weeks,
+  index,
+  onSelect,
+  titleAction,
+}: {
+  weeks: Week[];
+  index: number;
+  onSelect: (weekId: string) => void;
+  /** Botão ao lado do título (ex.: "Mostrar resumo" no perfil). */
+  titleAction?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const week = weeks[index];
   const isLatest = index === weeks.length - 1;
@@ -21,9 +32,12 @@ export function WeekPicker({ weeks, index, onSelect }: { weeks: Week[]; index: n
   return (
     <div className="min-w-0">
       <div className="h-6">{isLatest ? <Tag className="py-0.5">Atual</Tag> : null}</div>
-      <h2 className="mt-2 font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
-        Semana <span className="text-primary-300">#{index + 1}</span>
-      </h2>
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h2 className="font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
+          Semana <span className="text-primary-300">#{index + 1}</span>
+        </h2>
+        {titleAction}
+      </div>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <IconButton
           size="sm"

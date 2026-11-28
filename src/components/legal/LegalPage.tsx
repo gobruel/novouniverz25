@@ -24,7 +24,7 @@ export function LegalPage({ title, sections }: { title: string; sections: { head
         <div className="mt-10 flex flex-col gap-8">
           {sections.map((s) => (
             <section key={s.heading}>
-              <h2 className="font-display text-body1 font-extrabold">{s.heading}</h2>
+              <h2 className="text-body1 font-extrabold">{s.heading}</h2>
               <div className="mt-2 space-y-2 text-body3 text-fg/90">{s.body}</div>
             </section>
           ))}

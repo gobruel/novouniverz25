@@ -17,7 +17,8 @@ import { PERSONAL_CHART_SIZE, personalWeeks, type ProfileSummary } from "@/data/
 import { EMPTY_FILTERS, filterChartEntries, type ChartFilters, type StatKey } from "@/domain/chart-view";
 import type { Category, User } from "@/domain/types";
 import { chartService, type PersonalChartLoadResult } from "@/services/charts";
-import { ProfileWeekSummary } from "./ProfileWeekSummary";
+import { ProfileWeekSummary, SummaryToggle } from "./ProfileWeekSummary";
+import { useStoredToggle } from "@/lib/use-stored-toggle";
 
 const CATEGORY_OPTIONS: { value: Category; label: string }[] = [
   { value: "artist", label: "Artista" },
@@ -30,8 +31,8 @@ const PERSONAL_STATS: StatKey[] = ["plays", "peak", "weeks"];
 
 /** Blocos do perfil de usuário.jpeg que entram depois da Fase 1. */
 const PROFILE_SIDEBAR = [
-  { title: "Últimas conquistas", size: "md" as const },
-  { title: "Exportar e compartilhar", size: "sm" as const },
+  { title: "Últimas conquistas" },
+  { title: "Exportar e compartilhar" },
 ];
 
 const noneOf: Record<Category, string> = { artist: "Nenhum artista", track: "Nenhuma música", album: "Nenhum álbum" };
@@ -78,6 +79,9 @@ export function PersonalChartTab({
   const rows = view ? filterChartEntries(view.rows, filters) : [];
   const lastSyncAt = "lastSyncAt" in user.lastfm ? (user.lastfm.lastSyncAt ?? null) : null;
 
+  // Resumo semanal aberto ou fechado fica lembrado no navegador (decidido em 28/11/2026).
+  const [summaryOpen, toggleSummary] = useStoredToggle("univer25.perfil.resumo-semanal", true);
+
   function selectWeek(id: string) {
     setOpenPanel(null);
     onParamsChange({ semana: id === weeks[weeks.length - 1]?.id ? null : id });
@@ -91,11 +95,16 @@ export function PersonalChartTab({
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="min-w-0">
-        <ProfileWeekSummary summary={summary} />
+        <ProfileWeekSummary summary={summary} open={summaryOpen} onToggle={toggleSummary} />
 
         {week ? (
-          <div className={summary.week ? "mt-14 flex flex-wrap items-end justify-between gap-x-8 gap-y-6" : "flex flex-wrap items-end justify-between gap-x-8 gap-y-6"}>
-            <WeekPicker weeks={weeks} index={weekIndex} onSelect={selectWeek} />
+          <div className={summary.week && summaryOpen ? "mt-14 flex flex-wrap items-end justify-between gap-x-8 gap-y-6" : "flex flex-wrap items-end justify-between gap-x-8 gap-y-6"}>
+            <WeekPicker
+              weeks={weeks}
+              index={weekIndex}
+              onSelect={selectWeek}
+              titleAction={summary.week && !summaryOpen ? <SummaryToggle open={false} onToggle={toggleSummary} /> : null}
+            />
             <WeekStats loading={loading} stats={view?.stats ?? null} />
           </div>
         ) : null}
@@ -192,7 +201,7 @@ function PersonalChartHelp() {
   return (
     <div className="max-h-[60vh] space-y-4 overflow-y-auto text-body3 text-fg/90">
       <section>
-        <h3 className="font-display text-body1 font-extrabold text-fg">Como funciona o seu chart?</h3>
+        <h3 className="text-body1 font-extrabold text-fg">Como funciona o seu chart?</h3>
         <p className="mt-2">
           É o seu top 25 de cada semana (sexta 00h a quinta 23h59, horário de Brasília), com o que o Last.fm registrou.
           Ele não tem pontos: a pontuação só existe no chart dos grupos.

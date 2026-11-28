@@ -49,7 +49,7 @@ export function WeekCalendar({
         >
           <ChevronLeft aria-hidden size={16} />
         </button>
-        <p aria-live="polite" className="font-display text-body1 font-extrabold first-letter:uppercase">
+        <p aria-live="polite" className="text-body1 font-extrabold first-letter:uppercase">
           {monthName.format(new Date(Date.UTC(view.year, view.month - 1, 15)))}
         </p>
         <button

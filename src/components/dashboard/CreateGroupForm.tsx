@@ -87,7 +87,7 @@ export function CreateGroupForm({
   if (step === "confirm" && adjusted && size) {
     return (
       <Card className="max-w-2xl p-6 sm:p-8">
-        <h3 className="font-display text-h4">Confira antes de criar</h3>
+        <h3 className="text-h4">Confira antes de criar</h3>
         <dl className="mt-6 grid gap-4 text-body3 sm:grid-cols-[10rem_1fr]">
           <dt className="text-fg-muted">Nome</dt>
           <dd className="font-bold break-words">{name.trim()}</dd>
@@ -128,7 +128,7 @@ export function CreateGroupForm({
   return (
     <Card className="max-w-3xl p-6 sm:p-8">
       <form noValidate onSubmit={validate} className="flex flex-col gap-6">
-        <h3 className="font-display text-h4">Novo grupo</h3>
+        <h3 className="text-h4">Novo grupo</h3>
         <TextField label="Nome do grupo" value={name} onChange={(e) => {
             setName(e.target.value);
             setErrors((x) => ({ ...x, name: undefined }));
@@ -181,7 +181,7 @@ export function CreateGroupForm({
                 )}
               >
                 {size === s ? <span className="text-[10px] font-bold text-secondary-500 uppercase">Escolhido</span> : null}
-                <span className="font-display text-h4">Top {s}</span>
+                <span className="text-h4">Top {s}</span>
               </button>
             ))}
           </div>
@@ -258,7 +258,7 @@ function Created({ group, onDone }: { group: Group; onDone: () => void }) {
   return (
     <Card className="max-w-2xl p-6 sm:p-8">
       <CheckCircle2 aria-hidden size={36} className="text-secondary-500" />
-      <h3 className="mt-4 font-display text-h3 break-words">{group.name} foi criado!</h3>
+      <h3 className="mt-4 text-h3 break-words">{group.name} foi criado!</h3>
       <p className="mt-2 text-body3 text-fg/90">
         O grupo está em rascunho. Mande o convite para as pessoas e, quando todas tiverem entrado, use{" "}
         <b>Iniciar grupo</b>.

@@ -100,7 +100,7 @@ export function JoinGroupFlow({
     return (
       <Card className="max-w-2xl p-6 sm:p-8">
         <CheckCircle2 aria-hidden size={36} className="text-secondary-500" />
-        <h3 className="mt-4 font-display text-h3 break-words">Você entrou no {state.group.name}!</h3>
+        <h3 className="mt-4 text-h3 break-words">Você entrou no {state.group.name}!</h3>
         <p className="mt-2 text-body3 text-fg/90">
           {state.countsFromWeekStart ? (
             <>
@@ -152,7 +152,7 @@ export function JoinGroupFlow({
         }}
         className="flex flex-col gap-5"
       >
-        <h3 className="font-display text-h4">Entrar em um grupo</h3>
+        <h3 className="text-h4">Entrar em um grupo</h3>
         <p className="text-body3 text-fg-muted">Os grupos são privados. Para entrar, use o código ou o link que você recebeu.</p>
         {invalid ? (
           <Alert tone="error">
@@ -205,7 +205,7 @@ function InvitePreview({
   return (
     <Card className="max-w-2xl p-6 sm:p-8">
       <p className="text-label2 text-fg-muted">Convite para</p>
-      <h3 title={group.name} className="mt-1 line-clamp-3 font-display text-h3 break-words">{group.name}</h3>
+      <h3 title={group.name} className="mt-1 line-clamp-3 text-h3 break-words">{group.name}</h3>
       {group.tagline ? <p className="mt-1 text-body3 text-fg/90">{group.tagline}</p> : null}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <span className="text-label1 text-fg-muted">

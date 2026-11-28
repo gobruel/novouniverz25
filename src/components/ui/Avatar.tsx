@@ -40,7 +40,7 @@ export function Avatar({ person, size = "md", className }: { person: AvatarPerso
     >
       {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={person.avatarUrl!} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
+        <img src={person.avatarUrl!} alt="" className="block size-full object-cover" onError={() => setBroken(true)} />
       ) : (
         <span aria-hidden>{person.removed ? "?" : initials(name)}</span>
       )}

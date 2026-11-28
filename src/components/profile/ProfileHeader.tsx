@@ -13,7 +13,7 @@ import { formatLongDate, formatNumber } from "@/lib/format";
 export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: ProfileSummary; onEdit: () => void }) {
   return (
     <section aria-labelledby="perfil-titulo" className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8 lg:mt-12">
-      <div className="flex min-w-0 flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+      <div className="flex min-w-0 items-center gap-4 sm:gap-7">
         <Avatar person={user} size="lg" className="size-20 shrink-0 text-2xl ring-0 sm:size-32 sm:text-4xl" />
         <div className="min-w-0">
           {user.memberSince ? (

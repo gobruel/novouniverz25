@@ -1,7 +1,28 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 27/11/2026 (Fase 2, etapa 2 pronta: Last.fm real, partes 1 a 7; ver "Pendências da etapa 2" e "Próximo passo").
+Atualizado em 28/11/2026 (revisão geral antes da Fase 3: Parte 1, visual, pronta; Parte 2, código, a seguir).
+
+## Revisão geral antes da Fase 3 › Parte 1 — visual (28/11/2026)
+
+Revisadas no ambiente de teste (conta `sunpyre@univer25.test`, grupo `/grupo/teste-lastfm`; antes, `gabriel@`) Landing, cadastro, login, Dashboard, Grupo, Perfil, Perfil visitado e Suporte, em 1440px e 375px. Prints da revisão em `revisao-visual/` (fora do Git). Aprovado e corrigido:
+
+- **Fontes:** Open Sans só nos títulos de destaque; o resto em Geist 800/900 (ver Convenções). `text-h2`…`text-h4` deixaram de ser Open Sans; 21 componentes perderam o `font-display`. Open Sans carrega só 700 e 800. Login e cadastro com título em Extrabold (era Semibold, fora do style guide).
+- **Hover do avatar:** com foto, a imagem inline criava uma folga e o anel descia 7px abaixo do avatar. `Avatar` (img em bloco) e `UserMenu` (botão `flex`).
+- **Subtítulo do grupo** (Grupo e Dashboard): 16/18px em `text-fg-muted` (era 22px quase branco).
+- **Abas:** brilho roxo saindo do sublinhado na aba ativa; sem barra de rolagem no celular.
+- **NEW:** estrela cheia no lugar do Sparkles; etiquetas de movimento com texto escuro em todas as cores (Caiu/RE passam de 3,9:1 para 5,4:1) e 10px.
+- **Resumo semanal do perfil:** escondido, vira "Mostrar resumo" ao lado de "Semana #N"; a escolha fica no navegador (`lib/use-stored-toggle.ts`, chave `univer25.perfil.resumo-semanal`).
+- **Botões desabilitados:** contorno apagado (antes, cinza-claro chamando mais atenção que o principal); carregando mantém a cor da variante.
+- **Celular:** sino desabilitado escondido para o seletor de grupo caber; avatar do perfil (próprio e visitado) ao lado do nome.
+- **Landing com sessão aberta:** usa `AccountHeader` (menu da conta no lugar de "Login").
+- **Reticências** no título dos cards Top 1 (Dashboard e perfil), em vez de quebrar no meio da palavra.
+- **Foco dos campos** (e-mail, senha, busca): na borda do campo, não no input de dentro. O `:focus-visible` global foi para `@layer base`.
+- **Coluna "Em breve":** cards compactos com texto, sem barras de esqueleto. **Suporte:** controle FAQ/Tutoriais/Ticket no tamanho normal.
+- O Dashboard "sem dados" da conta `gabriel@` era só a semente (semana 20/11 congelada vazia); com a `sunpyre` mostra os dados.
+
+**Conferido:** `tsc`, lint, `npm test` = 238, build; no navegador (servidor local, Supabase de teste, `sunpyre@`): Grupo, Perfil (resumo escondido e lembrado após recarregar), Dashboard, Landing com sessão e Suporte em 1440px e 375px, sem estouro horizontal; avatar e botão com a mesma altura (56px); fontes conferidas pelo estilo calculado. **Não conferido:** telas de criação de grupo, Configuração e modais depois da troca de fonte (mesmos utilitários, sem estouro esperado).
+
 
 ## Fase 2 › etapa 3 — fechar a Fase 2 (em andamento)
 
@@ -286,7 +307,7 @@ src/
 
 - Tokens de cor no `@theme` de `globals.css` (amostrados das capturas do Figma). Usar classes como `bg-primary-500`, `text-fg-muted`, `bg-move-up`.
 - Escala tipográfica como utilitários: `text-display`, `text-h1`…`text-h4`, `text-body1`…`text-body4`, `text-label1`…`text-label3`.
-- **Títulos em Open Sans** (`font-display`); texto corrido em Geist; datas e metadados em Geist Mono.
+- **Open Sans só nos títulos de destaque** (decidido em 28/11/2026): `text-display`, `text-h1` e o que leva `font-display` (título da Landing e das seções dela, nome do grupo e do perfil, "Semana #N", "Oi, …!", "Escolha um grupo", Entrar/Criar conta, Suporte e páginas legais). `text-h2`…`text-h4`, nomes de item, posições, cards de grupo (inclusive o nome do grupo no Dashboard), modais e estados vazios usam **Geist** 800/900. Texto corrido em Geist; datas e metadados em Geist Mono.
 - **Botões em peso Medium (500)**.
 - A linha roxa no topo é a **barra de carregamento da página** (`PageLoadingBar`), não um enfeite. Para navegação por código, chamar `startPageLoading()`.
 - Dados fixos ficam em `src/data/`, nunca dentro dos componentes. Limites ficam em `src/domain/constants.ts`.
@@ -297,7 +318,7 @@ src/
 - **Estados da tela de Grupo e como vê-los:** carregamento (toda troca de semana ou categoria tem latência simulada); erro ("Simular erro no chart" na faixa azul, depois trocar a categoria; "Tentar novamente" recarrega); "Poxa, nenhum dado ainda" (Lados B, vendo como Solange ou Theo); "Dados indisponíveis" (grupo com semana fechada mas sem chart, como um grupo criado na simulação com data inicial no passado); "Nada por aqui" (busca ou filtros sem resultado); categoria sem itens; grupo privado (Gabriel abrindo `/grupo/lados-b`); grupo inexistente. "Semana em fechamento" aparece se o chart vier com `status: "closing"` (nenhum na fixture).
 - **Filtros do chart:** tudo vale na hora, sem "Aplicar". A busca procura no nome do item e do artista (sem acento e sem maiúsculas). O painel tem Estatísticas (mostrar/ocultar no card), Movimento e "Ouvido por" (membros ativos; mostra itens no top 25 de quem foi marcado). Os filtros valem enquanto a tela está aberta e não vão para a URL.
 - **Calendário ("Histórico"):** calendário comum, de domingo a sábado. Cada dia é um botão que abre a semana do chart que o contém; a semana (sexta a quinta) fica destacada em duas linhas, e o rodapé mostra "Semana #N · datas". Dias sem chart fechado ficam apagados. Não há calendário nas capturas do Figma.
-- **Coluna reservada (`ChartSidebar`):** ao lado do ranking, no Grupo e no Perfil, com blocos "Em breve" tracejados. Só aparece no desktop (lg).
+- **Coluna reservada (`ChartSidebar`):** ao lado do ranking, no Grupo e no Perfil, com cards compactos "Em breve" tracejados e o texto "Chega numa próxima versão" (sem barras que pareçam carregamento). Só aparece no desktop (lg).
 - **Chart Run (`ChartItemDetails`):** segue o print aprovado em 26/11: blocos "Top N" compactos (número 32px em fonte de título, roxo 500), células de 32–36px, legenda pequena e o item aberto vira um card (`bg-surface`).
 - **Menu do avatar (`UserMenu`):** Exibir perfil, Configurações, Suporte (404 por enquanto) e Sair. Sair encerra a sessão simulada e volta para a Landing (sem login, a simulação abre como Gabriel).
 - **Perfil:** `components/profile/` (ProfileScreen, ProfileHeader, ProfileWeekSummary, PersonalChartTab, ProfileSettingsTab). Chart pessoal em `domain/personal-chart.ts` (puro) e `data/personal-chart.ts`. Semana vazia = nenhuma categoria com itens (Solange em 23/10; Theo em 13/11). Sem histórico: Bia (conectada) e Lia (sem Last.fm, com botão para a Configuração).
@@ -372,11 +393,13 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 - **Testes que ainda faltam:** `profile-rules.ts`, `social-rules.ts` (inclusive `matchLabel`) e `week-calendar.ts`. Motor, `buildPersonalWeekChart`, `chart-view.ts` (Chart Run, estreia, Top N) e as datas de `group-rules.ts` já têm testes.
 - **Fase 3:** desfazer amizade, bloquear e denunciar; Comparar com amigo; convite para grupo por notificação interna (a pessoa recebe o aviso na plataforma e aceita ali, além do código e do link); reagir e comentar de verdade; Tutoriais e ticket do Suporte; opções de privacidade; Últimas conquistas e Exportar.
-- **Etiquetas de movimento:** branco sobre vermelho/laranja dá 3,9:1 em texto pequeno (cores do Figma). Não foi decidido mexer.
+- ~~**Etiquetas de movimento:** branco sobre vermelho/laranja dá 3,9:1~~ resolvido em 28/11 (texto escuro).
 - **Assets do Figma:** logo, avatares ilustrados e ícones ainda precisam ser exportados para `design/` ou `public/`.
 - **Termos e Privacidade:** texto provisório; precisa de revisão jurídica (LGPD) antes do lançamento.
 
 ## Próximo passo
+
+**Agora:** revisão geral antes da Fase 3 › **Parte 2 — revisão de código** (componentes duplicados, dados fixos fora de `src/data` — ex.: `GROUP_SIDEBAR`/`PROFILE_SIDEBAR` dentro dos componentes —, separação dados/regras/apresentação, código morto, segurança das rotas `/api` e da chave de serviço, desempenho das leituras do Supabase e do bundle, testes de `profile-rules`, `social-rules` e `week-calendar`). Entregar a lista priorizada antes de mudar. Depois, retomar a ordem abaixo.
 
 Fase 2 › etapa 2 (Last.fm real) pronta e publicada no teste. Próxima: **Fase 2 › etapa 3 — fechar a Fase 2**. Ordem sugerida (cada item com plano curto antes, como de costume):
 

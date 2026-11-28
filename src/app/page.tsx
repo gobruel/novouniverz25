@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Header } from "@/components/layout/Header";
+import { AccountHeader } from "@/components/layout/AccountHeader";
 import { Footer } from "@/components/layout/Footer";
 import { buttonClasses } from "@/components/ui/Button";
 import { HowItWorks } from "@/components/landing/HowItWorks";
@@ -17,7 +17,7 @@ const highlight = {
 export default function LandingPage() {
   return (
     <>
-      <Header variant="public" />
+      <AccountHeader />
       <main className="flex-1 overflow-x-clip">
         <section className="relative px-4 pt-16 text-center sm:px-8 sm:pt-20">
           {/* Brilho roxo de fundo */}

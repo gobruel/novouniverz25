@@ -46,3 +46,6 @@ next-env.d.ts
 # teste do Last.fm (Parte C): perfis reais e resultados ficam só nesta máquina
 /lastfm-teste/*.local.json
 /lastfm-teste/saida/
+
+# prints da revisão visual (ficam só nesta máquina)
+/revisao-visual/

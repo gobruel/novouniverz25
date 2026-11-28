@@ -54,10 +54,10 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
-            <h1 id="resumo-titulo" title={group.name} className="line-clamp-2 font-display text-h2 break-words sm:text-[3.25rem] sm:leading-tight">
+            <h1 id="resumo-titulo" title={group.name} className="line-clamp-2 text-h2 break-words sm:text-[3.25rem] sm:leading-tight">
               {group.name}
             </h1>
-            {group.tagline ? <p className="mt-1 text-body1 text-fg/90">{group.tagline}</p> : null}
+            {group.tagline ? <p className="mt-1 text-base text-fg-muted sm:text-lg">{group.tagline}</p> : null}
           </div>
           <Link href={groupHref(group.slug)} className={buttonClasses("primary", "lg")}>
             <BarChart3 aria-hidden size={20} />

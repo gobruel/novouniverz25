@@ -34,7 +34,7 @@ export function ProductPreview() {
           </div>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-h3 sm:text-[3rem] sm:leading-none">{demoPreview.groupName}</p>
+              <p className="font-display text-h3 sm:text-[3rem] sm:leading-none">{demoPreview.groupName}</p>
               <p className="mt-1 text-body3 text-fg-muted">{demoPreview.groupTagline}</p>
             </div>
             <div className="hidden items-end gap-8 sm:flex">
