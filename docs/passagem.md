@@ -3,6 +3,14 @@
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
 Atualizado em 28/11/2026 (Fase 3: fatias 1 a 7 e 12 prontas; faltam os lotes C e D).
 
+## Fase 3 › lote B › ajustes do Feed pedidos pelo Gabriel (28/11/2026)
+
+- **Escala:** no produto, o tamanho do Figma ficou grande para uma lista. Post com avatar de 44 px ao lado, nome em `label1` com @ e hora na mesma linha, texto em 15 px, posts separados por linha (antes 64 px, `h4`, `body1` e 56 px de espaço). Compositor e atividade na mesma escala.
+- **Emojis "agrupados" (bug):** o painel do "+" se ancorava no botão de 36 px e, com `w-auto`, espremia a grade. Agora `w-max` (8 numa linha no desktop, 4×2 no celular); pílulas menores. O `cn` não junta classes conflitantes (é só `clsx`): para trocar o padding do `Popover` usar `p-2!`.
+- **Card do item:** mostra a posição (#N) com a etiqueta de movimento, plays e pontos (no celular, só plays) e um rodapé com categoria, semana e datas; o card inteiro leva ao chart. Os números vêm do chart já carregado (`attachedItemView` em `data/feed.ts`), sem mudar o banco. Outras estatísticas: acrescentar em `ATTACHMENT_STATS` (`data/feed-texts.ts`).
+- **Spotify:** `ui/SpotifyIcon.tsx` (o ícone oficial, em #1ED760) no card, que também diz o tipo (Música, Álbum, Artista, Playlist).
+- **Conferido** no navegador (build de produção, 1024px e 375px), com os posts do Gabriel no grupo Teste Last.fm; o meu post de teste foi apagado. `tsc`, lint e os testes de `src` (o banco não mudou).
+
 ## Fase 3 › lote B — reações, comentários, posts e atividade (fatias 5, 6 e 7, 28/11/2026)
 
 - **Banco:** migração `20261128150000_feed.sql`, **aplicada no `univer25-test`**. Tabelas `item_comments`, `item_reactions`, `group_posts`, `post_reactions` e `group_events`, sem leitura direta pelo navegador; tudo por funções que exigem membro ativo (`private.require_member`). Leitura: `item_interaction`, `week_interaction_counts` (o balão de cada linha numa chamada só), `group_feed` (20 por vez, `p_before`), `group_activity` (30). Escrita: `add/edit/delete_item_comment`, `toggle_item_reaction`, `create/edit/delete_post`, `toggle_post_reaction`, `report_content`; `set_post_spotify_meta` só para o servidor (capa só dos CDNs do Spotify). Eventos: gatilho em `group_members` (entrou/saiu/removido) e `notify_chart_closed` (chart fechado); comentário grava o próprio evento. Notificação nova `mention` (com `post_id`/`comment_id`, apagada junto). Emojis em `private.reaction_emojis()`. `app_limits`: `commentMax`, `postMax`, `activityShown` (`FEED_LIMITS`).

@@ -2,28 +2,34 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { ChevronRight, MoreHorizontal } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { MovementBadge } from "@/components/ui/MovementBadge";
 import { Popover } from "@/components/ui/Popover";
+import { SpotifyIcon } from "@/components/ui/SpotifyIcon";
 import { ReportDialog } from "@/components/profile/PersonMenu";
-import { FEED_ERROR_TEXT } from "@/data/feed-texts";
-import type { FeedAttachment, FeedPost } from "@/data/feed";
+import { CATEGORY_LABEL } from "@/data/categories";
+import { ATTACHMENT_STATS, FEED_ERROR_TEXT, SPOTIFY_KIND_LABEL } from "@/data/feed-texts";
+import { attachedItemView, type FeedAttachment, type FeedPost } from "@/data/feed";
 import { FEED_LIMITS } from "@/domain/constants";
-import { canDelete, canEdit, validateText } from "@/domain/feed-rules";
+import { canDelete, canEdit, parseSpotifyUrl, validateText } from "@/domain/feed-rules";
 import { timeAgo } from "@/domain/notification-rules";
 import type { Group } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
-import { groupWeeks } from "@/data/group-chart";
-import { formatWeekRange } from "@/lib/format";
+import { formatNumber, formatWeekRange } from "@/lib/format";
 import { feedService } from "@/services/feed";
 import { CATEGORY_PARAM } from "./group-url";
 import { MentionText } from "./MentionText";
 import { ReactionBar } from "./ReactionBar";
 
-/** Post do Feed (grupo - feed.jpeg): autor, texto, anexo e reações. Sem respostas. */
+/**
+ * Post do Feed (grupo - feed.jpeg, em escala menor: no produto, o tamanho do
+ * Figma ficou grande demais para uma lista): avatar ao lado, nome, @ e hora
+ * numa linha, texto, anexo e reações alinhados ao nome. Sem respostas.
+ */
 export function PostCard({ post, group, viewerId, viewerIsAdmin, now }: { post: FeedPost; group: Group; viewerId: string; viewerIsAdmin: boolean; now: Date | null }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(post.body);
@@ -59,83 +65,118 @@ export function PostCard({ post, group, viewerId, viewerIsAdmin, now }: { post: 
   }
 
   return (
-    <article aria-labelledby={`post-${post.id}`} className="flex flex-col gap-4">
-      <header className="flex items-start gap-4">
-        <Avatar person={a} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h3 id={`post-${post.id}`} className="truncate text-h4">
-            {a.handle && !a.removed ? (
-              <Link href={`/perfil/${encodeURIComponent(a.handle)}`} className="hover:text-secondary-500">
-                {name}
-              </Link>
-            ) : (
-              name
-            )}
-          </h3>
-          <p className="truncate text-body3 text-fg-muted">
-            {a.handle && !a.removed ? `@${a.handle} · ` : ""}
-            {now ? timeAgo(post.createdAt, now) : ""}
-            {post.editedAt ? " · editado" : ""}
+    <article aria-labelledby={`post-${post.id}`} className="flex gap-3 sm:gap-4">
+      <Avatar person={a} size="md" />
+      <div className="min-w-0 flex-1">
+        <header className="flex items-start gap-2">
+          <p className="min-w-0 flex-1 leading-tight">
+            <span id={`post-${post.id}`} className="text-label1 font-extrabold">
+              {a.handle && !a.removed ? (
+                <Link href={`/perfil/${encodeURIComponent(a.handle)}`} className="hover:text-secondary-500">
+                  {name}
+                </Link>
+              ) : (
+                name
+              )}
+            </span>{" "}
+            <span className="text-label2 text-fg-muted">
+              {a.handle && !a.removed ? `@${a.handle} · ` : ""}
+              {now ? timeAgo(post.createdAt, now) : ""}
+              {post.editedAt ? " · editado" : ""}
+            </span>
           </p>
-        </div>
-        {mine || deletable || !a.removed ? (
-          <Popover
-            open={menu}
-            onOpenChange={setMenu}
-            label="Opções do post"
-            width="w-48"
-            trigger={(props) => (
-              <button type="button" {...props} aria-label="Opções do post" className="rounded-full p-2 text-fg-muted hover:bg-white/5 hover:text-fg">
-                <MoreHorizontal aria-hidden size={18} />
-              </button>
-            )}
-          >
-            <div className="flex flex-col text-left text-body3">
-              {mine ? (
-                <MenuButton onClick={() => (setMenu(false), setEditing(true), setDraft(post.body))}>Editar</MenuButton>
-              ) : null}
-              {deletable ? <MenuButton onClick={() => (setMenu(false), setConfirmDelete(true))}>Apagar</MenuButton> : null}
-              {!mine && !a.removed ? <MenuButton onClick={() => (setMenu(false), setReporting(true))}>Denunciar</MenuButton> : null}
+          {mine || deletable || !a.removed ? (
+            <Popover
+              open={menu}
+              onOpenChange={setMenu}
+              label="Opções do post"
+              width="w-44"
+              className="p-2!"
+              trigger={(props) => (
+                <button type="button" {...props} aria-label="Opções do post" className="-mt-1 rounded-full p-1.5 text-fg-muted hover:bg-white/5 hover:text-fg">
+                  <MoreHorizontal aria-hidden size={18} />
+                </button>
+              )}
+            >
+              <div className="flex flex-col text-left text-body3">
+                {mine ? (
+                  <MenuButton
+                    onClick={() => {
+                      setMenu(false);
+                      setDraft(post.body);
+                      setEditing(true);
+                    }}
+                  >
+                    Editar
+                  </MenuButton>
+                ) : null}
+                {deletable ? (
+                  <MenuButton
+                    onClick={() => {
+                      setMenu(false);
+                      setConfirmDelete(true);
+                    }}
+                  >
+                    Apagar
+                  </MenuButton>
+                ) : null}
+                {!mine && !a.removed ? (
+                  <MenuButton
+                    onClick={() => {
+                      setMenu(false);
+                      setReporting(true);
+                    }}
+                  >
+                    Denunciar
+                  </MenuButton>
+                ) : null}
+              </div>
+            </Popover>
+          ) : null}
+        </header>
+
+        {editing ? (
+          <form onSubmit={save} noValidate className="mt-2 flex flex-col gap-2">
+            <label htmlFor={`editar-post-${post.id}`} className="sr-only">
+              Editar post
+            </label>
+            <textarea
+              id={`editar-post-${post.id}`}
+              value={draft}
+              maxLength={FEED_LIMITS.postMax}
+              onChange={(e) => setDraft(e.target.value)}
+              rows={3}
+              className="rounded-2xl border border-fg-muted/40 bg-transparent px-4 py-3 text-body3 focus:border-primary-500"
+            />
+            <div className="flex gap-2">
+              <Button size="sm" type="submit" loading={busy}>
+                Salvar
+              </Button>
+              <Button size="sm" variant="ghost" type="button" onClick={() => setEditing(false)}>
+                Cancelar
+              </Button>
             </div>
-          </Popover>
-        ) : null}
-      </header>
+          </form>
+        ) : (
+          <p className="mt-1 text-[0.9375rem] leading-relaxed whitespace-pre-line break-words text-fg/95">
+            <MentionText body={post.body} />
+          </p>
+        )}
 
-      {editing ? (
-        <form onSubmit={save} noValidate className="flex flex-col gap-2">
-          <label htmlFor={`editar-post-${post.id}`} className="sr-only">
-            Editar post
-          </label>
-          <textarea
-            id={`editar-post-${post.id}`}
-            value={draft}
-            maxLength={FEED_LIMITS.postMax}
-            onChange={(e) => setDraft(e.target.value)}
-            rows={3}
-            className="rounded-[1.25rem] border border-fg-muted/40 bg-transparent px-5 py-3 text-body3 focus:border-primary-500"
-          />
-          <div className="flex gap-2">
-            <Button size="sm" type="submit" loading={busy}>
-              Salvar
-            </Button>
-            <Button size="sm" variant="ghost" type="button" onClick={() => setEditing(false)}>
-              Cancelar
-            </Button>
+        {post.attachment ? (
+          <div className="mt-3">
+            <Attachment attachment={post.attachment} group={group} />
           </div>
-        </form>
-      ) : (
-        <p className="text-body1 whitespace-pre-line break-words">
-          <MentionText body={post.body} />
-        </p>
-      )}
-
-      {post.attachment ? <Attachment attachment={post.attachment} group={group} /> : null}
-      <ReactionBar reactions={post.reactions} label={`do post de ${name}`} onToggle={(emoji) => void feedService.reactPost(group.id, post.id, emoji)} />
-      {error ? (
-        <p role="alert" className="text-label2 text-error-200">
-          {error}
-        </p>
-      ) : null}
+        ) : null}
+        <div className="mt-3">
+          <ReactionBar reactions={post.reactions} label={`do post de ${name}`} onToggle={(emoji) => void feedService.reactPost(group.id, post.id, emoji)} />
+        </div>
+        {error ? (
+          <p role="alert" className="mt-2 text-label2 text-error-200">
+            {error}
+          </p>
+        ) : null}
+      </div>
 
       <ConfirmDialog
         open={confirmDelete}
@@ -166,49 +207,67 @@ function MenuButton({ onClick, children }: { onClick: () => void; children: stri
   );
 }
 
-/** Anexo: link do Spotify (com título e capa, se o oEmbed respondeu) ou card do item da semana. */
+const CARD = "flex max-w-xl items-center gap-3 rounded-card bg-surface p-3 transition-colors hover:bg-white/[0.06] sm:gap-4 sm:pr-4";
+
+/** Anexo: card do item na semana (posição, movimento e números) ou link do Spotify com o ícone. */
 function Attachment({ attachment, group }: { attachment: FeedAttachment; group: Group }) {
   if (attachment.kind === "spotify") {
+    const kind = parseSpotifyUrl(attachment.url)?.kind;
     return (
-      <a
-        href={attachment.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex max-w-xl items-center gap-4 rounded-card bg-surface px-5 py-4 hover:bg-white/5"
-      >
-        {attachment.imageUrl ? <CoverImage src={attachment.imageUrl} alt="" category="album" className="size-16 shrink-0 rounded" /> : null}
+      <a href={attachment.url} target="_blank" rel="noopener noreferrer" className={CARD}>
+        {attachment.imageUrl ? (
+          <CoverImage src={attachment.imageUrl} alt="" category="album" className="size-14 shrink-0 rounded-md" />
+        ) : (
+          <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-md bg-black/30">
+            <SpotifyIcon className="size-7 text-[#1ed760]" />
+          </span>
+        )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-body1 font-extrabold text-primary-200 uppercase">{attachment.title ?? "Ouvir no Spotify"}</span>
-          <span className="block text-label2 text-fg-muted">{attachment.title ? "Ouvir no Spotify" : "open.spotify.com"}</span>
+          <span className="block truncate text-label1 font-extrabold text-primary-200">{attachment.title ?? "Ouvir no Spotify"}</span>
+          <span className="mt-0.5 block font-mono text-[11px] text-fg-muted">
+            {kind ? `${SPOTIFY_KIND_LABEL[kind]} · ` : ""}Ouvir no Spotify
+          </span>
         </span>
-        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#1ed760] text-lg font-black text-neutral-950">
-          ♫
-        </span>
+        <SpotifyIcon className="size-7 shrink-0 text-[#1ed760]" />
       </a>
     );
   }
-  const weeks = groupWeeks(group);
-  const index = weeks.findIndex((w) => w.id === `w-${attachment.week}`);
+
+  const { weekNumber, entry } = attachedItemView(group, attachment);
   const week = weekFromFriday(attachment.week);
   const href = `/grupo/${group.slug}?semana=${week.id}${attachment.category !== "artist" ? `&categoria=${CATEGORY_PARAM[attachment.category]}` : ""}`;
+  const meta = [CATEGORY_LABEL[attachment.category], weekNumber ? `Semana #${weekNumber}` : null, formatWeekRange(week.start, week.end)].filter(Boolean).join(" · ");
+  const stats = entry
+    ? ATTACHMENT_STATS.map((s) => ({ label: s.label, value: s.key === "peak" ? `#${entry.peak}` : formatNumber(entry[s.key]) }))
+    : [];
+
   return (
-    <div className="max-w-md rounded-card bg-surface p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-h4">
-          Semana <span className="text-primary-500">#{index >= 0 ? index + 1 : "–"}</span>
-        </p>
-        <Link href={href} className={buttonClasses("primary", "sm")}>
-          Ver chart completo
-        </Link>
-      </div>
-      <div className="mt-4 flex items-center gap-4">
-        <CoverImage src={attachment.item.imageUrl} alt="" category={attachment.category} className="size-20 shrink-0 rounded" />
-        <div className="min-w-0">
-          <p className="truncate text-body1 font-extrabold text-primary-200 uppercase">{attachment.item.name}</p>
-          {attachment.item.artistName ? <p className="truncate text-body3 text-fg/90">{attachment.item.artistName}</p> : null}
-        </div>
-      </div>
-      <p className="mt-4 font-mono text-label2 text-fg-muted">{formatWeekRange(week.start, week.end)}</p>
-    </div>
+    <Link href={href} className={`${CARD} flex-wrap`} aria-label={`${attachment.item.name}${entry ? `, #${entry.position}` : ""} no chart (${meta}). Ver no chart.`}>
+      {entry ? (
+        <span className="flex w-10 shrink-0 flex-col items-center gap-1">
+          <span className="text-h4 leading-none">#{entry.position}</span>
+          <MovementBadge movement={entry.movement} delta={entry.delta} />
+        </span>
+      ) : null}
+      <CoverImage src={attachment.item.imageUrl} alt="" category={attachment.category} className="size-14 shrink-0 rounded-md" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-label1 font-extrabold text-primary-200 uppercase">{attachment.item.name}</span>
+        {attachment.item.artistName ? <span className="block truncate text-label2 text-fg/85">{attachment.item.artistName}</span> : null}
+        {entry ? <span className="block font-mono text-[11px] text-fg-muted sm:hidden">{formatNumber(entry.plays)} plays</span> : null}
+      </span>
+      {stats.length > 0 ? (
+        <span className="hidden shrink-0 gap-4 sm:flex">
+          {stats.map((s) => (
+            <span key={s.label} className="flex flex-col items-center">
+              <span className="font-mono text-body3 font-bold tabular-nums">{s.value}</span>
+              <span className="text-[9px] font-bold tracking-wide text-fg-muted uppercase">{s.label}</span>
+            </span>
+          ))}
+        </span>
+      ) : null}
+      <ChevronRight aria-hidden size={18} className="shrink-0 text-fg-muted" />
+      {/* Rodapé em largura inteira: categoria, semana e datas não disputam espaço com o nome. */}
+      <span className="basis-full border-t border-white/10 pt-2 font-mono text-[11px] text-fg-muted">{meta}</span>
+    </Link>
   );
 }

@@ -9,7 +9,8 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { FEED_LIMITS } from "@/domain/constants";
 import type { ReactionCount } from "@/domain/feed-rules";
-import type { Category } from "@/domain/types";
+import type { Category, Group, GroupChartEntry } from "@/domain/types";
+import { groupWeeks, readGroupWeek } from "./group-chart";
 import { supabase } from "@/lib/supabase";
 
 // ---------- Tipos ----------
@@ -197,4 +198,24 @@ export function useItemInteraction(groupId: string, weekId: string, category: Ca
   return useResource<ItemInteractionData>(interactionKey(groupId, weekId, category, itemId), () =>
     call("item_interaction", { p_group: groupId, p_week: weekDate(weekId), p_category: category, p_item: itemId }),
   );
+}
+
+// ---------- Card do item anexado ----------
+
+export interface AttachedItemView {
+  /** Semana #N no grupo (null: a semana não está entre as fechadas do grupo). */
+  weekNumber: number | null;
+  /** Linha do item no chart daquela semana (null: chart indisponível ou item fora do top). */
+  entry: GroupChartEntry | null;
+}
+
+/** Posição, movimento e números do item no chart da semana do post (lidos do chart já carregado). */
+export function attachedItemView(group: Group, attachment: Extract<FeedAttachment, { kind: "item" }>): AttachedItemView {
+  const weekId = `w-${attachment.week}`;
+  const weeks = groupWeeks(group);
+  const index = weeks.findIndex((w) => w.id === weekId);
+  if (index < 0) return { weekNumber: null, entry: null };
+  const result = readGroupWeek(group, weekId, attachment.category);
+  const row = result.status === "ok" ? result.view.rows.find((r) => r.item.id === attachment.item.id) : undefined;
+  return { weekNumber: index + 1, entry: row?.entry ?? null };
 }

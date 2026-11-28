@@ -23,7 +23,7 @@ export function ReactionBar({ reactions, onToggle, label }: { reactions: Reactio
             onClick={() => onToggle(r.emoji)}
             title={reactionLabel(r.emoji)}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-label1 font-bold tabular-nums transition-colors",
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-label2 font-bold tabular-nums transition-colors",
               r.mine ? "border-secondary-500 bg-secondary-500/10" : "border-fg-muted/40 hover:border-fg",
             )}
           >
@@ -42,19 +42,21 @@ export function ReactionBar({ reactions, onToggle, label }: { reactions: Reactio
           onOpenChange={setOpen}
           label="Escolher reação"
           align="start"
-          width="w-auto"
+          // Largura própria: o painel se ancora no "+" (36 px) e, com w-auto, espremia os 8 emojis.
+          width="w-max"
+          className="p-2!"
           trigger={(props) => (
             <button
               type="button"
               {...props}
               aria-label="Reagir"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-fg-muted/40 text-fg-muted hover:border-fg hover:text-fg"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-fg-muted/40 text-fg-muted hover:border-fg hover:text-fg"
             >
-              <Plus aria-hidden size={16} />
+              <Plus aria-hidden size={14} />
             </button>
           )}
         >
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-4 gap-1 sm:grid-cols-8">
             {REACTIONS.map((r) => {
               const mine = reactions.some((x) => x.emoji === r.emoji && x.mine);
               return (
@@ -68,7 +70,7 @@ export function ReactionBar({ reactions, onToggle, label }: { reactions: Reactio
                     onToggle(r.emoji);
                     setOpen(false);
                   }}
-                  className={cn("flex size-11 items-center justify-center rounded-xl text-xl hover:bg-white/10", mine && "bg-secondary-500/15")}
+                  className={cn("flex size-10 items-center justify-center rounded-xl text-xl hover:bg-white/10", mine && "bg-secondary-500/15")}
                 >
                   <span aria-hidden>{r.emoji}</span>
                 </button>

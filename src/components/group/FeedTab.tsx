@@ -32,16 +32,16 @@ export function FeedTab({ group, userId }: { group: Group; userId: string }) {
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <section aria-label="Posts do grupo" className="flex flex-col gap-12">
+      <section aria-label="Posts do grupo" className="flex flex-col gap-8">
         {viewer ? <PostComposer group={group} viewer={viewer} /> : null}
         {feed.status === "loading" ? (
           <div aria-busy="true" className="flex flex-col gap-10">
             <span className="sr-only">Carregando os posts…</span>
             {[0, 1].map((i) => (
               <div key={i} className="flex flex-col gap-4">
-                <div className="flex items-center gap-4">
-                  <Skeleton className="size-16 rounded-full" />
-                  <Skeleton className="h-10 w-48" />
+                <div className="flex items-center gap-3">
+                  <Skeleton className="size-11 rounded-full" />
+                  <Skeleton className="h-5 w-48" />
                 </div>
                 <Skeleton className="h-6 w-3/4" />
               </div>
@@ -58,9 +58,9 @@ export function FeedTab({ group, userId }: { group: Group; userId: string }) {
           <EmptyState icon={<MessagesSquare size={36} />} title="Nada no Feed ainda" description="Escreva o primeiro post: comente o chart, chame alguém com @ ou mande uma música." />
         ) : (
           <>
-            <ul className="flex flex-col gap-14">
+            <ul className="flex flex-col divide-y divide-white/10 border-t border-white/10">
               {feed.data.posts.map((p) => (
-                <li key={p.id}>
+                <li key={p.id} className="py-6">
                   <PostCard post={p} group={group} viewerId={userId} viewerIsAdmin={viewerIsAdmin} now={now} />
                 </li>
               ))}
@@ -106,7 +106,7 @@ function ActivityColumn({ groupId, now }: { groupId: string; now: Date | null })
         <div aria-busy="true" className="mt-5 flex flex-col gap-5">
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center gap-4">
-              <Skeleton className="size-14 rounded-full" />
+              <Skeleton className="size-11 rounded-full" />
               <Skeleton className="h-10 flex-1" />
             </div>
           ))}
@@ -121,16 +121,16 @@ function ActivityColumn({ groupId, now }: { groupId: string; now: Date | null })
       ) : state.data.length === 0 ? (
         <p className="mt-5 text-label1 text-fg-muted">Ainda não aconteceu nada por aqui. Entradas, saídas, comentários e charts fechados aparecem aqui.</p>
       ) : (
-        <ul className="mt-5 flex flex-col gap-6">
+        <ul className="mt-5 flex flex-col gap-5">
           {state.data.map((e) => {
             const t = activityText(e);
             const week = e.kind === "chart-closed" && e.week ? weekFromFriday(e.week) : null;
             return (
               <li key={e.id} className="flex items-center gap-4">
                 {e.actor ? (
-                  <Avatar person={e.actor} size="lg" />
+                  <Avatar person={e.actor} size="md" />
                 ) : (
-                  <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-500/20 text-2xl">
+                  <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-500/20 text-lg">
                     📊
                   </span>
                 )}
@@ -139,7 +139,7 @@ function ActivityColumn({ groupId, now }: { groupId: string; now: Date | null })
                     <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold", TAG_TONE[e.kind])}>{t.tag}</span>
                     <span className="text-[11px] text-fg-muted">{now ? timeAgo(e.createdAt, now) : ""}</span>
                   </p>
-                  <p className="mt-1 text-label1 font-extrabold break-words">{t.title}</p>
+                  <p className="mt-1 text-body3 font-extrabold break-words">{t.title}</p>
                   {t.detail || week ? (
                     <p className="text-label2 break-words text-fg/90">{t.detail ?? (week ? `Semana de ${formatWeekRange(week.start, week.end)}` : "")}</p>
                   ) : null}

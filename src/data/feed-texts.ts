@@ -33,3 +33,14 @@ export function activityText(e: ActivityEvent): { tag: string; title: string; de
       return { tag: "Chart", title: "O chart da semana fechou", detail: null };
   }
 }
+
+/**
+ * Números mostrados no card do item anexado, na ordem. Para incluir outra
+ * estatística no futuro (pico, semanas no chart…), basta acrescentar aqui.
+ */
+export const ATTACHMENT_STATS: { key: "plays" | "points" | "peak" | "weeksOnChart"; label: string }[] = [
+  { key: "plays", label: "Plays" },
+  { key: "points", label: "Pontos" },
+];
+
+export const SPOTIFY_KIND_LABEL = { track: "Música", album: "Álbum", artist: "Artista", playlist: "Playlist" } as const;

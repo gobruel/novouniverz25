@@ -54,8 +54,8 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex gap-4 sm:gap-6">
-      <Avatar person={viewer} size="lg" className="hidden sm:flex" />
+    <form onSubmit={submit} noValidate className="flex gap-3 sm:gap-4">
+      <Avatar person={viewer} size="md" className="hidden sm:flex" />
       <div className="min-w-0 flex-1">
         <label htmlFor="novo-post" className="sr-only">
           Escrever no Feed
@@ -72,7 +72,7 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
           placeholder="Escrever um comentário"
           aria-describedby="novo-post-dica"
           aria-invalid={error ? true : undefined}
-          className="block w-full resize-none rounded-[1.5rem] border border-fg-muted/40 bg-transparent px-5 py-3 text-body3 placeholder:text-fg-muted focus:border-primary-500"
+          className="block w-full resize-none rounded-[1.375rem] border border-fg-muted/40 bg-transparent px-5 py-2.5 text-[0.9375rem] placeholder:text-fg-muted focus:border-primary-500"
         />
 
         {item ? (
