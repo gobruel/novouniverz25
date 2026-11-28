@@ -84,9 +84,19 @@ export function ChartTab({
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0">
-          <div className="mt-8 flex flex-col gap-4">
-            <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
-            <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} />
+          <div className="mt-6 flex flex-col gap-3">
+            {/* Categoria, busca, filtro, compartilhar e ajuda numa linha só no desktop (redesign). */}
+            <div className="flex flex-col gap-3 md:flex-row md:items-center">
+              <SegmentedControl
+                label="Categoria do chart"
+                options={CATEGORY_OPTIONS}
+                value={category}
+                onChange={selectCategory}
+                size="sm"
+                className="w-full justify-between md:w-fit [&>button]:flex-1 md:[&>button]:flex-none"
+              />
+              <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} />
+            </div>
             <ActiveFilters filters={filters} onChange={setFilters} />
           </div>
 
@@ -98,7 +108,7 @@ export function ChartTab({
             </Alert>
           ) : null}
 
-          <div className="mt-6" aria-live="polite" aria-busy={loading}>
+          <div className="mt-4" aria-live="polite" aria-busy={loading}>
             {loading ? (
               <ChartListSkeleton />
             ) : result?.status === "error" ? (
@@ -157,13 +167,13 @@ export function WeekStats({ loading, stats }: { loading: boolean; stats: { debut
     return loading ? <span className="sr-only">Carregando números da semana…</span> : null;
   }
   return (
-    <dl aria-label="Números da semana" className="flex items-start gap-6 sm:gap-8">
+    <dl aria-label="Números da semana" className="flex w-full items-start justify-between gap-6 rounded-xl border border-border bg-surface px-4 py-3 sm:w-auto sm:justify-start sm:gap-8 sm:border-0 sm:bg-transparent sm:p-0">
       <div><dt className="sr-only">Estreias</dt><dd><CountTile value={stats.debuts} label="Estreias" tone="new" /></dd></div>
       <div><dt className="sr-only">Subiram</dt><dd><CountTile value={stats.climbers} label="Subiram" tone="up" /></dd></div>
       <div><dt className="sr-only">Saíram</dt><dd><CountTile value={stats.dropouts} label="Saíram" tone="out" /></dd></div>
       <div className="flex flex-col items-center gap-1.5">
-        <dt className="order-2 font-mono text-label2 text-fg-muted">Plays</dt>
-        <dd className="inline-flex h-7 items-center font-mono text-label1 font-bold tabular-nums">{formatNumber(stats.totalPlays)}</dd>
+        <dt className="order-2 text-label2 text-fg-subtle">Plays</dt>
+        <dd className="font-mono text-h4 font-semibold tabular-nums">{formatNumber(stats.totalPlays)}</dd>
       </div>
     </dl>
   );
@@ -173,7 +183,7 @@ export function WeekStats({ loading, stats }: { loading: boolean; stats: { debut
 export function SyncLine({ lastSyncAt, syncingNames }: { lastSyncAt: string | null; syncingNames: string[] }) {
   if (!lastSyncAt && syncingNames.length === 0) return null;
   return (
-    <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-label2 text-fg-muted">
+    <p role="status" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-label2 text-fg-subtle">
       {lastSyncAt ? <span>Última sincronização: {formatDateTime(lastSyncAt)}</span> : null}
       {syncingNames.length > 0 ? (
         <span className="inline-flex items-center gap-1.5 text-info-200">

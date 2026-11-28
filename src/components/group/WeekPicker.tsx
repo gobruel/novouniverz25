@@ -31,14 +31,14 @@ export function WeekPicker({
 
   return (
     <div className="min-w-0">
-      <div className="h-6">{isLatest ? <Tag className="py-0.5">Atual</Tag> : null}</div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <h2 className="font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 className="font-display text-[1.75rem] leading-tight font-extrabold sm:text-[2.25rem]">
           Semana <span className="text-primary-300">#{index + 1}</span>
         </h2>
+        {isLatest ? <Tag className="py-0.5">Atual</Tag> : null}
         {titleAction}
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center gap-2.5">
         <IconButton
           size="sm"
           label="Semana anterior"
@@ -46,7 +46,7 @@ export function WeekPicker({
           disabled={index === 0}
           onClick={() => onSelect(weeks[index - 1].id)}
         />
-        <span className="font-mono text-label2 text-fg/90">{formatWeekRange(week.start, week.end)}</span>
+        <span className="text-body3 text-fg-muted">{formatWeekRange(week.start, week.end)}</span>
         <IconButton
           size="sm"
           label="Próxima semana"
@@ -64,7 +64,7 @@ export function WeekPicker({
             <button
               type="button"
               {...props}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary-500 px-4 text-xs font-bold tracking-wide text-neutral-950 uppercase hover:bg-secondary-200"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface-raised px-4 text-[0.8125rem] font-semibold text-fg ring-1 ring-border-strong ring-inset hover:bg-[#3a1a5c] aria-expanded:ring-primary-300"
             >
               Histórico <ChevronDown aria-hidden size={16} />
             </button>

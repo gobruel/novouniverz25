@@ -6,7 +6,6 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Spinner";
-import { Tag } from "@/components/ui/Tag";
 import { CATEGORY_LABEL } from "@/data/categories";
 import { GENRES_SHOWN, genreLabel } from "@/data/genres";
 import { useWeekRankings, weekGenreMix, weekGroupMatch, weekTopListeners } from "@/data/group-stats";
@@ -19,14 +18,15 @@ import { formatNumber } from "@/lib/format";
 
 /**
  * Coluna ao lado do ranking (grupo.jpeg): Mix de gêneros, Match do grupo e
- * Maiores ouvintes da semana mostrada; Exportar continua "Em breve". Só no
- * desktop (mapa-de-telas › Chart).
+ * Maiores ouvintes da semana mostrada. Redesign: todos os blocos no mesmo card
+ * e sem o "Exportar · Em breve" (o visual está em proposta-5). Só no desktop
+ * (mapa-de-telas › Chart).
  */
 export function GroupStatsSidebar({ group, weekId, category }: { group: Group; weekId: string | null; category: Category }) {
   const status = useWeekRankings(group, weekId);
   if (!weekId) return null;
   return (
-    <aside aria-label="Estatísticas da semana" className="hidden flex-col gap-8 lg:flex">
+    <aside aria-label="Estatísticas da semana" className="hidden flex-col gap-4 lg:flex">
       <GenreMixBlock group={group} weekId={weekId} category={category} />
       {status === "loading" ? (
         <div aria-busy="true" className="flex flex-col gap-4">
@@ -44,17 +44,13 @@ export function GroupStatsSidebar({ group, weekId, category }: { group: Group; w
           <ListenersBlock group={group} weekId={weekId} />
         </>
       )}
-      <section className="rounded-card border border-dashed border-primary-700/70 p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-body3 font-bold text-fg/80">Exportar e compartilhar</h3>
-          <Tag tone="neutral" className="shrink-0 px-2 py-0.5 text-xs">
-            Em breve
-          </Tag>
-        </div>
-      </section>
     </aside>
   );
 }
+
+/** Todos os blocos da coluna no mesmo card (redesign). */
+const BLOCK = "rounded-card border border-border bg-surface p-5";
+const BLOCK_TITLE = "text-label1 font-semibold text-fg-muted";
 
 /** Mix de gêneros: os 5 maiores (GENRES_SHOWN) entre os itens do chart da semana (a categoria aberta). */
 function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: string; category: Category }) {
@@ -62,8 +58,8 @@ function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: stri
   const top = data?.mix.slice(0, GENRES_SHOWN) ?? [];
   const max = top[0]?.count ?? 0;
   return (
-    <section aria-labelledby="mix-titulo">
-      <h3 id="mix-titulo" className="text-body3 font-bold">
+    <section aria-labelledby="mix-titulo" className={BLOCK}>
+      <h3 id="mix-titulo" className={BLOCK_TITLE}>
         Mix de gêneros
       </h3>
       {top.length === 0 ? (
@@ -71,12 +67,12 @@ function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: stri
       ) : (
         <ul className="mt-3 flex flex-col gap-1.5">
           {top.map((g) => (
-            <li key={g.genre} className="grid grid-cols-[5.5rem_1fr_1.75rem] items-center gap-2 text-label2">
-              <span className="truncate text-right">{genreLabel(g.genre)}</span>
-              <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-white/85">
-                <span className="block h-full rounded-full bg-primary-500" style={{ width: `${Math.max(6, (g.count / max) * 100)}%` }} />
+            <li key={g.genre} className="grid grid-cols-[5rem_1fr_1.75rem] items-center gap-2 text-label2">
+              <span className="truncate text-fg-muted">{genreLabel(g.genre)}</span>
+              <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-surface-raised">
+                <span className="block h-full rounded-full bg-primary-300" style={{ width: `${Math.max(6, (g.count / max) * 100)}%` }} />
               </span>
-              <span className="font-mono font-bold tabular-nums">
+              <span className="text-right font-mono font-semibold tabular-nums">
                 {g.count}
                 <span className="sr-only"> {g.count === 1 ? "item" : "itens"}</span>
               </span>
@@ -85,7 +81,7 @@ function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: stri
         </ul>
       )}
       {data && data.unknown > 0 && top.length > 0 ? (
-        <p className="mt-2 text-xs text-fg-muted">
+        <p className="mt-2 text-xs text-fg-subtle">
           {data.unknown} {data.unknown === 1 ? "item ainda sem gênero" : "itens ainda sem gênero"}.
         </p>
       ) : null}
@@ -97,26 +93,24 @@ function MatchBlock({ group, weekId }: { group: Group; weekId: string }) {
   const match = weekGroupMatch(group, weekId);
   const [open, setOpen] = useState(false);
   return (
-    <section aria-labelledby="match-grupo-titulo" className="rounded-card bg-primary-950/80 p-5 text-center">
-      <h3 id="match-grupo-titulo" className="text-left text-body3 font-bold">
+    <section aria-labelledby="match-grupo-titulo" className={BLOCK}>
+      <h3 id="match-grupo-titulo" className={BLOCK_TITLE}>
         Match do grupo
       </h3>
       {match ? (
         <>
-          <p className="mt-1 text-[4.5rem] leading-none font-extrabold text-secondary-500">
+          <p className="mt-2 text-[3.5rem] leading-none font-extrabold tracking-tight text-secondary-500">
             {match.percent}
-            <span className="text-[2rem]">%</span>
+            <span className="text-[1.75rem]">%</span>
           </p>
-          <p className="mt-2 inline-block rounded-full border border-secondary-500 px-3 py-0.5 text-xs font-semibold text-secondary-500">
-            {matchLabel(match.percent)}
-          </p>
-          <Button size="sm" className="mt-4 w-full" onClick={() => setOpen(true)}>
+          <p className="mt-1 text-label2 text-fg-muted">{matchLabel(match.percent)}</p>
+          <Button size="sm" variant="secondary" className="mt-4 w-full" onClick={() => setOpen(true)}>
             Ver comparação completa
           </Button>
           <MatchDialog open={open} match={match} onClose={() => setOpen(false)} />
         </>
       ) : (
-        <p className="mt-2 text-left text-label2 text-fg-muted">Precisa de pelo menos 2 membros com dados nesta semana.</p>
+        <p className="mt-2 text-label2 text-fg-muted">Precisa de pelo menos 2 membros com dados nesta semana.</p>
       )}
     </section>
   );
@@ -130,7 +124,7 @@ function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatc
       <p className="text-body3 text-fg-muted">
         Média dos {match.pairs.length} pares entre os {match.members.length} membros com dados nesta semana.
       </p>
-      <ul className="mt-4 flex max-h-72 flex-col divide-y divide-white/10 overflow-y-auto">
+      <ul className="mt-4 flex max-h-72 flex-col divide-y divide-border overflow-y-auto">
         {match.pairs.map((p) => {
           const a = getUser(p.a);
           const b = getUser(p.b);
@@ -144,8 +138,8 @@ function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatc
                 {name(p.a)} e {name(p.b)}
               </span>
               <span className="text-right">
-                <span className="block font-mono text-body3 font-bold">{p.percent}%</span>
-                <span className="block text-xs text-fg-muted">{matchLabel(p.percent)}</span>
+                <span className="block font-mono text-body3 font-semibold">{p.percent}%</span>
+                <span className="block text-xs text-fg-subtle">{matchLabel(p.percent)}</span>
               </span>
             </li>
           );
@@ -155,7 +149,7 @@ function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatc
       <div className="mt-2 flex flex-col gap-3">
         {(["artist", "track", "album"] as Category[]).map((c) => (
           <div key={c}>
-            <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">{CATEGORY_LABEL[c]}</p>
+            <p className="text-caption text-fg-subtle">{CATEGORY_LABEL[c]}</p>
             {match.common[c].length ? (
               <p className="text-body3">
                 {match.common[c]
@@ -178,9 +172,9 @@ function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatc
 function ListenersBlock({ group, weekId }: { group: Group; weekId: string }) {
   const list = weekTopListeners(group, weekId);
   return (
-    <section aria-labelledby="ouvintes-titulo">
-      <h3 id="ouvintes-titulo" className="text-body3 font-bold">
-        Maiores ouvintes da semana
+    <section aria-labelledby="ouvintes-titulo" className={BLOCK}>
+      <h3 id="ouvintes-titulo" className={BLOCK_TITLE}>
+        Maiores ouvintes
       </h3>
       {list.length === 0 ? (
         <p className="mt-2 text-label2 text-fg-muted">Ninguém tem dados nesta semana.</p>
@@ -188,16 +182,16 @@ function ListenersBlock({ group, weekId }: { group: Group; weekId: string }) {
         <ol className="mt-3 flex flex-col gap-3">
           {list.map((l, i) => (
             <li key={l.user.id} className="flex items-center gap-3">
-              <span className="w-4 shrink-0 text-body1 font-extrabold">{i + 1}</span>
-              <Avatar person={l.user} size="md" />
-              <span className="min-w-0 flex-1">
-                <Link href={profileHref(l.user)} className="block truncate text-body3 font-bold hover:text-secondary-500">
-                  {l.user.displayName}
-                </Link>
-                <span className="block truncate text-xs text-fg-muted">@{l.user.handle}</span>
-              </span>
+              <span className="w-4 shrink-0 font-mono text-body3 font-semibold text-fg-subtle">{i + 1}</span>
+              <Link href={profileHref(l.user)} className="group flex min-w-0 flex-1 items-center gap-3">
+                <Avatar person={l.user} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-body3 font-semibold group-hover:text-primary-300">{l.user.displayName}</span>
+                  <span className="block truncate text-xs text-fg-subtle">@{l.user.handle}</span>
+                </span>
+              </Link>
               <span className="flex shrink-0 flex-col items-end">
-                <span className="font-mono text-body3 font-bold tabular-nums">{formatNumber(l.plays)}</span>
+                <span className="font-mono text-body3 font-semibold tabular-nums">{formatNumber(l.plays)}</span>
                 <span className="text-caption text-fg-subtle">Plays</span>
               </span>
             </li>

@@ -29,7 +29,7 @@ export function TextField({ label, hideLabel, hint, error, leading, trailing, cl
         className={cn(
           "flex h-12 items-center gap-2 rounded-xl border bg-field px-4 transition-colors",
           // Foco na borda do campo (não no input de dentro), no verde do foco do site.
-          "focus-within:border-primary-500 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-secondary-500",
+          "focus-within:border-primary-300 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-secondary-500",
           error ? "border-error-500" : "border-neutral-700",
         )}
       >
@@ -86,7 +86,7 @@ export function SearchField({
   return (
     <div
       className={cn(
-        "flex h-10 items-center gap-2 rounded-full border border-fg-muted/40 px-4",
+        "flex h-10 items-center gap-2 rounded-full border border-border-strong bg-surface-strong/60 px-4 transition-colors hover:border-fg-muted/60",
         // Foco na borda do campo (não no input de dentro), no verde do foco do site.
           "focus-within:border-primary-500 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-secondary-500",
         className,
