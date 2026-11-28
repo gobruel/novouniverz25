@@ -18,6 +18,12 @@ import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmRetur
 import { SettingsField, SettingsSection } from "@/components/ui/SettingsCard";
 import { useSyncPolling } from "@/data/use-sync-polling";
 import { BlockedUsersCard } from "./BlockedUsersCard";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Switch } from "@/components/ui/Switch";
+import { FRIEND_REQUEST_OPTIONS, GROUP_INVITE_OPTIONS } from "@/data/privacy-texts";
+import { privacyOrDefault, type PrivacySettings } from "@/domain/privacy-rules";
+import { cn } from "@/lib/cn";
+import { privacyService } from "@/services/privacy";
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
 
@@ -33,7 +39,7 @@ export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: Us
       {feedback ? <Alert tone={feedback.tone}>{feedback.text}</Alert> : <LastfmReturnNotice result={lastfmReturn} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <InfoCard user={user} startEditing={startEditing} onFeedback={setFeedback} />
-        <PrivacyCard />
+        <PrivacyCard user={user} />
       </div>
       <LastfmCard user={user} onFeedback={setFeedback} />
       <BlockedUsersCard />
@@ -51,22 +57,86 @@ export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: Us
   );
 }
 
-/** Privacidade: explica o que os outros veem. As opções chegam na Fase 3. */
-function PrivacyCard() {
+/**
+ * Privacidade (regras › Social da Fase 3 › Privacidade do perfil): os 4 interruptores.
+ * Cada mudança é gravada na hora; se falhar, volta ao que estava.
+ */
+function PrivacyCard({ user }: { user: User }) {
+  const [value, setValue] = useState<PrivacySettings>(() => privacyOrDefault(user.privacy));
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+
+  async function change(patch: Partial<PrivacySettings>) {
+    const before = value;
+    const next = { ...value, ...patch };
+    setValue(next);
+    setSaving(true);
+    setStatus(null);
+    const r = await privacyService.update(next);
+    setSaving(false);
+    if (r.ok) setStatus({ tone: "success", text: "Salvo." });
+    else {
+      setValue(before);
+      setStatus({ tone: "error", text: "Não deu para salvar. Tente de novo." });
+    }
+  }
+
   return (
-    <SettingsSection title="Privacidade" description="Configurações de privacidade e segurança">
-      <ul className="flex list-disc flex-col gap-2 pl-5 text-body3 text-fg/90">
-        <li>Quem divide um grupo com você ou é seu amigo vê o seu perfil completo.</li>
-        <li>Os outros veem só seu nome, seu @ e o botão de amizade.</li>
-        <li>Seu top aparece nos charts dos grupos em que você participa.</li>
-      </ul>
-      <p className="mt-4 flex items-center gap-2 text-label2 text-fg-muted">
-        <Tag tone="neutral" className="px-2 py-0.5 text-[10px]">
-          Em breve
-        </Tag>
-        Escolher quem vê o seu perfil.
+    <SettingsSection title="Privacidade" description="Quem divide um grupo com você ou é seu amigo vê o seu perfil completo. Seu top aparece nos charts dos seus grupos.">
+      <div className="flex flex-col divide-y divide-white/10">
+        <PrivacyRow
+          title="Top 1 da semana na prévia"
+          hint="Quem não é seu amigo nem divide um grupo (e quem visita sem conta) vê seu #1 de artista, música e álbum da última semana."
+          control={<Switch label="Top 1 da semana na prévia" checked={value.showTopInPreview} disabled={saving} onChange={(v) => change({ showTopInPreview: v })} />}
+        />
+        <PrivacyRow
+          title="Aparecer em “Dos seus grupos”"
+          hint="Sugestões de amizade para quem divide um grupo com você."
+          control={<Switch label="Aparecer em Dos seus grupos" checked={value.inSuggestions} disabled={saving} onChange={(v) => change({ inSuggestions: v })} />}
+        />
+        <PrivacyRow
+          title="Quem pode pedir amizade"
+          stacked
+          control={
+            <SegmentedControl
+              label="Quem pode pedir amizade"
+              size="sm"
+              options={FRIEND_REQUEST_OPTIONS}
+              value={value.friendRequests}
+              onChange={(v) => v !== value.friendRequests && !saving && change({ friendRequests: v })}
+            />
+          }
+        />
+        <PrivacyRow
+          title="Quem pode convidar para grupo"
+          stacked
+          control={
+            <SegmentedControl
+              label="Quem pode convidar para grupo"
+              size="sm"
+              options={GROUP_INVITE_OPTIONS}
+              value={value.groupInvites}
+              onChange={(v) => v !== value.groupInvites && !saving && change({ groupInvites: v })}
+            />
+          }
+        />
+      </div>
+      <p role="status" className={cn("mt-3 min-h-5 text-label2", status?.tone === "error" ? "text-error-200" : "text-fg-muted")}>
+        {saving ? "Salvando…" : (status?.text ?? "")}
       </p>
     </SettingsSection>
+  );
+}
+
+function PrivacyRow({ title, hint, control, stacked }: { title: string; hint?: string; control: ReactNode; stacked?: boolean }) {
+  return (
+    <div className={cn("flex gap-4 py-3", stacked ? "flex-col items-start gap-2" : "items-center justify-between")}>
+      <div className="min-w-0">
+        <p className="text-body3 font-bold">{title}</p>
+        {hint ? <p className="mt-0.5 text-label2 text-fg-muted">{hint}</p> : null}
+      </div>
+      {control}
+    </div>
   );
 }
 

@@ -113,7 +113,7 @@ describe("visitante (sem login)", () => {
   it("vê a prévia pelo @ exato, e só ela", async () => {
     const preview = await rpc<{ displayName: string; handle: string }>("anon", "get_profile_preview", ["@ANA"]);
     expect(preview).toMatchObject({ displayName: "Ana", handle: "ana" });
-    expect(Object.keys(preview).sort()).toEqual(["avatarColor", "avatarUrl", "displayName", "handle", "id"]);
+    expect(Object.keys(preview).sort()).toEqual(["avatarColor", "avatarUrl", "displayName", "friendRequests", "groupInvites", "handle", "id", "top"]);
     expect(await rpc("anon", "get_profile_preview", ["ninguem"])).toBeNull();
   });
 

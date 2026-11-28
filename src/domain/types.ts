@@ -5,6 +5,7 @@
  * usuário, até 25 posições por categoria. Scrobbles brutos não existem aqui.
  */
 import type { CHART_SIZES } from "./constants";
+import type { PreviewTop, PrivacySettings } from "./privacy-rules";
 
 export type Category = "artist" | "track" | "album";
 export type ChartSize = (typeof CHART_SIZES)[number];
@@ -53,6 +54,10 @@ export interface User {
   lastfm: LastfmConnection;
   /** Conta apagada: aparece como "Usuário removido". */
   removed?: boolean;
+  /** Opções de privacidade que quem olha pode conhecer (ausente = o padrão). */
+  privacy?: Partial<PrivacySettings>;
+  /** Prévia pública: o #1 de cada categoria da última semana fechada, se a pessoa ligou. */
+  previewTop?: PreviewTop | null;
 }
 
 // ---------- Itens musicais ----------

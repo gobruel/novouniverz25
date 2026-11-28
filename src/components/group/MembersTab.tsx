@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Check, Copy, Send } from "lucide-react";
+import { TextField } from "@/components/ui/TextField";
+import { INVITE_ERROR_TEXT } from "@/data/privacy-texts";
+
+import { invitationService } from "@/services/invitations";
 import { inviteLink } from "@/components/dashboard/invite-link";
 import { Alert } from "@/components/ui/Alert";
 import { AVATAR_HOVER, Avatar } from "@/components/ui/Avatar";
@@ -15,7 +19,7 @@ import { ConfirmDialog } from "@/components/ui/Modal";
 import { groupWeeks, memberWeekPlays } from "@/data/group-chart";
 import { getUser } from "@/data/repository";
 import { profileHref } from "@/data/social";
-import { LIMITS } from "@/domain/constants";
+import { GROUP_INVITATIONS, LIMITS } from "@/domain/constants";
 import { activeMembers, isAdmin, isGroupFull } from "@/domain/group-rules";
 import type { Group, Membership, Week } from "@/domain/types";
 import { formatDayShort, formatLongDate, formatNumber, formatWeekRange } from "@/lib/format";
@@ -227,8 +231,66 @@ function InviteCard({ group }: { group: Group }) {
               Não deu para copiar. Selecione o link e copie manualmente.
             </Alert>
           ) : null}
+          <InviteByHandle groupId={group.id} />
         </>
       )}
     </Card>
+  );
+}
+
+/** Convite pela plataforma (regras › Social da Fase 3): pelo @ completo; a pessoa aceita pela notificação. */
+function InviteByHandle({ groupId }: { groupId: string }) {
+  const [handle, setHandle] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!handle.trim().replace(/^@+/, "")) {
+      setResult({ tone: "error", text: "Digite o @ de quem você quer convidar." });
+      return;
+    }
+    setBusy(true);
+    setResult(null);
+    const r = await invitationService.invite(groupId, handle);
+    setBusy(false);
+    if (r.ok) {
+      setHandle("");
+      setResult({ tone: "success", text: `Convite enviado para ${r.displayName}. Vale ${GROUP_INVITATIONS.validDays} dias.` });
+    } else {
+      setResult({ tone: "error", text: INVITE_ERROR_TEXT[r.error] });
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-8 border-t border-white/10 pt-6">
+      <h3 className="text-body3 font-extrabold">Convidar pelo @</h3>
+      <p className="mt-1 text-label2 text-fg-muted">A pessoa recebe o convite nas notificações e entra por lá.</p>
+      <div className="mt-4 flex max-w-xl items-start gap-3">
+        <TextField
+          label="@ de quem você quer convidar"
+          hideLabel
+          placeholder="usuario"
+          value={handle}
+          onChange={(e) => {
+            setHandle(e.target.value);
+            setResult(null);
+          }}
+          error={result?.tone === "error" ? result.text : undefined}
+          leading={<span aria-hidden className="text-fg-muted">@</span>}
+          autoCapitalize="none"
+          spellCheck={false}
+          className="min-w-0 flex-1"
+        />
+        <Button type="submit" variant="outline" loading={busy} className="mt-0.5 shrink-0" icon={<Send size={16} />}>
+          Convidar
+        </Button>
+      </div>
+      {result?.tone === "success" ? (
+        <p role="status" className="mt-3 text-label2 text-secondary-500">
+          {result.text}
+        </p>
+      ) : null}
+    </form>
   );
 }

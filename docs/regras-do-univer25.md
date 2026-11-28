@@ -378,6 +378,7 @@ Ninguém grava direto nas tabelas: toda alteração passa por funções do banco
 - Tipos: chart fechado, convite para grupo, pedido de amizade (recebido e aceito), @menção em comentário.
 - Implementado na fatia 2 (28/11/2026): pedido de amizade (recebido; ao aceitar, quem pediu é avisado e o aviso do pedido some; recusar, cancelar e bloquear apagam os avisos entre as duas pessoas) e chart fechado (quando as 3 categorias da semana congelam, para os membros ativos, uma vez). **Detalhe de implementação:** só avisa "chart fechado" de semanas terminadas há até 7 dias (`NOTIFICATIONS.chartClosedNotifyDays`), para o histórico antigo gravado de uma vez não virar uma enxurrada de avisos. O Figma só desenha o sino; o painel segue o menu da conta. No celular o sino passa a aparecer (antes ficava escondido).
 - **Convite pela plataforma:** qualquer membro, com as entradas abertas, convida pelo **@ completo** (como na busca de amigos). Vale 7 dias, respeita os limites, o bloqueio e a privacidade de quem recebe; aceito pela própria notificação.
+- Implementado no lote A (28/11/2026): pela aba Membros ("Convidar pelo @") e pelo perfil visitado ("Convidar para um grupo"); um convite por pessoa e grupo de cada vez (um vencido é trocado pelo novo); os limites são conferidos de novo ao aceitar; o aviso mostra Aceitar/Recusar ou o motivo de não dar (expirado, limite de grupos, lotado, entradas fechadas). **Detalhes de implementação:** com bloqueio, o convite responde como "@ não encontrado" (silencioso); o convite continua valendo se quem convidou sair do grupo; aceitar ou recusar apaga o aviso; sem limite diário de convites.
 
 ### Bloquear e denunciar
 
@@ -410,6 +411,8 @@ Interruptores na Configuração do perfil:
 - Quem pode pedir amizade: todos (padrão) ou só quem divide um grupo.
 - Aparecer em "Dos seus grupos" (sugestões): **ligado** por padrão.
 - Quem pode convidar para grupo: todos (padrão) ou só amigos.
+
+Implementado no lote A (28/11/2026; migração `20261128140000_convite_privacidade.sql`). **Detalhes de implementação:** o Top 1 da prévia é o #1 de artista, música e álbum só da **última semana fechada** (se a pessoa não tem dados nela, a prévia não mostra nada; não volta a semanas antigas) e some com bloqueio. "Só quem divide um grupo" vale para pedidos novos (quem tem a opção ainda pede e tem o pedido aceito). As opções são lidas por quem vê o perfil completo; os demais recebem pela prévia só o que precisam (quem pode pedir e convidar).
 
 ### Suporte
 

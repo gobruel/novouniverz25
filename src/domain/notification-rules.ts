@@ -2,9 +2,10 @@
  * Notificações (regras › Social da Fase 3 › Notificações). Funções puras: o
  * banco cria e guarda; aqui só se decide para onde cada uma leva e o que falta ler.
  */
+import type { InvitationBlock } from "./privacy-rules";
 import { weekFromFriday } from "./week-calendar";
 
-export type NotificationKind = "friend-request" | "friend-accepted" | "chart-closed";
+export type NotificationKind = "friend-request" | "friend-accepted" | "chart-closed" | "group-invite";
 
 export interface NotificationActor {
   id: string;
@@ -25,6 +26,8 @@ export interface AppNotification {
   actor: NotificationActor | null;
   /** Grupo do aviso; null quando o grupo foi apagado. */
   group: { id: string; slug: string; name: string } | null;
+  /** Convite para grupo: respondido pela própria notificação. */
+  invitation?: { id: string; expiresAt: string; block: InvitationBlock | null } | null;
 }
 
 export function unreadCount(list: AppNotification[]): number {
@@ -38,6 +41,9 @@ export function notificationHref(n: AppNotification): string | null {
       return "/perfil?aba=amigos";
     case "friend-accepted":
       return n.actor ? `/perfil/${encodeURIComponent(n.actor.handle)}` : "/perfil?aba=amigos";
+    // O convite é respondido no próprio aviso (Aceitar/Recusar); o grupo só abre depois de entrar.
+    case "group-invite":
+      return null;
     case "chart-closed":
       if (!n.group) return null;
       return n.week ? `/grupo/${n.group.slug}?semana=${weekFromFriday(n.week).id}` : `/grupo/${n.group.slug}`;

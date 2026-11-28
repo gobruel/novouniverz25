@@ -27,6 +27,7 @@ import { FriendButton } from "./FriendButton";
 import { CATEGORIES, CATEGORY_LABEL } from "@/data/categories";
 import { ProfileIdentity } from "./ProfileIdentity";
 import { InviteToGroup } from "./InviteToGroup";
+import { PreviewTopRow } from "./PreviewTopRow";
 
 
 /**
@@ -92,9 +93,13 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
               friend={result.friend}
               friendshipId={result.friendshipId}
               block={result.block}
+              canRequest={result.canRequest}
               weekPlays={result.status === "ok" ? result.summary.weekPlays : null}
               groupCount={result.status === "ok" ? result.summary.groupCount : null}
             />
+            {result.status === "restricted" && result.block === "none" && result.user.previewTop ? (
+              <PreviewTopRow top={result.user.previewTop} name={result.user.displayName} />
+            ) : null}
             {result.status === "restricted" && visitor ? (
               <EmptyState
                 className="mt-12"
@@ -157,9 +162,8 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
                   shared={result.shared}
                   match={result.match}
                   friend={result.friend}
-                  name={result.user.displayName}
                   myGroups={myGroups}
-                  targetId={result.user.id}
+                  target={result.user}
                 />
               </div>
             )}
@@ -177,6 +181,7 @@ function VisitedHeader({
   friend,
   friendshipId,
   block,
+  canRequest,
   weekPlays,
   groupCount,
 }: {
@@ -185,6 +190,7 @@ function VisitedHeader({
   friend: FriendStatus;
   friendshipId?: string;
   block: BlockStatus;
+  canRequest: boolean;
   weekPlays: number | null;
   groupCount: number | null;
 }) {
@@ -199,7 +205,7 @@ function VisitedHeader({
           </div>
         ) : null}
         {viewerId ? (
-          <FriendButton targetId={user.id} friend={friend} friendshipId={friendshipId} name={user.displayName} block={block} menu />
+          <FriendButton targetId={user.id} friend={friend} friendshipId={friendshipId} name={user.displayName} block={block} canRequest={canRequest} menu />
         ) : null}
       </div>
     </section>
@@ -257,17 +263,16 @@ function VisitedSidebar({
   shared,
   match,
   friend,
-  name,
   myGroups,
-  targetId,
+  target,
 }: {
   shared: Group[];
   match: MatchView | null;
   friend: FriendStatus;
-  name: string;
   myGroups: Group[];
-  targetId: string;
+  target: User;
 }) {
+  const name = target.displayName;
   return (
     <aside aria-label={`Você e ${name}`} className="mt-12 flex flex-col items-center gap-10 text-center lg:mt-0">
       <section className="w-full rounded-card border border-dashed border-primary-700/70 p-5">
@@ -294,7 +299,7 @@ function VisitedSidebar({
         ) : (
           <p className="mt-2 text-label2 text-fg-muted">Nenhum grupo em comum.</p>
         )}
-        <InviteToGroup groups={myGroups} targetId={targetId} name={name} />
+        <InviteToGroup groups={myGroups} target={target} isFriend={friend === "friends"} />
       </section>
 
       <section className="w-full">

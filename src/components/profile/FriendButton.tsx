@@ -19,6 +19,7 @@ export function FriendButton({
   name,
   block = "none",
   menu = false,
+  canRequest = true,
   size = "md",
 }: {
   targetId: string;
@@ -27,6 +28,8 @@ export function FriendButton({
   name: string;
   block?: BlockStatus;
   menu?: boolean;
+  /** A privacidade da pessoa deixa mandar um pedido novo (Fase 3: "só quem divide um grupo")? */
+  canRequest?: boolean;
   size?: "sm" | "md";
 }) {
   const [busy, setBusy] = useState(false);
@@ -75,6 +78,13 @@ export function FriendButton({
             Recusar
           </Button>
         </div>
+      </Row>
+    );
+  }
+  if (!canRequest) {
+    return (
+      <Row more={more}>
+        <p className="max-w-56 text-label2 text-fg-muted">{name} só aceita pedidos de quem divide um grupo.</p>
       </Row>
     );
   }

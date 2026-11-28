@@ -59,6 +59,11 @@ export const NOTIFICATIONS = {
   pollSeconds: 60,
 } as const;
 
+/** Convite para grupo pela plataforma (regras › Social da Fase 3): vale 7 dias. O banco usa o mesmo, em app_limits. */
+export const GROUP_INVITATIONS = {
+  validDays: 7,
+} as const;
+
 /** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */
 export const ACCOUNT_DELETION_DAYS = 30;
 

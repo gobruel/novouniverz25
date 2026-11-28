@@ -1,7 +1,16 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 28/11/2026 (Fase 3: fatias 1, 2 e 12 prontas; o resto em 4 lotes).
+Atualizado em 28/11/2026 (Fase 3: fatias 1, 2 e 12 prontas; lote A (3 e 4) com o código pronto e a migração por aplicar; faltam os lotes B a D).
+
+## Fase 3 › lote A — convite pela plataforma e privacidade (fatias 3 e 4, 28/11/2026)
+
+- **⚠️ Migração NÃO aplicada no `univer25-test`** (o Gabriel pediu para esperar). Próximo passo: `npm run db:migrar` (pede confirmação) e depois a conferência no navegador, que ficou para depois. Até lá o site funciona: a leitura de `privacy_settings` cai no padrão se a tabela não existir, mas convidar, aceitar e salvar a privacidade dão erro.
+- **Banco:** migração `20261128140000_convite_privacidade.sql`: tabelas `group_invitations` (só por funções; uma por pessoa e grupo; 7 dias) e `privacy_settings` (sem linha = padrão; lida pelo dono e por quem vê o perfil completo). Funções `invite_to_group(grupo, @)`, `accept_group_invitation`, `decline_group_invitation`, `update_privacy`; `private.add_member` (entrada comum a código e convite; entrar apaga os convites do grupo) e `private.privacy_of`. Alteradas: `join_group` (usa `add_member`), `list_notifications` (campo `invitation` com `block`: expirado, limite, lotado, entradas fechadas, já membro), `send_friend_request` (erro `privacy`), `get_profile_preview` (traz `friendRequests`, `groupInvites` e `top`), `block_user` e `remove_account` (apagam convites; a conta apagada leva também notificações e privacidade), `purge_old_notifications` (convites de mais de 90 dias), `app_limits` (`groupInvitationDays`, `GROUP_INVITATIONS` em `constants.ts`). Notificação nova `group-invite`, apagada junto com o convite.
+- **App:** `domain/privacy-rules.ts` (padrão, `canSendFriendRequest`, `canInviteToGroup`, `showInSuggestions`); textos em `data/privacy-texts.ts`; `services/invitations.ts` e `services/privacy.ts`. Aba Membros: "Convidar pelo @" no card Convidar (só com entradas abertas e grupo não lotado). Perfil visitado: `InviteToGroup` passa a mandar o convite (antes copiava o link) e respeita "só amigos". Sino: Aceitar (entra e abre o grupo) e Recusar no próprio aviso, ou o motivo de não dar. Configuração › Privacidade com os 4 controles (grava a cada mudança e volta se falhar). Prévia (visitante e quem é de fora, sem bloqueio): `PreviewTopRow` com o #1 de cada categoria. `FriendButton` mostra "só aceita pedidos de quem divide um grupo" no lugar do botão. Sugestões escondem quem desligou. `lookupHandle` passou a buscar a prévia uma vez por @ também para quem já está no banco (só ela traz o Top 1).
+- **Testes:** `supabase/tests/convite-privacidade.test.ts` (16) e `domain/__tests__/privacy-rules.test.ts` (6); em `permissoes.test.ts`, as chaves da prévia foram atualizadas. `npm test` = 292.
+- **Conferido:** `tsc`, lint, `npm test` (292), build. **Não conferido no navegador** (sem a migração aplicada).
+- **Decisões de implementação (registradas em regras › Privacidade do perfil):** Top 1 = só a última semana fechada (sem voltar a semanas antigas); bloqueio no convite responde "@ não encontrado"; o convite continua valendo se quem convidou sair do grupo; sem limite diário de convites (um por pessoa e grupo de cada vez).
 
 ## Fase 3 › agilizar + fatia 12 (28/11/2026)
 

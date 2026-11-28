@@ -8,6 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StoredGroupChart } from "@/domain/stored-charts";
 import type { Category, ChartListener, Friendship, Group, LastfmConnection, Movement, MusicItem, User, UserWeeklyRanking, Week, WeekStats } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
+import type { FriendRequestsFrom, GroupInvitesFrom, PreviewTop, PrivacySettings } from "@/domain/privacy-rules";
 import { supabase } from "@/lib/supabase";
 import { getDb, replaceDb, type AppDb, type Blocks, type RankingIndexEntry, type SyncFailure } from "./store";
 import { rankingSlices, type Slices } from "./ranking-slices";
@@ -16,6 +17,14 @@ import { rankingSlices, type Slices } from "./ranking-slices";
 
 interface ProfileRow { id: string; handle: string | null; display_name: string; avatar_color: string; avatar_url: string | null; removed_at: string | null }
 interface DetailsRow { user_id: string; member_since: string }
+interface PrivacyRow {
+  user_id: string; show_top_in_preview: boolean; friend_requests: FriendRequestsFrom; in_suggestions: boolean; group_invites: GroupInvitesFrom;
+}
+/** Resposta de get_profile_preview. */
+interface PreviewRpc {
+  id: string; handle: string; displayName: string; avatarColor: string; avatarUrl: string | null;
+  friendRequests: FriendRequestsFrom; groupInvites: GroupInvitesFrom; top: PreviewTop | null;
+}
 interface LastfmRow { user_id: string; username: string; connected_at: string }
 interface SyncRow {
   user_id: string; status: string; failure_kind: "temporary" | "permanent" | null; last_success_at: string | null;
@@ -169,10 +178,19 @@ const previews = new Map<string, User | null>();
 const groupAccess = new Map<string, "member" | "private" | "missing">();
 const pending = new Set<string>();
 
+function privacyOf(r: PrivacyRow): PrivacySettings {
+  return { showTopInPreview: r.show_top_in_preview, friendRequests: r.friend_requests, inSuggestions: r.in_suggestions, groupInvites: r.group_invites };
+}
+
 function extrasInto(db: AppDb): AppDb {
-  const ids = new Set(db.users.map((u) => u.id));
-  const users = [...db.users];
-  for (const u of previews.values()) if (u && !ids.has(u.id)) users.push(u);
+  const byId = new Map([...previews.values()].filter((u): u is User => Boolean(u)).map((u) => [u.id, u]));
+  // Quem já está no banco ganha o que só a prévia traz (Top 1 e, se faltar, o que a pessoa permite).
+  const users = db.users.map((u) => {
+    const p = byId.get(u.id);
+    byId.delete(u.id);
+    return p ? { ...u, previewTop: p.previewTop, privacy: u.privacy ?? p.privacy } : u;
+  });
+  users.push(...byId.values());
   const slugs = new Set(db.groups.map((g) => g.slug));
   const groups = [...db.groups];
   for (const [slug, access] of groupAccess) {
@@ -204,11 +222,19 @@ export function isSlugResolved(slug: string) {
 export async function lookupHandle(handle: string) {
   const h = handle.replace(/^@+/, "").toLowerCase();
   const key = `@${h}`;
+  // Busca uma vez por @, mesmo para quem já está no banco: só a prévia traz o Top 1 público.
   if (previews.has(h) || pending.has(key)) return;
-  if (getDb().users.some((u) => !u.removed && u.handle.toLowerCase() === h)) return;
   pending.add(key);
-  const { data } = await supabase().rpc("get_profile_preview", { p_handle: h });
-  previews.set(h, data ? userOf({ id: data.id, handle: data.handle, display_name: data.displayName, avatar_color: data.avatarColor, avatar_url: data.avatarUrl, removed_at: null }) : null);
+  const { data } = (await supabase().rpc("get_profile_preview", { p_handle: h })) as { data: PreviewRpc | null };
+  previews.set(
+    h,
+    data
+      ? userOf(
+          { id: data.id, handle: data.handle, display_name: data.displayName, avatar_color: data.avatarColor, avatar_url: data.avatarUrl, removed_at: null },
+          { privacy: { friendRequests: data.friendRequests, groupInvites: data.groupInvites }, previewTop: data.top },
+        )
+      : null,
+  );
   pending.delete(key);
   replaceDb(extrasInto(getDb()));
 }
@@ -240,6 +266,14 @@ async function readAll(): Promise<AppDb> {
 
   // Bloqueios (regras › Social da Fase 3): quem eu bloqueei vem com nome, mesmo sem grupo em comum.
   const blocksRead = sb.rpc("my_blocks");
+  // Privacidade: a própria e a de quem a pessoa vê por inteiro (sugestões e botões dependem dela).
+  // Se a leitura falhar, vale o padrão de todos (a tela não trava por causa disso; o banco confere as regras de qualquer jeito).
+  const privacyRead = selectAll<PrivacyRow>(sb, "privacy_settings", "user_id, show_top_in_preview, friend_requests, in_suggestions, group_invites").catch(
+    (e: unknown) => {
+      console.warn("privacy_settings indisponível; usando o padrão", e);
+      return [] as PrivacyRow[];
+    },
+  );
   const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, chartHeads, chartEntries, chartListeners, weekMembers] =
     await Promise.all([
       selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
@@ -303,10 +337,12 @@ async function readAll(): Promise<AppDb> {
   const lastfmBy = byUser(lastfm);
   const syncBy = byUser(sync);
   const errorBy = byUser(syncErrors);
+  const privacyBy = byUser(await privacyRead);
 
   const users: User[] = profiles.map((p) =>
     userOf(p, {
       memberSince: detailsBy.get(p.id)?.member_since,
+      ...(privacyBy.has(p.id) ? { privacy: privacyOf(privacyBy.get(p.id)!) } : {}),
       email: p.id === me ? session.user.email : undefined,
       lastfm: lastfmOf(lastfmBy.get(p.id), syncBy.get(p.id), errorBy.get(p.id)?.message),
     }),

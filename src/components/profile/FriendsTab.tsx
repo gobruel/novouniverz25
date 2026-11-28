@@ -164,6 +164,7 @@ function FindFriends({ viewerId }: { viewerId: string }) {
                     friendshipId={found.friendshipId}
                     name={found.user.displayName}
                     block={found.block}
+                    canRequest={found.canRequest}
                     size="sm"
                   />
                 </div>

@@ -3,6 +3,7 @@
  * domain/social-rules; aqui só se juntam os dados.
  */
 import { blockStatus, canViewProfile, friendMatch, friendStatus, sharedGroups, type BlockStatus, type FriendStatus } from "@/domain/social-rules";
+import { canSendFriendRequest, showInSuggestions } from "@/domain/privacy-rules";
 import type { Category, Group, MusicItem, User, UserRankingEntry, Week } from "@/domain/types";
 import { personalWeeks, profileSummary, type ProfileSummary } from "./personal-chart";
 import {
@@ -97,13 +98,14 @@ export function matchBetween(aId: string, bId: string): MatchView | null {
 export type VisitedProfileResult =
   | { status: "not-found" }
   | { status: "self" }
-  | { status: "restricted"; user: User; friend: FriendStatus; friendshipId?: string; block: BlockStatus }
+  | { status: "restricted"; user: User; friend: FriendStatus; friendshipId?: string; block: BlockStatus; canRequest: boolean }
   | {
       status: "ok";
       user: User;
       friend: FriendStatus;
       friendshipId?: string;
       block: BlockStatus;
+      canRequest: boolean;
       summary: ProfileSummary;
       top: TopFive;
       hasHistory: boolean;
@@ -123,17 +125,20 @@ export function readVisitedProfile(viewerId: string, handle: string): VisitedPro
   )?.id;
   const blocks = getBlockState();
   const block = blockStatus(blocks, user.id);
-  if (!canViewProfile(groups, all, viewerId, user.id, blocks)) return { status: "restricted", user, friend, friendshipId, block };
+  const shared = sharedGroups(groups, viewerId, user.id);
+  const canRequest = canSendFriendRequest(user.privacy, shared.length > 0);
+  if (!canViewProfile(groups, all, viewerId, user.id, blocks)) return { status: "restricted", user, friend, friendshipId, block, canRequest };
   return {
     status: "ok",
     user,
     friend,
     friendshipId,
     block,
+    canRequest,
     summary: profileSummary(user),
     top: topFive(user),
     hasHistory: personalWeeks(user.id).length > 0,
-    shared: sharedGroups(groups, viewerId, user.id),
+    shared,
     match: matchBetween(viewerId, user.id),
   };
 }
@@ -149,6 +154,8 @@ export interface PersonCandidate {
   friendshipId?: string;
   shared: Group[];
   block: BlockStatus;
+  /** A privacidade da pessoa deixa mandar um pedido novo? */
+  canRequest: boolean;
 }
 
 function candidate(viewerId: string, user: User): PersonCandidate {
@@ -156,12 +163,14 @@ function candidate(viewerId: string, user: User): PersonCandidate {
   const f = all.find(
     (x) => (x.requesterId === viewerId && x.addresseeId === user.id) || (x.requesterId === user.id && x.addresseeId === viewerId),
   );
+  const shared = sharedGroups(listAllGroups(), viewerId, user.id);
   return {
     user,
     friend: friendStatus(all, viewerId, user.id),
     friendshipId: f?.id,
-    shared: sharedGroups(listAllGroups(), viewerId, user.id),
+    shared,
     block: blockStatus(getBlockState(), user.id),
+    canRequest: canSendFriendRequest(user.privacy, shared.length > 0),
   };
 }
 
@@ -174,7 +183,7 @@ export function findPersonByHandle(viewerId: string, handle: string): PersonCand
   return user ? candidate(viewerId, user) : null;
 }
 
-/** Sugestões: quem divide um grupo ativo com você e ainda não é amigo nem tem pedido (nem bloqueio, em qualquer direção). */
+/** Sugestões: quem divide um grupo ativo com você e ainda não é amigo nem tem pedido (nem bloqueio, em qualquer direção), menos quem desligou "Aparecer em Dos seus grupos". */
 export function friendSuggestions(viewerId: string): PersonCandidate[] {
   const seen = new Set<string>();
   const out: PersonCandidate[] = [];
@@ -185,7 +194,7 @@ export function friendSuggestions(viewerId: string): PersonCandidate[] {
       if (id === viewerId || seen.has(id)) continue;
       seen.add(id);
       const user = getUser(id);
-      if (!user || user.removed) continue;
+      if (!user || user.removed || !showInSuggestions(user.privacy)) continue;
       const c = candidate(viewerId, user);
       if (c.friend === "none" && c.block === "none") out.push(c);
     }

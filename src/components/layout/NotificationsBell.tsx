@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BarChart3, Bell, BellOff } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -12,6 +13,8 @@ import { fetchNotifications, notificationText, useNotifications } from "@/data/n
 import { notificationHref, timeAgo, unreadCount, type AppNotification } from "@/domain/notification-rules";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
+import { INVITATION_BLOCK_TEXT } from "@/data/privacy-texts";
+import { invitationService } from "@/services/invitations";
 import { notificationsService } from "@/services/notifications";
 import { startPageLoading } from "./PageLoadingBar";
 
@@ -79,7 +82,7 @@ export function NotificationsBell() {
         ) : list.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-5 py-10 text-center text-label1 text-fg-muted">
             <BellOff aria-hidden size={28} />
-            Nada por aqui ainda. Pedidos de amizade e charts fechados aparecem aqui.
+            Nada por aqui ainda. Pedidos de amizade, convites para grupo e charts fechados aparecem aqui.
           </div>
         ) : (
           <ul className="flex flex-col py-2">
@@ -119,6 +122,14 @@ function NotificationRow({ n, isNew, now, onNavigate }: { n: AppNotification; is
     </>
   );
   const row = cn("flex items-center gap-3 px-5 py-3", isNew && "bg-primary-500/10");
+  if (n.kind === "group-invite") {
+    return (
+      <li className={cn(row, "flex-wrap")}>
+        {body}
+        <InvitationActions n={n} onNavigate={onNavigate} />
+      </li>
+    );
+  }
   return (
     <li>
       {href ? (
@@ -136,5 +147,58 @@ function NotificationRow({ n, isNew, now, onNavigate }: { n: AppNotification; is
         <div className={row}>{body}</div>
       )}
     </li>
+  );
+}
+
+/** Convite para grupo: Aceitar (entra e abre o grupo) ou Recusar, no próprio aviso. */
+function InvitationActions({ n, onNavigate }: { n: AppNotification; onNavigate: () => void }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const inv = n.invitation;
+  if (!inv) return null;
+
+  async function accept(id: string) {
+    setBusy("accept");
+    setError(null);
+    const r = await invitationService.accept(id);
+    setBusy(null);
+    if (r.ok) {
+      onNavigate();
+      startPageLoading();
+      router.push(`/grupo/${r.slug}`);
+    } else {
+      setError(r.error === "invalid" || r.error === "network" ? "Ops. Não deu para entrar. Tente de novo." : INVITATION_BLOCK_TEXT[r.error]);
+    }
+  }
+
+  async function decline(id: string) {
+    setBusy("decline");
+    setError(null);
+    const r = await invitationService.decline(id);
+    setBusy(null);
+    if (!r.ok) setError("Ops. Não deu para recusar. Tente de novo.");
+  }
+
+  return (
+    <div className="basis-full pl-14">
+      {inv.block ? (
+        <p className="text-label2 text-fg-muted">{INVITATION_BLOCK_TEXT[inv.block]}</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" loading={busy === "accept"} disabled={busy !== null} onClick={() => accept(inv.id)}>
+            Aceitar
+          </Button>
+          <Button size="sm" variant="ghost" loading={busy === "decline"} disabled={busy !== null} onClick={() => decline(inv.id)}>
+            Recusar
+          </Button>
+        </div>
+      )}
+      {error ? (
+        <p role="alert" className="mt-2 text-label2 text-error-200">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

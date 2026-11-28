@@ -78,6 +78,8 @@ export function notificationText(n: AppNotification): { lead: string; rest: stri
       return { lead: who, rest: " quer ser seu amigo." };
     case "friend-accepted":
       return { lead: who, rest: " aceitou seu pedido de amizade." };
+    case "group-invite":
+      return { lead: who, rest: ` convidou você para o grupo ${n.group?.name ?? "apagado"}.` };
     case "chart-closed": {
       const week = n.week ? weekFromFriday(n.week) : null;
       const range = week ? ` (${formatWeekRange(week.start, week.end)})` : "";
