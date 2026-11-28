@@ -63,7 +63,8 @@ describe("Mix de gêneros", () => {
   it("a primeira tag da lista define o gênero; o resto é ignorado", () => {
     expect(genreFromTags(["seen live", "Hip Hop", "pop"], GENRES)).toBe("hip-hop");
     expect(genreFromTags(["female vocalists", "funk"], GENRES)).toBeNull();
-    expect(genreFromTags(["MPB"], GENRES)).toBe("brasileira");
+    expect(genreFromTags(["MPB"], GENRES)).toBe("mpb");
+    expect(genreFromTags(["indie pop", "pop"], GENRES)).toBe("indie");
   });
 
   it("conta por gênero, do maior para o menor; sem gênero não conta", () => {

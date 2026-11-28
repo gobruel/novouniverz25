@@ -56,6 +56,8 @@ export interface GroupService {
   removeMember(groupId: string, memberId: string, userId: string): Promise<AdminResult>;
   /** Administrador exclui o grupo; a confirmação forte pede o nome do grupo. */
   deleteGroup(groupId: string, typedName: string, userId: string): Promise<DeleteResult>;
+  /** Administrador gera um código novo; o antigo e o link param na hora (decidido em 28/11/2026). */
+  regenerateInviteCode(groupId: string): Promise<AdminResult>;
 }
 
 const JOIN_BLOCKS: JoinBlock[] = ["already-member", "group-limit", "entries-closed", "group-full"];
@@ -170,6 +172,12 @@ export const groupService: GroupService = {
     const { code } = await call("remove_member", { p_group: groupId, p_member: memberId });
     const group = await reloaded(groupId);
     if (code === "invalid") return { ok: false, error: "invalid" };
+    return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
+  },
+
+  async regenerateInviteCode(groupId) {
+    const { code } = await call("regenerate_invite_code", { p_group: groupId });
+    const group = await reloaded(groupId);
     return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 

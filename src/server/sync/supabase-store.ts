@@ -175,8 +175,8 @@ export class SupabaseSyncStore implements SyncStore, GenreStore {
     ) as { id: string; name: string }[];
   }
 
-  async saveGenre(itemId: string, genre: GenreId | null) {
-    must(await this.db.rpc("set_artist_genre", { p_item: itemId, p_genre: genre }), "gênero");
+  async saveGenre(itemId: string, genre: GenreId | null, tags: string[]) {
+    must(await this.db.rpc("set_artist_genre", { p_item: itemId, p_genre: genre, p_tags: tags.slice(0, 10) }), "gênero");
   }
 
   async saveImage(itemId: string, imageUrl: string | null) {

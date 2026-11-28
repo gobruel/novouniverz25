@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, LifeBuoy, Plus } from "lucide-react";
+import { LifeBuoy, Plus } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { faq } from "@/data/support";
+import { faq, tutorials } from "@/data/support";
 
 type SupportTab = "faq" | "tutoriais" | "ticket";
 
@@ -14,7 +14,7 @@ const TABS: { value: SupportTab; label: string }[] = [
   { value: "ticket", label: "Abrir ticket" },
 ];
 
-/** Suporte (suporte.jpeg): FAQ em acordeão; Tutoriais e ticket chegam na Fase 3. */
+/** Suporte (suporte.jpeg): FAQ e Tutoriais em acordeão; o ticket fica para depois. */
 export function SupportScreen() {
   const [tab, setTab] = useState<SupportTab>("faq");
   return (
@@ -46,7 +46,31 @@ export function SupportScreen() {
             ))}
           </ul>
         ) : tab === "tutoriais" ? (
-          <EmptyState icon={<BookOpen size={36} />} title="Tutoriais em breve" description="Os guias passo a passo chegam numa próxima fase. Enquanto isso, o FAQ cobre o básico." />
+          <ul className="flex flex-col gap-4">
+            {tutorials.map((t) => (
+              <li key={t.id}>
+                <details className="group rounded-2xl border border-fg-muted/50 open:border-fg-muted">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-body1 font-bold sm:px-9 [&::-webkit-details-marker]:hidden">
+                    {t.title}
+                    <Plus aria-hidden size={22} className="shrink-0 transition-transform group-open:rotate-45" />
+                  </summary>
+                  <div className="px-6 pb-6 sm:px-9">
+                    <p className="text-body3 text-fg/90">{t.intro}</p>
+                    <ol className="mt-4 flex flex-col gap-3">
+                      {t.steps.map((step, i) => (
+                        <li key={step} className="flex gap-3 text-body3 text-fg/90">
+                          <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-500 text-[11px] font-bold text-fg">
+                            {i + 1}
+                          </span>
+                          <span className="pt-0.5">{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
         ) : (
           <EmptyState
             icon={<LifeBuoy size={36} />}

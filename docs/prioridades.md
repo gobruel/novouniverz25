@@ -260,9 +260,9 @@ Durante o lote, rodar só os testes dele; a suíte completa uma vez no fim. No n
 | 8 | Maiores ouvintes e Ouvinte do momento | blocos da coluna do grupo e do Dashboard | `domain` (regra pura), `repository.ts`, `data/coming-soon.ts` | semanas antigas sem plays por membro carregados | top 3, empate alfabético, só top 25 |
 | 9 | Match do grupo | bloco + "Ver comparação completa" | `domain/social-rules.ts` (média dos pares), tela/modal da comparação | grupo de 20 = 190 pares (rápido na memória) | média, membros sem dados, frases |
 | 10 | Mix de gêneros | bloco do grupo e frase do Dashboard | `server/lastfm` (`artist.getTopTags`), fila e rotina (junto da foto), migração (`items.genre`), `data/genres.ts` | requisições a mais na fila; tags ruins ou vazias ("seen live") | escolha da tag pela lista; contagem por gênero |
-| 11 | Suporte: tutoriais | aba Tutoriais com guias em texto | `data/support.ts`, `components/support` | — | conteúdo e teclado |
+| 11 ✅ 28/11 | Suporte: tutoriais | aba Tutoriais com guias em texto | `data/support.ts`, `components/support` | — | conteúdo e teclado |
 | 12 ✅ 28/11 | Histórico pessoal por partes | o chart pessoal abre sem esperar as ~99 semanas | `data/remote-store.ts`, `repository.ts`, perfil | pico, semanas e Chart Run precisam do histórico: carregar o resto depois ou calcular no banco | mesmo resultado que o carregamento completo |
-| 13 | Convite por código e dados do usuário | renovar ou cancelar o código; exportar os dados do usuário (LGPD) | a definir no plano da fatia | formato da exportação é `[DECIDIR]` | a definir |
+| 13 ✅ 28/11 | Convite por código e dados do usuário | gerar novo código (o antigo para); exportar os dados do usuário (LGPD) | migração `20261128180000_convite_exportacao.sql`, Membros › Convidar, Configuração › Seus dados | arquivo grande para quem tem muito histórico; não vazar dado de outra pessoa | só o admin gera; o antigo para; cada um exporta só o seu (decidido em 28/11: só novo código; JSON) |
 
 ### Ideias para depois (anotadas em 28/11/2026)
 
@@ -277,6 +277,8 @@ Durante o lote, rodar só os testes dele; a suíte completa uma vez no fim. No n
   4. **Meu top da semana:** o #1 pessoal de cada categoria.
   5. **Links de outros serviços:** Deezer, YouTube, Apple Music, com o mesmo cuidado do Spotify (só o domínio oficial, título e capa pelo servidor).
 - Recomendação de prioridade: Bolão do #1 e Pódio da semana.
+- **Chart Run** (anotado em 28/11/2026): revisar cores, tamanho e disposição; no produto está estranho. Analisar junto antes de mexer.
+- **Abrir o perfil pela foto** (anotado em 28/11/2026): conferir se toda foto de perfil (avatar) leva ao perfil da pessoa (chart, membros, Feed, atividade, notificações, comparação do Match) e corrigir onde não levar.
 
 ## Fase 4 — Evolução
 

@@ -16,13 +16,13 @@ function fakeClient(byArtist: Record<string, LastfmResult<unknown>>) {
 const tags = (...list: [string, number][]) => ({ ok: true as const, data: { toptags: { tag: list.map(([name, count]) => ({ name, count })) } } });
 
 function memoryStore(artists: { id: string; name: string }[]) {
-  const saved = new Map<string, GenreId | null>();
+  const saved = new Map<string, [GenreId | null, string[]]>();
   const store: GenreStore = {
     async artistsWithoutGenre(limit) {
       return artists.slice(0, limit);
     },
-    async saveGenre(id, genre) {
-      saved.set(id, genre);
+    async saveGenre(id, genre, tags) {
+      saved.set(id, [genre, tags]);
     },
   };
   return { store, saved };
@@ -50,9 +50,9 @@ describe("gênero dos artistas", () => {
     ]);
     expect(await fillArtistGenres({ client: c, store })).toBe(1);
     expect([...saved]).toEqual([
-      ["1", "brasileira"],
-      ["2", null],
-      ["4", null],
+      ["1", ["mpb", ["seen live", "mpb"]]],
+      ["2", [null, ["female vocalists"]]],
+      ["4", [null, []]],
     ]);
   });
 

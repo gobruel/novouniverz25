@@ -25,8 +25,8 @@ export async function artistTopTags(client: Pick<LastfmClient, "call">, artist: 
 export interface GenreStore {
   /** Artistas sem gênero procurado, ou procurado antes de staleBefore (os nunca procurados primeiro). */
   artistsWithoutGenre(limit: number, staleBefore: Date): Promise<{ id: string; name: string }[]>;
-  /** Grava o gênero (ou null) e passa para as músicas e álbuns do artista. */
-  saveGenre(itemId: string, genre: GenreId | null): Promise<void>;
+  /** Grava o gênero (ou null) e as tags lidas, e passa o gênero para as músicas e álbuns do artista. */
+  saveGenre(itemId: string, genre: GenreId | null, tags: string[]): Promise<void>;
 }
 
 /** Procura o gênero de até `limit` artistas, até o horário; devolve quantos ganharam gênero. */
@@ -46,11 +46,12 @@ export async function fillArtistGenres(deps: {
     // Erro temporário (rede, limite): tenta de novo na próxima rotina; não marca como procurado.
     if (!tags.ok) {
       if (tags.error.kind === "temporary") continue;
-      await deps.store.saveGenre(a.id, null);
+      await deps.store.saveGenre(a.id, null, []);
       continue;
     }
     const genre = genreFromTags(tags.data, GENRES);
-    await deps.store.saveGenre(a.id, genre);
+    // Guarda as tags (minúsculas): se a lista de gêneros mudar, dá para refazer sem a API.
+    await deps.store.saveGenre(a.id, genre, tags.data.map((t) => t.trim().toLowerCase()));
     if (genre) found++;
   }
   return found;

@@ -93,7 +93,23 @@ export function groupMatch(all: MemberRanking[], size = 25): GroupMatch | null {
 
 // ---------- Mix de gêneros ----------
 
-export type GenreId = "pop" | "rock" | "hip-hop" | "eletronica" | "brasileira";
+export type GenreId =
+  | "pop"
+  | "rock"
+  | "indie"
+  | "metal"
+  | "hip-hop"
+  | "rnb"
+  | "eletronica"
+  | "k-pop"
+  | "latina"
+  | "funk"
+  | "mpb"
+  | "sertanejo"
+  | "samba-pagode"
+  | "gospel"
+  | "jazz"
+  | "country";
 
 /** A primeira tag (a mais forte) que está na lista define o gênero; nenhuma: null. */
 export function genreFromTags(tags: string[], genres: { id: GenreId; tags: string[] }[]): GenreId | null {

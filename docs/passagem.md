@@ -1,7 +1,16 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 28/11/2026 (Fase 3: fatias 1 a 10 e 12 prontas; falta o lote D).
+Atualizado em 28/11/2026 (Fase 3 terminada no ambiente de teste: fatias 1 a 13; ver Ideias para depois em prioridades.md).
+
+## Fase 3 › lote D — tutoriais, novo código e exportação (fatias 11 e 13) + mais gêneros (28/11/2026)
+
+- **Decisões do Gabriel (28/11):** código: só "gerar novo código" (fechar entradas já é o "cancelar"); exportação em **um arquivo JSON**; gêneros: a lista pode ser maior (16), a coluna mostra os 5 maiores (eu tinha entendido "no máximo 5 gêneros"). Anotados para o futuro em `prioridades.md` › Ideias para depois: revisar o Chart Run e conferir se toda foto de perfil abre o perfil.
+- **Banco** (as duas **aplicadas no `univer25-test`**): `20261128170000_mais_generos.sql` (16 gêneros; `items.lastfm_tags` com as 10 tags mais fortes, para mudar a lista sem a API; `set_artist_genre(item, gênero, tags)`; todos os artistas voltaram para a fila e "brasileira" virou sem gênero até a nova busca) e `20261128180000_convite_exportacao.sql` (`regenerate_invite_code`, só o admin; `export_my_data`, só os dados da pessoa e o @ dos outros).
+- **⚠️ Gêneros incompletos no teste:** o Gabriel pediu para **não rodar a rotina agora**; os artistas vão sendo refeitos pela rotina diária (60 por rodada). Para completar de uma vez: `npm run sync:rotina` (~1000 pedidos ao Last.fm, ~9 min).
+- **App:** `data/support.ts` (6 tutoriais) e a aba Tutoriais no `SupportScreen`; "Gerar novo código" (com confirmação) no card Convidar da aba Membros, só para o admin e com as entradas abertas; `services/data-export.ts` + `profile/DataExportCard.tsx` (Configuração › Seus dados; o e-mail vem da sessão); `GENRES_SHOWN = 5`.
+- **Testes:** `supabase/tests/convite-exportacao.test.ts` (5), `generos.test.ts` (reescrito, 5), `data/__tests__/support.test.ts` (2), `services/__tests__/data-export.test.ts` (1). `npm test` = 343.
+- **Conferido:** `tsc`, lint, `npm test`, build; no navegador (build de produção, `sunpyre@`): Tutoriais (6, abrir um guia); "Baixar meus dados" (interceptei o download na página para não gravar arquivo: `univer25-dados-sunpyre-2026-11-28.json`, 63 KB, 375 posições, 2 posts, e-mail; "Arquivo baixado."); "Gerar novo código" abre a confirmação (**cancelei: o código do grupo de teste não mudou**; abri e fechei as entradas de novo); Mix com "1 item ainda sem gênero". **Não conferido no navegador:** gerar o código de fato (coberto pelos testes do banco).
 
 ## Fase 3 › lote C — estatísticas do grupo (fatias 8, 9 e 10, 28/11/2026)
 

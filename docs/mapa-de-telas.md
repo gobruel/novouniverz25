@@ -263,7 +263,7 @@ Tudo deve respeitar as configurações de privacidade do usuário visitado. Essa
 
 ## Suporte
 
-Parte A (27/11/2026): `/suporte` com o FAQ do Figma, respondido a partir das regras decididas; Tutoriais e Abrir ticket ficam "em breve" (canal de atendimento ainda não definido).
+Parte A (27/11/2026): `/suporte` com o FAQ do Figma, respondido a partir das regras decididas. Fase 3, lote D (28/11/2026): aba Tutoriais com 6 guias em passos (acordeão, como o FAQ). Abrir ticket continua "em breve" (Discord, no futuro).
 
 
 - FAQ;

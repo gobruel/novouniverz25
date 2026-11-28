@@ -18,6 +18,7 @@ import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmRetur
 import { SettingsField, SettingsSection } from "@/components/ui/SettingsCard";
 import { useSyncPolling } from "@/data/use-sync-polling";
 import { BlockedUsersCard } from "./BlockedUsersCard";
+import { DataExportCard } from "./DataExportCard";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { FRIEND_REQUEST_OPTIONS, GROUP_INVITE_OPTIONS } from "@/data/privacy-texts";
@@ -43,6 +44,7 @@ export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: Us
       </div>
       <LastfmCard user={user} onFeedback={setFeedback} />
       <BlockedUsersCard />
+      <DataExportCard user={user} />
       <Card className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div className="opacity-50">
           <h2 className="text-h4">Personalização</h2>

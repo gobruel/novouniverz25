@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Check, Copy, Send } from "lucide-react";
+import { Check, Copy, RefreshCw, Send } from "lucide-react";
 import { TextField } from "@/components/ui/TextField";
 import { INVITE_ERROR_TEXT } from "@/data/privacy-texts";
 
@@ -90,7 +90,7 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
         onCancel={() => setRemoving(null)}
       />
 
-      <InviteCard group={group} />
+      <InviteCard group={group} viewerIsAdmin={viewerIsAdmin} />
     </div>
   );
 }
@@ -177,8 +177,20 @@ function MemberCard({
   );
 }
 
-function InviteCard({ group }: { group: Group }) {
+function InviteCard({ group, viewerIsAdmin }: { group: Group; viewerIsAdmin: boolean }) {
   const [copied, setCopied] = useState<"ok" | "error" | null>(null);
+  const [confirmNew, setConfirmNew] = useState(false);
+  const [renewing, setRenewing] = useState(false);
+  const [renewed, setRenewed] = useState<"ok" | "error" | null>(null);
+
+  async function renew() {
+    setRenewing(true);
+    const r = await groupService.regenerateInviteCode(group.id);
+    setRenewing(false);
+    setConfirmNew(false);
+    setCopied(null);
+    setRenewed(r.ok ? "ok" : "error");
+  }
   const link = inviteLink(group.inviteCode);
   const full = isGroupFull(group);
 
@@ -231,6 +243,32 @@ function InviteCard({ group }: { group: Group }) {
               Não deu para copiar. Selecione o link e copie manualmente.
             </Alert>
           ) : null}
+          {viewerIsAdmin ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Button variant="ghost" size="sm" icon={<RefreshCw size={14} />} onClick={() => setConfirmNew(true)}>
+                Gerar novo código
+              </Button>
+              {renewed === "ok" ? (
+                <span role="status" className="text-label2 text-secondary-500">
+                  Código novo pronto. O antigo e o link anterior não funcionam mais.
+                </span>
+              ) : renewed === "error" ? (
+                <span role="alert" className="text-label2 text-error-200">
+                  Não deu para gerar outro código. Tente de novo.
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          <ConfirmDialog
+            open={confirmNew}
+            title="Gerar um código novo?"
+            description="O código e o link atuais param de funcionar na hora. Quem já está no grupo não é afetado."
+            confirmLabel="Gerar novo código"
+            cancelLabel="Cancelar"
+            loading={renewing}
+            onConfirm={renew}
+            onCancel={() => setConfirmNew(false)}
+          />
           <InviteByHandle groupId={group.id} />
         </>
       )}

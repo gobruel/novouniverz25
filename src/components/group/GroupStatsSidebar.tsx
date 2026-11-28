@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Spinner";
 import { Tag } from "@/components/ui/Tag";
 import { CATEGORY_LABEL } from "@/data/categories";
-import { genreLabel } from "@/data/genres";
+import { GENRES_SHOWN, genreLabel } from "@/data/genres";
 import { useWeekRankings, weekGenreMix, weekGroupMatch, weekTopListeners } from "@/data/group-stats";
 import { getItem, getUser } from "@/data/repository";
 import { profileHref } from "@/data/social";
@@ -56,10 +56,10 @@ export function GroupStatsSidebar({ group, weekId, category }: { group: Group; w
   );
 }
 
-/** Mix de gêneros: os 4 maiores entre os itens do chart da semana (a categoria aberta). */
+/** Mix de gêneros: os 5 maiores (GENRES_SHOWN) entre os itens do chart da semana (a categoria aberta). */
 function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: string; category: Category }) {
   const data = weekGenreMix(group, weekId, category);
-  const top = data?.mix.slice(0, 4) ?? [];
+  const top = data?.mix.slice(0, GENRES_SHOWN) ?? [];
   const max = top[0]?.count ?? 0;
   return (
     <section aria-labelledby="mix-titulo">
