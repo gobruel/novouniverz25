@@ -2,10 +2,11 @@
  * Monta o que a aba Amigos e o perfil visitado exibem. As regras ficam em
  * domain/social-rules; aqui só se juntam os dados.
  */
-import { canViewProfile, friendMatch, friendStatus, sharedGroups, type FriendStatus } from "@/domain/social-rules";
+import { blockStatus, canViewProfile, friendMatch, friendStatus, sharedGroups, type BlockStatus, type FriendStatus } from "@/domain/social-rules";
 import type { Category, Group, MusicItem, User, UserRankingEntry, Week } from "@/domain/types";
 import { personalWeeks, profileSummary, type ProfileSummary } from "./personal-chart";
 import {
+  getBlockState,
   getItem,
   getUser,
   getUserByHandle,
@@ -96,12 +97,13 @@ export function matchBetween(aId: string, bId: string): MatchView | null {
 export type VisitedProfileResult =
   | { status: "not-found" }
   | { status: "self" }
-  | { status: "restricted"; user: User; friend: FriendStatus; friendshipId?: string }
+  | { status: "restricted"; user: User; friend: FriendStatus; friendshipId?: string; block: BlockStatus }
   | {
       status: "ok";
       user: User;
       friend: FriendStatus;
       friendshipId?: string;
+      block: BlockStatus;
       summary: ProfileSummary;
       top: TopFive;
       hasHistory: boolean;
@@ -119,12 +121,15 @@ export function readVisitedProfile(viewerId: string, handle: string): VisitedPro
   const friendshipId = all.find(
     (f) => (f.requesterId === viewerId && f.addresseeId === user.id) || (f.requesterId === user.id && f.addresseeId === viewerId),
   )?.id;
-  if (!canViewProfile(groups, all, viewerId, user.id)) return { status: "restricted", user, friend, friendshipId };
+  const blocks = getBlockState();
+  const block = blockStatus(blocks, user.id);
+  if (!canViewProfile(groups, all, viewerId, user.id, blocks)) return { status: "restricted", user, friend, friendshipId, block };
   return {
     status: "ok",
     user,
     friend,
     friendshipId,
+    block,
     summary: profileSummary(user),
     top: topFive(user),
     hasHistory: personalWeeks(user.id).length > 0,
@@ -143,6 +148,7 @@ export interface PersonCandidate {
   friend: FriendStatus;
   friendshipId?: string;
   shared: Group[];
+  block: BlockStatus;
 }
 
 function candidate(viewerId: string, user: User): PersonCandidate {
@@ -150,7 +156,13 @@ function candidate(viewerId: string, user: User): PersonCandidate {
   const f = all.find(
     (x) => (x.requesterId === viewerId && x.addresseeId === user.id) || (x.requesterId === user.id && x.addresseeId === viewerId),
   );
-  return { user, friend: friendStatus(all, viewerId, user.id), friendshipId: f?.id, shared: sharedGroups(listAllGroups(), viewerId, user.id) };
+  return {
+    user,
+    friend: friendStatus(all, viewerId, user.id),
+    friendshipId: f?.id,
+    shared: sharedGroups(listAllGroups(), viewerId, user.id),
+    block: blockStatus(getBlockState(), user.id),
+  };
 }
 
 /**
@@ -162,7 +174,7 @@ export function findPersonByHandle(viewerId: string, handle: string): PersonCand
   return user ? candidate(viewerId, user) : null;
 }
 
-/** Sugestões: quem divide um grupo ativo com você e ainda não é amigo nem tem pedido. */
+/** Sugestões: quem divide um grupo ativo com você e ainda não é amigo nem tem pedido (nem bloqueio, em qualquer direção). */
 export function friendSuggestions(viewerId: string): PersonCandidate[] {
   const seen = new Set<string>();
   const out: PersonCandidate[] = [];
@@ -175,7 +187,7 @@ export function friendSuggestions(viewerId: string): PersonCandidate[] {
       const user = getUser(id);
       if (!user || user.removed) continue;
       const c = candidate(viewerId, user);
-      if (c.friend === "none") out.push(c);
+      if (c.friend === "none" && c.block === "none") out.push(c);
     }
   }
   return out.sort((a, b) => b.shared.length - a.shared.length || a.user.displayName.localeCompare(b.user.displayName, "pt-BR"));

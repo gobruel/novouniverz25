@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupsBlockingAccountDeletion, normalizeHandle, validateDisplayName, validateHandle } from "../profile-rules";
-import { canViewProfile, friendMatch, friendStatus, matchLabel, sharedGroups } from "../social-rules";
+import { blockStatus, canViewProfile, friendMatch, friendStatus, matchLabel, sharedGroups } from "../social-rules";
 import { addDays, compareMonth, monthCalendar, monthOf, shiftMonth, weekFromFriday, weekStartFor } from "../week-calendar";
 import type { Category, Friendship, UserRankingEntry } from "../types";
 import { group, member, ranking } from "./helpers";
@@ -72,6 +72,21 @@ describe("amizade e visita", () => {
     expect(canViewProfile([], [f("a", "c", "accepted")], "a", "c")).toBe(true);
     expect(canViewProfile([], [f("a", "c", "pending")], "a", "c")).toBe(false);
     expect(canViewProfile([g], [], "a", "z")).toBe(false);
+  });
+
+  it("bloqueio em qualquer direção tira o perfil completo, mesmo com grupo em comum", () => {
+    const g = group({ memberships: [member("a"), member("b")] });
+    expect(canViewProfile([g], [], "a", "b", { blocked: ["b"], blockedBy: [] })).toBe(false);
+    expect(canViewProfile([g], [], "a", "b", { blocked: [], blockedBy: ["b"] })).toBe(false);
+    expect(canViewProfile([g], [], "a", "a", { blocked: [], blockedBy: ["a"] })).toBe(true);
+    expect(canViewProfile([g], [], "a", "b", { blocked: ["c"], blockedBy: [] })).toBe(true);
+  });
+
+  it("situação do bloqueio: o meu vale mais que o do outro", () => {
+    expect(blockStatus({ blocked: [], blockedBy: [] }, "b")).toBe("none");
+    expect(blockStatus({ blocked: ["b"], blockedBy: [] }, "b")).toBe("blocked");
+    expect(blockStatus({ blocked: [], blockedBy: ["b"] }, "b")).toBe("blocked-by");
+    expect(blockStatus({ blocked: ["b"], blockedBy: ["b"] }, "b")).toBe("blocked");
   });
 });
 

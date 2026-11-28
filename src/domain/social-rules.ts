@@ -28,9 +28,33 @@ export function sharedGroups(groups: Group[], a: string, b: string): Group[] {
   });
 }
 
-/** Perfil completo só para quem divide um grupo ativo ou é amigo (decidido em 26/11/2026). */
-export function canViewProfile(groups: Group[], all: Friendship[], viewerId: string, targetId: string): boolean {
+/** Bloqueios vistos por quem está logado (regras › Social da Fase 3 › Bloquear e denunciar). */
+export interface BlockState {
+  /** Quem eu bloqueei. */
+  blocked: string[];
+  /** Quem me bloqueou. */
+  blockedBy: string[];
+}
+
+export const NO_BLOCKS: BlockState = { blocked: [], blockedBy: [] };
+
+export type BlockStatus = "none" | "blocked" | "blocked-by";
+
+/** "blocked": eu bloqueei; "blocked-by": a pessoa me bloqueou (se os dois, vale o meu). */
+export function blockStatus(blocks: BlockState, targetId: string): BlockStatus {
+  if (blocks.blocked.includes(targetId)) return "blocked";
+  if (blocks.blockedBy.includes(targetId)) return "blocked-by";
+  return "none";
+}
+
+/**
+ * Perfil completo só para quem divide um grupo ativo ou é amigo (decidido em 26/11/2026),
+ * e nunca com bloqueio em qualquer direção (28/11/2026). O grupo em comum continua
+ * igual: o bloqueio só muda o que a tela de perfil mostra.
+ */
+export function canViewProfile(groups: Group[], all: Friendship[], viewerId: string, targetId: string, blocks: BlockState = NO_BLOCKS): boolean {
   if (viewerId === targetId) return true;
+  if (blockStatus(blocks, targetId) !== "none") return false;
   return friendStatus(all, viewerId, targetId) === "friends" || sharedGroups(groups, viewerId, targetId).length > 0;
 }
 

@@ -13,6 +13,7 @@ import type { User } from "@/domain/types";
 import { formatLongDate } from "@/lib/format";
 import { socialService } from "@/services/social";
 import { FriendButton } from "./FriendButton";
+import { PersonMenu } from "./PersonMenu";
 
 /** Quantas sugestões mostrar. */
 const MAX_SUGGESTIONS = 8;
@@ -55,6 +56,7 @@ export function FriendsTab({ user }: { user: User }) {
               key={f.friendshipId}
               user={f.user}
               caption={`Amigo desde: ${formatLongDate(f.since)}`}
+              actions={<PersonMenu targetId={f.user.id} name={f.user.displayName} isFriend block="none" size="sm" />}
               badge={
                 <Link
                   href={profileHref(f.user)}
@@ -161,6 +163,7 @@ function FindFriends({ viewerId }: { viewerId: string }) {
                     friend={found.friend}
                     friendshipId={found.friendshipId}
                     name={found.user.displayName}
+                    block={found.block}
                     size="sm"
                   />
                 </div>
@@ -185,7 +188,19 @@ function FriendSection({ title, count, children }: { title: string; count: numbe
 }
 
 /** Pessoa com avatar e nome clicáveis (abrem o perfil). */
-function PersonCard({ user, caption, badge, children }: { user: User; caption: string; badge?: ReactNode; children?: ReactNode }) {
+function PersonCard({
+  user,
+  caption,
+  badge,
+  actions,
+  children,
+}: {
+  user: User;
+  caption: string;
+  badge?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+}) {
   const href = profileHref(user);
   return (
     <li className="relative flex items-center gap-4">
@@ -200,6 +215,7 @@ function PersonCard({ user, caption, badge, children }: { user: User; caption: s
           @{user.handle}
         </p>
         {caption ? <p className="mt-1.5 font-mono text-[10px] leading-snug text-fg-muted">{caption}</p> : null}
+        {actions ? <div className="mt-2">{actions}</div> : null}
         {children}
       </div>
       {badge ? <div className="absolute -top-2 right-0">{badge}</div> : null}

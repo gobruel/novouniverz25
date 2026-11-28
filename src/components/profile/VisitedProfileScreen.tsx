@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ArrowLeft, Lock, Music2, SearchX } from "lucide-react";
+import { ArrowLeft, Ban, Lock, Music2, SearchX } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -17,7 +17,7 @@ import { Tag } from "@/components/ui/Tag";
 import { getCurrentUserId, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
 import { readVisitedProfile, type MatchView, type TopListEntry } from "@/data/social";
 import { useStoreReady } from "@/data/use-store";
-import { matchLabel, type FriendStatus } from "@/domain/social-rules";
+import { matchLabel, type BlockStatus, type FriendStatus } from "@/domain/social-rules";
 import type { Category, Group, User } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatWeekRange } from "@/lib/format";
@@ -91,6 +91,7 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
               viewerId={viewerId}
               friend={result.friend}
               friendshipId={result.friendshipId}
+              block={result.block}
               weekPlays={result.status === "ok" ? result.summary.weekPlays : null}
               groupCount={result.status === "ok" ? result.summary.groupCount : null}
             />
@@ -110,6 +111,13 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
                     </Link>
                   </div>
                 }
+              />
+            ) : result.status === "restricted" && result.block === "blocked" ? (
+              <EmptyState
+                className="mt-12"
+                icon={<Ban size={36} />}
+                title={`Você bloqueou ${result.user.displayName}`}
+                description="Enquanto o bloqueio durar, nenhum dos dois vê o perfil completo do outro nem pode mandar pedidos. Se vocês dividem um grupo, o chart continua igual."
               />
             ) : result.status === "restricted" ? (
               <EmptyState
@@ -168,6 +176,7 @@ function VisitedHeader({
   viewerId,
   friend,
   friendshipId,
+  block,
   weekPlays,
   groupCount,
 }: {
@@ -175,6 +184,7 @@ function VisitedHeader({
   viewerId: string;
   friend: FriendStatus;
   friendshipId?: string;
+  block: BlockStatus;
   weekPlays: number | null;
   groupCount: number | null;
 }) {
@@ -189,7 +199,7 @@ function VisitedHeader({
           </div>
         ) : null}
         {viewerId ? (
-          <FriendButton targetId={user.id} friend={friend} friendshipId={friendshipId} name={user.displayName} />
+          <FriendButton targetId={user.id} friend={friend} friendshipId={friendshipId} name={user.displayName} block={block} menu />
         ) : null}
       </div>
     </section>

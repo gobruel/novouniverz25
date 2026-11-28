@@ -43,10 +43,17 @@ export interface Catalog {
   closingWeeks: Week[];
 }
 
+/** Bloqueios de quem está logado: quem eu bloqueei (com nome, para a lista) e quem me bloqueou (só o id). */
+export interface Blocks {
+  blocked: { user: User; since: string }[];
+  blockedBy: string[];
+}
+
 export interface AppDb {
   groups: Group[];
   users: User[];
   friendships: Friendship[];
+  blocks: Blocks;
   session: Session;
   catalog: Catalog;
 }
@@ -56,6 +63,7 @@ function emptyDb(): AppDb {
     groups: [],
     users: [],
     friendships: [],
+    blocks: { blocked: [], blockedBy: [] },
     session: { userId: null, primaryGroupByUser: {} },
     catalog: { items: [], weeks: [], rankingIndex: [], rankings: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
   };

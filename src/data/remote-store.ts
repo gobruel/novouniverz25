@@ -9,7 +9,7 @@ import type { StoredGroupChart } from "@/domain/stored-charts";
 import type { Category, ChartListener, Friendship, Group, LastfmConnection, Movement, MusicItem, User, UserWeeklyRanking, Week, WeekStats } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
 import { supabase } from "@/lib/supabase";
-import { getDb, replaceDb, type AppDb, type RankingIndexEntry, type SyncFailure } from "./store";
+import { getDb, replaceDb, type AppDb, type Blocks, type RankingIndexEntry, type SyncFailure } from "./store";
 import { rankingSlices, type Slices } from "./ranking-slices";
 
 // ---------- Linhas do banco ----------
@@ -223,12 +223,14 @@ async function readAll(): Promise<AppDb> {
   const sb = supabase();
   const { data: { session } } = await sb.auth.getSession();
   const empty: AppDb = {
-    groups: [], users: [], friendships: [], session: { userId: null, primaryGroupByUser: {} },
+    groups: [], users: [], friendships: [], blocks: { blocked: [], blockedBy: [] }, session: { userId: null, primaryGroupByUser: {} },
     catalog: { items: [], weeks: [], rankings: [], rankingIndex: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
   };
   if (!session) return empty;
   const me = session.user.id;
 
+  // Bloqueios (regras › Social da Fase 3): quem eu bloqueei vem com nome, mesmo sem grupo em comum.
+  const blocksRead = sb.rpc("my_blocks");
   const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, chartHeads, chartEntries, chartListeners, weekMembers] =
     await Promise.all([
       selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
@@ -292,6 +294,20 @@ async function readAll(): Promise<AppDb> {
     }),
   );
 
+  const { data: blocksData, error: blocksError } = await blocksRead;
+  if (blocksError) throw blocksError;
+  const blocksRaw = (blocksData ?? { blocked: [], blockedBy: [] }) as {
+    blocked: { id: string; handle: string | null; displayName: string; avatarColor: string; avatarUrl: string | null; since: string }[];
+    blockedBy: string[];
+  };
+  const blocks: Blocks = {
+    blocked: blocksRaw.blocked.map((b) => ({
+      user: userOf({ id: b.id, handle: b.handle, display_name: b.displayName, avatar_color: b.avatarColor, avatar_url: b.avatarUrl, removed_at: null }),
+      since: b.since,
+    })),
+    blockedBy: blocksRaw.blockedBy,
+  };
+
   const inviteBy = new Map(invites.map((i) => [i.group_id, i.code]));
   const groupsOut: Group[] = groups.map((g) => ({
     id: g.id,
@@ -353,6 +369,7 @@ async function readAll(): Promise<AppDb> {
     users,
     groups: groupsOut,
     friendships: friendshipsOut,
+    blocks,
     session: { userId: me, primaryGroupByUser: primary ? { [me]: primary } : {} },
     catalog: {
       items: itemsOut,

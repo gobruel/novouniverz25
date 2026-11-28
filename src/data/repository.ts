@@ -4,6 +4,7 @@
  * gravados pelo servidor.
  */
 import type { Category, Friendship, Group, GroupWeekChart, MusicItem, User, UserWeeklyRanking, Week } from "@/domain/types";
+import type { BlockState } from "@/domain/social-rules";
 import { closingChart, withStoredCharts } from "@/domain/stored-charts";
 import { activeMembers } from "@/domain/group-rules";
 import { buildGroupCharts } from "@/domain/chart-engine";
@@ -28,6 +29,17 @@ export function getUserByHandle(handle: string): User | undefined {
 /** Todas as amizades e pedidos. */
 export function listFriendships(): Friendship[] {
   return getDb().friendships;
+}
+
+/** Bloqueios de quem está logado, no formato das regras (ids). */
+export function getBlockState(): BlockState {
+  const b = getDb().blocks;
+  return { blocked: b.blocked.map((x) => x.user.id), blockedBy: b.blockedBy };
+}
+
+/** Pessoas que eu bloqueei, com nome (Configuração › Bloqueados). */
+export function listBlockedUsers() {
+  return getDb().blocks.blocked;
 }
 
 /** Todos os grupos (para as regras de grupos em comum). */

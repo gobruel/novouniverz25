@@ -44,6 +44,12 @@ export const PROFILE_LIMITS = {
   handleMax: 20,
 } as const;
 
+/** Denúncias (Fase 3): limite por pessoa a cada 24 h, contra abuso, e tamanho do texto. O banco usa os mesmos, em app_limits. */
+export const REPORT_LIMITS = {
+  perDay: 10,
+  detailsMax: 500,
+} as const;
+
 /** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */
 export const ACCOUNT_DELETION_DAYS = 30;
 

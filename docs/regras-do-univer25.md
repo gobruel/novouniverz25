@@ -382,6 +382,7 @@ Ninguém grava direto nas tabelas: toda alteração passa por funções do banco
 
 - **Bloquear:** desfaz a amizade e os pedidos; nenhum dos dois vê o perfil completo do outro nem manda pedido ou convite; comentários e posts um do outro ficam ocultos. Num grupo em comum, o chart não muda (os dados continuam contando). Silencioso: o outro não é avisado. Desbloquear na Configuração.
 - **Denunciar** (pessoa, comentário ou post): motivo de uma lista curta + texto opcional, gravado no banco; lido pelo painel do Supabase. Sem tela de moderação; aviso por e-mail quando houver o envio próprio.
+- Implementado na fatia 1 (28/11/2026): menu "Amigos" (amigos) ou "Mais opções" (os demais) no perfil visitado; menu também nos cards da aba Amigos; "Bloqueados" na Configuração do perfil. Motivos em `src/data/report-reasons.ts`. **Valores propostos, a confirmar:** até 10 denúncias por pessoa a cada 24 h e texto de até 500 caracteres (`REPORT_LIMITS`). Com o bloqueio, a tela mostra só a prévia; num grupo em comum os rankings continuam legíveis pelo grupo (o chart não muda), como já valia para "seu top aparece no grupo". Conta apagada leva os bloqueios e as denúncias que a pessoa fez.
 
 ### Reações e comentários no item do chart
 
