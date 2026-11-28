@@ -43,6 +43,8 @@ export interface RoutineStore {
   itemNames(): Promise<ItemNames>;
   saveChart(chart: GroupWeekChart, friday: string, members: { userId: string; hadData: boolean }[]): Promise<void>;
   closeWeek(friday: string): Promise<void>;
+  /** Apaga as notificações antigas (NOTIFICATIONS.retentionDays); devolve quantas. */
+  purgeNotifications?(): Promise<number>;
 }
 
 export interface RoutineReport {
@@ -53,6 +55,8 @@ export interface RoutineReport {
   unavailable: number;
   charts: number;
   closedWeeks: string[];
+  /** Notificações antigas apagadas. */
+  purged: number;
 }
 
 export async function runRoutine(deps: {
@@ -67,7 +71,7 @@ export async function runRoutine(deps: {
 }): Promise<RoutineReport> {
   const { store } = deps;
   const now = () => deps.now?.() ?? new Date();
-  const report: RoutineReport = { opened: { week: weekToOpen(now()), queued: 0 }, jobs: 0, images: 0, unavailable: 0, charts: 0, closedWeeks: [] };
+  const report: RoutineReport = { opened: { week: weekToOpen(now()), queued: 0 }, jobs: 0, images: 0, unavailable: 0, charts: 0, closedWeeks: [], purged: 0 };
 
   // 1. Abre a semana que acabou.
   report.opened.queued = await store.openWeek(report.opened.week);
@@ -148,5 +152,8 @@ export async function runRoutine(deps: {
       report.closedWeeks.push(friday);
     }
   }
+
+  // 6. Limpeza das notificações antigas.
+  if (store.purgeNotifications) report.purged = await store.purgeNotifications();
   return report;
 }

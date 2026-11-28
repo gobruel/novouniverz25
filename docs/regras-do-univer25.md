@@ -376,13 +376,14 @@ Ninguém grava direto nas tabelas: toda alteração passa por funções do banco
 
 - Painel no sino com as 30 mais recentes; atualiza ao abrir a página e a cada 60 s (sem tempo real); abrir o painel marca como lidas; apagadas depois de 90 dias. Sem e-mail (Fase 4).
 - Tipos: chart fechado, convite para grupo, pedido de amizade (recebido e aceito), @menção em comentário.
+- Implementado na fatia 2 (28/11/2026): pedido de amizade (recebido; ao aceitar, quem pediu é avisado e o aviso do pedido some; recusar, cancelar e bloquear apagam os avisos entre as duas pessoas) e chart fechado (quando as 3 categorias da semana congelam, para os membros ativos, uma vez). **Detalhe de implementação:** só avisa "chart fechado" de semanas terminadas há até 7 dias (), para o histórico antigo gravado de uma vez não virar uma enxurrada de avisos. O Figma só desenha o sino; o painel segue o menu da conta. No celular o sino passa a aparecer (antes ficava escondido).
 - **Convite pela plataforma:** qualquer membro, com as entradas abertas, convida pelo **@ completo** (como na busca de amigos). Vale 7 dias, respeita os limites, o bloqueio e a privacidade de quem recebe; aceito pela própria notificação.
 
 ### Bloquear e denunciar
 
 - **Bloquear:** desfaz a amizade e os pedidos; nenhum dos dois vê o perfil completo do outro nem manda pedido ou convite; comentários e posts um do outro ficam ocultos. Num grupo em comum, o chart não muda (os dados continuam contando). Silencioso: o outro não é avisado. Desbloquear na Configuração.
 - **Denunciar** (pessoa, comentário ou post): motivo de uma lista curta + texto opcional, gravado no banco; lido pelo painel do Supabase. Sem tela de moderação; aviso por e-mail quando houver o envio próprio.
-- Implementado na fatia 1 (28/11/2026): menu "Amigos" (amigos) ou "Mais opções" (os demais) no perfil visitado; menu também nos cards da aba Amigos; "Bloqueados" na Configuração do perfil. Motivos em `src/data/report-reasons.ts`. **Valores propostos, a confirmar:** até 10 denúncias por pessoa a cada 24 h e texto de até 500 caracteres (`REPORT_LIMITS`). Com o bloqueio, a tela mostra só a prévia; num grupo em comum os rankings continuam legíveis pelo grupo (o chart não muda), como já valia para "seu top aparece no grupo". Conta apagada leva os bloqueios e as denúncias que a pessoa fez.
+- Implementado na fatia 1 (28/11/2026): menu "Amigos" (amigos) ou "Mais opções" (os demais) no perfil visitado; menu também nos cards da aba Amigos; "Bloqueados" na Configuração do perfil. Motivos em `src/data/report-reasons.ts`. Limites (confirmados em 28/11/2026): até 10 denúncias por pessoa a cada 24 h e texto de até 500 caracteres (`REPORT_LIMITS`). Com o bloqueio, a tela mostra só a prévia; num grupo em comum os rankings continuam legíveis pelo grupo (o chart não muda), como já valia para "seu top aparece no grupo". Conta apagada leva os bloqueios e as denúncias que a pessoa fez.
 
 ### Reações e comentários no item do chart
 

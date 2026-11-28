@@ -1,7 +1,16 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 28/11/2026 (Fase 3: planejamento e fatia 1 prontos).
+Atualizado em 28/11/2026 (Fase 3: planejamento e fatias 1 e 2 prontos).
+
+## Fase 3 › fatia 2 — notificações (28/11/2026)
+
+- **Banco:** migração `20261128130000_notificacoes.sql` (aplicada no `univer25-test`): tabela `notifications` (só o dono lê; ninguém grava pelo navegador), `list_notifications` (30 mais recentes, com nome de quem agiu e do grupo; esconde bloqueados), `mark_notifications_read`, `purge_old_notifications` (90 dias, só o servidor). Gatilhos dentro de `send_friend_request`, `accept_friend_request`, `remove_friend_request`, `block_user` e `save_group_week_chart` (`private.notify_chart_closed`). `app_limits` ganhou `notificationsShown`, `notificationRetentionDays`, `chartClosedNotifyDays` (`NOTIFICATIONS` em `constants.ts`).
+- **Rotina:** passo 6 apaga as notificações antigas (`RoutineStore.purgeNotifications`).
+- **App:** `domain/notification-rules.ts` (link de cada aviso, não lidas, "há 5 min"); `data/notifications.ts` (lista própria, fora do `AppDb`; lê ao abrir e a cada 60 s com a aba visível; textos); `services/notifications.ts`; `layout/NotificationsBell.tsx` no `Header` (só com sessão): ponto vermelho, painel com carregando, vazio e erro; abrir marca como lidas e mantém o destaque até fechar; no celular ocupa a largura do cabeçalho.
+- **Testes:** `supabase/tests/notificacoes.test.ts` (12) e `notification-rules.test.ts` (3). `npm test` = 270.
+- **Conferido:** `tsc`, lint, `npm test`, build; no navegador (dev, `sunpyre@`, 1440px e 375px): sino com "1 nova", painel, marcar como lida, Esc devolve o foco, sem estouro no celular. Para ver um aviso real, gravei no projeto de teste o "chart fechado" da semana 20/11 do grupo Teste Last.fm para os 4 membros (script fora do Git). **Não conferido no navegador:** avisos de amizade (precisam de duas contas; cobertos pelos testes do banco).
+- **Atenção:** não rodar `npm run build` com o `npm run dev` ligado: os dois usam a `.next` e o dev passa a servir HTML velho (deu erro de hidratação no cabeçalho até apagar a `.next`).
 
 ## Fase 3 › fatia 1 — desfazer amizade, bloquear e denunciar (28/11/2026)
 
@@ -9,7 +18,7 @@ Atualizado em 28/11/2026 (Fase 3: planejamento e fatia 1 prontos).
 - **App:** `AppDb.blocks` (lido por `my_blocks` em `remote-store.ts`); `getBlockState`/`listBlockedUsers` no repository; `blockStatus` e `canViewProfile(..., blocks)` em `domain/social-rules.ts`; sugestões sem bloqueados. `profile/PersonMenu.tsx` (menu + confirmações + janela de denúncia), `FriendButton` (Amigos vira menu; `block`; `menu` mostra "Mais opções"), perfil visitado ("Você bloqueou X" + Desbloquear), aba Amigos (menu nos amigos), `profile/BlockedUsersCard.tsx` na Configuração. Motivos em `data/report-reasons.ts`; limites em `REPORT_LIMITS`.
 - **Testes:** `supabase/tests/bloqueio-denuncia.test.ts` (14) e 2 de regra. `npm test` = 255.
 - **Conferido:** `tsc`, lint, `npm test`, build; no navegador (dev, `sunpyre@`): menu "Mais opções", bloquear → "Você bloqueou", Configuração › Bloqueados no celular (375px, sem estouro) → desbloquear → "Você não bloqueou ninguém"; validação da denúncia ("Escolha um motivo"). **Não conferido no navegador:** o menu "Amigos" (precisa de duas contas amigas) e o envio da denúncia (não enviei para não sujar o banco; coberto pelos testes do banco).
-- **Pendências:** confirmar os valores propostos (10 denúncias/dia, 500 caracteres). O perfil visitado leva ~10 s para abrir no servidor de desenvolvimento (fatia 12, histórico por partes).
+- **Pendências:** (limites de denúncia confirmados pelo Gabriel em 28/11.) O perfil visitado leva ~10 s para abrir no servidor de desenvolvimento (fatia 12, histórico por partes).
 
 ## Revisão geral antes da Fase 3 › Parte 2 — código (28/11/2026)
 
@@ -420,7 +429,7 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-**Fase 3 — planejamento feito (28/11):** decisões em `regras-do-univer25.md` › Social da Fase 3 (e Match do grupo); 13 fatias em `prioridades.md` › Plano da Fase 3. Fora da Fase 3: Comparar com amigo, compartilhar/exportar, Conquistas, tema claro, Editar chart, ticket. Fatia 1 pronta (ver no topo). **Próximo:** fatia 2 (notificações), com plano curto antes.
+**Fase 3 — planejamento feito (28/11):** decisões em `regras-do-univer25.md` › Social da Fase 3 (e Match do grupo); 13 fatias em `prioridades.md` › Plano da Fase 3. Fora da Fase 3: Comparar com amigo, compartilhar/exportar, Conquistas, tema claro, Editar chart, ticket. Fatias 1 e 2 prontas (ver no topo). **Próximo:** fatia 3 (convite para grupo pela plataforma), com plano curto antes.
 
 **Feito em 28/11:** revisão geral antes da Fase 3 (Partes 1 e 2, ver no topo).
 

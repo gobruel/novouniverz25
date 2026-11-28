@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bell, Sun } from "lucide-react";
+import { Sun } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { buttonClasses } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
+import { NotificationsBell } from "./NotificationsBell";
 
 /**
  * Cabeçalho (cabeçalho.jpeg / home.jpeg).
  * - "app": telas logadas; recebe o seletor de grupo em `actions` e o avatar em `avatar`.
  * - "public": Landing; tema + botão Login.
- * Tema claro e notificações ainda não existem na fase 1: aparecem desabilitados.
+ * Tema claro ainda não existe: aparece desabilitado. O sino só aparece com sessão (avatar presente).
  */
 export function Header({
   actions,
@@ -37,10 +38,7 @@ export function Header({
             <IconButton label="Tema claro (em breve)" icon={<Sun size={18} />} disabled />
           </span>
           {variant === "app" ? (
-            // Desabilitado: some no celular para o seletor de grupo caber.
-            <span className="hidden sm:contents">
-              <IconButton label="Notificações (em breve)" icon={<Bell size={18} />} disabled />
-            </span>
+            avatar ? <NotificationsBell /> : null
           ) : (
             <Link href="/entrar" className={cn(buttonClasses("ghost", "md"), "px-7")}>
               Login

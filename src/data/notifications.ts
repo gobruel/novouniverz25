@@ -1,0 +1,87 @@
+"use client";
+
+/**
+ * Notificações da pessoa logada: lidas pelo banco (list_notifications) ao abrir
+ * a página e a cada NOTIFICATIONS.pollSeconds, só com a aba visível. Fica fora do
+ * banco em memória principal para não reler tudo a cada minuto.
+ */
+import { useEffect, useSyncExternalStore } from "react";
+import { NOTIFICATIONS } from "@/domain/constants";
+import type { AppNotification } from "@/domain/notification-rules";
+import { formatWeekRange } from "@/lib/format";
+import { weekFromFriday } from "@/domain/week-calendar";
+import { supabase } from "@/lib/supabase";
+
+export type NotificationsState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; list: AppNotification[] };
+
+let state: NotificationsState = { status: "loading" };
+const listeners = new Set<() => void>();
+
+function set(next: NotificationsState) {
+  state = next;
+  listeners.forEach((l) => l());
+}
+
+export async function fetchNotifications() {
+  const { data, error } = await supabase().rpc("list_notifications", { p_limit: NOTIFICATIONS.shown });
+  // Erro numa releitura não apaga a lista que já está na tela.
+  if (error) {
+    if (state.status !== "ready") set({ status: "error" });
+    return;
+  }
+  set({ status: "ready", list: (data ?? []) as AppNotification[] });
+}
+
+/** Marca tudo como lido na tela (o banco é atualizado pelo serviço). */
+export function markAllReadLocally(at: string) {
+  if (state.status !== "ready") return;
+  set({ status: "ready", list: state.list.map((n) => (n.readAt ? n : { ...n, readAt: at })) });
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+const LOADING: NotificationsState = { status: "loading" };
+
+/** Lê ao montar e relê a cada minuto enquanto a aba está visível. */
+export function useNotifications(): NotificationsState {
+  useEffect(() => {
+    void fetchNotifications();
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void fetchNotifications();
+    }, NOTIFICATIONS.pollSeconds * 1000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void fetchNotifications();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+  return useSyncExternalStore(subscribe, () => state, () => LOADING);
+}
+
+// ---------- Textos ----------
+
+/** Texto de cada aviso (quem agiu em destaque fica a cargo da tela). */
+export function notificationText(n: AppNotification): { lead: string; rest: string } {
+  const who = n.actor?.displayName ?? "Usuário removido";
+  switch (n.kind) {
+    case "friend-request":
+      return { lead: who, rest: " quer ser seu amigo." };
+    case "friend-accepted":
+      return { lead: who, rest: " aceitou seu pedido de amizade." };
+    case "chart-closed": {
+      const week = n.week ? weekFromFriday(n.week) : null;
+      const range = week ? ` (${formatWeekRange(week.start, week.end)})` : "";
+      return { lead: n.group?.name ?? "Um grupo apagado", rest: `: o chart da semana${range} fechou.` };
+    }
+  }
+}

@@ -50,6 +50,15 @@ export const REPORT_LIMITS = {
   detailsMax: 500,
 } as const;
 
+/** Notificações (regras › Social da Fase 3): quantas o painel mostra, por quanto tempo ficam e até quantos dias depois do fim da semana o "chart fechado" avisa. O banco usa os mesmos, em app_limits. */
+export const NOTIFICATIONS = {
+  shown: 30,
+  retentionDays: 90,
+  chartClosedNotifyDays: 7,
+  /** O navegador relê a cada 60 s (sem tempo real). */
+  pollSeconds: 60,
+} as const;
+
 /** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */
 export const ACCOUNT_DELETION_DAYS = 30;
 

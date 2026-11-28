@@ -153,4 +153,10 @@ export class SupabaseRoutineStore implements RoutineStore {
   async closeWeek(friday: string) {
     must(await this.db.rpc("close_week", { p_week: friday }), "close_week");
   }
+
+  async purgeNotifications() {
+    const r = await this.db.rpc("purge_old_notifications");
+    must(r, "purge_old_notifications");
+    return (r.data as number | null) ?? 0;
+  }
 }
