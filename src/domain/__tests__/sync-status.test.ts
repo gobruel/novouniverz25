@@ -12,11 +12,11 @@ describe("progresso da sincronização", () => {
 });
 
 describe("Tentar novamente", () => {
-  it("só 15 min depois da última tentativa", () => {
+  it("só 5 min depois da última tentativa", () => {
     const last = "2026-11-27T21:00:00-03:00";
-    expect(retryAvailableAt(last)?.toISOString()).toBe("2026-11-28T00:15:00.000Z");
-    expect(canRetryNow(last, new Date("2026-11-27T21:14:59-03:00"))).toBe(false);
-    expect(canRetryNow(last, new Date("2026-11-27T21:15:00-03:00"))).toBe(true);
+    expect(retryAvailableAt(last)?.toISOString()).toBe("2026-11-28T00:05:00.000Z");
+    expect(canRetryNow(last, new Date("2026-11-27T21:04:59-03:00"))).toBe(false);
+    expect(canRetryNow(last, new Date("2026-11-27T21:05:00-03:00"))).toBe(true);
     expect(canRetryNow(undefined, new Date())).toBe(true);
   });
 });

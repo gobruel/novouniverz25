@@ -71,10 +71,13 @@ export const LASTFM_QUEUE = {
  * Nova tentativa automática numa falha temporária (minutos depois de cada falha;
  * a última se repete). Valores propostos em 27/11/2026, em uso até revisão.
  */
+/** Foto de artista (Deezer) é procurada de novo depois deste prazo (decidido em 27/11/2026). */
+export const ARTIST_PHOTO_RENEW_DAYS = 90;
+
 export const SYNC_RETRY = {
   scheduleMinutes: [5, 15, 60, 180, 360],
   /** "Tentar novamente": intervalo mínimo desde a última tentativa (o banco usa o mesmo, em app_limits). */
-  manualMinMinutes: 15,
+  manualMinMinutes: 5,
   /** Trabalho parado há mais que isso volta para a fila (mesmo valor em claim_sync_job). */
   staleJobMinutes: 15,
 } as const;

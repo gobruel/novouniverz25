@@ -1,7 +1,7 @@
 /**
  * Catálogo de itens em memória (regras › Identidade dos itens).
  * Reconhece cada item que chega da fonte pelo MBID ou pela grafia; cria o
- * item novo com o nome desta primeira aparição; aprende MBIDs e grafias
+ * item novo com o nome desta aparição e troca o nome exibido pela grafia mais recente; aprende MBIDs e grafias
  * novas (aliases automáticos). Guarda o que mudou para quem grava no banco.
  * Puro: não lê nem grava nada sozinho.
  *
@@ -19,6 +19,8 @@ export interface CatalogChanges {
   newMbidLinks: ItemMbidLink[];
   /** Itens já existentes que ganharam imagem agora. */
   newImages: { itemId: string; imageUrl: string }[];
+  /** Itens já existentes que apareceram com outra grafia: o nome exibido passa a ser a mais recente. */
+  renamedItems: { itemId: string; name: string; artistName?: string }[];
 }
 
 export interface ItemCatalog {
@@ -36,11 +38,12 @@ interface Pending {
   aliases: ItemAlias[];
   mbidLinks: ItemMbidLink[];
   images: Map<string, string>;
+  renames: Map<string, { name: string; artistName?: string }>;
   /** Entradas do índice criadas no lote, para desfazer. */
   keys: { map: Map<string, string>; key: string }[];
 }
 
-const emptyChanges = (): CatalogChanges => ({ newItems: [], newAliases: [], newMbidLinks: [], newImages: [] });
+const emptyChanges = (): CatalogChanges => ({ newItems: [], newAliases: [], newMbidLinks: [], newImages: [], renamedItems: [] });
 
 export class MemoryItemCatalog implements ItemCatalog {
   private readonly index: ItemIndex;
@@ -60,7 +63,7 @@ export class MemoryItemCatalog implements ItemCatalog {
 
   begin() {
     if (this.pending) throw new Error("Lote já aberto.");
-    this.pending = { items: new Set(), aliases: [], mbidLinks: [], images: new Map(), keys: [] };
+    this.pending = { items: new Set(), aliases: [], mbidLinks: [], images: new Map(), renames: new Map(), keys: [] };
   }
 
   resolve(raw: RawItem, imageUrl: string | null): string {
@@ -97,6 +100,10 @@ export class MemoryItemCatalog implements ItemCatalog {
     if (learned.mbidLink && keys.mbid) batch.keys.push({ map: this.index.byMbid, key: keys.mbid });
 
     const item = this.items.get(id);
+    // Nome exibido = grafia mais recente (decidido em 27/11/2026). O lote chega em ordem de tempo.
+    if (item && !isNew && (item.name !== raw.name || (raw.artistName && item.artistName !== raw.artistName))) {
+      batch.renames.set(id, { name: raw.name, ...(raw.artistName ? { artistName: raw.artistName } : {}) });
+    }
     if (item && !item.imageUrl && imageUrl && !batch.images.has(id)) batch.images.set(id, imageUrl);
     return id;
   }
@@ -121,6 +128,15 @@ export class MemoryItemCatalog implements ItemCatalog {
         item.imageUrl = imageUrl;
         this.changes.newImages.push({ itemId, imageUrl });
       }
+    }
+    for (const [itemId, r] of batch.renames) {
+      if (!kept.has(itemId)) continue;
+      const item = this.items.get(itemId)!;
+      if (item.name === r.name && (!r.artistName || item.artistName === r.artistName)) continue;
+      item.name = r.name;
+      if (r.artistName) item.artistName = r.artistName;
+      this.changes.renamedItems = this.changes.renamedItems.filter((x) => x.itemId !== itemId);
+      this.changes.renamedItems.push({ itemId, ...r });
     }
     // Esquece no índice o que foi aprendido sobre itens que ficaram de fora.
     for (const { map, key } of batch.keys) {

@@ -5,7 +5,9 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 pronta: Last.fm real, partes 1 a 7; ve
 
 ## Fase 2 › etapa 3 — fechar a Fase 2 (em andamento)
 
-**Próximo:** sessão curta dos `[DECIDIR]`. **Logo depois:** e-mail próprio (Resend + domínio) para ligar a confirmação de e-mail.
+**Sessão dos `[DECIDIR]` (27/11), decidido e implementado:** nome exibido = grafia mais recente (`item-catalog.ts` › `renamedItems`, gravado em `items.name`); música e álbum **sem MBID** usam o artista principal (`lastfm-week.ts`); foto de artista renovada a cada 90 dias (`ARTIST_PHOTO_RENEW_DAYS`, rotina diária; renovação sem resultado mantém a foto); "Tentar novamente" em 5 min (constante + migração `20261127190000_decisoes_27_11.sql`, aplicada no teste) e texto "Não precisa fazer nada". `npm test` = 238. **Efeito nos dados de teste:** músicas e álbuns com feat. sem MBID já gravados ficam com o artista combinado; as semanas novas criam o item com o principal (pode dividir o histórico desses poucos itens no projeto de teste; em produção começa limpo). **Seguem em aberto:** Editar chart (sugerido para a Fase 3) e histórico oculto (depende do teste).
+
+**Próximo:** e-mail próprio (Resend + domínio) para ligar a confirmação de e-mail; depois, produção.
 
 **Itens 2 e 3 (cadastro e telas novas), 27/11:**
 - Cadastro: etapa na URL (`?etapa=lastfm|perfil`, só no modo Supabase), então voltar do Last.fm pelo navegador não cai mais no formulário. Texto do "não autorizou" diz que dá para seguir sem o Last.fm. Link de confirmação inválido tem texto próprio (vai ao login, não à recuperação de senha). `ProfileStep`: aviso quando o Last.fm está conectado mas a sugestão não veio; não fica girando se a busca der erro.

@@ -73,8 +73,9 @@ export function SyncStatus({
             <span className="inline-flex items-center gap-1.5 text-warning-500">
               <AlertTriangle size={14} aria-hidden />
               {connection.message}
-              {connection.failure === "temporary" && connection.nextRetryAt
-                ? ` Nova tentativa automática em ${formatDateTime(connection.nextRetryAt)}.`
+              {connection.failure === "temporary"
+                ? " Não precisa fazer nada: a gente tenta de novo sozinho" +
+                  (connection.nextRetryAt ? ` (${formatDateTime(connection.nextRetryAt)}).` : ".")
                 : null}
             </span>
             {last ? <span className="text-fg-muted">{last}</span> : null}

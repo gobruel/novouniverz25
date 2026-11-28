@@ -10,7 +10,7 @@
  *   no erro 29, nunca antes do fim da pausa do Last.fm. Falha permanente: encerra.
  * - Só o top 25 vira item guardado; artista novo ganha foto pelo Deezer.
  */
-import { MIN_GROUP_START_DATE, SYNC_RETRY } from "@/domain/constants";
+import { ARTIST_PHOTO_RENEW_DAYS, MIN_GROUP_START_DATE, SYNC_RETRY } from "@/domain/constants";
 import { MemoryItemCatalog } from "@/domain/item-catalog";
 import type { FetchFailure } from "@/domain/scrobble-source";
 import { addDays } from "@/domain/week-calendar";
@@ -150,17 +150,19 @@ export class SyncWorker {
     }
   }
 
-  /** Procura no Deezer a foto de artistas guardados sem foto e nunca procurados (até `limit` por vez). */
+  /** Procura no Deezer a foto de artistas sem foto nunca procurados e renova as procuradas há mais de ARTIST_PHOTO_RENEW_DAYS (até `limit` por vez). */
   async fillMissingArtistImages(limit = 100, deadline?: number): Promise<number> {
     let n = 0;
-    for (const a of await this.deps.store.artistsWithoutImage(limit)) {
+    const staleBefore = new Date(this.now().getTime() - ARTIST_PHOTO_RENEW_DAYS * 86_400_000);
+    for (const a of await this.deps.store.artistsWithoutImage(limit, staleBefore)) {
       if (deadline !== undefined && Date.now() >= deadline) break;
       const found = await this.deps.images.find(a.name, this.topTracksOf);
       if (!found.ok) continue;
+      // Renovação sem resultado não apaga a foto antiga (saveImage só troca quando acha).
       await this.deps.store.saveImage(a.id, found.url);
       this.imageChecked.add(a.id);
       const item = this.catalog?.get(a.id);
-      if (item) item.imageUrl = found.url;
+      if (item && found.url) item.imageUrl = found.url;
       if (found.url) n++;
     }
     return n;

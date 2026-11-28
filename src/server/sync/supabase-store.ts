@@ -144,11 +144,18 @@ export class SupabaseSyncStore implements SyncStore {
         "MBIDs",
       );
     }
+    await this.saveRenames(changes);
     for (const img of changes.newImages) {
       must(
         await this.db.from("items").update({ image_url: img.imageUrl, image_checked_at: new Date().toISOString() }).eq("id", img.itemId).is("image_url", null),
         "imagem",
       );
+    }
+  }
+
+  async saveRenames(changes: Parameters<SyncStore["saveCatalog"]>[0]) {
+    for (const r of changes.renamedItems ?? []) {
+      must(await this.db.from("items").update({ name: r.name, ...(r.artistName ? { artist_name: r.artistName } : {}) }).eq("id", r.itemId), "nome");
     }
   }
 
@@ -162,9 +169,13 @@ export class SupabaseSyncStore implements SyncStore {
     );
   }
 
-  async artistsWithoutImage(limit: number) {
+  async artistsWithoutImage(limit: number, staleBefore?: Date) {
+    const q = this.db.from("items").select("id, name").eq("category", "artist");
     return must(
-      await this.db.from("items").select("id, name").eq("category", "artist").is("image_url", null).is("image_checked_at", null).limit(limit),
+      await (staleBefore
+        ? q.or(`and(image_url.is.null,image_checked_at.is.null),image_checked_at.lt.${staleBefore.toISOString()}`).order("image_checked_at", { ascending: true, nullsFirst: true })
+        : q.is("image_url", null).is("image_checked_at", null)
+      ).limit(limit),
       "artistas sem foto",
     ) as { id: string; name: string }[];
   }

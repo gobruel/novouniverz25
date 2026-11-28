@@ -93,9 +93,12 @@ export function countWeekScrobbles(scrobbles: LfmScrobble[], window?: { from: nu
 
     const main = mainArtistName(artist);
     bump({ category: "artist", name: main, mbid: main === artist ? mbidOf(s.artist.mbid) : undefined }, null);
-    bump({ category: "track", name: title, artistName: artist, mbid: mbidOf(s.mbid) }, image);
+    // Sem MBID, música e álbum também usam o artista principal (decidido em 27/11/2026).
+    const trackMbid = mbidOf(s.mbid);
+    bump({ category: "track", name: title, artistName: trackMbid ? artist : main, mbid: trackMbid }, image);
     const album = clean(s.album?.["#text"]);
-    if (album) bump({ category: "album", name: album, artistName: artist, mbid: mbidOf(s.album?.mbid) }, image);
+    const albumMbid = mbidOf(s.album?.mbid);
+    if (album) bump({ category: "album", name: album, artistName: albumMbid ? artist : main, mbid: albumMbid }, image);
   }
   return { artist: [...maps.artist.values()], track: [...maps.track.values()], album: [...maps.album.values()] };
 }

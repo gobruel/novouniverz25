@@ -34,7 +34,7 @@ describe("janela e contagem da semana", () => {
     expect(bestImage([{ "#text": "p" }, { "#text": IMG }])).toBe(IMG);
   });
 
-  it("artista com feat conta para o principal e perde o MBID do combinado; a música não muda", () => {
+  it("artista com feat conta para o principal e perde o MBID do combinado; a música sem MBID também usa o principal", () => {
     const counts = countWeekScrobbles([
       scrobble(from + 1, "Nubiyan Twist featuring Eniola", "Morning", { artistMbid: "mbid-combinado" }),
       scrobble(from + 2, "Nubiyan Twist", "Ghosts", { artistMbid: "mbid-nt" }),
@@ -43,7 +43,16 @@ describe("janela e contagem da semana", () => {
       ["Nubiyan Twist", undefined, 1],
       ["Nubiyan Twist", "mbid-nt", 1],
     ]);
-    expect(counts.track.map((c) => c.raw.artistName)).toEqual(["Nubiyan Twist featuring Eniola", "Nubiyan Twist"]);
+    expect(counts.track.map((c) => c.raw.artistName)).toEqual(["Nubiyan Twist", "Nubiyan Twist"]);
+  });
+
+  it("música e álbum com MBID mantêm o artista como veio; sem MBID, usam o principal", () => {
+    const counts = countWeekScrobbles([
+      scrobble(from + 1, "A feat. B", "x", { mbid: "t1", album: "Disco", albumMbid: "a1" }),
+      scrobble(from + 2, "A feat. B", "y", { album: "Disco 2" }),
+    ]);
+    expect(counts.track.map((c) => c.raw.artistName)).toEqual(["A feat. B", "A"]);
+    expect(counts.album.map((c) => c.raw.artistName)).toEqual(["A feat. B", "A"]);
   });
 
   it("scrobble sem álbum não conta em álbuns; artista não tem imagem pela API", () => {
@@ -65,8 +74,9 @@ describe("catálogo de itens", () => {
       newItems: [],
       newAliases: [{ normalizedName: "mister bassie", itemId: a }],
       newImages: [{ itemId: a, imageUrl: IMG }],
+      renamedItems: [{ itemId: a, name: "Mister Bassie" }],
     });
-    expect(catalog.names(a)?.name).toBe("Mr. Bassie"); // nome da primeira aparição
+    expect(catalog.names(a)?.name).toBe("Mister Bassie"); // grafia mais recente
   });
 
   it("o artista do feat cai no mesmo item do artista principal", () => {

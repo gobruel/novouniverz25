@@ -44,8 +44,8 @@ export interface SyncStore {
   saveCatalog(changes: Omit<CatalogChanges, "newItems"> & { newItems: NewItem[] }): Promise<void>;
   /** Foto procurada para um item que já existia (url null: procurou e não achou). */
   saveImage(itemId: string, imageUrl: string | null): Promise<void>;
-  /** Artistas sem foto que nunca foram procurados (ex.: criados antes da busca no Deezer). */
-  artistsWithoutImage(limit: number): Promise<{ id: string; name: string }[]>;
+  /** Artistas sem foto nunca procurados e, com `staleBefore`, os procurados antes dessa data (renovação). */
+  artistsWithoutImage(limit: number, staleBefore?: Date): Promise<{ id: string; name: string }[]>;
   /** Grava o ranking das três categorias da semana (cria a semana se faltar). */
   saveWeek(userId: string, friday: string, rankings: Record<Category, UserRankingEntry[]>): Promise<void>;
 }
