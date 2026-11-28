@@ -412,7 +412,17 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-**Feito em 28/11:** revisão geral antes da Fase 3 (Partes 1 e 2, ver no topo). **Agora:** retomar a ordem abaixo (conferências do Gabriel, e-mail próprio, produção) e depois a Fase 3.
+**Feito em 28/11:** revisão geral antes da Fase 3 (Partes 1 e 2, ver no topo).
+
+**Roteiro da publicação oficial (28/11; passos do Gabriel marcados com G):**
+1. G: Vercel › Settings › Cron Jobs › Run em /api/sync/rotina (401 = CRON_SECRET ausente ou curto).
+2. G: Supabase (teste) › Authentication › URL Configuration: Site URL = endereço publicado; Redirect URLs = <endereço>/auth/retorno. Testar "Esqueci a senha" com um e-mail seu.
+3. G: dona do perfil com histórico oculto cria conta e autoriza o Last.fm (decide o [DECIDIR] do histórico oculto).
+4. Nome novo da plataforma (em escolha) → domínio → e-mail.
+5. G: Resend: criar conta, adicionar o domínio, copiar os registros DNS para o registrador, criar uma API key. Depois: Supabase › Authentication › SMTP Settings (host smtp.resend.com, porta 465, usuário "resend", senha = API key, remetente no domínio) e ligar "Confirm email". Claude: textos dos e-mails (confirmação, recuperação, troca de e-mail) no tom do app.
+6. G: Supabase: criar o projeto de produção (região São Paulo) e passar URL, anon key e service role key. Claude: aplicar as migrações (db:migrar apontando para ele), conferir as regras (db:conferir não grava em produção: rodar só as leituras) e listar as variáveis para a Vercel.
+7. G: Vercel: variáveis de produção (as do .env.example, sem SYNC_HISTORY_WEEKS e TEST_ACCOUNT_PASSWORD), domínio em Settings › Domains. Last.fm: trocar o Callback URL para <domínio>/api/lastfm/callback.
+8. Termos e Privacidade: revisão jurídica (LGPD), fora do código. **Agora:** retomar a ordem abaixo (conferências do Gabriel, e-mail próprio, produção) e depois a Fase 3.
 
 Fase 2 › etapa 2 (Last.fm real) pronta e publicada no teste. Próxima: **Fase 2 › etapa 3 — fechar a Fase 2**. Ordem sugerida (cada item com plano curto antes, como de costume):
 
