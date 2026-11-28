@@ -189,7 +189,7 @@ function PersonCard({ user, caption, badge, children }: { user: User; caption: s
   const href = profileHref(user);
   return (
     <li className="relative flex items-center gap-4">
-      <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-full hover:ring-2 hover:ring-secondary-500">
+      <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-full hover:ring-2 hover:ring-primary-300">
         <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
       </Link>
       <div className="min-w-0 flex-1">

@@ -119,7 +119,7 @@ function MemberCard({
       {user.removed ? (
         <Avatar person={user} size="lg" className="size-20 shrink-0 text-xl ring-0" />
       ) : (
-        <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="shrink-0 self-start rounded-full hover:ring-2 hover:ring-secondary-500">
+        <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="shrink-0 self-start rounded-full hover:ring-2 hover:ring-primary-300">
           <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
         </Link>
       )}
