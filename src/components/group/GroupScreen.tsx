@@ -21,6 +21,7 @@ import { setPrimaryGroup } from "@/services/session";
 import { isSlugResolved, lookupGroupSlug } from "@/data/remote-store";
 import { ChartTab } from "./ChartTab";
 import { ComingSoonTab } from "./ComingSoonTab";
+import { FeedTab } from "./FeedTab";
 import { GroupHeader } from "./GroupHeader";
 import { MembersTab } from "./MembersTab";
 import { SettingsTab } from "./SettingsTab";
@@ -128,7 +129,7 @@ export function GroupScreen({ slug }: { slug: string }) {
                   onParamsChange={setParams}
                 />
               )}
-              {tab === "feed" && <ComingSoonTab kind="feed" />}
+              {tab === "feed" && <FeedTab key={group.id} group={group} userId={userId} />}
               {tab === "conquistas" && <ComingSoonTab kind="conquistas" />}
               {tab === "membros" && <MembersTab group={group} userId={userId} />}
               {tab === "configuracao" && (

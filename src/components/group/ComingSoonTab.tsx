@@ -1,17 +1,11 @@
-import { MessageCircle, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
 
 /**
- * Feed e Conquistas (grupo e perfil): só a estrutura na Fase 1 (prioridades › Decisões da Parte A).
+ * Conquistas (grupo e perfil): só a estrutura (prioridades › Decisões da Parte A; o Feed entrou no lote B da Fase 3).
  * As seções seguem mapa-de-telas › Grupo; as regras de conquistas estão adiadas.
  */
 const CONTENT = {
-  feed: {
-    icon: MessageCircle,
-    title: "Feed do grupo",
-    intro: "O que aconteceu no grupo, em ordem.",
-    sections: ["Atividades recentes", "Comentários", "Reações", "Eventos importantes do grupo"],
-  },
   conquistas: {
     icon: Trophy,
     title: "Conquistas",

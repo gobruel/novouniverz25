@@ -82,7 +82,7 @@ export function NotificationsBell() {
         ) : list.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-5 py-10 text-center text-label1 text-fg-muted">
             <BellOff aria-hidden size={28} />
-            Nada por aqui ainda. Pedidos de amizade, convites para grupo e charts fechados aparecem aqui.
+            Nada por aqui ainda. Pedidos de amizade, convites, menções e charts fechados aparecem aqui.
           </div>
         ) : (
           <ul className="flex flex-col py-2">

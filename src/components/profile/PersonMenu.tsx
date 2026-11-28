@@ -138,7 +138,13 @@ export function PersonMenu({
         onConfirm={() => confirm(() => socialService.block(targetId))}
         onCancel={() => setDialog(null)}
       />
-      <ReportDialog open={dialog === "report"} targetId={targetId} name={name} onClose={() => setDialog(null)} />
+      <ReportDialog
+        open={dialog === "report"}
+        title={`Denunciar ${name}`}
+        sentText={`Denúncia enviada. Obrigado por avisar; ${name} não fica sabendo quem denunciou.`}
+        send={(reason, details) => socialService.report(targetId, reason, details)}
+        onClose={() => setDialog(null)}
+      />
     </>
   );
 }
@@ -178,7 +184,20 @@ const REPORT_ERRORS = {
 } as const;
 
 /** Denúncia: motivo + texto opcional. Fica gravada para a moderação. */
-function ReportDialog({ open, targetId, name, onClose }: { open: boolean; targetId: string; name: string; onClose: () => void }) {
+/** Janela de denúncia (pessoa, comentário ou post): motivo da lista + texto opcional. */
+export function ReportDialog({
+  open,
+  title,
+  sentText,
+  send,
+  onClose,
+}: {
+  open: boolean;
+  title: string;
+  sentText: string;
+  send: (reason: ReportReason, details: string) => Promise<{ ok: true } | { ok: false; error: keyof typeof REPORT_ERRORS }>;
+  onClose: () => void;
+}) {
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -203,7 +222,7 @@ function ReportDialog({ open, targetId, name, onClose }: { open: boolean; target
     }
     setState("sending");
     setError(null);
-    const r = await socialService.report(targetId, reason, details);
+    const r = await send(reason, details);
     if (r.ok) setState("sent");
     else {
       setState("idle");
@@ -212,10 +231,10 @@ function ReportDialog({ open, targetId, name, onClose }: { open: boolean; target
   }
 
   return (
-    <Modal open={open} onClose={close} title={`Denunciar ${name}`}>
+    <Modal open={open} onClose={close} title={title}>
       {state === "sent" ? (
         <div className="flex flex-col gap-6">
-          <Alert tone="success">Denúncia enviada. Obrigado por avisar; {name} não fica sabendo quem denunciou.</Alert>
+          <Alert tone="success">{sentText}</Alert>
           <Button onClick={close} className="self-end">
             Fechar
           </Button>

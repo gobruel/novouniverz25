@@ -201,32 +201,6 @@ export interface GroupWeekChart {
   unavailableUserIds: string[];
 }
 
-// ---------- Interação no item (Fase 3; na Parte A, só o visual) ----------
-
-export interface ItemReaction {
-  emoji: string;
-  /** Nome da reação para leitores de tela. */
-  label: string;
-  count: number;
-}
-
-export interface ItemComment {
-  id: string;
-  userId: string;
-  text: string;
-  createdAt: string;
-}
-
-/** Reações e comentários de um item, num grupo, numa semana e numa categoria. */
-export interface ItemInteraction {
-  groupId: string;
-  weekId: string;
-  category: Category;
-  itemId: string;
-  reactions: ItemReaction[];
-  comments: ItemComment[];
-}
-
 // ---------- Amizade ----------
 
 /** Pedido + aceite (prioridades › Decisões da Parte A). */

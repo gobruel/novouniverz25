@@ -1,4 +1,4 @@
-# Prioridades de implementação — versão revisada
+| 7 ✅ 28/11 || 6 ✅ 28/11 || 5 ✅ 28/11 |# Prioridades de implementação — versão revisada
 
 ## Princípio geral
 

@@ -64,6 +64,18 @@ export const GROUP_INVITATIONS = {
   validDays: 7,
 } as const;
 
+/** Feed e comentários (regras › Social da Fase 3). O banco usa os mesmos, em app_limits. */
+export const FEED_LIMITS = {
+  /** Comentário no item do chart. */
+  commentMax: 280,
+  /** Post do Feed. */
+  postMax: 500,
+  /** Itens da coluna de atividade. */
+  activityShown: 30,
+  /** Posts por página ("Carregar mais"). */
+  pageSize: 20,
+} as const;
+
 /** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */
 export const ACCOUNT_DELETION_DAYS = 30;
 

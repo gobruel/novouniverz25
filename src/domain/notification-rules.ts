@@ -3,9 +3,10 @@
  * banco cria e guarda; aqui só se decide para onde cada uma leva e o que falta ler.
  */
 import type { InvitationBlock } from "./privacy-rules";
+import type { Category } from "./types";
 import { weekFromFriday } from "./week-calendar";
 
-export type NotificationKind = "friend-request" | "friend-accepted" | "chart-closed" | "group-invite";
+export type NotificationKind = "friend-request" | "friend-accepted" | "chart-closed" | "group-invite" | "mention";
 
 export interface NotificationActor {
   id: string;
@@ -28,6 +29,8 @@ export interface AppNotification {
   group: { id: string; slug: string; name: string } | null;
   /** Convite para grupo: respondido pela própria notificação. */
   invitation?: { id: string; expiresAt: string; block: InvitationBlock | null } | null;
+  /** @menção: num comentário de item (com o nome do item) ou num post do Feed. */
+  mention?: { on: "comment"; category: Category; itemName: string } | { on: "post" } | null;
 }
 
 export function unreadCount(list: AppNotification[]): number {
@@ -44,6 +47,14 @@ export function notificationHref(n: AppNotification): string | null {
     // O convite é respondido no próprio aviso (Aceitar/Recusar); o grupo só abre depois de entrar.
     case "group-invite":
       return null;
+    // Menção: o comentário abre a semana do chart; o post, o Feed.
+    case "mention":
+      if (!n.group) return null;
+      if (n.mention?.on === "comment" && n.week) {
+        const cat = n.mention.category === "artist" ? "" : `&categoria=${n.mention.category === "track" ? "musica" : "album"}`;
+        return `/grupo/${n.group.slug}?semana=${weekFromFriday(n.week).id}${cat}`;
+      }
+      return `/grupo/${n.group.slug}?aba=feed`;
     case "chart-closed":
       if (!n.group) return null;
       return n.week ? `/grupo/${n.group.slug}?semana=${weekFromFriday(n.week).id}` : `/grupo/${n.group.slug}`;

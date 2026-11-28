@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/Alert";
 import { CountTile } from "@/components/ui/Stat";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { groupSyncSummary, groupWeeks } from "@/data/group-chart";
-import { getItemInteraction } from "@/data/interactions";
+import { useInteractionCounts } from "@/data/feed";
 import { listActiveMembers } from "@/data/repository";
 import { EMPTY_FILTERS, filterChartEntries, type ChartFilters } from "@/domain/chart-view";
 import type { Category, Group } from "@/domain/types";
@@ -56,6 +56,8 @@ export function ChartTab({
     };
   }, [requestKey, group.id, week?.id, category]);
 
+  // Balão de cada linha: uma contagem por semana e categoria (o detalhe só ao abrir).
+  const counts = useInteractionCounts(group.id, week?.id ?? null, category);
   const loading = loaded?.key !== requestKey;
   const result = loading ? null : loaded.result;
   const view = result?.status === "ok" ? result.view : null;
@@ -127,7 +129,11 @@ export function ChartTab({
                       hiddenStats={filters.hiddenStats}
                       panel={openPanel?.itemId === row.item.id ? openPanel.panel : null}
                       onPanelChange={(panel) => setOpenPanel(panel ? { itemId: row.item.id, panel } : null)}
-                      interaction={getItemInteraction(group.id, view.week.id, category, row.item.id)}
+                      interaction={{
+                        ref: { groupId: group.id, weekId: view.week.id, category, itemId: row.item.id },
+                        comments: counts.status === "ready" ? (counts.data[row.item.id]?.comments ?? 0) : 0,
+                        reactions: counts.status === "ready" ? (counts.data[row.item.id]?.reactions ?? 0) : 0,
+                      }}
                     />
                   ))}
                 </ol>

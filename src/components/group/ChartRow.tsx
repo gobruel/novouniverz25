@@ -5,7 +5,7 @@ import { AvatarStack } from "@/components/ui/Avatar";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { MovementBadge } from "@/components/ui/MovementBadge";
 import type { ChartRow as ChartRowData } from "@/data/group-chart";
-import type { ItemInteractionView } from "@/data/interactions";
+import type { ItemRef } from "@/services/feed";
 import { STAT_KEYS, STAT_LABEL, type StatKey } from "@/domain/chart-view";
 import type { Category, Week } from "@/domain/types";
 import { cn } from "@/lib/cn";
@@ -42,8 +42,8 @@ export function ChartRow({
   statKeys?: StatKey[];
   panel: ChartRowPanel | null;
   onPanelChange: (panel: ChartRowPanel | null) => void;
-  /** Reações e comentários do item; sem isto, o balão não aparece (chart pessoal). */
-  interaction?: ItemInteractionView;
+  /** Reações e comentários do item no grupo; sem isto, o balão não aparece (chart pessoal). */
+  interaction?: { ref: ItemRef; comments: number; reactions: number };
 }) {
   const { entry, item } = row;
   const isFirst = entry.position === 1;
@@ -71,22 +71,28 @@ export function ChartRow({
       </dl>
     ) : null;
 
-  const comments = interaction?.comments.length ?? 0;
+  const comments = interaction?.comments ?? 0;
+  const reactions = interaction?.reactions ?? 0;
   const chatButton = interaction ? (
     <button
       type="button"
       onClick={() => toggle("interaction")}
       aria-expanded={panel === "interaction"}
       aria-controls={interactionId}
-      aria-label={`${panel === "interaction" ? "Fechar" : "Abrir"} interação de ${item.name}${comments ? ` (${comments} ${comments === 1 ? "comentário" : "comentários"})` : ""}`}
+      aria-label={`${panel === "interaction" ? "Fechar" : "Abrir"} interação de ${item.name}${comments ? ` (${comments} ${comments === 1 ? "comentário" : "comentários"})` : ""}${reactions ? ` (${reactions} ${reactions === 1 ? "reação" : "reações"})` : ""}`}
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+        "relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
         panel === "interaction"
           ? "border-secondary-500 bg-white/10 text-secondary-500"
           : "border-fg-muted/40 text-fg-muted hover:border-fg hover:text-fg",
       )}
     >
       <MessageCircle aria-hidden size={18} />
+      {comments + reactions > 0 ? (
+        <span aria-hidden className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary-500 px-1 text-[10px] font-bold text-neutral-950 tabular-nums">
+          {comments + reactions}
+        </span>
+      ) : null}
     </button>
   ) : null;
 
@@ -163,7 +169,7 @@ export function ChartRow({
         />
       ) : null}
       {panel === "interaction" && interaction ? (
-        <ItemInteraction id={interactionId} interaction={interaction} onClose={() => onPanelChange(null)} />
+        <ItemInteraction id={interactionId} itemRef={interaction.ref} itemName={item.name} onClose={() => onPanelChange(null)} />
       ) : null}
     </li>
   );
