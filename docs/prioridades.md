@@ -237,6 +237,15 @@ Decidido: terminar a Fase 3 no ambiente de teste (https://univer25-teste.vercel.
 
 **Fora da Fase 3** (decidido em 28/11/2026): Comparar com amigo (ver depois), compartilhar e exportar (imagem e playlist; visual não definido), Conquistas, tema claro (sem paleta no Figma), Editar chart e ticket do Suporte (Discord, no futuro). Já existem: transferir a administração, exclusão de conta e dados, Chart Run.
 
+**Lotes (decidido em 28/11/2026, para agilizar; um plano, uma migração, uma rodada completa de testes, uma conferência no navegador e um commit por lote, cada um numa sessão nova):**
+
+- **A — quem pode o quê:** fatias 3 (convite pela plataforma) e 4 (privacidade).
+- **B — conversa no grupo:** fatias 5 (reações e comentários), 6 (posts do Feed) e 7 (atividade).
+- **C — estatísticas do grupo:** fatias 8 (maiores ouvintes e ouvinte do momento), 9 (Match do grupo) e 10 (Mix de gêneros).
+- **D — fechamento:** fatias 11 (tutoriais) e 13 (código de convite e exportação dos dados).
+
+Durante o lote, rodar só os testes dele; a suíte completa uma vez no fim. No navegador, ler o texto da página (menos capturas), uma passada em 1440px e 375px. Medir carga pelo build de produção (`npm run build` + `prod-3000`), não pelo dev.
+
 **Toda fatia:** plano curto antes (objetivo, arquivos, riscos, testes); dados fixos em `src/data`; estados de carregamento, vazio e erro; celular e teclado; alteração só por função do banco, com RLS e teste de acesso (`supabase/tests/`); regras puras em `src/domain` com testes; no fim, `tsc`, lint, `npm test`, build, conferência no navegador, `passagem.md`, commit e envio.
 
 | # | Fatia | Objetivo | Arquivos principais | Riscos | Testes |
@@ -252,7 +261,7 @@ Decidido: terminar a Fase 3 no ambiente de teste (https://univer25-teste.vercel.
 | 9 | Match do grupo | bloco + "Ver comparação completa" | `domain/social-rules.ts` (média dos pares), tela/modal da comparação | grupo de 20 = 190 pares (rápido na memória) | média, membros sem dados, frases |
 | 10 | Mix de gêneros | bloco do grupo e frase do Dashboard | `server/lastfm` (`artist.getTopTags`), fila e rotina (junto da foto), migração (`items.genre`), `data/genres.ts` | requisições a mais na fila; tags ruins ou vazias ("seen live") | escolha da tag pela lista; contagem por gênero |
 | 11 | Suporte: tutoriais | aba Tutoriais com guias em texto | `data/support.ts`, `components/support` | — | conteúdo e teclado |
-| 12 | Histórico pessoal por partes | o chart pessoal abre sem esperar as ~99 semanas | `data/remote-store.ts`, `repository.ts`, perfil | pico, semanas e Chart Run precisam do histórico: carregar o resto depois ou calcular no banco | mesmo resultado que o carregamento completo |
+| 12 ✅ 28/11 | Histórico pessoal por partes | o chart pessoal abre sem esperar as ~99 semanas | `data/remote-store.ts`, `repository.ts`, perfil | pico, semanas e Chart Run precisam do histórico: carregar o resto depois ou calcular no banco | mesmo resultado que o carregamento completo |
 | 13 | Convite por código e dados do usuário | renovar ou cancelar o código; exportar os dados do usuário (LGPD) | a definir no plano da fatia | formato da exportação é `[DECIDIR]` | a definir |
 
 ## Fase 4 — Evolução

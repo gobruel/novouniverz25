@@ -1,7 +1,15 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 28/11/2026 (Fase 3: planejamento e fatias 1 e 2 prontos).
+Atualizado em 28/11/2026 (Fase 3: fatias 1, 2 e 12 prontas; o resto em 4 lotes).
+
+## Fase 3 › agilizar + fatia 12 (28/11/2026)
+
+- **Testes do banco mais rápidos:** `supabase/tests/banco.ts` aplica as migrações uma vez por arquivo e cada teste recebe um `clone()` do PGlite. `npm test` de ~60 s para ~21 s (270 testes).
+- **Leitura dobrada na carga:** o Supabase avisa `SIGNED_IN` também ao restaurar a sessão (carga da página, foco na aba), e cada aviso relia tudo. `remote-store.ts` guarda quem estava logado (`knownUser`) e só relê se a pessoa mudar. Perfil visitado (build de produção): de ~2,5 s e 49 pedidos para ~1,6 s e 25.
+- **Histórico pessoal por partes (fatia 12):** as posições são pedidas em blocos de 12 semanas (até 900 linhas, uma página), vários ao mesmo tempo (`loadEntries`, `WEEKS_PER_REQUEST`), em vez de páginas de 1000 linhas uma depois da outra. Com 99 semanas: 9 pedidos em 2 rodadas no lugar de 8 em fila. Conferido: chart pessoal igual (Semana #5, 335 plays). **Não medido com 99 semanas** (o projeto de teste tem 5).
+- **Lotes:** as fatias que faltam viraram 4 lotes (A a D) em `prioridades.md` › Plano da Fase 3.
+- **Dica:** o dev leva ~10 s por página (compilação); para medir carga, usar `npm run build` e `prod-3000` (a sessão de teste fica no endereço da porta 3000).
 
 ## Fase 3 › fatia 2 — notificações (28/11/2026)
 
@@ -429,7 +437,7 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-**Fase 3 — planejamento feito (28/11):** decisões em `regras-do-univer25.md` › Social da Fase 3 (e Match do grupo); 13 fatias em `prioridades.md` › Plano da Fase 3. Fora da Fase 3: Comparar com amigo, compartilhar/exportar, Conquistas, tema claro, Editar chart, ticket. Fatias 1 e 2 prontas (ver no topo). **Próximo:** fatia 3 (convite para grupo pela plataforma), com plano curto antes.
+**Fase 3 — planejamento feito (28/11):** decisões em `regras-do-univer25.md` › Social da Fase 3 (e Match do grupo); 13 fatias em `prioridades.md` › Plano da Fase 3. Fora da Fase 3: Comparar com amigo, compartilhar/exportar, Conquistas, tema claro, Editar chart, ticket. Fatias 1, 2 e 12 prontas (ver no topo). **Próximo:** lote A (fatias 3 e 4), numa sessão nova.
 
 **Feito em 28/11:** revisão geral antes da Fase 3 (Partes 1 e 2, ver no topo).
 

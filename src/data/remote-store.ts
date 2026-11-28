@@ -52,14 +52,22 @@ async function selectAll<T>(sb: SupabaseClient, table: string, columns: string, 
 
 // ---------- O que carregar dos rankings ----------
 
-async function loadEntries(sb: SupabaseClient, slices: Slices): Promise<EntryRow[]> {
+/** Semanas por pedido: 12 × 75 linhas (25 × 3 categorias) cabem numa página de 1000. */
+const WEEKS_PER_REQUEST = 12;
+
+async function loadEntries(sb: SupabaseClient, slices: Slices, weeksWithData: Map<string, string[]>): Promise<EntryRow[]> {
   const cols = "user_id, week_id, category, item_id, position, plays";
   const order = (q: any) => q.order("week_id").order("category").order("item_id"); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const jobs = [...slices].map(([user, weeks]) => () =>
-    weeks === "all"
-      ? selectAll<EntryRow>(sb, "user_ranking_entries", cols, (q) => order(q.eq("user_id", user)))
-      : selectAll<EntryRow>(sb, "user_ranking_entries", cols, (q) => order(q.eq("user_id", user).in("week_id", [...weeks]))),
-  );
+  // "all" vira as semanas com dados da pessoa, em blocos pedidos ao mesmo tempo
+  // (antes: páginas de 1000 linhas uma depois da outra, ~2,4 s com 99 semanas).
+  const jobs = [...slices].flatMap(([user, weeks]) => {
+    const list = weeks === "all" ? (weeksWithData.get(user) ?? []) : [...weeks];
+    const chunks: string[][] = [];
+    for (let i = 0; i < list.length; i += WEEKS_PER_REQUEST) chunks.push(list.slice(i, i + WEEKS_PER_REQUEST));
+    return chunks.map((chunk) => () =>
+      selectAll<EntryRow>(sb, "user_ranking_entries", cols, (q) => order(q.eq("user_id", user).in("week_id", chunk))),
+    );
+  });
   const out: EntryRow[] = [];
   for (let i = 0; i < jobs.length; i += 6) for (const rows of await Promise.all(jobs.slice(i, i + 6).map((j) => j()))) out.push(...rows);
   return out;
@@ -226,6 +234,7 @@ async function readAll(): Promise<AppDb> {
     groups: [], users: [], friendships: [], blocks: { blocked: [], blockedBy: [] }, session: { userId: null, primaryGroupByUser: {} },
     catalog: { items: [], weeks: [], rankings: [], rankingIndex: [], syncFailures: [], storedCharts: [], closingWeeks: [] },
   };
+  knownUser = session?.user.id ?? null;
   if (!session) return empty;
   const me = session.user.id;
 
@@ -262,7 +271,16 @@ async function readAll(): Promise<AppDb> {
 
   // As posições (o que pesa) só das semanas que as telas usam (ver rankingSlices).
   const closedDates = weeks.filter((w) => w.status === "closed").map((w) => w.id);
-  const entries = await loadEntries(sb, rankingSlices({ me, rankings, groups, members, closedDates, chartHeads }));
+  // Semanas com dados (em qualquer categoria) de cada pessoa, em ordem.
+  const weekSets = new Map<string, Set<string>>();
+  for (const r of rankings) {
+    if (r.status !== "ok") continue;
+    const set = weekSets.get(r.user_id) ?? new Set<string>();
+    set.add(r.week_id);
+    weekSets.set(r.user_id, set);
+  }
+  const weeksWithData = new Map([...weekSets].map(([u, set]) => [u, [...set].sort()]));
+  const entries = await loadEntries(sb, rankingSlices({ me, rankings, groups, members, closedDates, chartHeads }), weeksWithData);
 
   // Só os itens que aparecem nos rankings carregados e nos charts gravados.
   const itemIds = [...new Set([...entries.map((e) => e.item_id), ...chartEntries.map((e) => e.item_id)])];
@@ -386,6 +404,8 @@ async function readAll(): Promise<AppDb> {
 // ---------- Atualização ----------
 
 let inFlight: Promise<void> | null = null;
+/** Quem estava logado na última leitura (undefined: a primeira ainda não leu a sessão). */
+let knownUser: string | null | undefined;
 let again = false;
 
 /** Relê o banco. Chamadas seguidas viram uma leitura a mais, não várias. */
@@ -452,8 +472,11 @@ export function startRemoteSync() {
   if (started || typeof window === "undefined") return;
   started = true;
   void refreshRemote();
-  supabase().auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+  supabase().auth.onAuthStateChange((event, session) => {
+    // O Supabase também avisa SIGNED_IN ao restaurar a sessão (carga da página, foco na aba):
+    // só relê se a pessoa mudou, ou se a primeira leitura ainda não tinha a sessão.
+    const sameUser = (session?.user.id ?? null) === knownUser || (knownUser === undefined && inFlight !== null);
+    if ((event === "SIGNED_IN" && !sameUser) || event === "SIGNED_OUT" || event === "USER_UPDATED") {
       // Fora do callback: o cliente do Supabase não deve ser chamado dentro dele.
       setTimeout(() => void refreshRemote(), 0);
     }

@@ -62,10 +62,23 @@ export function migrationFiles(): string[] {
     .map((f) => join(MIGRATIONS, f));
 }
 
+/**
+ * Banco com as migrações aplicadas, criado uma vez por arquivo de teste.
+ * Cada teste recebe uma cópia (clone), em vez de aplicar tudo de novo.
+ */
+let template: Promise<PGlite> | null = null;
+function migratedTemplate(): Promise<PGlite> {
+  template ??= (async () => {
+    const pg = new PGlite();
+    await pg.exec(SUPABASE_BASE);
+    for (const file of migrationFiles()) await pg.exec(readFileSync(file, "utf8"));
+    return pg;
+  })();
+  return template;
+}
+
 export async function createTestDb(): Promise<TestDb> {
-  const pg = new PGlite();
-  await pg.exec(SUPABASE_BASE);
-  for (const file of migrationFiles()) await pg.exec(readFileSync(file, "utf8"));
+  const pg = (await (await migratedTemplate()).clone()) as PGlite;
 
   async function as<T>(who: Who, sql: string, params: unknown[] = []): Promise<T[]> {
     await pg.exec(
