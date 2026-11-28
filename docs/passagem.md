@@ -79,7 +79,7 @@ Atualizado em 27/11/2026 (Fase 2, etapa 2 pronta: Last.fm real, partes 1 a 7; ve
 - **Achado de desempenho:** com o histórico desde 2025, a regra de acesso "perfil completo" rodava por linha e as leituras estouravam o tempo do banco (14 mil posições em 71 s e depois erro 57014). Migração `20261127170000_desempenho_rankings.sql`: mesma regra, calculada uma vez por consulta (`private.full_profile_ids()`); quebrar a função de propósito derrubou 4 testes de permissão. Leitura completa: **71 s+erro → 5 s**. Também: ordem fixa na paginação (`remote-store`), itens lidos em lotes paralelos e a atualização automática lendo só o estado da sincronização (`refreshSyncStatus`).
 - Conferido no navegador (build de produção, perfil1@): Dashboard com o resumo do grupo (Charli xcx, Postura, WORST GIRL IN AMERICA) em ~9,6 s sem erros; tela do grupo com a semana #5 congelada (Charli xcx 48 pts, movimentos, pico, semanas, avatares dos 4).
 
-**Publicado no ambiente de teste (27/11/2026):** https://univer25-teste.vercel.app (Vercel, projeto ligado ao GitHub `gobruel/novouniverz25`, branch `main`; cada envio publica). Usa o Supabase `univer25-test`. Variáveis: as do `.env` com `APP_URL` e `LASTFM_CALLBACK_URL` apontando para o endereço publicado, mais `CRON_SECRET`. **Variáveis `NEXT_PUBLIC_` só valem depois de um novo deploy.** Conferido: login com conta de teste, Dashboard do "Teste Last.fm" em 1,4 s, `/api/sync/rotina` e `/api/sync/acordar` recusam sem segredo/login (401), `/api/lastfm/conectar` responde. **A corrigir na Vercel:** `LASTFM_CALLBACK_URL` está como "ttps://…" (falta o "h"). **Não conferido:** o agendador diário (ver em Vercel › Settings › Cron Jobs; dá para rodar na hora com "Run"), os e-mails do Supabase com o endereço novo.
+**Publicado no ambiente de teste (27/11/2026):** https://univer25-teste.vercel.app (Vercel, projeto ligado ao GitHub `gobruel/novouniverz25`, branch `main`; cada envio publica). Usa o Supabase `univer25-test`. Variáveis: as do `.env` com `APP_URL` e `LASTFM_CALLBACK_URL` apontando para o endereço publicado, mais `CRON_SECRET`. **Variáveis `NEXT_PUBLIC_` só valem depois de um novo deploy.** Conferido: login com conta de teste, Dashboard do "Teste Last.fm" em 1,4 s, `/api/sync/rotina` e `/api/sync/acordar` recusam sem segredo/login (401), `/api/lastfm/conectar` responde. `LASTFM_CALLBACK_URL` corrigido e conferido (retorno para o endereço publicado). **Não conferido:** o agendador diário (ver em Vercel › Settings › Cron Jobs; dá para rodar na hora com "Run"), os e-mails do Supabase com o endereço novo.
 
 ### Pendências da etapa 2
 
@@ -365,9 +365,14 @@ Sem correção (já combinados ou fora desta etapa): rótulos dos campos de logi
 
 ## Próximo passo
 
-Fase 2 › etapa 2 (Last.fm real) pronta. Sugestão de ordem:
+Fase 2 › etapa 2 (Last.fm real) pronta e publicada no teste. Próxima: **Fase 2 › etapa 3 — fechar a Fase 2**. Ordem sugerida (cada item com plano curto antes, como de costume):
 
-1. **Carregar sob demanda** (pendência acima): antes de mais usuários reais.
-2. **Publicar no ambiente de teste** e ligar o agendador da rotina (`/api/sync/rotina` a cada 5 min).
-3. Decidir os `[DECIDIR]` restantes do Last.fm (nome exibido, artista de álbuns sem MBID) e revisar o fluxo de cadastro/login.
-4. Seguir `prioridades.md` (recursos sociais na Fase 3).
+1. **Conferências que dependem do Gabriel** (sem código): rodar o agendador na Vercel (Settings › Cron Jobs › Run; 401 = `CRON_SECRET` faltando ou curto); ajustar Supabase › Authentication › URL Configuration para o endereço publicado e testar a recuperação de senha; a dona do perfil com histórico oculto cria conta no site e autoriza o Last.fm (decide se a sessão assinada lê o histórico oculto; se não ler, vira `[DECIDIR]`: aviso para desligar a opção × usar os charts prontos só nesses casos).
+2. **Revisar o fluxo de cadastro e login** (pedido do Gabriel): Criar conta → Confirmar e-mail → Autorizar Last.fm → Seu perfil → Dashboard; o que mostrar se a pessoa não autoriza; comparar com o Figma as telas novas desta etapa (Seu perfil, estados de sincronização, avisos da volta do Last.fm).
+3. **Critério de pronto das telas novas:** celular, teclado, contraste e estados (carregamento, vazio, erro) de `ProfileStep`, `SyncStatus`, `LastfmReturnNotice` e "Semana em fechamento".
+4. **E-mail de verdade** (ex.: Resend + domínio) e confirmação de e-mail ligada; depois, **produção**: projeto Supabase de produção com as migrações, variáveis de produção na Vercel, domínio. Termos e Privacidade continuam provisórios até a revisão jurídica (LGPD) — fora do código.
+5. **Pendências técnicas, se pesar:** paralelizar a leitura das posições da própria pessoa (~2,4 s com 99 semanas); plays por membro em semanas antigas sob demanda; ritmo da fila coordenado entre instâncias (só com escala).
+6. **`[DECIDIR]` acumulados** (rever juntos numa sessão curta): nome exibido quando o Last.fm muda a escrita; artista de álbuns e músicas sem MBID com artista combinado; renovação das imagens; Editar chart; histórico oculto (se o teste do item 1 falhar).
+7. Depois: **Fase 3** (`prioridades.md`): Feed, comentários e reações, notificações ("chart fechado"), Match do grupo, compartilhar/exportar, bloquear/denunciar, opções de privacidade, Suporte completo.
+
+**Como testar no ambiente publicado:** https://univer25-teste.vercel.app, contas `perfil1…perfil4@univer25.test` reais estão em `lastfm-teste/grupo.local.json` (fora do Git; os e-mails são `<usuário do Last.fm>@univer25.test`) com a senha das contas de teste (`src/data/fixtures/accounts.ts`); grupo "Teste Last.fm" em `/grupo/teste-lastfm`. Comandos úteis: `npm run sync:rotina`, `npm run lastfm:ligar-teste -- <usuários>` (use `SYNC_HISTORY_WEEKS=5`), `npm run grupo:teste -- <sexta> <usuários>`.
