@@ -10,10 +10,13 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Tag } from "@/components/ui/Tag";
 import { CATEGORIES, getLatestGroupSummary } from "@/data/group-summary";
+import { genreLabel } from "@/data/genres";
+import { weekGenreShift } from "@/data/group-stats";
 import { getUser, listActiveMembers, listWeeksForGroup } from "@/data/repository";
 import { activeMembers, canStartGroup, localDay, nextFullWeekStart } from "@/domain/group-rules";
 import type { Category, Group } from "@/domain/types";
 import { formatDayLong, formatNumber, formatWeekRange } from "@/lib/format";
+import { ListenerOfMomentBlock } from "./ListenerOfMoment";
 import { StartGroupDialog } from "./StartGroupDialog";
 import { TopItemCard } from "./TopItemCard";
 
@@ -28,6 +31,8 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
   const members = listActiveMembers(group);
   const isDraft = group.status === "draft";
   const adminName = getUser(activeMembers(group).find((m) => m.role === "admin")?.userId ?? "")?.displayName;
+  // Frase de gênero (decidido em 28/11/2026): o gênero #1 dos artistas e quanto a fatia dele mudou desde a semana anterior.
+  const shift = summary ? weekGenreShift(group, summary.week) : null;
 
   return (
     <section aria-labelledby="resumo-titulo" className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12">
@@ -111,7 +116,16 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
       {summary ? (
         <aside aria-label="Números da semana" className="flex flex-col gap-10 lg:pt-24">
           <p className="rounded-xl border border-primary-500/70 bg-primary-950/60 px-5 py-4 text-center text-body3">
-            Vocês descobriram <b className="text-primary-200">
+            {shift ? (
+              <>
+                Vocês ouviram{" "}
+                {shift.delta !== null && shift.delta > 0 ? <b className="text-secondary-500">+{shift.delta}%</b> : null} mais{" "}
+                <b>{genreLabel(shift.genre)}</b>, descobriram{" "}
+              </>
+            ) : (
+              "Vocês descobriram "
+            )}
+            <b className="text-primary-200">
               {summary.debuts.artist} {summary.debuts.artist === 1 ? "artista novo" : "artistas novos"}
             </b> e bateram{" "}
             <b className="text-info-500">{formatNumber(summary.totalPlays)} plays</b> no total.
@@ -131,6 +145,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
               })}
             </ul>
           </div>
+          <ListenerOfMomentBlock group={group} week={summary.week} />
         </aside>
       ) : null}
 

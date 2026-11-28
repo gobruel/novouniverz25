@@ -5,6 +5,7 @@
  * usuário, até 25 posições por categoria. Scrobbles brutos não existem aqui.
  */
 import type { CHART_SIZES } from "./constants";
+import type { GenreId } from "./group-stats";
 import type { PreviewTop, PrivacySettings } from "./privacy-rules";
 
 export type Category = "artist" | "track" | "album";
@@ -72,6 +73,8 @@ export interface MusicItem {
   artistName?: string;
   mbid?: string;
   imageUrl?: string | null;
+  /** Gênero (Mix de gêneros); música e álbum herdam o do artista. null: nenhuma tag da lista. */
+  genre?: GenreId | null;
 }
 
 /** Liga um MBID ao item (um item pode ter vários: o Last.fm troca o MBID entre edições). */

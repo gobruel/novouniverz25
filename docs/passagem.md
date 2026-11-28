@@ -1,7 +1,16 @@
 # Passagem
 
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
-Atualizado em 28/11/2026 (Fase 3: fatias 1 a 7 e 12 prontas; faltam os lotes C e D).
+Atualizado em 28/11/2026 (Fase 3: fatias 1 a 10 e 12 prontas; falta o lote D).
+
+## Fase 3 › lote C — estatísticas do grupo (fatias 8, 9 e 10, 28/11/2026)
+
+- **Decisões do Gabriel (28/11):** gêneros no máximo 5 (Pop, Rock, Hip-hop, Eletrônica, Brasileira); Ouvinte do momento com artista, plays dele e "% da semana" (sugestão aceita no lugar da hora estimada); frase do Dashboard comparando com a semana anterior. Registradas em `regras-do-univer25.md`. Ideias do Feed e comentários mais limpos anotadas em `prioridades.md` › Ideias para depois.
+- **Banco:** migração `20261128160000_generos.sql`, **aplicada no `univer25-test`**: `items.genre` (só os 5 ids) e `items.genre_checked_at`; `set_artist_genre` (só o servidor; passa para as músicas e álbuns do artista); gatilho `items_inherit_genre` (música e álbum novos herdam).
+- **Servidor:** `server/lastfm/artist-genres.ts` (`artist.getTopTags` + `fillArtistGenres`: nunca procurados primeiro, renova a cada 90 dias; erro temporário fica para a próxima). Passo novo da rotina (`fillGenres`, 60 por rodada na rota, sem limite no script); `SupabaseSyncStore` ganhou `artistsWithoutGenre` e `saveGenre`. Rodei `npm run sync:rotina` no teste: 962 de 1000 artistas ganharam gênero (1000 pedidos, ~8,5 min).
+- **App:** regras puras em `domain/group-stats.ts` (top 3, Ouvinte do momento, Match do grupo, gênero pela tag, Mix e frase); `data/genres.ts`; `data/group-stats.ts` (`useWeekRankings` carrega sob demanda as posições dos membros na semana mostrada, via `ensureWeekRankings` em `remote-store.ts`, limpo a cada leitura completa); itens com `genre`. Componentes: `group/GroupStatsSidebar.tsx` (Mix, Match com "Ver comparação completa", Maiores ouvintes; Exportar segue "Em breve") e `dashboard/ListenerOfMoment.tsx`; frase nova no `WeekSummary`. Saiu `GROUP_SIDEBAR`.
+- **Testes:** `supabase/tests/generos.test.ts` (4), `domain/__tests__/group-stats.test.ts` (8), `server/lastfm/__tests__/artist-genres.test.ts` (3). `npm test` = 334.
+- **Conferido:** `tsc`, lint, `npm test`, build; no navegador (build de produção, `sunpyre@`, 1440px e 375px): coluna do grupo na semana #5 (Pop 9, Brasileira 1; Match 5% com os 6 pares; gabriex 335, Ziggy 307, Pocpisadeira 214) e na semana #1 (carregada sob demanda: números diferentes); Dashboard com "Vocês ouviram +10% mais Pop…" e Ouvinte do momento (IZA, 85 plays, 25% da semana); celular sem estouro.
 
 ## Fase 3 › lote B › ajustes do Feed pedidos pelo Gabriel (28/11/2026)
 

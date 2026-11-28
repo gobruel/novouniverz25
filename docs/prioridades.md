@@ -1,4 +1,4 @@
-| 7 ✅ 28/11 || 6 ✅ 28/11 || 5 ✅ 28/11 |# Prioridades de implementação — versão revisada
+| 10 ✅ 28/11 || 9 ✅ 28/11 || 8 ✅ 28/11 || 7 ✅ 28/11 || 6 ✅ 28/11 || 5 ✅ 28/11 |# Prioridades de implementação — versão revisada
 
 ## Princípio geral
 
@@ -263,6 +263,20 @@ Durante o lote, rodar só os testes dele; a suíte completa uma vez no fim. No n
 | 11 | Suporte: tutoriais | aba Tutoriais com guias em texto | `data/support.ts`, `components/support` | — | conteúdo e teclado |
 | 12 ✅ 28/11 | Histórico pessoal por partes | o chart pessoal abre sem esperar as ~99 semanas | `data/remote-store.ts`, `repository.ts`, perfil | pico, semanas e Chart Run precisam do histórico: carregar o resto depois ou calcular no banco | mesmo resultado que o carregamento completo |
 | 13 | Convite por código e dados do usuário | renovar ou cancelar o código; exportar os dados do usuário (LGPD) | a definir no plano da fatia | formato da exportação é `[DECIDIR]` | a definir |
+
+### Ideias para depois (anotadas em 28/11/2026)
+
+**Adiado:** pedidas pelo Gabriel para não esquecer; nada disso entra sem decidir antes (as que mexem em regra viram `[DECIDIR]` em `regras-do-univer25.md` quando chegar a hora).
+
+- **Comentários do item mais limpos:** sem data e hora em cada linha; só o texto, um abaixo do outro; a hora aparece ao passar o mouse (e para leitor de tela); "editado" discreto; Editar e Apagar (e Denunciar) num menu "⋯" no canto.
+- **Feed, detalhes:** trocar o texto da caixa "Escrever um comentário" por algo como "Escreva algo para o grupo" (é um post); post sem reações mostra um "+ Reagir" discreto só ao passar o mouse.
+- **Novos anexos no Feed** (além do item do chart e do Spotify):
+  1. **Bolão do #1:** post-enquete "Quem vai ser o #1 da semana que vem?" com 2 a 4 itens; quando o chart fecha, mostra quem acertou. Precisa de regras (prazo para votar, empate, item que sai do top).
+  2. **Pódio da semana:** card com o top 3 de uma categoria.
+  3. **Trajetória de um item:** o Chart Run num card ("subiu 8 posições em 3 semanas").
+  4. **Meu top da semana:** o #1 pessoal de cada categoria.
+  5. **Links de outros serviços:** Deezer, YouTube, Apple Music, com o mesmo cuidado do Spotify (só o domínio oficial, título e capa pelo servidor).
+- Recomendação de prioridade: Bolão do #1 e Pódio da semana.
 
 ## Fase 4 — Evolução
 

@@ -10,6 +10,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { DeezerArtistImages } from "@/server/images/deezer";
+import { fillArtistGenres } from "@/server/lastfm/artist-genres";
 import { lastfmClient } from "@/server/lastfm/client";
 import { supabaseAdmin } from "@/server/supabase-admin";
 import { runRoutine } from "@/server/sync/routine";
@@ -32,9 +33,11 @@ async function handle(request: Request) {
   const admin = supabaseAdmin();
   if (!admin || !process.env.LASTFM_API_KEY) return Response.json({ error: "not-configured" }, { status: 503 });
 
+  const store = new SupabaseSyncStore(admin);
+  const client = lastfmClient();
   const worker = new SyncWorker({
-    store: new SupabaseSyncStore(admin),
-    client: lastfmClient(),
+    store,
+    client,
     images: new DeezerArtistImages(),
     historyStart: historyStartFromEnv(),
     log: (m) => console.log(`[sync] ${m}`),
@@ -44,6 +47,7 @@ async function handle(request: Request) {
     store: new SupabaseRoutineStore(admin),
     processQueue: (d) => worker.runUntilEmpty(d),
     fillImages: (d) => worker.fillMissingArtistImages(100, d),
+    fillGenres: (d) => fillArtistGenres({ client, store, limit: 60, deadline: d }),
     deadline,
     log: (m) => console.log(`[rotina] ${m}`),
   });

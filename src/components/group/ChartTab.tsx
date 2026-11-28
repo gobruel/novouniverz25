@@ -14,12 +14,11 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import { chartService, type ChartLoadResult } from "@/services/charts";
 import { ActiveFilters } from "./ActiveFilters";
 import { ChartRow, type ChartRowPanel } from "./ChartRow";
-import { ChartSidebar } from "./ChartSidebar";
+import { GroupStatsSidebar } from "./GroupStatsSidebar";
 import { ChartError, ChartListSkeleton, ChartNoHistory, ChartNoResults, ChartUnavailable, EmptyCategory } from "./ChartStates";
 import { ChartToolbar } from "./ChartToolbar";
 import { CATEGORY_PARAM, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
-import { GROUP_SIDEBAR } from "@/data/coming-soon";
 import { WeekPicker } from "./WeekPicker";
 
 /** Aba Chart: categorias, semanas, busca, filtros e ranking. */
@@ -145,7 +144,7 @@ export function ChartTab({
           </div>
         </div>
         <div className="mt-8">
-          <ChartSidebar slots={GROUP_SIDEBAR} />
+          <GroupStatsSidebar group={group} weekId={week?.id ?? null} category={category} />
         </div>
       </div>
     </div>

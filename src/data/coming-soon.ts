@@ -1,9 +1,2 @@
-/** Blocos "Em breve" da coluna ao lado do ranking (entram depois da Fase 2). */
-export const GROUP_SIDEBAR = [
-  { title: "Mix de gêneros" },
-  { title: "Match do grupo" },
-  { title: "Maiores ouvintes da semana" },
-  { title: "Exportar e compartilhar" },
-];
-
+/** Blocos "Em breve" da coluna ao lado do chart pessoal (a do grupo ganhou as estatísticas no lote C da Fase 3). */
 export const PROFILE_SIDEBAR = [{ title: "Últimas conquistas" }, { title: "Exportar e compartilhar" }];

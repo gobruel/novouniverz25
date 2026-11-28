@@ -57,6 +57,8 @@ export interface RoutineReport {
   closedWeeks: string[];
   /** Notificações antigas apagadas. */
   purged: number;
+  /** Artistas que ganharam gênero (Mix de gêneros); ausente quando a rotina não procura. */
+  genres?: number;
 }
 
 export async function runRoutine(deps: {
@@ -65,6 +67,8 @@ export async function runRoutine(deps: {
   processQueue?: (deadline: number) => Promise<number>;
   /** Procura fotos que faltam (até o horário). */
   fillImages?: (deadline: number) => Promise<number>;
+  /** Procura o gênero dos artistas (até o horário). */
+  fillGenres?: (deadline: number) => Promise<number>;
   now?: () => Date;
   deadline?: number;
   log?: (msg: string) => void;
@@ -79,6 +83,7 @@ export async function runRoutine(deps: {
   // 2. Fila.
   if (deps.processQueue) report.jobs = await deps.processQueue(deps.deadline ?? Date.now() + 50_000);
   if (deps.fillImages) report.images = await deps.fillImages(deps.deadline ?? Date.now() + 50_000);
+  if (deps.fillGenres) report.genres = await deps.fillGenres(deps.deadline ?? Date.now() + 50_000);
 
   // 3. Prazo de 48 h nas semanas em fechamento.
   const weeks = await store.weeks();

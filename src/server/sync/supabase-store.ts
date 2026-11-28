@@ -7,6 +7,8 @@ import { SYNC } from "@/domain/constants";
 import { nameKey } from "@/domain/item-identity";
 import type { Category, ItemAlias, ItemMbidLink, MusicItem } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
+import type { GenreStore } from "@/server/lastfm/artist-genres";
+import type { GenreId } from "@/domain/group-stats";
 import type { CatalogSnapshot, JobOutcome, SyncJob, SyncStore } from "./store";
 
 const PAGE = 1000;
@@ -26,7 +28,7 @@ function must<T>(r: { data: T; error: { message: string } | null }, what: string
   return r.data;
 }
 
-export class SupabaseSyncStore implements SyncStore {
+export class SupabaseSyncStore implements SyncStore, GenreStore {
   constructor(private readonly db: SupabaseClient) {}
 
   async claimJob(): Promise<SyncJob | null> {
@@ -157,6 +159,24 @@ export class SupabaseSyncStore implements SyncStore {
     for (const r of changes.renamedItems ?? []) {
       must(await this.db.from("items").update({ name: r.name, ...(r.artistName ? { artist_name: r.artistName } : {}) }).eq("id", r.itemId), "nome");
     }
+  }
+
+  /** Mix de gêneros: artistas nunca procurados primeiro, depois os procurados antes de staleBefore. */
+  async artistsWithoutGenre(limit: number, staleBefore: Date) {
+    return must(
+      await this.db
+        .from("items")
+        .select("id, name")
+        .eq("category", "artist")
+        .or(`genre_checked_at.is.null,genre_checked_at.lt.${staleBefore.toISOString()}`)
+        .order("genre_checked_at", { ascending: true, nullsFirst: true })
+        .limit(limit),
+      "artistas sem gênero",
+    ) as { id: string; name: string }[];
+  }
+
+  async saveGenre(itemId: string, genre: GenreId | null) {
+    must(await this.db.rpc("set_artist_genre", { p_item: itemId, p_genre: genre }), "gênero");
   }
 
   async saveImage(itemId: string, imageUrl: string | null) {

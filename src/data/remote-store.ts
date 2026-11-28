@@ -8,6 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StoredGroupChart } from "@/domain/stored-charts";
 import type { Category, ChartListener, Friendship, Group, LastfmConnection, Movement, MusicItem, User, UserWeeklyRanking, Week, WeekStats } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
+import type { GenreId } from "@/domain/group-stats";
 import type { FriendRequestsFrom, GroupInvitesFrom, PreviewTop, PrivacySettings } from "@/domain/privacy-rules";
 import { supabase } from "@/lib/supabase";
 import { getDb, replaceDb, type AppDb, type Blocks, type RankingIndexEntry, type SyncFailure } from "./store";
@@ -42,9 +43,10 @@ interface InviteRow { group_id: string; code: string }
 interface WeekRow { id: string; status: "closed" | "closing" }
 interface RankingRow { user_id: string; week_id: string; category: Category; status: "ok" | "empty" | "failed"; failure_kind: "temporary" | "permanent" | null }
 interface EntryRow { user_id: string; week_id: string; category: Category; item_id: string; position: number; plays: number }
-interface ItemRow { id: string; category: Category; name: string; artist_name: string | null; image_url: string | null }
+interface ItemRow { id: string; category: Category; name: string; artist_name: string | null; image_url: string | null; genre: GenreId | null }
 
 const PAGE = 1000;
+const ITEM_COLUMNS = "id, category, name, artist_name, image_url, genre";
 
 /** Lê a tabela inteira (o Supabase devolve no máximo 1000 linhas por vez). */
 async function selectAll<T>(sb: SupabaseClient, table: string, columns: string, filter?: (q: any) => any): Promise<T[]> { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -156,6 +158,10 @@ function lastfmOf(conn: LastfmRow | undefined, sync: SyncRow | undefined, errorM
     return { status: "syncing", username: conn.username, lastSyncAt, queued: sync.status === "queued" && !progress, ...(progress ? { progress } : {}) };
   }
   return { status: "connected", username: conn.username, lastSyncAt: lastSyncAt ?? conn.connected_at };
+}
+
+function itemOf(i: ItemRow): MusicItem {
+  return { id: i.id, category: i.category, name: i.name, ...(i.artist_name ? { artistName: i.artist_name } : {}), imageUrl: i.image_url, genre: i.genre };
 }
 
 function userOf(p: ProfileRow, extra: Partial<User> = {}): User {
@@ -324,7 +330,7 @@ async function readAll(): Promise<AppDb> {
   for (let i = 0; i < itemIds.length; i += 200) chunks.push(itemIds.slice(i, i + 200));
   for (let i = 0; i < chunks.length; i += 8) {
     const results = await Promise.all(
-      chunks.slice(i, i + 8).map((ids) => sb.from("items").select("id, category, name, artist_name, image_url").in("id", ids)),
+      chunks.slice(i, i + 8).map((ids) => sb.from("items").select(ITEM_COLUMNS).in("id", ids)),
     );
     for (const { data, error } of results) {
       if (error) throw error;
@@ -415,9 +421,7 @@ async function readAll(): Promise<AppDb> {
   for (const r of rankingsOut.values()) r.entries.sort((a, b) => a.position - b.position || b.plays - a.plays);
 
   const primary = prefs.find((p) => p.user_id === me)?.primary_group_id;
-  const itemsOut: MusicItem[] = items.map((i) => ({
-    id: i.id, category: i.category, name: i.name, ...(i.artist_name ? { artistName: i.artist_name } : {}), imageUrl: i.image_url,
-  }));
+  const itemsOut: MusicItem[] = items.map(itemOf);
 
   return {
     users,
@@ -435,6 +439,62 @@ async function readAll(): Promise<AppDb> {
       closingWeeks: weeks.filter((w) => w.status === "closing").map((w) => weekFromDate(w.id)),
     },
   };
+}
+
+// ---------- Rankings de uma semana, sob demanda ----------
+
+const weekLoads = new Map<string, Promise<void>>();
+
+/**
+ * Carrega as posições de algumas pessoas numa semana (Maiores ouvintes e Match
+ * do grupo de uma semana antiga): a leitura inicial só traz a última semana dos
+ * outros. As regras de acesso já deixam ler quem divide um grupo ativo.
+ * Cada pessoa e semana é lida uma vez; erro libera para tentar de novo.
+ */
+export function ensureWeekRankings(userIds: string[], weekId: string): Promise<void> {
+  const friday = weekId.replace(/^w-/, "");
+  const { rankings } = getDb().catalog;
+  const missing = userIds.filter((u) => !weekLoads.has(`${u}|${weekId}`) && !rankings.some((r) => r.userId === u && r.weekId === weekId));
+  if (missing.length === 0) return Promise.all(userIds.map((u) => weekLoads.get(`${u}|${weekId}`))).then(() => undefined);
+  const load = (async () => {
+    const sb = supabase();
+    const entries = await selectAll<EntryRow>(sb, "user_ranking_entries", "user_id, week_id, category, item_id, position, plays", (q) =>
+      q.eq("week_id", friday).in("user_id", missing).order("user_id").order("category").order("item_id"),
+    );
+    const db = getDb();
+    const known = new Set(db.catalog.items.map((i) => i.id));
+    const need = [...new Set(entries.map((e) => e.item_id))].filter((id) => !known.has(id));
+    const newItems: MusicItem[] = [];
+    for (let i = 0; i < need.length; i += 200) {
+      const { data, error } = await sb.from("items").select(ITEM_COLUMNS).in("id", need.slice(i, i + 200));
+      if (error) throw error;
+      newItems.push(...((data ?? []) as ItemRow[]).map(itemOf));
+    }
+    const added: UserWeeklyRanking[] = [];
+    for (const u of missing) {
+      for (const c of ["artist", "track", "album"] as Category[]) {
+        const list = entries
+          .filter((e) => e.user_id === u && e.category === c)
+          .map((e) => ({ itemId: e.item_id, position: e.position, plays: e.plays }))
+          .sort((a, b) => a.position - b.position || b.plays - a.plays);
+        if (list.length) added.push({ userId: u, weekId, category: c, entries: list });
+      }
+    }
+    const cur = getDb();
+    replaceDb({
+      ...cur,
+      catalog: {
+        ...cur.catalog,
+        items: [...cur.catalog.items, ...newItems.filter((i) => !cur.catalog.items.some((x) => x.id === i.id))],
+        rankings: [...cur.catalog.rankings.filter((r) => !(r.weekId === weekId && missing.includes(r.userId))), ...added],
+      },
+    });
+  })();
+  for (const u of missing) weekLoads.set(`${u}|${weekId}`, load);
+  load.catch(() => {
+    for (const u of missing) weekLoads.delete(`${u}|${weekId}`);
+  });
+  return load;
 }
 
 // ---------- Atualização ----------
@@ -457,6 +517,8 @@ export function refreshRemote(): Promise<void> {
         const next = await readAll();
         // Quem entrou ou saiu da sessão: as prévias e acessos antigos não valem mais.
         if (next.session.userId !== getDb().session.userId) groupAccess.clear();
+        // A leitura completa não traz as semanas carregadas sob demanda: elas são lidas de novo quando a tela pedir.
+        weekLoads.clear();
         replaceDb(extrasInto(next));
       } catch (e) {
         console.error("Falha ao ler o Supabase", e);

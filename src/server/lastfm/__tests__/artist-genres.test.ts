@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import type { GenreId } from "@/domain/group-stats";
+import { artistTopTags, fillArtistGenres, type GenreStore } from "../artist-genres";
+import type { LastfmResult } from "../client";
+
+function fakeClient(byArtist: Record<string, LastfmResult<unknown>>) {
+  const calls: string[] = [];
+  return {
+    calls,
+    async call<T>(method: string, params: Record<string, string | number> = {}): Promise<LastfmResult<T>> {
+      calls.push(`${method}:${params.artist}`);
+      return byArtist[String(params.artist)] as LastfmResult<T>;
+    },
+  };
+}
+const tags = (...list: [string, number][]) => ({ ok: true as const, data: { toptags: { tag: list.map(([name, count]) => ({ name, count })) } } });
+
+function memoryStore(artists: { id: string; name: string }[]) {
+  const saved = new Map<string, GenreId | null>();
+  const store: GenreStore = {
+    async artistsWithoutGenre(limit) {
+      return artists.slice(0, limit);
+    },
+    async saveGenre(id, genre) {
+      saved.set(id, genre);
+    },
+  };
+  return { store, saved };
+}
+
+describe("gênero dos artistas", () => {
+  it("lê as tags em ordem de força (uma tag só também vem como objeto)", async () => {
+    const c = fakeClient({ IZA: tags(["pop", 50], ["mpb", 100]), Solo: { ok: true, data: { toptags: { tag: { name: "rock", count: 1 } } } } });
+    expect(await artistTopTags(c, "IZA")).toEqual({ ok: true, data: ["mpb", "pop"] });
+    expect(await artistTopTags(c, "Solo")).toEqual({ ok: true, data: ["rock"] });
+  });
+
+  it("grava o gênero (ou null, sem tag da lista); erro temporário fica para a próxima rotina", async () => {
+    const c = fakeClient({
+      IZA: tags(["seen live", 100], ["mpb", 90]),
+      X: tags(["female vocalists", 10]),
+      Caiu: { ok: false, error: { kind: "temporary", code: "rede", message: "" } },
+      Sumiu: { ok: false, error: { kind: "permanent", code: "6", message: "" } },
+    });
+    const { store, saved } = memoryStore([
+      { id: "1", name: "IZA" },
+      { id: "2", name: "X" },
+      { id: "3", name: "Caiu" },
+      { id: "4", name: "Sumiu" },
+    ]);
+    expect(await fillArtistGenres({ client: c, store })).toBe(1);
+    expect([...saved]).toEqual([
+      ["1", "brasileira"],
+      ["2", null],
+      ["4", null],
+    ]);
+  });
+
+  it("para no horário", async () => {
+    const c = fakeClient({ IZA: tags(["pop", 1]) });
+    const { store, saved } = memoryStore([{ id: "1", name: "IZA" }]);
+    expect(await fillArtistGenres({ client: c, store, deadline: Date.now() - 1 })).toBe(0);
+    expect(saved.size).toBe(0);
+  });
+});

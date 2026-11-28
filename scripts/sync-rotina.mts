@@ -5,6 +5,7 @@
  * Uso: npm run sync:rotina   (SYNC_HISTORY_WEEKS=5 vale no projeto de teste)
  */
 import { DeezerArtistImages } from "../src/server/images/deezer";
+import { fillArtistGenres } from "../src/server/lastfm/artist-genres";
 import { lastfmClient } from "../src/server/lastfm/client";
 import { supabaseAdmin } from "../src/server/supabase-admin";
 import { runRoutine } from "../src/server/sync/routine";
@@ -18,8 +19,9 @@ if (!admin) {
   process.exit(1);
 }
 const client = lastfmClient();
+const store = new SupabaseSyncStore(admin);
 const worker = new SyncWorker({
-  store: new SupabaseSyncStore(admin),
+  store,
   client,
   images: new DeezerArtistImages(),
   historyStart: historyStartFromEnv(),
@@ -30,6 +32,7 @@ const report = await runRoutine({
   store: new SupabaseRoutineStore(admin),
   processQueue: () => worker.runUntilEmpty(),
   fillImages: () => worker.fillMissingArtistImages(1000),
+  fillGenres: () => fillArtistGenres({ client, store, limit: 1000 }),
   log: (m) => console.log(m),
 });
 console.log(JSON.stringify(report));
