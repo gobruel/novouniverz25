@@ -4,8 +4,9 @@ import { cn } from "@/lib/cn";
 type CardTone = "default" | "raised" | "glow";
 
 const tones: Record<CardTone, string> = {
-  default: "border border-white/10 bg-bg",
-  raised: "bg-surface",
+  // Redesign: um card só (surface + borda sutil). "raised" fica um degrau acima.
+  default: "border border-border bg-surface",
+  raised: "border border-border bg-surface-strong",
   // Moldura roxa com brilho (prévias da Landing, home.jpeg)
   glow: "border-2 border-primary-700 bg-bg shadow-[0_0_40px_-8px] shadow-primary-500/60",
 };

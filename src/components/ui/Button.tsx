@@ -9,22 +9,21 @@ const variants: Record<ButtonVariant, string> = {
   // Verde cheio (componentes principais.jpeg, coluna 1)
   primary:
     "bg-secondary-500 text-neutral-950 hover:bg-secondary-200 active:ring-4 active:ring-secondary-500/30",
-  // Lilás
-  secondary: "bg-primary-200 text-primary-950 hover:bg-primary-50",
-  // Contorno verde
-  outline:
-    "border-2 border-secondary-500 text-secondary-500 hover:border-secondary-200 hover:text-secondary-200",
+  // Secundário: superfície elevada (redesign: o verde fica só para a ação principal)
+  secondary: "bg-surface-raised text-fg ring-1 ring-inset ring-border-strong hover:bg-[#3a1a5c]",
+  // Contorno roxo-claro (ações de apoio dentro de cards)
+  outline: "border border-primary-300/70 text-primary-300 hover:border-primary-300 hover:bg-primary-300/10",
   // Contorno neutro (ex.: "Voltar para grupos", "Não")
-  ghost: "border border-fg-muted/60 text-fg hover:border-fg hover:bg-white/5",
-  // Ação destrutiva (estados de interface.jpeg)
-  danger: "border-2 border-error-500 text-error-500 hover:bg-error-500/10",
+  ghost: "border border-border-strong text-fg hover:border-fg-muted hover:bg-white/5",
+  // Ação destrutiva: fundo vermelho translúcido
+  danger: "bg-error-500/15 text-[#ff8a8f] hover:bg-error-500/25",
 };
 
-/** Figma: texto dos botões em peso Medium (500) em todos os tamanhos. */
+/** Alturas 32/40/48; texto em peso Semibold (600). */
 const sizes: Record<ButtonSize, string> = {
   sm: "h-8 px-4 text-[0.8125rem]",
-  md: "h-11 px-6 text-base",
-  lg: "h-14 px-8 text-lg",
+  md: "h-10 px-5 text-[0.9375rem]",
+  lg: "h-12 px-7 text-base",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -36,7 +35,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-[color,background-color,border-color,box-shadow,transform] duration-150 enabled:active:scale-[0.97]",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 enabled:active:scale-[0.97]",
     // Desabilitado vira contorno apagado (não chama mais atenção que o botão principal).
     // Carregando (aria-busy) mantém a cor da variante.
     "disabled:cursor-not-allowed aria-busy:cursor-wait",

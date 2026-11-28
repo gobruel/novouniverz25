@@ -5,6 +5,7 @@ import { Lock } from "lucide-react";
 import { StartGroupDialog } from "@/components/dashboard/StartGroupDialog";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { ConfirmDialog, Modal } from "@/components/ui/Modal";
 import { Switch } from "@/components/ui/Switch";
 import { TextField } from "@/components/ui/TextField";
@@ -141,7 +142,7 @@ function ChartFormatCard({ group }: { group: Group }) {
                 active ? "border-2 border-primary-500 bg-surface-strong" : "border border-fg-muted/40 text-fg-muted/70",
               )}
             >
-              {active ? <span className="text-[10px] font-bold tracking-wide text-secondary-500 uppercase">Ativo</span> : null}
+              {active ? <span className="text-xs font-bold tracking-wide text-secondary-500 uppercase">Ativo</span> : null}
               <span className="text-[1.75rem] leading-tight font-extrabold sm:text-[2.25rem]">Top {size}</span>
             </li>
           );
@@ -240,17 +241,13 @@ function AdminCard({ group, userId, onFeedback }: { group: Group; userId: string
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-label1">
             Novo administrador
-            <select
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              className="h-12 rounded-xl border border-neutral-700 bg-field px-3 text-body3"
-            >
+            <Select value={target} onChange={(e) => setTarget(e.target.value)}>
               {others.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.displayName}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <Button variant="ghost" onClick={() => setConfirm(true)} disabled={!target}>
             Transferir

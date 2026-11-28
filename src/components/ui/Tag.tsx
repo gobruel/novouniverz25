@@ -7,12 +7,12 @@ type TagTone = "primary" | "secondary" | "neutral" | "warning";
 const tones: Record<TagTone, string> = {
   primary: "bg-primary-500 text-fg",
   secondary: "bg-secondary-500 text-neutral-950",
-  neutral: "bg-white/10 text-fg",
-  warning: "bg-warning-500 text-neutral-950",
+  neutral: "bg-white/10 text-fg-muted",
+  warning: "bg-warning-500/15 text-warning-500",
 };
 
 const sizes = {
-  sm: "px-3 py-1 text-label3",
+  sm: "px-2.5 py-1 text-label3",
   // Rótulo de seção ("Resumo", "Seus grupos" em dashboard.jpeg)
   lg: "px-4 py-1.5 text-body3 font-medium",
 };
@@ -39,7 +39,7 @@ export function Tag({
 /** Etiqueta de filtro ativo, removível. */
 export function FilterChip({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-primary-200/50 bg-primary-950 py-1 pr-1 pl-3 text-label2 font-semibold text-primary-50">
+    <span className="inline-flex items-center gap-1 rounded-full bg-surface-raised py-1 pr-1 pl-3 text-label2 font-semibold text-fg">
       {children}
       <button
         type="button"

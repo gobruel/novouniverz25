@@ -3,11 +3,11 @@ import type { Movement } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
 const config: Record<Movement, { bg: string; text: string; describe: (d?: number) => string }> = {
-  up: { bg: "bg-move-up", text: "text-neutral-950", describe: (d) => `Subiu ${d ?? ""} ${d === 1 ? "posição" : "posições"}` },
-  down: { bg: "bg-move-down", text: "text-neutral-950", describe: (d) => `Caiu ${d ?? ""} ${d === 1 ? "posição" : "posições"}` },
-  "re-entry": { bg: "bg-move-re", text: "text-neutral-950", describe: () => "Reentrada" },
-  new: { bg: "bg-move-new", text: "text-neutral-950", describe: () => "Estreia" },
-  same: { bg: "bg-move-same", text: "text-white", describe: () => "Manteve a posição" },
+  up: { bg: "bg-move-up/15", text: "text-move-up", describe: (d) => `Subiu ${d ?? ""} ${d === 1 ? "posição" : "posições"}` },
+  down: { bg: "bg-move-down/15", text: "text-move-down", describe: (d) => `Caiu ${d ?? ""} ${d === 1 ? "posição" : "posições"}` },
+  "re-entry": { bg: "bg-move-re/15", text: "text-move-re", describe: () => "Reentrada" },
+  new: { bg: "bg-move-new/15", text: "text-move-new", describe: () => "Estreia" },
+  same: { bg: "bg-white/10", text: "text-move-same", describe: () => "Manteve a posição" },
 };
 
 /**
@@ -21,7 +21,7 @@ export function MovementBadge({ movement, delta, className }: { movement: Moveme
     <span
       title={c.describe(delta)}
       className={cn(
-        "inline-flex h-4 min-w-8 items-center justify-center gap-0.5 rounded-[3px] px-1.5 font-mono text-[10px] font-bold uppercase",
+        "inline-flex h-5 min-w-9 items-center justify-center gap-0.5 rounded-md px-1.5 font-mono text-xs font-semibold uppercase",
         c.bg,
         c.text,
         className,
