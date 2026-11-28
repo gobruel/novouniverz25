@@ -36,7 +36,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-colors",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-[color,background-color,border-color,box-shadow,transform] duration-150 enabled:active:scale-[0.97]",
     "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-neutral-200 disabled:text-neutral-500",
     variants[variant],
     sizes[size],

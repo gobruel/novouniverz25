@@ -7,6 +7,13 @@
  * Tema claro: ainda sem referência visual (pendência registrada).
  */
 @theme static {
+  /* Microinteração: entrada curta de avisos e etapas (desligada com movimento reduzido). */
+  --animate-enter: enter 180ms ease-out both;
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+
   --color-primary-50: #f5eeff;
   --color-primary-200: #d3b8ff;
   /* Roxo de texto sobre o fundo escuro (5,5:1). Fundos e etiquetas seguem no 500 (decidido em 27/11/2026). */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startPageLoading } from "@/components/layout/PageLoadingBar";
@@ -81,6 +81,17 @@ export function SignUpFlow() {
     } else setLastfm({ status: "idle" });
   }
 
+  // A etapa fica na URL: quem sai para o Last.fm e volta pelo navegador sem autorizar
+  // cai de novo na etapa do Last.fm, e não no formulário (a conta já existe).
+  useEffect(() => {
+    if (!isSupabaseMode || (step !== "lastfm" && step !== "profile")) return;
+    const want = step === "lastfm" ? "lastfm" : "perfil";
+    if (new URLSearchParams(window.location.search).get("etapa") === want) return;
+    const next = new URLSearchParams(window.location.search);
+    next.set("etapa", want);
+    router.replace(`/cadastro?${next.toString()}`, { scroll: false });
+  }, [step, router]);
+
   // A volta do Last.fm já marcou "connected" (o parâmetro some da URL logo depois).
   const connected = lastfm.status === "connected";
 
@@ -117,7 +128,7 @@ export function SignUpFlow() {
 
   if (step === "confirm-email") {
     return (
-      <div>
+      <div className="animate-enter">
         <MailCheck aria-hidden size={36} className="mb-4 text-secondary-500" />
         <AuthHeading title="Confirme seu e-mail">
           Enviamos um link de confirmação para <b>{email.trim()}</b>. Abra o e-mail e confirme para ativar sua conta.
@@ -137,7 +148,7 @@ export function SignUpFlow() {
 
   if (step === "lastfm") {
     return (
-      <div>
+      <div className="animate-enter">
         <AuthHeading title="Conecte seu Last.fm">
           É do Last.fm que vêm os dados dos charts. A conexão é feita por autorização no próprio Last.fm. Se preferir,
           conecte depois, pelo Dashboard.
@@ -175,7 +186,7 @@ export function SignUpFlow() {
   }
 
   if (step === "profile") {
-    return <ProfileStep loadSuggestion={loadSuggestion} onSubmit={saveProfile} />;
+    return <ProfileStep key="profile" lastfmConnected={connected || Boolean(lastfm.username)} loadSuggestion={loadSuggestion} onSubmit={saveProfile} />;
   }
 
   return (

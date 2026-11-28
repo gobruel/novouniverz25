@@ -26,9 +26,12 @@ export type ProfileSubmitResult = { ok: true } | { ok: false; errors: { displayN
  * e a foto fica com as iniciais. A foto do Last.fm é copiada uma vez.
  */
 export function ProfileStep({
+  lastfmConnected = false,
   loadSuggestion,
   onSubmit,
 }: {
+  /** Last.fm conectado: se a sugestão não vier, avisa em vez de fingir que não há Last.fm. */
+  lastfmConnected?: boolean;
   /** null: sem Last.fm (ou o Last.fm não respondeu). */
   loadSuggestion: () => Promise<LastfmProfileSuggestion | null>;
   onSubmit: (values: ProfileValues) => Promise<ProfileSubmitResult>;
@@ -44,7 +47,9 @@ export function ProfileStep({
 
   useEffect(() => {
     let alive = true;
-    void loadSuggestion().then((s) => {
+    void loadSuggestion()
+      .catch(() => null)
+      .then((s) => {
       if (!alive) return;
       setSuggestion(s);
       if (s) {
@@ -82,7 +87,7 @@ export function ProfileStep({
   const photo = suggestion?.imageUrl && usePhoto ? suggestion.imageUrl : null;
 
   return (
-    <div>
+    <div className="animate-enter">
       <AuthHeading title="Seu perfil">
         {suggestion
           ? `Trouxemos o nome, o @ e a foto do seu Last.fm (${suggestion.username}). Pode trocar o que quiser.`
@@ -90,6 +95,9 @@ export function ProfileStep({
       </AuthHeading>
       <form noValidate onSubmit={submit} className="flex flex-col gap-5" aria-busy={saving}>
         {message ? <Alert tone="error">{message}</Alert> : null}
+        {lastfmConnected && !suggestion ? (
+          <Alert tone="warning">Não conseguimos buscar seu perfil no Last.fm agora. Preencha aqui; a foto dá para trazer depois na Configuração.</Alert>
+        ) : null}
         <div className="flex items-center gap-4">
           <Avatar person={{ id: "novo", displayName: displayName || "?", avatarColor: "#b9cfff", avatarUrl: photo }} size="lg" />
           {suggestion?.imageUrl ? (

@@ -37,7 +37,7 @@ export function Alert({ tone, children, action, className }: Props) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-body3 font-semibold", t.box, className)}
+      className={cn("animate-enter flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-body3 font-semibold", t.box, className)}
     >
       {t.icon ? <span className="shrink-0">{t.icon}</span> : null}
       <div className="min-w-0 flex-1">{children}</div>

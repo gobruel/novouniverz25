@@ -3,7 +3,16 @@
 Documento de passagem entre sessões: o que já existe, onde está e qual é o próximo passo.
 Atualizado em 27/11/2026 (Fase 2, etapa 2 pronta: Last.fm real, partes 1 a 7; ver "Pendências da etapa 2" e "Próximo passo").
 
-## Fase 2 › etapa 2 — Last.fm real (pronta, 27/11/2026)
+## Fase 2 › etapa 3 — fechar a Fase 2 (em andamento)
+
+**Itens 2 e 3 (cadastro e telas novas), 27/11:**
+- Cadastro: etapa na URL (`?etapa=lastfm|perfil`, só no modo Supabase), então voltar do Last.fm pelo navegador não cai mais no formulário. Texto do "não autorizou" diz que dá para seguir sem o Last.fm. Link de confirmação inválido tem texto próprio (vai ao login, não à recuperação de senha). `ProfileStep`: aviso quando o Last.fm está conectado mas a sugestão não veio; não fica girando se a busca der erro.
+- Decidido: cadastro interrompido vai ao Dashboard (regras › Amizade e perfil). Confirmação de e-mail fica desligada (2 e-mails/h no Supabase; prioridades › Decisões da Fase 2).
+- Microinterações (leves, desligadas com movimento reduzido): botões encolhem um pouco ao clicar; avisos (`Alert`) e etapas do cadastro entram com fade curto (`animate-enter`, no `@theme` de `globals.css`).
+- Figma: não há captura de "Seu perfil", etapa do Last.fm, sincronização nem "Semana em fechamento"; seguem o style guide.
+- Conferido: `tsc`, lint, `npm test` = 235, build; no navegador, o link inválido do cadastro no celular. **Não conferido:** a volta real do Last.fm sem autorizar (precisa de conta real); o "expirado" ainda volta para o Dashboard (aceito pela decisão acima).
+
+
 
 **Decisões tomadas** (registradas em `regras-do-univer25.md`): histórico desde 03/01/2025 na primeira conexão (no teste, uma data mais recente por constante do ambiente); coleta pelo histórico de scrobbles; ritmo da fila 2 req/s com espera 1, 2, 4, 8… min no erro 29; artistas combinados cortados em feat/ft/featuring/part./participação (e parênteses com eles ou com remix) só no ranking de artistas; capas pela API. **`[DECIDIR]` novos:** artista de álbuns e músicas sem MBID com artista combinado; renovação das imagens. **Foto de artista** decidida depois: API pública do Deezer (ver regras › Imagens; implementar na parte 4, junto da gravação dos itens).
 

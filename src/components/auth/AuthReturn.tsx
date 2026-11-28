@@ -43,6 +43,23 @@ export function AuthReturn() {
   }, [invalid, code, next, router]);
 
   if (invalid || failed) {
+    // Link do cadastro: o caminho é entrar (a conta já existe), não pedir nova senha.
+    if (next.startsWith("/cadastro")) {
+      return (
+        <div className="animate-enter">
+          <TriangleAlert aria-hidden size={36} className="mb-4 text-warning-500" />
+          <AuthHeading title="Link inválido ou expirado">
+            O link de confirmação pode já ter sido usado, ou ter sido aberto em outro navegador. Entre com seu e-mail e
+            senha para continuar.
+          </AuthHeading>
+          <div className="mt-6 flex flex-col gap-3">
+            <Link href="/entrar" className={buttonClasses("primary", "lg")}>
+              Ir para o login
+            </Link>
+          </div>
+        </div>
+      );
+    }
     return (
       <div>
         <TriangleAlert aria-hidden size={36} className="mb-4 text-warning-500" />
