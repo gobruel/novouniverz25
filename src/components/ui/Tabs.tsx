@@ -33,7 +33,7 @@ export function Tabs<T extends string>({ label, items, value, onChange, idPrefix
   }
 
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-white/5 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
       {items.map((it, i) => {
         const selected = it.value === value;
         return (
@@ -52,17 +52,17 @@ export function Tabs<T extends string>({ label, items, value, onChange, idPrefix
             onClick={() => !it.comingSoon && onChange(it.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              "relative shrink-0 px-3 pt-2 pb-3 text-[0.8125rem] font-semibold tracking-[0.06em] uppercase transition-colors",
+              "relative shrink-0 px-3 pt-2 pb-3 text-label1 font-bold tracking-wide uppercase transition-colors",
               selected
-                ? // Sublinhado roxo-claro, sem o brilho (redesign).
-                "text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary-300"
-                : "text-fg-subtle hover:text-fg",
+                ? // Brilho roxo saindo do sublinhado (grupo.jpeg, perfil de usuário.jpeg).
+                "bg-gradient-to-t from-primary-500/40 to-transparent text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-primary-500"
+                : "text-fg-muted hover:text-fg",
               it.comingSoon && "cursor-not-allowed opacity-50 hover:text-fg-muted",
             )}
           >
             {it.label}
             {it.comingSoon ? (
-              <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-xs font-semibold normal-case">
+              <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-[10px] font-semibold normal-case">
                 em breve
               </span>
             ) : null}

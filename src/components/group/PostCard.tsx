@@ -224,7 +224,7 @@ function Attachment({ attachment, group }: { attachment: FeedAttachment; group: 
         )}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-label1 font-extrabold text-primary-200">{attachment.title ?? "Ouvir no Spotify"}</span>
-          <span className="mt-0.5 block font-mono text-xs text-fg-muted">
+          <span className="mt-0.5 block font-mono text-[11px] text-fg-muted">
             {kind ? `${SPOTIFY_KIND_LABEL[kind]} · ` : ""}Ouvir no Spotify
           </span>
         </span>
@@ -253,21 +253,21 @@ function Attachment({ attachment, group }: { attachment: FeedAttachment; group: 
       <span className="min-w-0 flex-1">
         <span className="block truncate text-label1 font-extrabold text-primary-200 uppercase">{attachment.item.name}</span>
         {attachment.item.artistName ? <span className="block truncate text-label2 text-fg/85">{attachment.item.artistName}</span> : null}
-        {entry ? <span className="block font-mono text-xs text-fg-muted sm:hidden">{formatNumber(entry.plays)} plays</span> : null}
+        {entry ? <span className="block font-mono text-[11px] text-fg-muted sm:hidden">{formatNumber(entry.plays)} plays</span> : null}
       </span>
       {stats.length > 0 ? (
         <span className="hidden shrink-0 gap-4 sm:flex">
           {stats.map((s) => (
             <span key={s.label} className="flex flex-col items-center">
               <span className="font-mono text-body3 font-bold tabular-nums">{s.value}</span>
-              <span className="text-caption text-fg-subtle">{s.label}</span>
+              <span className="text-[9px] font-bold tracking-wide text-fg-muted uppercase">{s.label}</span>
             </span>
           ))}
         </span>
       ) : null}
       <ChevronRight aria-hidden size={18} className="shrink-0 text-fg-muted" />
       {/* Rodapé em largura inteira: categoria, semana e datas não disputam espaço com o nome. */}
-      <span className="basis-full border-t border-white/10 pt-2 font-mono text-xs text-fg-muted">{meta}</span>
+      <span className="basis-full border-t border-white/10 pt-2 font-mono text-[11px] text-fg-muted">{meta}</span>
     </Link>
   );
 }

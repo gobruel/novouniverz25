@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("inline-flex w-fit max-w-full rounded-full bg-surface-strong p-1", className)}
+      className={cn("inline-flex w-fit max-w-full rounded-full border border-fg-muted/40 bg-[#10002a] p-1", className)}
     >
       {options.map((opt, i) => {
         const selected = opt.value === value;
@@ -51,9 +51,8 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
               "rounded-full transition-colors",
-              size === "md" ? "px-5 py-2 text-label1" : "px-4 py-1.5 text-[0.8125rem] font-semibold",
-              // Ativo em quase branco: o verde fica para a ação principal (papel das cores).
-              selected ? "bg-fg text-bg" : "text-fg-muted hover:text-fg",
+              size === "md" ? "px-5 py-2 text-label1" : "px-4 py-1.5 text-label2 font-semibold",
+              selected ? "bg-secondary-500 text-neutral-950" : "text-fg hover:text-secondary-200",
             )}
           >
             {opt.label}

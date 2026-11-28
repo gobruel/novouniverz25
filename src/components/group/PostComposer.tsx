@@ -6,7 +6,6 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { Modal } from "@/components/ui/Modal";
-import { Select } from "@/components/ui/Select";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { TextField } from "@/components/ui/TextField";
 import { CATEGORY_LABEL, CATEGORY_OPTIONS } from "@/data/categories";
@@ -123,7 +122,7 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
           </div>
           <div className="flex items-center gap-3">
             {body.length > FEED_LIMITS.postMax - 60 ? (
-              <span className="font-mono text-xs text-fg-muted">
+              <span className="font-mono text-[11px] text-fg-muted">
                 {body.length}/{FEED_LIMITS.postMax}
               </span>
             ) : null}
@@ -170,7 +169,11 @@ function ItemPicker({ open, group, onClose, onPick }: { open: boolean; group: Gr
         <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-label1">
             Semana
-            <Select value={shownWeek ?? ""} onChange={(e) => setWeekId(e.target.value)}>
+            <select
+              value={shownWeek ?? ""}
+              onChange={(e) => setWeekId(e.target.value)}
+              className="h-12 rounded-xl border border-neutral-700 bg-field px-4 text-body3 text-fg focus:border-primary-500"
+            >
               {weeks
                 .map((w, i) => ({ w, i }))
                 .reverse()
@@ -179,7 +182,7 @@ function ItemPicker({ open, group, onClose, onPick }: { open: boolean; group: Gr
                     Semana #{i + 1} · {formatWeekRange(w.start, w.end)}
                   </option>
                 ))}
-            </Select>
+            </select>
           </label>
           <SegmentedControl label="Categoria" size="sm" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
           {result?.status === "ok" ? (
@@ -206,7 +209,7 @@ function ItemPicker({ open, group, onClose, onPick }: { open: boolean; group: Gr
                     <CoverImage src={row.item.imageUrl} alt="" category={category} className="size-10 shrink-0 rounded" />
                     <span className="min-w-0">
                       <span className="block truncate text-label1 font-bold">{row.item.name}</span>
-                      {row.item.artistName ? <span className="block truncate text-xs text-fg-muted">{row.item.artistName}</span> : null}
+                      {row.item.artistName ? <span className="block truncate text-[11px] text-fg-muted">{row.item.artistName}</span> : null}
                     </span>
                   </button>
                 </li>

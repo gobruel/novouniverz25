@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Sun } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { buttonClasses } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
 import { NotificationsBell } from "./NotificationsBell";
 
@@ -9,7 +11,7 @@ import { NotificationsBell } from "./NotificationsBell";
  * Cabeçalho (cabeçalho.jpeg / home.jpeg).
  * - "app": telas logadas; recebe o seletor de grupo em `actions` e o avatar em `avatar`.
  * - "public": Landing; tema + botão Login.
- * Tema claro ainda não existe (redesign: o botão desabilitado saiu; o visual está em proposta-5). O sino só aparece com sessão (avatar presente).
+ * Tema claro ainda não existe: aparece desabilitado. O sino só aparece com sessão (avatar presente).
  */
 export function Header({
   actions,
@@ -24,13 +26,17 @@ export function Header({
   homeHref?: string;
 }) {
   return (
-    <header className="relative z-10 border-b border-border bg-bg">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-20 sm:px-8">
+    <header className="relative z-10 border-b border-white/5 bg-bg">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:h-24 sm:px-8">
         <Link href={homeHref} aria-label="UNIVER25, início" className="shrink-0">
           <Logo className="text-2xl sm:text-[1.75rem]" />
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
           {actions}
+          {/* Wrapper: o display do IconButton venceria o "hidden" na mesma lista de classes. */}
+          <span className="hidden sm:contents">
+            <IconButton label="Tema claro (em breve)" icon={<Sun size={18} />} disabled />
+          </span>
           {variant === "app" ? (
             avatar ? <NotificationsBell /> : null
           ) : (

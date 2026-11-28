@@ -126,7 +126,7 @@ function CommentForm({ id, itemRef }: { id: string; itemRef: ItemRef }) {
           {error}
         </p>
       ) : body.length > FEED_LIMITS.commentMax - 40 ? (
-        <p className="mt-2 text-right font-mono text-xs text-fg-muted">
+        <p className="mt-2 text-right font-mono text-[11px] text-fg-muted">
           {body.length}/{FEED_LIMITS.commentMax}
         </p>
       ) : null}
@@ -189,7 +189,7 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
           <span className="font-bold text-primary-200">{author}</span> <MentionText body={c.body} />
         </p>
       )}
-      <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs text-fg-muted">
+      <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-[11px] text-fg-muted">
         <span>
           {formatDateTime(c.createdAt)}
           {c.editedAt ? " · editado" : ""}

@@ -5,8 +5,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Radio } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { ConfirmDialog, Modal } from "@/components/ui/Modal";
 import { SyncStatus } from "@/components/ui/SyncStatus";
+import { Tag } from "@/components/ui/Tag";
 import { TextField } from "@/components/ui/TextField";
 import { ACCOUNT_DELETION_DAYS, PROFILE_LIMITS } from "@/domain/constants";
 import type { Group, User } from "@/domain/types";
@@ -43,7 +45,15 @@ export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: Us
       <LastfmCard user={user} onFeedback={setFeedback} />
       <BlockedUsersCard />
       <DataExportCard user={user} />
-      {/* Personalização: o visual está em proposta-5 ([FAZER] numa próxima fase). */}
+      <Card className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="opacity-50">
+          <h2 className="text-h4">Personalização</h2>
+          <p className="mt-1 text-label2">Troca de avatares, cores, estilo…</p>
+        </div>
+        <Tag tone="neutral" className="self-start px-5 py-2 sm:self-auto">
+          Em breve
+        </Tag>
+      </Card>
       <DangerZone user={user} onDeleted={onDeleted} />
     </div>
   );

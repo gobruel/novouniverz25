@@ -136,8 +136,8 @@ function ActivityColumn({ groupId, now }: { groupId: string; now: Date | null })
                 )}
                 <div className="min-w-0">
                   <p className="flex items-center gap-2">
-                    <span className={cn("rounded-full border px-2 py-0.5 text-xs font-semibold", TAG_TONE[e.kind])}>{t.tag}</span>
-                    <span className="text-xs text-fg-muted">{now ? timeAgo(e.createdAt, now) : ""}</span>
+                    <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold", TAG_TONE[e.kind])}>{t.tag}</span>
+                    <span className="text-[11px] text-fg-muted">{now ? timeAgo(e.createdAt, now) : ""}</span>
                   </p>
                   <p className="mt-1 text-body3 font-extrabold break-words">{t.title}</p>
                   {t.detail || week ? (

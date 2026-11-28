@@ -113,7 +113,7 @@ function NotificationRow({ n, isNew, now, onNavigate }: { n: AppNotification; is
           <strong className="font-extrabold">{lead}</strong>
           {rest}
         </span>
-        <span className="mt-0.5 block font-mono text-xs text-fg-muted">
+        <span className="mt-0.5 block font-mono text-[11px] text-fg-muted">
           {now ? timeAgo(n.createdAt, now) : ""}
           {isNew ? <span className="sr-only"> (nova)</span> : null}
         </span>

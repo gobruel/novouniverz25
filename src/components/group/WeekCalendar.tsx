@@ -63,7 +63,7 @@ export function WeekCalendar({
         </button>
       </div>
 
-      <div aria-hidden className="mt-4 grid grid-cols-7 text-center font-mono text-xs text-fg-muted uppercase">
+      <div aria-hidden className="mt-4 grid grid-cols-7 text-center font-mono text-[10px] text-fg-muted uppercase">
         {WEEKDAYS.map((d) => (
           <span key={d}>{d}</span>
         ))}

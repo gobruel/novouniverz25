@@ -8,7 +8,7 @@ import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { UserMenu } from "@/components/layout/UserMenu";
-import { buttonClasses } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Spinner";
@@ -132,26 +132,23 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
                 description={`Só quem divide um grupo com ${result.user.displayName} ou é amigo vê os charts e o Match.`}
               />
             ) : (
-              <div className="mt-10 lg:mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
+              <div className="mt-12 lg:mt-16 lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
                 <section aria-labelledby="top5-titulo">
-                  {/* Redesign: título visível, como "Semana #N" no grupo e no seu perfil. */}
-                  <div className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h2 id="top5-titulo" className="font-display text-[1.5rem] leading-tight font-extrabold sm:text-[1.75rem]">
-                      Top 5 da semana
-                    </h2>
-                    {result.top.week ? (
-                      <span className="text-body3 text-fg-muted">{formatWeekRange(result.top.week.start, result.top.week.end)}</span>
-                    ) : null}
-                  </div>
+                  <h2 id="top5-titulo" className="sr-only">
+                    Top 5{result.top.week ? `, ${formatWeekRange(result.top.week.start, result.top.week.end)}` : ""}
+                  </h2>
                   {result.hasHistory && result.top.week ? (
                     <>
-                      <ul className="grid gap-4 sm:grid-cols-3">
+                      <ul className="grid gap-10 sm:grid-cols-3 sm:gap-5">
                         {CATEGORIES.map((c) => (
                           <li key={c}>
                             <TopFiveColumn category={c} entries={result.top.lists[c]} />
                           </li>
                         ))}
                       </ul>
+                      <p className="mt-6 font-mono text-label2 text-fg-muted">
+                        Semana de {formatWeekRange(result.top.week.start, result.top.week.end)}
+                      </p>
                     </>
                   ) : (
                     <EmptyState
@@ -219,42 +216,44 @@ function VisitedHeader({
 function TopFiveColumn({ category, entries }: { category: Category; entries: TopListEntry[] }) {
   const [first, ...rest] = entries;
   return (
-    <article aria-label={`Top ${CATEGORY_LABEL[category]}`} className="rounded-card border border-border bg-surface p-3">
-      <div className="relative">
-        <Tag className="absolute top-2 left-2 z-10">{`Top ${CATEGORY_LABEL[category]}`}</Tag>
-        <CoverImage src={first?.item.imageUrl} alt={first?.item.name ?? "Sem item nesta semana"} category={category} className="w-full rounded-lg" />
+    <article aria-label={`Top ${CATEGORY_LABEL[category]}`} className="relative">
+      <span className="absolute -top-3 -left-3 z-10 rounded-t-lg rounded-br-lg bg-primary-500 px-3 py-1.5 text-label2 font-bold">
+        {`Top ${CATEGORY_LABEL[category]}`}
+      </span>
+      <div className="relative overflow-hidden rounded-md">
+        <CoverImage src={first?.item.imageUrl} alt={first?.item.name ?? "Sem item nesta semana"} category={category} className="w-full" />
+        {first ? (
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-4 pt-12 pb-3">
+            <p className="text-body1 leading-tight font-extrabold">
+              <span className="block">#1</span>
+              <span title={first.item.name} className="line-clamp-2 break-words">
+                {first.item.name}
+              </span>
+            </p>
+            {first.item.artistName ? <p className="truncate text-label2 text-fg/90">{first.item.artistName}</p> : null}
+          </div>
+        ) : null}
       </div>
       {first ? (
-        <div className="mt-3 flex items-start gap-2 px-1">
-          <span className="font-mono text-body2 font-semibold text-primary-300">#1</span>
-          <div className="min-w-0">
-            <p title={first.item.name} className="line-clamp-2 text-body2 break-words">
-              {first.item.name}
-            </p>
-            {first.item.artistName ? <p className="truncate text-label2 text-fg-muted">{first.item.artistName}</p> : null}
-          </div>
-        </div>
-      ) : null}
-      {first ? (
-        <ol className="mt-3 border-t border-border px-1">
+        <ol className="mt-1">
           {rest.map((e) => (
-            <li key={e.item.id} className="flex items-center gap-3 border-b border-border py-2 last:border-b-0">
-              <span className="w-7 shrink-0 font-mono text-body3 font-semibold text-fg-subtle">#{e.position}</span>
+            <li key={e.item.id} className="flex items-center gap-3 border-b border-white/10 py-2.5">
+              <span className="w-8 shrink-0 text-body1 font-extrabold">#{e.position}</span>
               <span className="min-w-0 flex-1">
-                <span title={e.item.name} className="block truncate text-body3 font-semibold">
+                <span title={e.item.name} className="block truncate text-label1 font-bold">
                   {e.item.name}
                 </span>
-                {e.item.artistName ? <span className="block truncate text-xs text-fg-muted">{e.item.artistName}</span> : null}
+                {e.item.artistName ? <span className="block truncate text-[11px] text-fg-muted">{e.item.artistName}</span> : null}
               </span>
-              <span className="flex shrink-0 flex-col items-end">
-                <span className="font-mono text-body3 font-semibold tabular-nums">{formatNumber(e.plays)}</span>
-                <span className="text-caption text-fg-subtle">Plays</span>
+              <span className="flex shrink-0 flex-col items-center">
+                <span className="font-mono text-label1 font-bold tabular-nums">{formatNumber(e.plays)}</span>
+                <span className="text-[9px] font-bold tracking-wide text-fg-muted uppercase">Plays</span>
               </span>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="mt-3 px-1 text-label2 text-fg-muted">Nada nesta categoria na semana.</p>
+        <p className="mt-3 text-label2 text-fg-muted">Nada nesta categoria na semana.</p>
       )}
     </article>
   );
@@ -275,30 +274,23 @@ function VisitedSidebar({
 }) {
   const name = target.displayName;
   return (
-    <aside aria-label={`Você e ${name}`} className="mt-10 flex flex-col gap-4 lg:mt-12">
-      <section className="w-full rounded-card border border-border bg-surface p-5">
-        <h2 className="text-label1 font-semibold text-fg-muted">Match com você</h2>
-        {match ? (
-          <>
-            <p className="mt-2 text-[3.5rem] leading-none font-extrabold tracking-tight text-secondary-500">
-              {match.percent}
-              <span className="text-[1.75rem]">%</span>
-            </p>
-            <p className="mt-1 text-label2 text-fg-muted">{matchLabel(match.percent)}</p>
-            <p className="mt-2 text-xs text-fg-subtle">Semana de {formatWeekRange(match.week.start, match.week.end)}</p>
-          </>
-        ) : (
-          <p className="mt-2 text-label2 text-fg-muted">Sem semana com dados de vocês dois.</p>
-        )}
+    <aside aria-label={`Você e ${name}`} className="mt-12 flex flex-col items-center gap-10 text-center lg:mt-0">
+      <section className="w-full rounded-card border border-dashed border-primary-700/70 p-5">
+        <div className="flex items-center justify-center gap-2">
+          <h2 className="text-body3 font-bold text-fg/80">Últimas conquistas</h2>
+          <Tag tone="neutral" className="px-2 py-0.5 text-[10px]">
+            Em breve
+          </Tag>
+        </div>
       </section>
 
-      <section className="w-full rounded-card border border-border bg-surface p-5">
-        <h2 className="text-label1 font-semibold text-fg-muted">Grupos em comum</h2>
+      <section className="w-full">
+        <h2 className="text-body3 font-bold">Seus grupos em comum</h2>
         {shared.length > 0 ? (
           <ul className="mt-2 flex flex-col gap-1">
             {shared.map((g) => (
               <li key={g.id}>
-                <Link href={`/grupo/${g.slug}`} title={g.name} className="block truncate text-body2 hover:text-primary-300">
+                <Link href={`/grupo/${g.slug}`} title={g.name} className="block truncate text-body1 font-extrabold hover:text-secondary-500">
                   {g.name}
                 </Link>
               </li>
@@ -308,6 +300,27 @@ function VisitedSidebar({
           <p className="mt-2 text-label2 text-fg-muted">Nenhum grupo em comum.</p>
         )}
         <InviteToGroup groups={myGroups} target={target} isFriend={friend === "friends"} />
+      </section>
+
+      <section className="w-full">
+        <h2 className="text-body3 font-bold">Match com você</h2>
+        {match ? (
+          <>
+            <p className="mt-1 text-[4.5rem] leading-none font-extrabold text-secondary-50">
+              {match.percent}
+              <span className="text-[2rem] text-secondary-500">%</span>
+            </p>
+            <p className="mt-2 inline-block rounded-full border border-secondary-500 px-3 py-0.5 text-[11px] font-semibold text-secondary-500">
+              {matchLabel(match.percent)}
+            </p>
+            <p className="mt-2 text-[11px] text-fg-muted">Semana de {formatWeekRange(match.week.start, match.week.end)}</p>
+          </>
+        ) : (
+          <p className="mt-2 text-label2 text-fg-muted">Sem semana com dados de vocês dois.</p>
+        )}
+        <Button size="sm" className="mt-4" disabled title={friend === "friends" ? "Comparar com amigo (em breve)" : "Comparar (em breve)"}>
+          Comparar com amigo
+        </Button>
       </section>
     </aside>
   );

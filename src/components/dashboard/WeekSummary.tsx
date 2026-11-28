@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BarChart3, CalendarClock, Disc3, Hourglass, Mic2, Music } from "lucide-react";
+import { BarChart3, CalendarClock, Disc3, Hourglass, Mic2, Music, Share2 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { AvatarStack } from "@/components/ui/Avatar";
 import Link from "next/link";
@@ -37,26 +37,35 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
   return (
     <section aria-labelledby="resumo-titulo" className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Tag size="lg">Resumo</Tag>
           {isDraft ? <Tag tone="warning">Rascunho</Tag> : null}
           {summary ? (
-            <span className="text-body3 text-fg-muted">
+            <span className="font-mono text-body3 text-fg/90">
               {formatWeekRange(summary.week.start, summary.week.end)}
             </span>
           ) : null}
-          <AvatarStack people={members} size="sm" max={6} label={`${members.length} membros`} />
+          <button
+            type="button"
+            disabled
+            title="Compartilhamento fica para a Fase 3"
+            aria-label="Compartilhar resumo (em breve)"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-secondary-500 text-secondary-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Share2 aria-hidden size={16} />
+          </button>
+          <AvatarStack people={members} size="md" max={6} label={`${members.length} membros`} />
         </div>
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
-            <h1 id="resumo-titulo" title={group.name} className="line-clamp-2 font-display text-[1.75rem] leading-tight font-extrabold break-words sm:text-[2.5rem]">
+            <h1 id="resumo-titulo" title={group.name} className="line-clamp-2 text-h2 break-words sm:text-[3.25rem] sm:leading-tight">
               {group.name}
             </h1>
-            {group.tagline ? <p className="mt-1 text-body3 text-fg-muted sm:text-base">{group.tagline}</p> : null}
+            {group.tagline ? <p className="mt-1 text-base text-fg-muted sm:text-lg">{group.tagline}</p> : null}
           </div>
-          <Link href={groupHref(group.slug)} className={buttonClasses("primary", "md")}>
-            <BarChart3 aria-hidden size={18} />
+          <Link href={groupHref(group.slug)} className={buttonClasses("primary", "lg")}>
+            <BarChart3 aria-hidden size={20} />
             Ver chart completo
           </Link>
         </div>
@@ -68,7 +77,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         ) : null}
 
         {isDraft ? (
-          <div className="mt-6 flex flex-col gap-4 rounded-xl border border-warning-500/40 bg-warning-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-4 rounded-xl border border-warning-500/50 bg-warning-950/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-body3 text-warning-200">
               <p className="font-bold text-warning-500">Grupo em rascunho</p>
               <p className="mt-1">
@@ -89,7 +98,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         {/* Membro sem dados na semana: só não conta (0 pontos), sem aviso. */}
 
         {summary ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-3">
+          <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {CATEGORIES.map((c) => (
               <TopItemCard key={c} category={c} item={summary.top[c]?.item ?? null} href={groupHref(group.slug, c)} />
             ))}
@@ -105,8 +114,8 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
       </div>
 
       {summary ? (
-        <aside aria-label="Números da semana" className="flex flex-col gap-4 lg:pt-14">
-          <p className="rounded-card border border-border bg-surface px-5 py-4 text-body3 text-fg-muted">
+        <aside aria-label="Números da semana" className="flex flex-col gap-10 lg:pt-24">
+          <p className="rounded-xl border border-primary-500/70 bg-primary-950/60 px-5 py-4 text-center text-body3">
             {shift ? (
               <>
                 Vocês ouviram{" "}
@@ -116,21 +125,21 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
             ) : (
               "Vocês descobriram "
             )}
-            <b className="text-primary-300">
+            <b className="text-primary-200">
               {summary.debuts.artist} {summary.debuts.artist === 1 ? "artista novo" : "artistas novos"}
             </b> e bateram{" "}
             <b className="text-info-500">{formatNumber(summary.totalPlays)} plays</b> no total.
           </p>
-          <div className="rounded-card border border-border bg-surface p-5">
-            <h2 className="text-label1 font-semibold text-fg-muted">Novas entradas</h2>
-            <ul className="mt-3 grid grid-cols-3 gap-2">
+          <div>
+            <h2 className="text-label1 font-bold tracking-wide">Novas entradas</h2>
+            <ul className="mt-4 flex flex-wrap gap-6">
               {CATEGORIES.map((c) => {
                 const Icon = categoryIcon[c];
                 return (
-                  <li key={c} className="flex flex-col items-center gap-1 rounded-xl bg-surface-strong py-3">
-                    <Icon aria-hidden size={20} className="text-primary-300" strokeWidth={1.5} />
-                    <span className="font-mono text-h4 font-semibold">{summary.debuts[c]}</span>
-                    <span className="text-label2 text-fg-subtle">{categoryName[c]}</span>
+                  <li key={c} className="flex items-center gap-2">
+                    <Icon aria-hidden size={24} className="text-primary-200" strokeWidth={1.5} />
+                    <span className="font-mono text-h4 font-bold">{summary.debuts[c]}</span>
+                    <span className="sr-only">{categoryName[c]}</span>
                   </li>
                 );
               })}

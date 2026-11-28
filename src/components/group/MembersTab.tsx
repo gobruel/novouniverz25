@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Check, Copy, MoreHorizontal, RefreshCw, Send } from "lucide-react";
+import { Check, Copy, RefreshCw, Send } from "lucide-react";
 import { TextField } from "@/components/ui/TextField";
 import { INVITE_ERROR_TEXT } from "@/data/privacy-texts";
 
@@ -16,7 +16,6 @@ import { Card } from "@/components/ui/Card";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import { Tag } from "@/components/ui/Tag";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { Popover } from "@/components/ui/Popover";
 import { groupWeeks, memberWeekPlays } from "@/data/group-chart";
 import { getUser } from "@/data/repository";
 import { profileHref } from "@/data/social";
@@ -50,10 +49,10 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-h3">
           {members.length} {members.length === 1 ? "membro" : "membros"}
-          <span className="ml-2 text-body3 font-normal text-fg-subtle">de {LIMITS.maxMembersPerGroup}</span>
+          <span className="ml-2 font-mono text-body3 font-normal text-fg-muted">de {LIMITS.maxMembersPerGroup}</span>
         </h2>
         {latest ? (
-          <p className="text-label2 text-fg-subtle">
+          <p className="font-mono text-label2 text-fg-muted">
             Plays da semana #{weeks.length} · {formatWeekRange(latest.start, latest.end)}
           </p>
         ) : null}
@@ -61,7 +60,7 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
 
       {feedback ? <Alert tone="success">{feedback}</Alert> : null}
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {members.map((m) => (
           <MemberCard
             key={m.userId}
@@ -121,23 +120,23 @@ function MemberCard({
   else playsText = `${formatNumber(plays)} plays`;
 
   return (
-    <li className="relative flex gap-4 rounded-card border border-border bg-surface p-4">
+    <li className="flex gap-4">
       {user.removed ? (
-        <Avatar person={user} size="lg" className="size-14 shrink-0 ring-0" />
+        <Avatar person={user} size="lg" className="size-20 shrink-0 text-xl ring-0" />
       ) : (
         <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="group flex shrink-0 self-start rounded-full">
-          <Avatar person={user} size="lg" className={cn("size-14 ring-0", AVATAR_HOVER)} />
+          <Avatar person={user} size="lg" className={cn("size-20 text-xl ring-0", AVATAR_HOVER)} />
         </Link>
       )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {user.removed ? (
-            <p className="truncate text-body2">Usuário removido</p>
+            <p className="truncate text-body1 font-extrabold">Usuário removido</p>
           ) : (
             <Link
               href={isYou ? "/perfil" : profileHref(user)}
               title={`Ver o perfil de ${user.displayName}`}
-              className="truncate text-body2 underline-offset-4 hover:text-primary-300 hover:underline"
+              className="truncate text-body1 font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline"
             >
               {user.displayName}
             </Link>
@@ -145,55 +144,36 @@ function MemberCard({
           {membership.role === "admin" ? <Tag tone="secondary" className="px-2 py-0.5">Admin</Tag> : null}
           {isYou ? <Tag tone="neutral" className="px-2 py-0.5">Você</Tag> : null}
         </div>
-        {user.handle ? <p title={`@${user.handle}`} className="truncate text-body3 text-fg-muted">@{user.handle}</p> : null}
-        <p className="mt-1 text-label2 text-fg-subtle">Membro desde {formatLongDate(membership.joinedAt)}</p>
+        {user.handle ? <p title={`@${user.handle}`} className="truncate text-body3 text-fg/90">@{user.handle}</p> : null}
+        <p className="mt-1 font-mono text-[11px] text-fg-muted">
+          Membro desde:
+          <br />
+          {formatLongDate(membership.joinedAt)}
+        </p>
         {countsFrom ? (
-          <p className="mt-2 text-label2 text-primary-300">
+          <p className="mt-2 text-label2 text-primary-200">
             Entrou depois do início: {countsLater ? "passa a contar" : "conta"} a partir de {formatDayShort(countsFrom)}
           </p>
         ) : null}
-        <p className="mt-2 font-mono text-label2 font-semibold">{playsText}</p>
+        <p className="mt-2 text-label2 font-semibold">{playsText}</p>
         <SyncStatus connection={user.lastfm} className="mt-1" />
         {isYou && user.lastfm.status === "error" ? (
-          <Link href="/perfil?aba=configuracao" className="mt-1 inline-block text-label2 font-semibold text-primary-300 underline-offset-2 hover:underline">
+          <Link href="/perfil?aba=configuracao" className="mt-1 inline-block text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
             Ressincronizar na Configuração
           </Link>
         ) : null}
-        {onRemove ? <MemberMenu name={user.displayName} onRemove={onRemove} /> : null}
+        {onRemove ? (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Remover ${user.displayName} do grupo`}
+            className="mt-2 rounded-full text-label2 font-semibold text-error-200 underline-offset-2 hover:underline"
+          >
+            Remover do grupo
+          </button>
+        ) : null}
       </div>
     </li>
-  );
-}
-
-/** Ações do administrador num membro (redesign): a remoção sai do card e vai para o "⋯". */
-function MemberMenu({ name, onRemove }: { name: string; onRemove: () => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="absolute top-3 right-3">
-      <Popover
-        open={open}
-        onOpenChange={setOpen}
-        label={`Opções de ${name}`}
-        width="w-48"
-        className="p-2!"
-        trigger={(props) => (
-          <button type="button" {...props} aria-label={`Opções de ${name}`} className="rounded-full p-1.5 text-fg-muted hover:bg-white/5 hover:text-fg">
-            <MoreHorizontal aria-hidden size={18} />
-          </button>
-        )}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false);
-            onRemove();
-          }}
-          className="w-full rounded-lg px-3 py-2 text-left text-body3 text-error-200 hover:bg-error-500/10"
-        >
-          Remover do grupo
-        </button>
-      </Popover>
-    </div>
   );
 }
 

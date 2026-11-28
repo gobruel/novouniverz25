@@ -144,7 +144,7 @@ function TopicPreview({ id }: { id: HowItWorksTopic["id"] }) {
       <CoverImage category="artist" alt={item.name} src={item.imageUrl} className="mt-3 w-28" />
       <p className="mt-3 text-h4">{item.name}</p>
       <div className="mt-1 flex items-center gap-2">
-        <span className="text-label1 font-extrabold">#1</span>
+        <span className="text-label1 font-black">#1</span>
         <MovementBadge movement={row.movement} delta={row.delta} />
       </div>
       <div className="mt-4 flex gap-8">

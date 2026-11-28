@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { groupHref } from "@/components/group/group-url";
 import { AvatarStack } from "@/components/ui/Avatar";
 import { Tag } from "@/components/ui/Tag";
@@ -31,12 +31,12 @@ export function GroupCard({
   return (
     <article
       className={cn(
-        "flex min-h-[16rem] flex-col rounded-card border p-6",
-        isPrimary ? "border-primary-500/70 bg-surface" : "border-border bg-surface",
+        "flex min-h-[20rem] flex-col rounded-lg border p-6 sm:p-8",
+        isPrimary ? "border-primary-500 bg-primary-950/40" : "border-fg-muted/50 bg-bg",
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-body3 text-primary-300">{weekLabel(group)}</span>
+        <span className="text-body3 text-primary-200">{weekLabel(group)}</span>
         <AvatarStack people={members} size="sm" max={4} label={`${members.length} membros`} />
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -44,12 +44,12 @@ export function GroupCard({
         {isAdmin ? <Tag tone="neutral">Administrador</Tag> : null}
         {!group.entriesOpen ? <Tag tone="neutral">Entradas fechadas</Tag> : null}
       </div>
-      <h3 className="mt-5 line-clamp-2 text-h3 break-words" title={group.name}>
+      <h3 className="mt-6 line-clamp-2 text-h3 break-words" title={group.name}>
         {group.name}
       </h3>
-      {group.tagline ? <p title={group.tagline} className="mt-2 line-clamp-2 text-body3 text-fg-muted">{group.tagline}</p> : null}
+      {group.tagline ? <p title={group.tagline} className="mt-3 line-clamp-2 text-body3 text-fg/90">{group.tagline}</p> : null}
       {/* dashboard.jpeg: "Abrir grupo" à esquerda e "Principal"/"Definir como principal" à direita, na mesma linha. */}
-      <div className="mt-auto flex items-center justify-between gap-3 pt-6">
+      <div className="mt-auto flex items-center justify-between gap-3 pt-8">
         <Link
           href={groupHref(group.slug)}
           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary-500 px-4 text-label2 font-medium text-neutral-950 hover:bg-secondary-200"
@@ -57,17 +57,34 @@ export function GroupCard({
           Abrir grupo <ArrowUpRight aria-hidden size={16} />
         </Link>
         {isPrimary ? (
-          <span className="text-label2 font-semibold whitespace-nowrap text-primary-300">Principal</span>
+          <span className="text-label2 font-medium whitespace-nowrap text-secondary-500">Principal</span>
         ) : (
           <button
             type="button"
             onClick={onSetPrimary}
-            className="min-w-0 text-right text-label2 font-medium text-fg-muted transition-colors hover:text-fg"
+            className="min-w-0 text-right text-label2 font-medium text-fg-muted transition-colors hover:text-secondary-500"
           >
             Definir como principal
           </button>
         )}
       </div>
     </article>
+  );
+}
+
+/** "Criar novo grupo" (dashboard.jpeg, à direita dos cards). */
+export function CreateGroupTile({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="group flex min-h-[20rem] flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-fg-muted/30 text-fg-muted transition-colors hover:border-secondary-500 hover:text-secondary-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-fg-muted/30 disabled:hover:text-fg-muted lg:border-transparent"
+    >
+      <span className="inline-flex size-20 items-center justify-center rounded-full border-4 border-current">
+        <Plus aria-hidden size={40} />
+      </span>
+      <span className="text-h4 font-medium">Criar novo grupo</span>
+    </button>
   );
 }

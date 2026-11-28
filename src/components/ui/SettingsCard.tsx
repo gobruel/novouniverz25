@@ -16,7 +16,7 @@ export function SettingsSection({
 }) {
   return (
     <Card className={cn("p-6 sm:p-8", className)}>
-      <h2 className="text-h3">{title}</h2>
+      <h2 className="text-h4">{title}</h2>
       {description ? <p className="mt-1 text-label2 text-fg-muted">{description}</p> : null}
       <div className="mt-5">{children}</div>
     </Card>
@@ -28,7 +28,7 @@ export function SettingsField({ label, value, action }: { label: string; value: 
   return (
     <div className="flex items-end justify-between gap-4 py-2">
       <div className="min-w-0">
-        <p className="text-caption text-fg-subtle">{label}</p>
+        <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{label}</p>
         <div className="mt-0.5 text-body3 break-words">{value}</div>
       </div>
       {action}

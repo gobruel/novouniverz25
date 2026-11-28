@@ -20,11 +20,11 @@ export function IconButton({ label, icon, active, size = "md", dot, className, t
       title={label}
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center rounded-full border transition-colors",
-        size === "md" ? "size-10" : "size-9",
+        size === "md" ? "size-11" : "size-9",
         active
-          ? "border-primary-300 bg-primary-300/15 text-primary-300"
-          : "border-border-strong text-fg-muted hover:border-fg-muted hover:text-fg",
-        "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border-strong disabled:hover:text-fg-muted",
+          ? "border-2 border-secondary-500 bg-secondary-500/15 text-secondary-500"
+          : "border-fg-muted/50 text-fg hover:border-secondary-500 hover:text-secondary-500",
+        "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-fg-muted/50 disabled:hover:text-fg",
         className,
       )}
       {...rest}

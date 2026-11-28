@@ -45,14 +45,14 @@ export function ChartToolbar({
   const activeCount = filters.movements.length + filters.hiddenStats.length + filters.listeners.length;
 
   return (
-    <div className="relative flex min-w-0 flex-1 items-center gap-2">
+    <div className="relative flex flex-wrap items-center gap-2 sm:flex-nowrap">
       <SearchField
         label={searchLabel}
         placeholder="Buscar item ou artista"
         value={filters.query}
         onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
         disabled={disabled}
-        className="min-w-0 flex-1"
+        className="w-full min-w-0 sm:flex-1"
       />
       <Popover
         open={filterOpen}
@@ -66,13 +66,13 @@ export function ChartToolbar({
             {...props}
             disabled={disabled}
             className={cn(
-              "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 text-[0.8125rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:px-4",
-              activeCount > 0 || filterOpen ? "border-primary-300 bg-primary-300/10 text-primary-300" : "border-border-strong text-fg-muted hover:border-fg-muted hover:text-fg",
+              "inline-flex h-10 items-center gap-2 rounded-full border px-5 text-label1 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+              activeCount > 0 || filterOpen ? "border-secondary-500 text-secondary-500" : "border-fg-muted/50 hover:border-fg",
             )}
           >
-            <SlidersHorizontal aria-hidden size={16} /> <span className="sr-only sm:not-sr-only">Filtro</span>
+            <SlidersHorizontal aria-hidden size={16} /> Filtro
             {activeCount > 0 ? (
-              <span className="rounded-full bg-primary-300 px-1.5 text-label3 text-bg">
+              <span className="rounded-full bg-secondary-500 px-1.5 text-label3 text-neutral-950">
                 {activeCount}
                 <span className="sr-only"> ativos</span>
               </span>
@@ -145,7 +145,7 @@ function FilterPanel({
                 key={m}
                 label={
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="text-primary-300">{MOVEMENT_ICON[m]}</span>
+                    <span className="text-secondary-500">{MOVEMENT_ICON[m]}</span>
                     {MOVEMENT_FILTER_LABEL[m]}
                   </span>
                 }
@@ -188,7 +188,7 @@ function FilterPanel({
           <button
             type="button"
             onClick={() => onChange({ ...EMPTY_FILTERS, query: filters.query })}
-            className="text-label2 font-semibold text-primary-300 underline-offset-2 hover:underline"
+            className="text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline"
           >
             Limpar filtros
           </button>

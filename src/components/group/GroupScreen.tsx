@@ -20,6 +20,7 @@ import { cn } from "@/lib/cn";
 import { setPrimaryGroup } from "@/services/session";
 import { isSlugResolved, lookupGroupSlug } from "@/data/remote-store";
 import { ChartTab } from "./ChartTab";
+import { ComingSoonTab } from "./ComingSoonTab";
 import { FeedTab } from "./FeedTab";
 import { GroupHeader } from "./GroupHeader";
 import { MembersTab } from "./MembersTab";
@@ -33,9 +34,6 @@ const TAB_LABEL: Record<GroupTab, string> = {
   membros: "Membros",
   configuracao: "Configuração",
 };
-
-/** Abas visíveis. Conquistas sai até existir (redesign: sem placeholders; o visual está em proposta-5). */
-const VISIBLE_TABS: GroupTab[] = ["chart", "feed", "membros", "configuracao"];
 
 /** Tela de Grupo (grupo.jpeg + mapa-de-telas › Grupo). */
 export function GroupScreen({ slug }: { slug: string }) {
@@ -67,8 +65,7 @@ export function GroupScreen({ slug }: { slug: string }) {
   const myGroups = listGroupsForUser(userId);
   const primaryId = getPrimaryGroupId(userId);
   const group = getGroupBySlug(slug);
-  const parsed = parseTab(params.get("aba"));
-  const tab: GroupTab = VISIBLE_TABS.includes(parsed) ? parsed : "chart";
+  const tab = parseTab(params.get("aba"));
 
   function openGroup(groupId: string) {
     setPrimaryGroup(userId, groupId);
@@ -92,9 +89,9 @@ export function GroupScreen({ slug }: { slug: string }) {
         }
         avatar={user ? <UserMenu user={user} /> : null}
       />
-      <main key={userId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-20 sm:px-8 lg:px-16 lg:pt-10">
+      <main key={userId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-20 sm:px-8 lg:px-16 lg:pt-12">
         <Link href="/dashboard" className={cn(buttonClasses("ghost", "sm"), "gap-1.5")}>
-          <ArrowLeft aria-hidden size={14} /> Grupos
+          <ArrowLeft aria-hidden size={14} /> Voltar para grupos
         </Link>
 
         {!group ? (
@@ -114,16 +111,16 @@ export function GroupScreen({ slug }: { slug: string }) {
         ) : (
           <>
             <GroupHeader group={group} />
-            <div className="mt-8 lg:mt-10">
+            <div className="mt-12 lg:mt-16">
               <Tabs
                 label="Seções do grupo"
                 idPrefix="grupo"
                 value={tab}
                 onChange={(t) => setParams({ aba: t === "chart" ? null : t })}
-                items={VISIBLE_TABS.map((value) => ({ value, label: TAB_LABEL[value] }))}
+                items={(Object.keys(TAB_LABEL) as GroupTab[]).map((value) => ({ value, label: TAB_LABEL[value] }))}
               />
             </div>
-            <div id={`grupo-panel-${tab}`} role="tabpanel" aria-labelledby={`grupo-tab-${tab}`} className="pt-6 lg:pt-8">
+            <div id={`grupo-panel-${tab}`} role="tabpanel" aria-labelledby={`grupo-tab-${tab}`} className="pt-8 lg:pt-10">
               {tab === "chart" && (
                 <ChartTab
                   key={group.id}
@@ -133,7 +130,8 @@ export function GroupScreen({ slug }: { slug: string }) {
                 />
               )}
               {tab === "feed" && <FeedTab key={group.id} group={group} userId={userId} />}
-                            {tab === "membros" && <MembersTab group={group} userId={userId} />}
+              {tab === "conquistas" && <ComingSoonTab kind="conquistas" />}
+              {tab === "membros" && <MembersTab group={group} userId={userId} />}
               {tab === "configuracao" && (
                 <SettingsTab
                   key={group.id}
