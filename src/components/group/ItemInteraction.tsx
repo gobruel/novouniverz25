@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Spinner";
@@ -62,7 +62,7 @@ export function ItemInteraction({ id, itemRef, itemName, onClose }: { id: string
             <ReactionBar reactions={state.data.reactions} label={`de ${itemName}`} onToggle={(emoji) => void feedService.reactItem(itemRef, emoji)} />
           </div>
           {state.data.comments.length > 0 ? (
-            <ul aria-label="Comentários" className="mt-5 flex flex-col gap-3">
+            <ul aria-label="Comentários" className="mt-5 flex flex-col gap-2">
               {state.data.comments.map((c) => (
                 <CommentRow key={c.id} c={c} itemRef={itemRef} viewerId={viewerId} viewerIsAdmin={viewerIsAdmin} />
               ))}
@@ -164,7 +164,7 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
   }
 
   return (
-    <li className="text-body3 break-words">
+    <li className="group text-body3 break-words">
       {editing ? (
         <form onSubmit={save} noValidate className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor={`editar-${c.id}`}>
@@ -185,15 +185,22 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
           </Button>
         </form>
       ) : (
-        <p>
-          <span className="font-bold text-primary-200">{author}</span> <MentionText body={c.body} />
-        </p>
-      )}
-      <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs text-fg-muted">
-        <span>
-          {formatDateTime(c.createdAt)}
-          {c.editedAt ? " · editado" : ""}
-        </span>
+        // Teste do redesign: uma linha por pessoa; data, hora e ações aparecem ao passar o mouse
+        // (sem mouse, as ações ficam visíveis; o leitor de tela sempre ouve a data).
+        <div className="flex items-baseline gap-3">
+          <p className="min-w-0 flex-1">
+            <span className="font-bold text-primary-200">{author}</span> <MentionText body={c.body} />
+            <span className="sr-only">
+              {" "}
+              · {formatDateTime(c.createdAt)}
+              {c.editedAt ? " · editado" : ""}
+            </span>
+          </p>
+          <CommentMeta>
+            <span aria-hidden className="[@media(hover:none)]:hidden">
+              {formatDateTime(c.createdAt)}
+              {c.editedAt ? " · editado" : ""}
+            </span>
         {mine && !editing ? (
           <button type="button" className="hover:text-fg" onClick={() => setEditing(true)}>
             Editar
@@ -209,7 +216,9 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
             Denunciar
           </button>
         ) : null}
-      </p>
+          </CommentMeta>
+        </div>
+      )}
       {error ? (
         <p role="alert" className="mt-1 text-label2 text-error-200">
           {error}
@@ -233,5 +242,14 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
         onClose={() => setReporting(false)}
       />
     </li>
+  );
+}
+
+/** Data, hora e ações do comentário: escondidas até passar o mouse ou focar (visíveis em telas sem mouse). */
+function CommentMeta({ children }: { children: ReactNode }) {
+  return (
+    <span className="flex shrink-0 flex-wrap items-baseline justify-end gap-x-3 font-mono text-xs text-fg-muted opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+      {children}
+    </span>
   );
 }
