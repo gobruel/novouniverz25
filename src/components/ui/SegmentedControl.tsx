@@ -52,7 +52,8 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             className={cn(
               "rounded-full transition-colors",
               size === "md" ? "px-5 py-2 text-label1" : "px-4 py-1.5 text-label2 font-semibold",
-              selected ? "bg-secondary-500 text-neutral-950" : "text-fg hover:text-secondary-200",
+              // Ativo em branco: o verde fica para as ações (teste do redesign).
+              selected ? "bg-fg text-neutral-950" : "text-fg hover:text-primary-200",
             )}
           >
             {opt.label}

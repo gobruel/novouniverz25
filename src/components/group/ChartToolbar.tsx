@@ -45,7 +45,7 @@ export function ChartToolbar({
   const activeCount = filters.movements.length + filters.hiddenStats.length + filters.listeners.length;
 
   return (
-    <div className="relative flex flex-wrap items-center gap-2 sm:flex-nowrap">
+    <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap">
       <SearchField
         label={searchLabel}
         placeholder="Buscar item ou artista"

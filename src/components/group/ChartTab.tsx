@@ -85,8 +85,11 @@ export function ChartTab({
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0">
           <div className="mt-8 flex flex-col gap-4">
-            <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
-            <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} />
+            {/* Desktop: categoria e busca, filtro, compartilhar e ajuda na mesma linha. */}
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+              <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
+              <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} />
+            </div>
             <ActiveFilters filters={filters} onChange={setFilters} />
           </div>
 
