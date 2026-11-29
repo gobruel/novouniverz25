@@ -93,3 +93,25 @@ export const MATCH_LABELS: { min: number; label: string }[] = [
 export function matchLabel(percent: number): string {
   return (MATCH_LABELS.find((b) => percent >= b.min) ?? MATCH_LABELS[MATCH_LABELS.length - 1]).label;
 }
+
+/** Itens em comum entre duas pessoas, por categoria, com mais plays somados primeiro. */
+export function commonItems(a: Record<Category, UserRankingEntry[]>, b: Record<Category, UserRankingEntry[]>): Record<Category, string[]> {
+  const out = {} as Record<Category, string[]>;
+  for (const c of ["artist", "track", "album"] as Category[]) {
+    const playsB = new Map(b[c].map((e) => [e.itemId, e.plays]));
+    out[c] = a[c]
+      .filter((e) => playsB.has(e.itemId))
+      .map((e) => ({ id: e.itemId, plays: e.plays + (playsB.get(e.itemId) ?? 0) }))
+      .sort((x, y) => y.plays - x.plays || x.id.localeCompare(y.id))
+      .map((x) => x.id);
+  }
+  return out;
+}
+
+/** Match do grupo: os `n` pares mais parecidos e os `n` menos parecidos (sem repetir), decidido em 29/11/2026. */
+export function extremePairs<T extends { percent: number }>(pairs: T[], n = 3): { top: T[]; bottom: T[] } {
+  const sorted = [...pairs].sort((x, y) => y.percent - x.percent);
+  const top = sorted.slice(0, n);
+  const bottom = sorted.slice(Math.max(n, sorted.length - n)).reverse();
+  return { top, bottom };
+}

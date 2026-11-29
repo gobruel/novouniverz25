@@ -2,7 +2,9 @@
  * Monta o que a aba Amigos e o perfil visitado exibem. As regras ficam em
  * domain/social-rules; aqui só se juntam os dados.
  */
-import { blockStatus, canViewProfile, friendMatch, friendStatus, sharedGroups, type BlockStatus, type FriendStatus } from "@/domain/social-rules";
+import { useEffect, useState } from "react";
+import { ensureWeekRankings } from "./remote-store";
+import { blockStatus, canViewProfile, commonItems, friendMatch, friendStatus, sharedGroups, type BlockStatus, type FriendStatus } from "@/domain/social-rules";
 import { canSendFriendRequest, showInSuggestions } from "@/domain/privacy-rules";
 import type { Category, Group, MusicItem, User, UserRankingEntry, Week } from "@/domain/types";
 import { personalWeeks, profileSummary, type ProfileSummary } from "./personal-chart";
@@ -200,4 +202,50 @@ export function friendSuggestions(viewerId: string): PersonCandidate[] {
     }
   }
   return out.sort((a, b) => b.shared.length - a.shared.length || a.user.displayName.localeCompare(b.user.displayName, "pt-BR"));
+}
+
+export interface MatchCompare {
+  /** Últimas 5 semanas fechadas, da mais antiga para a mais nova; `null` quando um dos dois não tem dados. */
+  history: { week: Week; percent: number | null }[];
+  /** Itens em comum na semana mais recente com dados dos dois. */
+  common: Record<Category, string[]> | null;
+}
+
+function weekRanking(userId: string, weekId: string) {
+  return Object.fromEntries(CATEGORIES.map((c) => [c, getUserWeeklyRanking(userId, weekId, c)?.entries ?? []])) as Record<Category, UserRankingEntry[]>;
+}
+
+/** Comparar (decidido em 29/11/2026): Match nas últimas 5 semanas e o que os dois têm em comum. */
+export function compareWith(aId: string, bId: string, weeks = 5): MatchCompare {
+  const has = (r: Record<Category, UserRankingEntry[]>) => CATEGORIES.some((c) => r[c].length > 0);
+  const last = listClosedWeeks().slice(-weeks);
+  let common: MatchCompare["common"] = null;
+  const history = last.map((week) => {
+    const a = weekRanking(aId, week.id);
+    const b = weekRanking(bId, week.id);
+    if (!has(a) || !has(b)) return { week, percent: null };
+    common = commonItems(a, b);
+    return { week, percent: friendMatch(a, b) };
+  });
+  return { history, common };
+}
+
+/** Carrega sob demanda os charts das duas pessoas nas últimas `weeks` semanas. */
+export function useCompareData(aId: string, bId: string, open: boolean, weeks = 5): "loading" | "ready" | "error" {
+  const ids = listClosedWeeks().slice(-weeks).map((w) => w.id);
+  const key = open ? `${aId}|${bId}|${ids.join(",")}` : "";
+  const [state, setState] = useState<{ key: string; status: "ready" | "error" } | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    let alive = true;
+    Promise.all(ids.map((w) => ensureWeekRankings([aId, bId], w)))
+      .then(() => alive && setState({ key, status: "ready" }))
+      .catch(() => alive && setState({ key, status: "error" }));
+    return () => {
+      alive = false;
+    };
+    // ids, aId e bId vêm de key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return state?.key === key ? state.status : "loading";
 }

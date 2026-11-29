@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Spinner";
 import { ExportShareCard } from "./ExportShare";
-import { CATEGORY_LABEL } from "@/data/categories";
 import { GENRES_SHOWN, genreLabel } from "@/data/genres";
 import { useWeekRankings, weekGenreMix, weekGroupMatch, weekTopListeners } from "@/data/group-stats";
-import { getItem, getUser } from "@/data/repository";
+import { getUser } from "@/data/repository";
 import { profileHref } from "@/data/social";
 import type { GroupMatch } from "@/domain/group-stats";
-import { matchLabel } from "@/domain/social-rules";
+import { extremePairs, matchLabel } from "@/domain/social-rules";
+import { CommonByCategory } from "@/components/profile/CompareDialog";
+import { cn } from "@/lib/cn";
 import type { Category, Group } from "@/domain/types";
 import { formatNumber } from "@/lib/format";
 
@@ -115,16 +116,44 @@ function MatchBlock({ group, weekId }: { group: Group; weekId: string }) {
   );
 }
 
-/** "Ver comparação completa": o Match de cada par e o que todos ouviram. */
+/** "Ver comparação completa": 3 pares mais e 3 menos parecidos (com "Ver todos") e o que todos ouviram. */
 function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatch; onClose: () => void }) {
-  const name = (id: string) => getUser(id)?.displayName ?? "Usuário removido";
+  const [all, setAll] = useState(false);
+  const { top, bottom } = extremePairs(match.pairs);
+  const sorted = [...match.pairs].sort((x, y) => y.percent - x.percent);
   return (
     <Modal open={open} onClose={onClose} title={`Match do grupo: ${match.percent}%`}>
       <p className="text-body3 text-fg-muted">
         Média dos {match.pairs.length} pares entre os {match.members.length} membros com dados nesta semana.
       </p>
-      <ul className="mt-4 flex max-h-72 flex-col divide-y divide-white/10 overflow-y-auto">
-        {match.pairs.map((p) => {
+      {all ? (
+        <PairList title="Todos os pares" pairs={sorted} scroll />
+      ) : (
+        <>
+          <PairList title="Mais parecidos" pairs={top} />
+          {bottom.length ? <PairList title="Menos parecidos" pairs={bottom} /> : null}
+        </>
+      )}
+      {match.pairs.length > top.length + bottom.length ? (
+        <Button size="sm" variant="secondary" className="mt-3" onClick={() => setAll((v) => !v)}>
+          {all ? "Ver menos" : `Ver todos (${match.pairs.length})`}
+        </Button>
+      ) : null}
+      <h3 className="mt-6 text-body3 font-bold">O que todos ouviram</h3>
+      <div className="mt-2">
+        <CommonByCategory common={match.common} empty="Nada em comum entre todos." />
+      </div>
+    </Modal>
+  );
+}
+
+function PairList({ title, pairs, scroll = false }: { title: string; pairs: GroupMatch["pairs"]; scroll?: boolean }) {
+  const name = (id: string) => getUser(id)?.displayName ?? "Usuário removido";
+  return (
+    <>
+      <h3 className="mt-4 text-xs font-semibold tracking-wide text-fg-muted uppercase">{title}</h3>
+      <ul className={cn("mt-1 flex flex-col divide-y divide-white/10", scroll && "max-h-72 overflow-y-auto")}>
+        {pairs.map((p) => {
           const a = getUser(p.a);
           const b = getUser(p.b);
           return (
@@ -144,27 +173,7 @@ function MatchDialog({ open, match, onClose }: { open: boolean; match: GroupMatc
           );
         })}
       </ul>
-      <h3 className="mt-6 text-body3 font-bold">O que todos ouviram</h3>
-      <div className="mt-2 flex flex-col gap-3">
-        {(["artist", "track", "album"] as Category[]).map((c) => (
-          <div key={c}>
-            <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">{CATEGORY_LABEL[c]}</p>
-            {match.common[c].length ? (
-              <p className="text-body3">
-                {match.common[c]
-                  .slice(0, 10)
-                  .map((id) => getItem(id)?.name)
-                  .filter(Boolean)
-                  .join(", ")}
-                {match.common[c].length > 10 ? ` e mais ${match.common[c].length - 10}` : ""}
-              </p>
-            ) : (
-              <p className="text-label2 text-fg-muted">Nada em comum entre todos.</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </Modal>
+    </>
   );
 }
 

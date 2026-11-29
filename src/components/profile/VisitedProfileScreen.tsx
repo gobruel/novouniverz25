@@ -26,6 +26,7 @@ import { FriendButton } from "./FriendButton";
 import { CATEGORIES, CATEGORY_LABEL } from "@/data/categories";
 import { ProfileIdentity } from "./ProfileIdentity";
 import { InviteToGroup } from "./InviteToGroup";
+import { CompareDialog } from "./CompareDialog";
 import { PreviewTopRow } from "./PreviewTopRow";
 import { ProfileCoverBand, ProfileTrack, accentRing } from "./ProfileLookParts";
 import { AchievementWall, LatestAchievements } from "@/components/group/Achievements";
@@ -171,6 +172,7 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
                   friend={result.friend}
                   myGroups={myGroups}
                   target={result.user}
+                  viewerId={visitor ? null : viewerId}
                 />
               </div>
             )}
@@ -292,14 +294,17 @@ function VisitedSidebar({
   friend,
   myGroups,
   target,
+  viewerId,
 }: {
   shared: Group[];
   match: MatchView | null;
   friend: FriendStatus;
   myGroups: Group[];
   target: User;
+  viewerId: string | null;
 }) {
   const name = target.displayName;
+  const [comparing, setComparing] = useState(false);
   return (
     <aside aria-label={`Você e ${name}`} className="mt-12 flex flex-col items-center gap-10 text-center lg:mt-0">
       <LatestAchievements className="w-full" />
@@ -343,9 +348,14 @@ function VisitedSidebar({
         ) : (
           <p className="mt-2 text-label2 text-fg-muted">Sem semana com dados de vocês dois.</p>
         )}
-        <Button size="sm" className="mt-4 w-full" disabled title={friend === "friends" ? "Comparar com amigo (em breve)" : "Comparar (em breve)"}>
-          Comparar com amigo
-        </Button>
+        {viewerId && match ? (
+          <>
+            <Button size="sm" className="mt-4 w-full" onClick={() => setComparing(true)}>
+              {friend === "friends" ? "Comparar com amigo" : "Comparar"}
+            </Button>
+            <CompareDialog open={comparing} onClose={() => setComparing(false)} viewerId={viewerId} target={target} />
+          </>
+        ) : null}
       </section>
     </aside>
   );
