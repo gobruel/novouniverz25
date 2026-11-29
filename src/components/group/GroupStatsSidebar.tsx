@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Spinner";
-import { Tag } from "@/components/ui/Tag";
+import { ExportShareCard } from "./ExportShare";
 import { CATEGORY_LABEL } from "@/data/categories";
 import { GENRES_SHOWN, genreLabel } from "@/data/genres";
 import { useWeekRankings, weekGenreMix, weekGroupMatch, weekTopListeners } from "@/data/group-stats";
@@ -19,7 +19,7 @@ import { formatNumber } from "@/lib/format";
 
 /**
  * Coluna ao lado do ranking (grupo.jpeg): Mix de gêneros, Match do grupo e
- * Maiores ouvintes da semana mostrada; Exportar continua "Em breve". Só no
+ * Maiores ouvintes da semana mostrada; Exportar e Compartilhar (visual em teste). Só no
  * desktop (mapa-de-telas › Chart).
  */
 export function GroupStatsSidebar({ group, weekId, category }: { group: Group; weekId: string | null; category: Category }) {
@@ -44,14 +44,7 @@ export function GroupStatsSidebar({ group, weekId, category }: { group: Group; w
           <ListenersBlock group={group} weekId={weekId} />
         </>
       )}
-      <section className="rounded-card border border-dashed border-primary-700/70 p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-body3 font-bold text-fg/80">Exportar e compartilhar</h3>
-          <Tag tone="neutral" className="shrink-0 px-2 py-0.5 text-xs">
-            Em breve
-          </Tag>
-        </div>
-      </section>
+      <ExportShareCard group={group} />
     </aside>
   );
 }

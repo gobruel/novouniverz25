@@ -28,6 +28,7 @@ export function ChartToolbar({
   statKeys = STAT_KEYS,
   help,
   searchLabel = "Buscar no chart",
+  onShare,
 }: {
   filters: ChartFilters;
   onFiltersChange: (f: ChartFilters) => void;
@@ -39,6 +40,8 @@ export function ChartToolbar({
   /** Texto da Ajuda; sem ele, a explicação do chart do grupo. */
   help?: ReactNode;
   searchLabel?: string;
+  /** Abre "Compartilhar em imagem" (só no chart do grupo, por enquanto). */
+  onShare?: () => void;
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -82,7 +85,14 @@ export function ChartToolbar({
       >
         <FilterPanel filters={filters} onChange={onFiltersChange} members={members} statKeys={statKeys} />
       </Popover>
-      <IconButton size="md" className="size-10" label="Compartilhar (em breve)" icon={<Share2 size={18} />} disabled />
+      <IconButton
+        size="md"
+        className="size-10"
+        label={onShare ? "Compartilhar em imagem" : "Compartilhar (em breve)"}
+        icon={<Share2 size={18} />}
+        disabled={!onShare}
+        onClick={onShare}
+      />
       <Popover
         open={helpOpen}
         onOpenChange={setHelpOpen}

@@ -20,6 +20,7 @@ import { ChartToolbar } from "./ChartToolbar";
 import { CATEGORY_PARAM, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
+import { ShareImageDialog } from "./ExportShare";
 
 /** Aba Chart: categorias, semanas, busca, filtros e ranking. */
 export function ChartTab({
@@ -40,6 +41,7 @@ export function ChartTab({
   const week = weekIndex >= 0 ? weeks[weekIndex] : null;
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
+  const [shareOpen, setShareOpen] = useState(false);
   const [openPanel, setOpenPanel] = useState<{ itemId: string; panel: ChartRowPanel } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const requestKey = `${group.id}|${week?.id ?? ""}|${category}|${attempt}`;
@@ -88,7 +90,7 @@ export function ChartTab({
             {/* Desktop: categoria e busca, filtro, compartilhar e ajuda na mesma linha. */}
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
               <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
-              <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} />
+              <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} onShare={() => setShareOpen(true)} />
             </div>
             <ActiveFilters filters={filters} onChange={setFilters} />
           </div>
@@ -150,6 +152,7 @@ export function ChartTab({
           <GroupStatsSidebar group={group} weekId={week?.id ?? null} category={category} />
         </div>
       </div>
+      <ShareImageDialog group={group} open={shareOpen} onClose={() => setShareOpen(false)} />
     </div>
   );
 }
