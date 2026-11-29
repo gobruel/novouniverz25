@@ -269,7 +269,7 @@ export function ReportDialog({
               onChange={(e) => setDetails(e.target.value)}
               maxLength={REPORT_LIMITS.detailsMax}
               rows={3}
-              className="rounded-xl border border-neutral-700 bg-field px-4 py-3 text-body3 text-fg placeholder:text-neutral-500 focus:border-primary-500"
+              className="rounded-xl border border-neutral-700 bg-field px-4 py-3 text-body3 text-fg placeholder:text-neutral-500 focus:border-secondary-500"
             />
             <p className="text-right font-mono text-xs text-fg-muted">
               {details.length}/{REPORT_LIMITS.detailsMax}

@@ -146,7 +146,7 @@ export function PostCard({ post, group, viewerId, viewerIsAdmin, now }: { post: 
               maxLength={FEED_LIMITS.postMax}
               onChange={(e) => setDraft(e.target.value)}
               rows={3}
-              className="rounded-2xl border border-fg-muted/40 bg-transparent px-4 py-3 text-body3 focus:border-primary-500"
+              className="rounded-2xl border border-fg-muted/40 bg-transparent px-4 py-3 text-body3 focus:border-secondary-500"
             />
             <div className="flex gap-2">
               <Button size="sm" type="submit" loading={busy}>

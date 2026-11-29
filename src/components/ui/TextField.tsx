@@ -28,8 +28,8 @@ export function TextField({ label, hideLabel, hint, error, leading, trailing, cl
       <div
         className={cn(
           "flex h-12 items-center gap-2 rounded-xl border bg-field px-4 transition-colors",
-          // Foco na borda do campo (não no input de dentro), no verde do foco do site.
-          "focus-within:border-primary-500 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-secondary-500",
+          // Foco na própria borda do campo (verde e mais grossa por dentro), sem contorno por fora.
+          "focus-within:border-secondary-500 focus-within:shadow-[inset_0_0_0_1px_var(--color-secondary-500)]",
           error ? "border-error-500" : "border-neutral-700",
         )}
       >
@@ -38,7 +38,7 @@ export function TextField({ label, hideLabel, hint, error, leading, trailing, cl
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className="h-full min-w-0 flex-1 bg-transparent text-body3 text-fg placeholder:text-neutral-500 focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent text-body3 text-fg placeholder:text-neutral-500 focus:shadow-none focus:outline-none"
           {...rest}
         />
         {trailing}
@@ -87,8 +87,8 @@ export function SearchField({
     <div
       className={cn(
         "flex h-10 items-center gap-2 rounded-full border border-fg-muted/40 px-4",
-        // Foco na borda do campo (não no input de dentro), no verde do foco do site.
-          "focus-within:border-primary-500 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-secondary-500",
+        // Foco na própria borda do campo (verde e mais grossa por dentro), sem contorno por fora.
+          "focus-within:border-secondary-500 focus-within:shadow-[inset_0_0_0_1px_var(--color-secondary-500)]",
         className,
       )}
     >
@@ -96,7 +96,7 @@ export function SearchField({
       <input
         type="search"
         aria-label={label}
-        className="h-full min-w-0 flex-1 bg-transparent text-body3 placeholder:text-fg-muted focus:outline-none"
+        className="h-full min-w-0 flex-1 bg-transparent text-body3 placeholder:text-fg-muted focus:shadow-none focus:outline-none"
         {...rest}
       />
     </div>

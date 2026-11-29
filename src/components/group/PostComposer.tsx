@@ -72,7 +72,7 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
           placeholder="Escrever um comentário"
           aria-describedby="novo-post-dica"
           aria-invalid={error ? true : undefined}
-          className="block w-full resize-none rounded-[1.375rem] border border-fg-muted/40 bg-transparent px-5 py-2.5 text-[0.9375rem] placeholder:text-fg-muted focus:border-primary-500"
+          className="block w-full resize-none rounded-[1.375rem] border border-fg-muted/40 bg-transparent px-5 py-2.5 text-[0.9375rem] placeholder:text-fg-muted focus:border-secondary-500"
         />
 
         {item ? (
@@ -172,7 +172,7 @@ function ItemPicker({ open, group, onClose, onPick }: { open: boolean; group: Gr
             <select
               value={shownWeek ?? ""}
               onChange={(e) => setWeekId(e.target.value)}
-              className="h-12 rounded-xl border border-neutral-700 bg-field px-4 text-body3 text-fg focus:border-primary-500"
+              className="h-12 rounded-xl border border-neutral-700 bg-field px-4 text-body3 text-fg focus:border-secondary-500"
             >
               {weeks
                 .map((w, i) => ({ w, i }))

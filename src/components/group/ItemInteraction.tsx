@@ -115,7 +115,7 @@ function CommentForm({ id, itemRef }: { id: string; itemRef: ItemRef }) {
           placeholder="Adicionar um comentário"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-erro` : undefined}
-          className="h-11 min-w-0 flex-1 rounded-full border border-fg-muted/40 bg-transparent px-5 text-body3 placeholder:text-fg-muted focus:border-primary-500"
+          className="h-11 min-w-0 flex-1 rounded-full border border-fg-muted/40 bg-transparent px-5 text-body3 placeholder:text-fg-muted focus:border-secondary-500"
         />
         <Button type="submit" loading={busy} className="shrink-0">
           Enviar
@@ -175,7 +175,7 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
             value={draft}
             maxLength={FEED_LIMITS.commentMax}
             onChange={(e) => setDraft(e.target.value)}
-            className="h-10 min-w-0 flex-1 rounded-full border border-fg-muted/40 bg-transparent px-4 focus:border-primary-500"
+            className="h-10 min-w-0 flex-1 rounded-full border border-fg-muted/40 bg-transparent px-4 focus:border-secondary-500"
           />
           <Button size="sm" type="submit" loading={busy}>
             Salvar
