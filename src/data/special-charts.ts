@@ -24,9 +24,41 @@ export function specialEditionsPreview(groupStartDay: string): SpecialEdition[] 
   return [
     { id: "fim-de-ano-2026", kind: "fim-de-ano", title: "Fim de ano", highlight: "2026", from: "02/01/2026", to: "31/12/2026" },
     { id: "meio-do-ano-2026", kind: "meio-do-ano", title: "Meio do ano", highlight: "2026", from: "02/01/2026", to: "25/06/2026" },
-    { id: "mensal-2026-11", kind: "mensal", title: "Novembro", highlight: "2026", from: "06/11/2026", to: "26/11/2026" },
+    // Mensal: o mês é escolhido no seletor de mês (specialMonthsPreview); estes valores são só o rótulo da lista.
+    { id: "mensal", kind: "mensal", title: "Mensal", highlight: "", from: "mês a mês", to: "escolha o mês" },
     { id: "desde-sempre", kind: "desde-sempre", title: "Desde", highlight: "sempre", from: groupStart, to: "hoje" },
   ];
+}
+
+const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+const pad = (n: number) => String(n).padStart(2, "0");
+const br = (d: Date) => `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+
+export interface SpecialMonth {
+  id: string;
+  label: string;
+  year: string;
+  from: string;
+  to: string;
+}
+
+/**
+ * Meses do chart Mensal (só o visual): do mês em que o grupo começou até o mês de `today`.
+ * Cada mês junta as semanas que começam (sexta) dentro dele; termina na quinta seguinte à última sexta.
+ */
+export function specialMonthsPreview(groupStartDay: string, today: Date): SpecialMonth[] {
+  const [sy, sm] = groupStartDay.split("-").map(Number);
+  const months: SpecialMonth[] = [];
+  for (let y = sy, m = sm - 1; y < today.getUTCFullYear() || (y === today.getUTCFullYear() && m <= today.getUTCMonth()); m === 11 ? (y++, (m = 0)) : m++) {
+    const first = new Date(Date.UTC(y, m, 1));
+    first.setUTCDate(1 + ((5 - first.getUTCDay() + 7) % 7));
+    const last = new Date(Date.UTC(y, m + 1, 0));
+    last.setUTCDate(last.getUTCDate() - ((last.getUTCDay() - 5 + 7) % 7));
+    const end = new Date(last);
+    end.setUTCDate(end.getUTCDate() + 6);
+    months.push({ id: `${y}-${pad(m + 1)}`, label: MONTHS[m], year: String(y), from: br(first), to: br(end) });
+  }
+  return months;
 }
 
 export const SPECIAL_KIND_LABEL: Record<SpecialKind, string> = {

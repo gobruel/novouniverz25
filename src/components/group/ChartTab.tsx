@@ -22,7 +22,7 @@ import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
 import { ShareImageDialog } from "./ExportShare";
 import { ChartModeToggle, SpecialChartPending, SpecialHeader, type ChartMode } from "./SpecialChart";
-import { specialEditionsPreview } from "@/data/special-charts";
+import { specialEditionsPreview, specialMonthsPreview } from "@/data/special-charts";
 
 /** Aba Chart: categorias, semanas, busca, filtros e ranking. */
 export function ChartTab({
@@ -48,6 +48,8 @@ export function ChartTab({
   const editions = specialEditionsPreview(group.startDate);
   const [editionId, setEditionId] = useState(editions[0].id);
   const edition = editions.find((e) => e.id === editionId) ?? editions[0];
+  const months = specialMonthsPreview(group.startDate, new Date());
+  const [monthIndex, setMonthIndex] = useState(months.length - 1);
   const toggle = (
     <ChartModeToggle
       mode={mode}
@@ -95,7 +97,15 @@ export function ChartTab({
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
           {/* Teste do redesign: Semanal/Especial no lugar do "Atual"; o especial é só visual por enquanto. */}
           {mode === "especial" ? (
-            <SpecialHeader editions={editions} edition={edition} onSelect={setEditionId} toggle={toggle} />
+            <SpecialHeader
+              editions={editions}
+              edition={edition}
+              onSelect={setEditionId}
+              toggle={toggle}
+              months={months}
+              monthIndex={monthIndex}
+              onMonth={setMonthIndex}
+            />
           ) : (
             <WeekPicker weeks={weeks} index={weekIndex} onSelect={selectWeek} topSlot={toggle} />
           )}
@@ -124,7 +134,7 @@ export function ChartTab({
 
           <div className="mt-6" aria-live="polite" aria-busy={loading}>
             {mode === "especial" ? (
-              <SpecialChartPending edition={edition} />
+              <SpecialChartPending edition={edition} month={edition.kind === "mensal" ? months[monthIndex] : null} />
             ) : loading ? (
               <ChartListSkeleton />
             ) : result?.status === "error" ? (

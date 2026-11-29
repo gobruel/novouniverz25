@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Popover } from "@/components/ui/Popover";
-import { SPECIAL_KIND_LABEL, type SpecialEdition } from "@/data/special-charts";
+import { SPECIAL_KIND_LABEL, type SpecialEdition, type SpecialMonth } from "@/data/special-charts";
+import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
 
 export type ChartMode = "semanal" | "especial";
@@ -68,23 +69,45 @@ export function SpecialHeader({
   edition,
   onSelect,
   toggle,
+  months,
+  monthIndex,
+  onMonth,
 }: {
   editions: SpecialEdition[];
   edition: SpecialEdition;
   onSelect: (id: string) => void;
   toggle: React.ReactNode;
+  /** Mensal: os meses disponíveis e o mês escolhido (seletor de mês no lugar das setas de semana). */
+  months: SpecialMonth[];
+  monthIndex: number;
+  onMonth: (index: number) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const month = edition.kind === "mensal" ? months[monthIndex] : null;
+  const title = month ? month.label : edition.title;
+  const highlight = month ? month.year : edition.highlight;
   return (
     <div className="min-w-0">
       <div className="h-6">{toggle}</div>
       <h2 className="mt-2 font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
-        {edition.title} <span className="text-move-new">{edition.highlight}</span>
+        {title} <span className="text-move-new">{highlight}</span>
       </h2>
       <div className="mt-2 flex flex-wrap items-center gap-3">
+        {month ? (
+          <IconButton size="sm" label="Mês anterior" icon={<ArrowLeft size={16} />} disabled={monthIndex === 0} onClick={() => onMonth(monthIndex - 1)} />
+        ) : null}
         <span className="font-mono text-label2 text-fg/90">
-          {edition.from} – {edition.to}
+          {month ? month.from : edition.from} – {month ? month.to : edition.to}
         </span>
+        {month ? (
+          <IconButton
+            size="sm"
+            label="Próximo mês"
+            icon={<ArrowRight size={16} />}
+            disabled={monthIndex === months.length - 1}
+            onClick={() => onMonth(monthIndex + 1)}
+          />
+        ) : null}
         <Popover
           open={open}
           onOpenChange={setOpen}
@@ -121,7 +144,7 @@ export function SpecialHeader({
                     {e.title} {e.highlight}
                   </span>
                   <span className="font-mono text-xs text-fg-muted">
-                    {SPECIAL_KIND_LABEL[e.kind]} · {e.from} – {e.to}
+                    {e.kind === "mensal" ? "Um chart por mês" : `${SPECIAL_KIND_LABEL[e.kind]} · ${e.from} – ${e.to}`}
                   </span>
                 </button>
               </li>
@@ -134,11 +157,11 @@ export function SpecialHeader({
 }
 
 /** Enquanto o cálculo não existe, o lugar do ranking avisa (o resto da tela não muda). */
-export function SpecialChartPending({ edition }: { edition: SpecialEdition }) {
+export function SpecialChartPending({ edition, month }: { edition: SpecialEdition; month?: SpecialMonth | null }) {
   return (
     <EmptyState
       icon={<Sparkles size={36} />}
-      title={`${edition.title} ${edition.highlight}: em preparação`}
+      title={`${month ? `${month.label} ${month.year}` : `${edition.title} ${edition.highlight}`.trim()}: em preparação`}
       description="O chart especial soma plays e pontos de todas as semanas do período e monta um chart novo. O cálculo ainda está sendo definido."
     />
   );
