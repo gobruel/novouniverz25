@@ -35,14 +35,14 @@ describe("Match do grupo", () => {
       { userId: "d", ranking: rank([]) },
     ];
     const m = groupMatch(all, 2)!;
-    // Top 2: a-b têm x (1/2 nos artistas, 0 nas outras) → 17; a-c têm y (o x do c está em 3º, fora) → 17; b-c nada → 0.
+    // Top 2 (fórmula de 29/11): a-b têm x → (10+20)÷(15+20) nos artistas, 0 nas outras → 29; a-c têm y → (5+9)÷(15+9) → 19; b-c nada → 0.
     expect(m.members).toEqual(["a", "b", "c"]);
     expect(m.pairs).toEqual([
-      { a: "a", b: "b", percent: 17 },
-      { a: "a", b: "c", percent: 17 },
+      { a: "a", b: "b", percent: 29 },
+      { a: "a", b: "c", percent: 19 },
       { a: "b", b: "c", percent: 0 },
     ]);
-    expect(m.percent).toBe(11);
+    expect(m.percent).toBe(16);
     expect(m.common.artist).toEqual([]);
   });
 

@@ -59,20 +59,29 @@ export function canViewProfile(groups: Group[], all: Friendship[], viewerId: str
 }
 
 /**
- * Match entre amigos: itens em comum no top 25 das duas pessoas ÷ 25, por
- * categoria; o resultado é a média das três categorias, de 0 a 100.
+ * Match entre amigos (revisto em 29/11/2026): por categoria, (plays de A nos
+ * itens em comum + plays de B nos itens em comum) ÷ (total de plays de A + de B)
+ * no top `size` de cada um; o resultado é a média das três categorias, de 0 a 100.
+ * Categoria sem nenhum play conta como 0.
  */
 export function friendMatch(a: Record<Category, UserRankingEntry[]>, b: Record<Category, UserRankingEntry[]>, size = 25): number {
   const categories: Category[] = ["artist", "track", "album"];
   const perCategory = categories.map((c) => {
-    const ids = new Set(a[c].filter((e) => e.position <= size).map((e) => e.itemId));
-    const common = b[c].filter((e) => e.position <= size && ids.has(e.itemId)).length;
-    return common / size;
+    const topA = a[c].filter((e) => e.position <= size);
+    const topB = b[c].filter((e) => e.position <= size);
+    const idsA = new Set(topA.map((e) => e.itemId));
+    const idsB = new Set(topB.map((e) => e.itemId));
+    const total = topA.reduce((s, e) => s + e.plays, 0) + topB.reduce((s, e) => s + e.plays, 0);
+    if (total === 0) return 0;
+    const common =
+      topA.filter((e) => idsB.has(e.itemId)).reduce((s, e) => s + e.plays, 0) +
+      topB.filter((e) => idsA.has(e.itemId)).reduce((s, e) => s + e.plays, 0);
+    return common / total;
   });
   return Math.round((perCategory.reduce((s, v) => s + v, 0) / categories.length) * 100);
 }
 
-/** Frase abaixo do Match com você (faixas decididas em 27/11/2026, pensadas para a regra ÷ 25). */
+/** Frase abaixo do Match com você (faixas decididas em 27/11/2026; conferir com a fórmula de 29/11/2026). */
 export const MATCH_LABELS: { min: number; label: string }[] = [
   { min: 70, label: "Quase perfeito!" },
   { min: 50, label: "Já é amizade sincera!" },

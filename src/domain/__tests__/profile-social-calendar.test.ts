@@ -97,11 +97,22 @@ describe("Match", () => {
   };
   const ids = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i}`);
 
-  it("itens em comum no top 25 ÷ 25, média das categorias", () => {
+  it("plays em comum ÷ total de plays dos dois, média das categorias", () => {
     expect(friendMatch(tops(ids("x", 25)), tops(ids("x", 25)))).toBe(100);
     expect(friendMatch(tops(ids("x", 25)), tops(ids("y", 25)))).toBe(0);
-    // 5 em comum em cada categoria: 5 ÷ 25 = 20%.
-    expect(friendMatch(tops(ids("x", 5)), tops(ids("x", 5)))).toBe(20);
+    // Mesmos 5 itens dos dois lados: tudo em comum = 100% (antes dava 20%).
+    expect(friendMatch(tops(ids("x", 5)), tops(ids("x", 5)))).toBe(100);
+  });
+
+  it("pesa pelos plays: muito do mesmo item puxa o Match para cima", () => {
+    const one = (entries: [string, number][]): Record<Category, UserRankingEntry[]> => {
+      const r = entries.map(([itemId, plays], i) => ({ itemId, position: i + 1, plays }));
+      return { artist: r, track: r, album: r };
+    };
+    // A: x 90, y 10. B: x 50, z 50. Em comum: x → (90 + 50) ÷ (100 + 100) = 70%.
+    expect(friendMatch(one([["x", 90], ["y", 10]]), one([["x", 50], ["z", 50]]))).toBe(70);
+    // Sem plays em nenhum lado: 0.
+    expect(friendMatch(one([]), one([]))).toBe(0);
   });
 
   it("frases por faixa", () => {
