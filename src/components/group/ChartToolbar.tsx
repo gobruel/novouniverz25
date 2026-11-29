@@ -69,15 +69,17 @@ export function ChartToolbar({
             {...props}
             disabled={disabled}
             className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-full border px-5 text-label1 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+              // Teste do redesign: só o ícone, redondo como Compartilhar e Ajuda; o número de filtros ativos fica no canto.
+              "relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-40",
               activeCount > 0 || filterOpen ? "border-secondary-500 text-secondary-500" : "border-fg-muted/50 hover:border-fg",
             )}
+            aria-label={activeCount > 0 ? `Filtro (${activeCount} ativos)` : "Filtro"}
+            title="Filtro"
           >
-            <SlidersHorizontal aria-hidden size={16} /> Filtro
+            <SlidersHorizontal aria-hidden size={18} />
             {activeCount > 0 ? (
-              <span className="rounded-full bg-secondary-500 px-1.5 text-label3 text-neutral-950">
+              <span aria-hidden className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary-500 px-1 text-xs font-bold text-neutral-950">
                 {activeCount}
-                <span className="sr-only"> ativos</span>
               </span>
             ) : null}
           </button>
