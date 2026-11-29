@@ -38,3 +38,19 @@ export function readyToClose(countingUserIds: string[], rankings: Map<string, Ra
 export function stillWaiting(connected: Iterable<string>, rankings: Map<string, RankingState>): string[] {
   return [...connected].filter((id) => !rankings.has(id));
 }
+
+/** Quando a semana em curso fecha: a próxima sexta 00h de Brasília depois de `now` (a "Próxima atualização"). */
+export function currentWeekEnd(now: Date): Date {
+  return weekEnd(weekStartOfInstant(now));
+}
+
+/** Tempo que falta até `end`, em dias, horas, minutos e segundos (nunca negativo). */
+export function timeUntil(end: Date, now: Date): { days: number; hours: number; minutes: number; seconds: number } {
+  const total = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
+  return {
+    days: Math.floor(total / 86_400),
+    hours: Math.floor((total % 86_400) / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+  };
+}

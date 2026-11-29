@@ -4,12 +4,13 @@ import { Tag } from "@/components/ui/Tag";
 import { listActiveMembers, listWeeksForGroup } from "@/data/repository";
 import type { Group } from "@/domain/types";
 import { formatLongDate } from "@/lib/format";
+import { NextChartCountdown } from "./NextChartCountdown";
 
 /**
  * Topo do grupo (grupo.jpeg): nome, tagline, criação, semanas e membros.
  * "Plays/Semana" muda com a categoria (regras › Plays da semana), por isso
- * fica junto do chart, ao lado de Estreias/Subiram/Saíram. O contador
- * "Próxima Atualização" está fora da Fase 1.
+ * fica junto do chart, ao lado de Estreias/Subiram/Saíram. "Próxima atualização"
+ * conta até a semana fechar (sexta 00h de Brasília).
  */
 export function GroupHeader({ group }: { group: Group }) {
   const members = listActiveMembers(group);
@@ -35,6 +36,10 @@ export function GroupHeader({ group }: { group: Group }) {
         </div>
         <div className="flex items-start gap-8 sm:gap-10">
           <Stat layout="label-first" size="lg" label="Semanas" value={weeks} />
+          <div className="flex flex-col items-center gap-1.5">
+            <span className="font-mono text-body3 whitespace-nowrap text-fg-muted">Próxima atualização</span>
+            <NextChartCountdown />
+          </div>
           <div className="flex flex-col items-center gap-1.5">
             <span className="font-mono text-body3 text-fg-muted">Membros</span>
             <AvatarStack people={members} size="sm" max={5} label={`${members.length} membros`} />
