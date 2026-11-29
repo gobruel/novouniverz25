@@ -1,5 +1,6 @@
 import { Trophy } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
+import { AchievementProgressList } from "./AchievementProgressList";
 
 /**
  * Conquistas (grupo e perfil): só a estrutura (prioridades › Decisões da Parte A; o Feed entrou no lote B da Fase 3).
@@ -34,7 +35,7 @@ export function ComingSoonTab({ kind }: { kind: keyof typeof CONTENT }) {
       </div>
       <p className="mt-2 text-body3 text-fg/90">{c.intro} Esta aba chega numa próxima fase.</p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {c.sections.map((s) => (
+        {c.sections.filter((s) => !(kind === "conquistas" && s === "Progresso e desbloqueios")).map((s) => (
           <li key={s} className="rounded-card border border-dashed border-primary-700 p-6">
             <p className="text-body1 font-extrabold text-fg/80">{s}</p>
             <div aria-hidden className="mt-4 space-y-2">
@@ -44,6 +45,12 @@ export function ComingSoonTab({ kind }: { kind: keyof typeof CONTENT }) {
           </li>
         ))}
       </ul>
+      {/* Teste do redesign: no grupo, Progresso e desbloqueios já aparece com o visual (dados de exemplo). */}
+      {kind === "conquistas" ? (
+        <div className="mt-10">
+          <AchievementProgressList />
+        </div>
+      ) : null}
     </section>
   );
 }
