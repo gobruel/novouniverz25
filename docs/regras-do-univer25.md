@@ -233,6 +233,13 @@ Adiados. A versão atual possui Chart de Meio de Ano e Chart Anual. A implementa
 
 O redesign não tem espaço para charts especiais. Ficam para o futuro.
 
+**Teste do redesign (29/11/2026, branch `redesign`, só o visual):** no chart do grupo, o seletor Semanal/Especial fica no lugar do "Atual"; o Especial tem as edições Fim de ano, Meio do ano, Mensal (com seletor de mês) e Desde sempre, e por enquanto mostra só um aviso no lugar do ranking. Pendências:
+
+- `[DECIDIR]` Critério de ordem do especial: soma dos pontos do período com os plays como desempate (como no semanal)? Ou soma dos plays?
+- `[DECIDIR]` Quais tipos entram além de Meio e Fim de ano: Mensal e Desde sempre.
+- `[DECIDIR]` Quando cada especial "sai" (no fechamento da última semana do período?) e se gera notificação.
+- `[DECIDIR]` Os especiais também valem para o chart pessoal?
+
 ## Identidade dos itens (nomes que mudam no Last.fm)
 
 O Last.fm às vezes muda o nome de uma faixa. Exemplo: "Cowboy Carter" (Beyoncé) apareceu em 10 semanas, mas o Last.fm passou a escrever "COWBOY CARTER" e o item virou outro. Também há faixas que mudam só uma letra ou um "feat", e remixes.
@@ -311,6 +318,13 @@ A solução planejada deve:
 - Conquistas individuais aparecem no perfil e no grupo?
 - Conquistas coletivas pertencem ao grupo ou a cada membro?
 
+**Teste do redesign (29/11/2026, branch `redesign`, só o visual com dados de exemplo):** conquistas como certificações (um vinil com a cor do nível no centro; quadro com plaquinha na aba Conquistas; mini vinil 4 por linha em "Últimas conquistas"), mais Progresso e desbloqueios. Pendências:
+
+- `[DECIDIR]` A lista de conquistas da primeira versão (ideias da prévia: Reinado, Estreia no topo, Maratona, A volta, Trinca, Ano completo, Unanimidade, Mil vozes).
+- `[DECIDIR]` Os níveis (bronze, ouro, platina, diamante) e o que faz subir de nível.
+- `[DECIDIR]` Recorde que pode ser quebrado ou conquista para sempre.
+- `[DECIDIR]` Aviso no sino ao ganhar uma conquista.
+
 ## Privacidade e exclusão
 
 ### Decidido
@@ -324,10 +338,12 @@ O usuário deve poder:
 
 Outras regras:
 
+- **Idade mínima no teste com usuários reais: 18 anos** (decidido em 28/11/2026, até a revisão do advogado; implementar no lote L2 de `prioridades.md`). A regra anterior segue abaixo para quando a revisão disser como tratar 13 a 17.
 - **Idade mínima: 13 anos**, declarada no cadastro por uma **caixa de confirmação** ("Tenho 13 anos ou mais"), sem coletar data de nascimento (decidido em 26/11/2026). Sem a confirmação, o cadastro mostra "idade mínima não atingida" e não continua. Conferir os termos do próprio Last.fm e fazer revisão jurídica antes do lançamento, por causa da proteção de menores na LGPD.
 - Membros que entram depois podem ver todo o histórico anterior do grupo.
 - Quem participa de um grupo mostra seu top ao grupo (na v1 não há como ocultar).
 - **Membro que sai:** as semanas fechadas ficam intactas. A pessoa deixa de aparecer nas semanas futuras.
+- **Contas inativas (decidido em 28/11/2026):** continuam na plataforma, sem exclusão e sem pausar o grupo; a sincronização continua automática (quem não abre o site mas ouve música continua contando). Só para de sincronizar com falha permanente do Last.fm (perfil privado, autorização revogada). Os dados ficam até a pessoa apagar a conta. Rever ao abrir ao público.
 - **Conta apagada:** os dados pessoais são removidos em até **30 dias**, e as contribuições passadas aparecem como "Usuário removido".
 - Opções de privacidade do perfil visitado ficam para a Fase 3.
 - **Perfil visitado** (26/11/2026): completo só para amigos e para quem divide um grupo ativo; os demais veem nome, @ e o botão de amizade.
@@ -442,3 +458,18 @@ A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assun
 
 - Ao excluir os dados vinculados ao Last.fm, as semanas fechadas ficam como estão e a pessoa aparece como "Usuário removido". Só as semanas novas mudam.
 - A LGPD precisa de revisão jurídica antes do lançamento, inclusive sobre manter plays anonimizados.
+
+## Redesign: personalização, perfis, exportar e Almanaque (teste de 29/11/2026)
+
+**Decidido e no banco de teste (`20261129120000_personalizacao_perfil.sql`):** a pessoa escolhe capa (11 degradês ou nenhuma), cor de destaque (6) e música do perfil (uma do próprio chart). Só quem vê o perfil completo enxerga; a exportação dos dados leva as escolhas.
+
+Pendências para a próxima sessão:
+
+- `[DECIDIR]` O que dos testes 1 a 18 do branch `redesign` fica e vai para o `main`.
+- `[DECIDIR]` Avatar por envio de imagem (armazenamento, limite de tamanho, moderação e denúncia).
+- `[DECIDIR]` Aba Charts no perfil visitado (o chart completo da pessoa): hoje o perfil completo mostra só o Top 5.
+- `[DECIDIR]` Almanaque: quais recordes entram (cartões), se o ranking mostra algo além do número (o Chart Run ficaria grande demais com muitas semanas) e se há uma versão no perfil.
+- `[DECIDIR]` Exportar: modelos e formatos de imagem, geração (no servidor ou no navegador), foto de artista do Deezer e nomes de membros dentro da imagem.
+- `[DECIDIR]` Playlist: qual serviço e se é atualizada toda semana.
+- `[DECIDIR]` Comparar com amigo: o que a tela mostra.
+- `[DECIDIR]` Modo claro: Lavanda, Névoa ou Crepúsculo (`revisao-visual/redesign/proposta-5-pendencias.html`, seção 5).

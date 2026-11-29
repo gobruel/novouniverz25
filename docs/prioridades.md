@@ -1,4 +1,4 @@
-| 10 ✅ 28/11 || 9 ✅ 28/11 || 8 ✅ 28/11 || 7 ✅ 28/11 || 6 ✅ 28/11 || 5 ✅ 28/11 |# Prioridades de implementação — versão revisada
+# Prioridades de implementação — versão revisada
 
 ## Princípio geral
 
@@ -29,7 +29,7 @@ As regras decididas estão em `regras-do-univer25.md`. Este arquivo trata de ord
 - Match do grupo e Match entre amigos como recursos separados;
 - idade mínima de 13 anos e prazo de 30 dias para remover dados de contas apagadas;
 - profundidade do histórico: a partir de 03/01/2025;
-- retenção de contas inativas;
+- retenção de contas inativas (registrada em 28/11/2026: ficam, ver regras › Privacidade e exclusão);
 
 ### Também nesta fase
 
@@ -186,7 +186,7 @@ Esse teste deve confirmar se a estratégia de coleta é viável. Ele não precis
 - **Modo simulado continua:** sem as chaves do Supabase no `.env`, o app roda com o banco simulado da Parte A.
 - **Hospedagem (decidido em 27/11/2026):** Vercel, plano gratuito (Hobby, sem fins comerciais, como o UNIVER25). O ambiente de teste usa o projeto `univer25-test` do Supabase. Cada envio para a branch `main` publica.
 - **Rotina do Last.fm sem agendador frequente (decidido em 27/11/2026):** o agendador gratuito da Vercel chama `/api/sync/rotina` **uma vez por dia** (~00h05 de Brasília; na sexta, abre a semana). Fora isso, sob demanda: conectar o Last.fm e "Tentar novamente" acordam a fila na hora, e a rotina chama a si mesma até a fila esvaziar. Efeito: nova tentativa de falha temporária acontece no próximo gatilho (no máximo um dia depois, ou pelo "Tentar novamente").
-- **Confirmação de e-mail:** o fluxo existe no app, mas está **desligada no projeto de teste** (o envio gratuito do Supabase só manda para a equipe do projeto e no máximo **2 e-mails por hora no projeto inteiro**, somando confirmação e recuperação; erro 429 `over_email_send_rate_limit`; conferido na documentação do Supabase em 27/11/2026). **Fica desligada por enquanto (27/11/2026)**; só liga com SMTP próprio. Por isso o "Reenviar confirmação" também fica para depois. Antes do lançamento: serviço de envio (ex.: Resend), domínio próprio e confirmação ligada em produção. Sem ela, alguém pode criar conta com o e-mail de outra pessoa.
+- **Confirmação de e-mail:** o fluxo existe no app, mas está **desligada no projeto de teste** (o envio gratuito do Supabase só manda para a equipe do projeto e no máximo **2 e-mails por hora no projeto inteiro**, somando confirmação e recuperação; erro 429 `over_email_send_rate_limit`; conferido na documentação do Supabase em 27/11/2026). **Fica desligada por enquanto (27/11/2026)**; só liga com SMTP próprio. Por isso o "Reenviar confirmação" também fica para depois. **Atualizado em 28/11/2026:** no teste com usuários reais (6 a 8 pessoas) continua desligada, sem e-mail próprio; serviço de envio, domínio e confirmação ligada voltam antes de abrir ao público (ver Até o lançamento e depois). Sem ela, alguém pode criar conta com o e-mail de outra pessoa.
 
 ## Fechamento semanal, histórico e configuração do grupo
 
@@ -254,12 +254,12 @@ Durante o lote, rodar só os testes dele; a suíte completa uma vez no fim. No n
 | 2 ✅ 28/11 | Notificações | painel do sino; pedido de amizade e chart fechado | migração (`notifications`, funções `mark_read`, criação só pelo banco/servidor; limpeza de 90 dias na rotina diária), `server/sync/routine.ts` (chart fechado), `layout/Header.tsx`, componente do painel, `data/notifications.ts` (textos) | volume (um aviso por membro por grupo a cada semana); leitura a cada 60 s no plano gratuito | só o dono lê as suas; tipos e textos; limpeza |
 | 3 ✅ 28/11 | Convite para grupo pela plataforma | convidar pelo @ completo; aceitar pela notificação | migração (`group_invitations`, 7 dias), aba Membros/convite, painel de notificações | limites de 5 grupos e 20 membros na hora de aceitar; convite a quem bloqueou | convite expirado, entradas fechadas, lotado, bloqueado; só membro com entradas abertas convida |
 | 4 ✅ 28/11 | Privacidade do perfil | os 4 interruptores | migração (colunas em `profile_details` + regras de leitura), Configuração › Privacidade, prévia do perfil (Top 1) | a prévia pública com Top 1 abre leitura de ranking a visitante: limitar ao Top 1 da última semana | cada interruptor nas regras de acesso, inclusive visitante sem login |
-| 5 | Reações e comentários no item | o balão de interação passa a funcionar | migração (`item_reactions`, `item_comments`), `data/interactions.ts`, `data/reactions.ts` (8 emojis), painel do item, menção → notificação | menção a quem não é membro; bloqueio esconde comentários | só membros ativos leem e escrevem; autor edita e apaga; admin apaga; 280 caracteres |
-| 6 | Feed: posts | aba Feed com posts, anexo (item da semana ou Spotify) e reações | migração (`group_posts`, `post_reactions`), rota de servidor do oEmbed do Spotify (aceita só `open.spotify.com`), `components/group/FeedTab.tsx` | oEmbed fora do ar; link malicioso (validar host no servidor) | acesso; 500 caracteres; um anexo só; validação do link |
-| 7 | Feed: atividade | coluna lateral automática | migração (`group_events`, gravados pelas funções de entrar/sair e pela rotina), lateral do Feed | eventos de semanas antigas não existem (começa vazio) | só membros leem; ninguém grava pelo navegador |
-| 8 | Maiores ouvintes e Ouvinte do momento | blocos da coluna do grupo e do Dashboard | `domain` (regra pura), `repository.ts`, `data/coming-soon.ts` | semanas antigas sem plays por membro carregados | top 3, empate alfabético, só top 25 |
-| 9 | Match do grupo | bloco + "Ver comparação completa" | `domain/social-rules.ts` (média dos pares), tela/modal da comparação | grupo de 20 = 190 pares (rápido na memória) | média, membros sem dados, frases |
-| 10 | Mix de gêneros | bloco do grupo e frase do Dashboard | `server/lastfm` (`artist.getTopTags`), fila e rotina (junto da foto), migração (`items.genre`), `data/genres.ts` | requisições a mais na fila; tags ruins ou vazias ("seen live") | escolha da tag pela lista; contagem por gênero |
+| 5 ✅ 28/11 | Reações e comentários no item | o balão de interação passa a funcionar | migração (`item_reactions`, `item_comments`), `data/interactions.ts`, `data/reactions.ts` (8 emojis), painel do item, menção → notificação | menção a quem não é membro; bloqueio esconde comentários | só membros ativos leem e escrevem; autor edita e apaga; admin apaga; 280 caracteres |
+| 6 ✅ 28/11 | Feed: posts | aba Feed com posts, anexo (item da semana ou Spotify) e reações | migração (`group_posts`, `post_reactions`), rota de servidor do oEmbed do Spotify (aceita só `open.spotify.com`), `components/group/FeedTab.tsx` | oEmbed fora do ar; link malicioso (validar host no servidor) | acesso; 500 caracteres; um anexo só; validação do link |
+| 7 ✅ 28/11 | Feed: atividade | coluna lateral automática | migração (`group_events`, gravados pelas funções de entrar/sair e pela rotina), lateral do Feed | eventos de semanas antigas não existem (começa vazio) | só membros leem; ninguém grava pelo navegador |
+| 8 ✅ 28/11 | Maiores ouvintes e Ouvinte do momento | blocos da coluna do grupo e do Dashboard | `domain` (regra pura), `repository.ts`, `data/coming-soon.ts` | semanas antigas sem plays por membro carregados | top 3, empate alfabético, só top 25 |
+| 9 ✅ 28/11 | Match do grupo | bloco + "Ver comparação completa" | `domain/social-rules.ts` (média dos pares), tela/modal da comparação | grupo de 20 = 190 pares (rápido na memória) | média, membros sem dados, frases |
+| 10 ✅ 28/11 | Mix de gêneros | bloco do grupo e frase do Dashboard | `server/lastfm` (`artist.getTopTags`), fila e rotina (junto da foto), migração (`items.genre`), `data/genres.ts` | requisições a mais na fila; tags ruins ou vazias ("seen live") | escolha da tag pela lista; contagem por gênero |
 | 11 ✅ 28/11 | Suporte: tutoriais | aba Tutoriais com guias em texto | `data/support.ts`, `components/support` | — | conteúdo e teclado |
 | 12 ✅ 28/11 | Histórico pessoal por partes | o chart pessoal abre sem esperar as ~99 semanas | `data/remote-store.ts`, `repository.ts`, perfil | pico, semanas e Chart Run precisam do histórico: carregar o resto depois ou calcular no banco | mesmo resultado que o carregamento completo |
 | 13 ✅ 28/11 | Convite por código e dados do usuário | gerar novo código (o antigo para); exportar os dados do usuário (LGPD) | migração `20261128180000_convite_exportacao.sql`, Membros › Convidar, Configuração › Seus dados | arquivo grande para quem tem muito histórico; não vazar dado de outra pessoa | só o admin gera; o antigo para; cada um exporta só o seu (decidido em 28/11: só novo código; JSON) |
@@ -279,6 +279,122 @@ Durante o lote, rodar só os testes dele; a suíte completa uma vez no fim. No n
 - Recomendação de prioridade: Bolão do #1 e Pódio da semana.
 - **Chart Run** (anotado em 28/11/2026): revisar cores, tamanho e disposição; no produto está estranho. Analisar junto antes de mexer.
 - **Abrir o perfil pela foto** (anotado em 28/11/2026): conferir se toda foto de perfil (avatar) leva ao perfil da pessoa (chart, membros, Feed, atividade, notificações, comparação do Match) e corrigir onde não levar.
+
+## Até o lançamento e depois (plano de 28/11/2026, decisões do Gabriel no mesmo dia)
+
+**Nada aqui está implementado.** "Lançar" = o **teste com usuários reais**: **6 a 8 pessoas convidadas, por algumas semanas**, com o nome UNIVER25, sem divulgação e sem planos pagos. Abrir ao público é outro passo, depois deste.
+
+### Checklist do lançamento do teste
+
+Ler esta lista na sessão de migração. Marcar cada item com a data quando terminar.
+
+**Gabriel (sem código):**
+
+- [ ] Rodar o cron na Vercel (Settings › Cron Jobs › Run em `/api/sync/rotina`; 401 = `CRON_SECRET` faltando ou curto).
+- [ ] A dona do perfil com histórico oculto cria conta e autoriza o Last.fm (se a autorização não ler o histórico, vale a decisão 9).
+- [ ] Mandar os Termos e a Privacidade do L2 para o advogado.
+
+**Sessões de código (uma cada, nesta ordem):**
+
+- [ ] **L1 — Segurança:** `server-only`, limite do `/api/sync/acordar`, cabeçalhos de segurança, advisors do Supabase, `npm audit`.
+- [ ] **L2 — Termos, Privacidade e idade:** textos reais para o advogado; idade mínima de 18 anos no cadastro.
+- [ ] **L3 — Prontidão:** gêneros e fotos completos sem esperar semanas; backup manual com passo a passo (decisão B); custos e limites conferidos.
+- [ ] **L4 — Ensaio geral** no ambiente de teste, com 2 ou 3 contas, de todos os fluxos que nunca foram vistos na tela.
+- [ ] **L5 — Migrar para produção** (sessão "Migrar para lançar" de `passagem.md` › Próximas sessões, com o checklist de lá). Depois dela, convidar as pessoas.
+
+O redesign é um teste em branch separado e **não bloqueia** o lançamento.
+
+### O que muda por não ter e-mail no teste (decidido em 28/11/2026)
+
+- **Confirmação de e-mail continua desligada.** Risco aceito: alguém pode criar conta com o e-mail de outra pessoa. Com 6 a 8 convidados conhecidos, o risco é pequeno.
+- **"Esqueci a senha" não funciona para os convidados.** O envio do Supabase só manda para quem é da equipe do projeto (e no máximo 2 por hora). Se alguém esquecer a senha, o Gabriel troca no painel do Supabase (Authentication › Users) e passa a senha nova por mensagem. Avisar os convidados disso.
+- **Sem domínio, sem Resend e sem canal de contato.** O endereço será novouniver25.vercel.app (decisão A).
+- Antes de abrir ao público, os três voltam: domínio, e-mail próprio e confirmação ligada.
+
+### Os lotes em detalhe
+
+**L1 — Segurança.**
+- Objetivo: fechar as pendências de segurança antes de ter dados reais.
+- Arquivos: `src/server/**` (`import "server-only"`; para os scripts `tsx` que usam esses módulos, testar `--conditions=react-server` antes de separar código), `scripts/*.mts`, `package.json`; `/api/sync/acordar` com limite por pessoa (função do banco que grava o último pedido; nova migração); `next.config.ts` (CSP, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`); revisão das rotas `api/conta`, `api/feed/spotify`, `api/lastfm/*`, `api/sync/*`.
+- Riscos: a CSP bloquear imagens do Last.fm, do Deezer e do Spotify, ou o Supabase (começar só relatando); `server-only` quebrar os scripts.
+- Testes: limite do acordar no banco (dentro e fora do prazo, sem login); scripts `sync:rotina` e `lastfm:ligar-teste` rodando; `tsc`, lint, `npm test`, build; console sem erro de CSP em Landing, Grupo, Feed e Perfil.
+
+**L2 — Termos, Privacidade e idade.**
+- Objetivo: textos reais para o advogado revisar; cadastro com 18 anos.
+- Arquivos: `src/app/termos`, `src/app/privacidade`, `components/legal/LegalPage.tsx`, textos em `src/data`, `MIN_AGE` em `domain/constants.ts` e o cadastro.
+- O texto precisa dizer: quem é o responsável, que dados são guardados e por quê, quem mais os processa (Supabase, Vercel, Last.fm, Deezer, Spotify), que ficam fora do Brasil, que ficam até a pessoa apagar a conta, como exportar e apagar, e que é uma versão de teste.
+- Riscos: Claude não é advogado (por isso a revisão); prometer algo que o sistema não faz (conferir cada prazo contra as regras e o banco); contato "Em breve" (decisão C).
+- Testes: conteúdo (operadores citados, prazos iguais às constantes); cadastro com a idade; leitura em 1440px e 375px.
+
+**L3 — Prontidão.**
+- Objetivo: o sistema aguentar o grupo sem alguém olhando.
+- Arquivos: `src/app/api/sync/rotina/route.ts` e `server/sync/routine.ts` (continuar as rodadas enquanto houver artista sem gênero ou foto, no ritmo da fila; hoje são 60 por rodada, e um grupo novo tem uns 1.000 artistas); script de backup em `scripts/` e o passo a passo para o Gabriel (decisão B); os números da tabela de custos conferidos na documentação.
+- Riscos: mais funções da Vercel e pedidos ao Last.fm e ao Deezer.
+- Testes: a rotina para quando não há mais nada e respeita o prazo; restaurar o backup num banco vazio; Mix completo depois de ligar uma conta nova no teste.
+
+**L4 — Ensaio geral no ambiente de teste.**
+- Objetivo: usar com 2 ou 3 contas os fluxos que nunca foram vistos na tela: convite enviado, Aceitar e Recusar no sino, avisos de amizade, menu "Amigos", denúncia enviada, @menção no sino, editar post e comentário, item do chart anexado, "Carregar mais", gerar código de fato, prévia com Top 1, criação de grupo, Configuração e modais, volta do Last.fm sem autorizar, a carga presa em "Abrindo o grupo…" (aconteceu uma vez). Em 1440px e 375px, com teclado. Corrigir o que for pequeno.
+- Riscos: sujar o banco de teste (apagar no fim); bug grande que não caiba (vira lote próprio).
+- Testes: o próprio roteiro, com o resultado de cada fluxo em `passagem.md`.
+
+**L5 — Migrar para produção.** Ver `passagem.md` › Próximas sessões › 3.
+
+### Logo depois do lançamento
+
+| Pendência | Por que pode esperar |
+|---|---|
+| Rotina do rascunho parado (aviso em 30 dias, exclusão em 90) | Regra decidida, ainda sem rotina; só pesa depois de 30 dias. |
+| Polimento: comentários mais limpos, detalhes do Feed, abrir o perfil pela foto, Chart Run (Ideias para depois) | Melhor esperar o retorno dos convidados. |
+| Pódio da semana e Bolão do #1 | Fazem o grupo voltar toda semana; o Bolão precisa de regras. |
+| Medir o chart pessoal com histórico longo (99 semanas) | O teste tem 5 semanas; os convidados conectam desde 03/01/2025. |
+| Fila com todo mundo entrando junto | 2 req/s para o sistema todo, de 1 a 3 min por pessoa: com 8 pessoas, a última espera uns 20 min. Avisar no convite. |
+| Acompanhar uso (banco, funções, Last.fm) | Com 8 pessoas fica longe dos limites; olhar uma vez por semana. |
+
+### Mais tarde
+
+| Pendência | Por quê |
+|---|---|
+| Abrir ao público | Depois do teste, da revisão do advogado e de domínio, e-mail e confirmação. |
+| Domínio, e-mail próprio (Resend), confirmação de e-mail, "Reenviar confirmação", canal de contato ou ticket | Sem e-mail no teste (decidido em 28/11/2026). |
+| Limpeza de contas inativas | No teste, contas inativas ficam (decisão 5). Rever ao abrir ao público. |
+| Compartilhar e exportar a imagem do chart | Adiado; importa quando o produto abrir. |
+| Conquistas, Comparar com amigo, tema claro, login com Google | Adiados. |
+| `[DECIDIR]` Editar chart e aliases manuais | Só se os convidados pedirem muito. |
+| Fase 4 (PWA, resumo por e-mail, retrospectiva, ligas, charts especiais, recálculo auditável, grupos públicos) | Evolução do produto. |
+| Ritmo da fila entre instâncias | Só com escala. |
+| Monetização | Exige contrato comercial com o Last.fm e sair do plano Hobby da Vercel. |
+
+### Custos e limites (a conferir no L3)
+
+Valores de memória; os números conferidos entram aqui no L3. Com 6 a 8 pessoas, nada chega perto dos limites.
+
+| Serviço | O que importa |
+|---|---|
+| Vercel Hobby | Só sem fins comerciais (é o caso). Cron uma vez por dia. Cotas mensais de funções. |
+| Supabase Free | Teste e produção ocupam os 2 projetos gratuitos. Banco de ~500 MB (~1 MB por pessoa, medido). Projeto parado por uma semana é pausado (o cron diário deve evitar; conferir). Conferir se há backup. |
+| Last.fm | Sem custo, sem fins comerciais, crédito no rodapé, limite não publicado (erro 29). |
+| Deezer | Sem chave, sem fins comerciais, limite por IP, só o endereço da imagem. |
+| Spotify oEmbed | Público, sem chave. |
+
+### Decisões (respondidas pelo Gabriel em 28/11/2026)
+
+1. **Lançar:** teste com 6 a 8 pessoas, por algumas semanas.
+2. **Nome:** UNIVER25 no teste. Nome novo e domínio ficam para depois.
+3. **Idade mínima:** 18 anos no teste (`regras-do-univer25.md` › Privacidade e exclusão). Implementar no L2.
+4. **Jurídico:** Claude escreve os textos no L2; o Gabriel manda para o advogado.
+5. **Contas inativas continuam** (não apagar, não pausar o grupo). A sincronização continua automática: quem não abre o site mas ouve música continua contando no chart, e é para isso que o grupo existe. Custo: 1 a 3 pedidos ao Last.fm por pessoa por semana e ~1 MB por pessoa no banco, desprezível com 8 pessoas. Conta com o Last.fm revogado ou privado já para de sincronizar sozinha (falha permanente). Sincronização "manual" quebraria o fechamento da semana, que precisa dos dados de todos.
+6. **Redesign:** só um teste, não bloqueia.
+7. **`/api/sync/acordar`:** é o endereço que o app chama quando alguém conecta o Last.fm ou clica em "Tentar novamente", para a fila começar na hora em vez de esperar a rotina do dia seguinte. Hoje qualquer pessoa logada pode chamá-lo sem parar, e cada chamada gasta uma função da Vercel. O limite proposto: uma vez por pessoa a cada 5 minutos, como o "Tentar novamente". Pequeno; fica no L1.
+8. **Backup:** ver a decisão B abaixo.
+9. **Sem contato e sem e-mail:** confirmação de e-mail desligada e "Esqueci a senha" resolvido pelo Gabriel (seção acima).
+10. **Sem planos pagos.**
+11. **Histórico oculto** (se a autorização não ler): avisar no cadastro para desligar "ocultar histórico" no Last.fm.
+
+### Decididas depois (28/11/2026)
+
+- **A. Endereço da produção:** projeto novo na Vercel, **novouniver25.vercel.app** (conferir se o nome está livre ao criar), com o Supabase **univer25-prod**. O `univer25-teste` continua sendo o ambiente de teste.
+- **B. Backup:** uma cópia manual do banco de produção **antes de cada migração em produção**, guardada no computador do Gabriel, fora do Git. O L3 cria o comando (`npm run db:backup` ou parecido) e escreve aqui o passo a passo para o Gabriel rodar sozinho, inclusive como restaurar.
+- **C. Contato nos Termos:** "Em breve" (teste entre amigos). Avisar o advogado; um canal de verdade entra antes de abrir ao público.
 
 ## Fase 4 — Evolução
 
