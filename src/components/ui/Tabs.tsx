@@ -62,7 +62,7 @@ export function Tabs<T extends string>({ label, items, value, onChange, idPrefix
           >
             {it.label}
             {it.comingSoon ? (
-              <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-[10px] font-semibold normal-case">
+              <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-xs font-semibold normal-case">
                 em breve
               </span>
             ) : null}

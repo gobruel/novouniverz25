@@ -51,7 +51,7 @@ export function ChartItemDetails({
             Estreia <b className="font-extrabold text-primary-300">#{debut.position}</b>
           </span>
           {debutWeek ? (
-            <span className="block font-mono text-[11px] text-fg/70">
+            <span className="block font-mono text-xs text-fg/70">
               Semana #{debut.weekIndex + 1} · {formatShortDay(debutWeek.start)}
             </span>
           ) : null}
@@ -66,7 +66,7 @@ export function ChartItemDetails({
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-center text-[11px] text-fg/70">Semanas no chart</p>
+        <p className="mt-3 text-center text-xs text-fg/70">Semanas no chart</p>
       </section>
 
       <div className="min-w-0 md:pl-6">
@@ -77,7 +77,7 @@ export function ChartItemDetails({
             </h4>
             <ul aria-label="Legenda do Chart Run" className="order-3 flex basis-full flex-wrap gap-x-3 gap-y-1 lg:order-2 lg:basis-auto">
               {LEGEND.map((l) => (
-                <li key={l.kind} className="inline-flex items-center gap-1 text-[10px] text-fg/90">
+                <li key={l.kind} className="inline-flex items-center gap-1 text-xs text-fg/90">
                   <span aria-hidden className={cn("inline-block size-3 rounded-[2px]", CELL_STYLE[l.kind])} />= {l.label}
                 </li>
               ))}

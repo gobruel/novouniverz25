@@ -22,7 +22,7 @@ export function GroupHeader({ group }: { group: Group }) {
         {!group.entriesOpen ? <Tag tone="neutral">Entradas fechadas</Tag> : null}
         <span className="font-mono text-label2 text-fg/90">Criado em {formatLongDate(group.createdAt)}</span>
       </div>
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div className="min-w-0 basis-full lg:basis-0 lg:flex-1">
           <h1
             id="grupo-titulo"

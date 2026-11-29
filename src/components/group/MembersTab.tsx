@@ -145,7 +145,7 @@ function MemberCard({
           {isYou ? <Tag tone="neutral" className="px-2 py-0.5">Você</Tag> : null}
         </div>
         {user.handle ? <p title={`@${user.handle}`} className="truncate text-body3 text-fg/90">@{user.handle}</p> : null}
-        <p className="mt-1 font-mono text-[11px] text-fg-muted">
+        <p className="mt-1 font-mono text-xs text-fg-muted">
           Membro desde:
           <br />
           {formatLongDate(membership.joinedAt)}

@@ -21,7 +21,7 @@ export function MovementBadge({ movement, delta, className }: { movement: Moveme
     <span
       title={c.describe(delta)}
       className={cn(
-        "inline-flex h-4 min-w-8 items-center justify-center gap-0.5 rounded-[3px] px-1.5 font-mono text-[10px] font-bold uppercase",
+        "inline-flex h-4 min-w-8 items-center justify-center gap-0.5 rounded-[3px] px-1.5 font-mono text-xs font-bold uppercase",
         c.bg,
         c.text,
         className,

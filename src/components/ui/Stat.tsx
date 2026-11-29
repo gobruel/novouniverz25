@@ -17,7 +17,7 @@ export function Stat({
 }) {
   const valueCls = cn("font-mono font-bold tabular-nums", size === "lg" ? "text-h4" : size === "md" ? "text-body2" : "text-label1");
   const labelCls =
-    layout === "label-first" ? "font-mono text-body3 text-fg-muted" : "text-[10px] font-bold tracking-wide uppercase text-fg-muted";
+    layout === "label-first" ? "font-mono text-body3 text-fg-muted" : "text-xs font-bold tracking-wide uppercase text-fg-muted";
 
   return (
     <div className={cn("flex flex-col items-center gap-0.5 text-center", className)}>

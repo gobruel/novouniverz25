@@ -14,7 +14,7 @@ export function ChartSidebar({ slots }: { slots: { title: string }[] }) {
         <section key={s.title} className="rounded-card border border-dashed border-primary-700/70 p-5">
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-body3 font-bold text-fg/80">{s.title}</h3>
-            <Tag tone="neutral" className="shrink-0 px-2 py-0.5 text-[10px]">
+            <Tag tone="neutral" className="shrink-0 px-2 py-0.5 text-xs">
               Em breve
             </Tag>
           </div>

@@ -22,7 +22,7 @@ export function PreviewTopRow({ top, name }: { top: PreviewTop; name: string }) 
           <li key={i.category} className="flex items-center gap-4 rounded-card border border-white/10 bg-white/[0.03] p-3">
             <CoverImage src={i.imageUrl} alt={i.name} category={i.category} className="size-16 shrink-0 rounded-md" />
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">#1 {CATEGORY_LABEL[i.category]}</p>
+              <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">#1 {CATEGORY_LABEL[i.category]}</p>
               <p title={i.name} className="truncate text-body3 font-extrabold">
                 {i.name}
               </p>

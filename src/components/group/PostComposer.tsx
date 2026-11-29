@@ -122,7 +122,7 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
           </div>
           <div className="flex items-center gap-3">
             {body.length > FEED_LIMITS.postMax - 60 ? (
-              <span className="font-mono text-[11px] text-fg-muted">
+              <span className="font-mono text-xs text-fg-muted">
                 {body.length}/{FEED_LIMITS.postMax}
               </span>
             ) : null}
@@ -209,7 +209,7 @@ function ItemPicker({ open, group, onClose, onPick }: { open: boolean; group: Gr
                     <CoverImage src={row.item.imageUrl} alt="" category={category} className="size-10 shrink-0 rounded" />
                     <span className="min-w-0">
                       <span className="block truncate text-label1 font-bold">{row.item.name}</span>
-                      {row.item.artistName ? <span className="block truncate text-[11px] text-fg-muted">{row.item.artistName}</span> : null}
+                      {row.item.artistName ? <span className="block truncate text-xs text-fg-muted">{row.item.artistName}</span> : null}
                     </span>
                   </button>
                 </li>

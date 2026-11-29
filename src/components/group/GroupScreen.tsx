@@ -111,7 +111,7 @@ export function GroupScreen({ slug }: { slug: string }) {
         ) : (
           <>
             <GroupHeader group={group} />
-            <div className="mt-12 lg:mt-16">
+            <div className="mt-10 lg:mt-12">
               <Tabs
                 label="Seções do grupo"
                 idPrefix="grupo"
@@ -120,7 +120,7 @@ export function GroupScreen({ slug }: { slug: string }) {
                 items={(Object.keys(TAB_LABEL) as GroupTab[]).map((value) => ({ value, label: TAB_LABEL[value] }))}
               />
             </div>
-            <div id={`grupo-panel-${tab}`} role="tabpanel" aria-labelledby={`grupo-tab-${tab}`} className="pt-8 lg:pt-10">
+            <div id={`grupo-panel-${tab}`} role="tabpanel" aria-labelledby={`grupo-tab-${tab}`} className="pt-6 lg:pt-8">
               {tab === "chart" && (
                 <ChartTab
                   key={group.id}

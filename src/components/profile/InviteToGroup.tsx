@@ -74,7 +74,7 @@ export function InviteToGroup({ groups, target, isFriend }: { groups: Group[]; t
                       <span title={g.name} className="block truncate text-label1 font-bold">
                         {g.name}
                       </span>
-                      {blocked ? <span className="block text-[11px] text-fg-muted">{blocked}</span> : null}
+                      {blocked ? <span className="block text-xs text-fg-muted">{blocked}</span> : null}
                     </span>
                     {done ? (
                       <span className="inline-flex shrink-0 items-center gap-1 text-label2 text-secondary-500">

@@ -180,7 +180,7 @@ export function CreateGroupForm({
                     : "border-fg-muted/50 text-fg-muted hover:border-fg hover:text-fg",
                 )}
               >
-                {size === s ? <span className="text-[10px] font-bold text-secondary-500 uppercase">Escolhido</span> : null}
+                {size === s ? <span className="text-xs font-bold text-secondary-500 uppercase">Escolhido</span> : null}
                 <span className="text-h4">Top {s}</span>
               </button>
             ))}

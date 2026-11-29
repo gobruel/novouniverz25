@@ -28,7 +28,7 @@ export function SettingsField({ label, value, action }: { label: string; value: 
   return (
     <div className="flex items-end justify-between gap-4 py-2">
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold tracking-wide text-fg-muted uppercase">{label}</p>
+        <p className="text-xs font-semibold tracking-wide text-fg-muted uppercase">{label}</p>
         <div className="mt-0.5 text-body3 break-words">{value}</div>
       </div>
       {action}

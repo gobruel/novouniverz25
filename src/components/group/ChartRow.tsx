@@ -64,7 +64,7 @@ export function ChartRow({
       <dl className="grid w-fit gap-x-4 gap-y-1 sm:gap-x-7" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(2.75rem, auto))` }}>
         {shown.map((s) => (
           <div key={s} className="flex flex-col items-center text-center">
-            <dt className="order-2 text-[10px] font-bold tracking-wide text-fg-muted uppercase">{STAT_LABEL[s]}</dt>
+            <dt className="order-2 text-xs font-bold tracking-wide text-fg-muted uppercase">{STAT_LABEL[s]}</dt>
             <dd className="font-mono text-body3 font-bold tabular-nums sm:text-[1.0625rem]">{values[s]}</dd>
           </div>
         ))}
@@ -89,7 +89,7 @@ export function ChartRow({
     >
       <MessageCircle aria-hidden size={18} />
       {comments + reactions > 0 ? (
-        <span aria-hidden className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary-500 px-1 text-[10px] font-bold text-neutral-950 tabular-nums">
+        <span aria-hidden className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary-500 px-1 text-xs font-bold text-neutral-950 tabular-nums">
           {comments + reactions}
         </span>
       ) : null}

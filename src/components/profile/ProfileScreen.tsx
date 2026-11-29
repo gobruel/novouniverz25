@@ -79,7 +79,7 @@ export function ProfileScreen() {
 
         <ProfileHeader user={user} summary={summary} onEdit={() => openSettings(true)} />
 
-        <div className="mt-12 lg:mt-16">
+        <div className="mt-10 lg:mt-12">
           <Tabs
             label="Seções do perfil"
             idPrefix="perfil"
@@ -88,7 +88,7 @@ export function ProfileScreen() {
             items={PROFILE_TABS.map((value) => ({ value, label: TAB_LABEL[value] }))}
           />
         </div>
-        <div id={`perfil-panel-${tab}`} role="tabpanel" aria-labelledby={`perfil-tab-${tab}`} className="pt-8 lg:pt-10">
+        <div id={`perfil-panel-${tab}`} role="tabpanel" aria-labelledby={`perfil-tab-${tab}`} className="pt-6 lg:pt-8">
           {tab === "chart" && (
             <PersonalChartTab
               user={user}

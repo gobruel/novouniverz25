@@ -141,7 +141,7 @@ function ChartFormatCard({ group }: { group: Group }) {
                 active ? "border-2 border-primary-500 bg-surface-strong" : "border border-fg-muted/40 text-fg-muted/70",
               )}
             >
-              {active ? <span className="text-[10px] font-bold tracking-wide text-secondary-500 uppercase">Ativo</span> : null}
+              {active ? <span className="text-xs font-bold tracking-wide text-secondary-500 uppercase">Ativo</span> : null}
               <span className="text-[1.75rem] leading-tight font-extrabold sm:text-[2.25rem]">Top {size}</span>
             </li>
           );

@@ -61,7 +61,7 @@ export function FriendsTab({ user }: { user: User }) {
                 <Link
                   href={profileHref(f.user)}
                   aria-label={`Visitar o perfil de ${f.user.displayName}`}
-                  className="rounded-full bg-secondary-500 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-950 hover:bg-secondary-200"
+                  className="rounded-full bg-secondary-500 px-2.5 py-0.5 text-xs font-semibold text-neutral-950 hover:bg-secondary-200"
                 >
                   Visitar
                 </Link>
@@ -215,7 +215,7 @@ function PersonCard({
         <p title={`@${user.handle}`} className="truncate text-label2 text-fg/90">
           @{user.handle}
         </p>
-        {caption ? <p className="mt-1.5 font-mono text-[10px] leading-snug text-fg-muted">{caption}</p> : null}
+        {caption ? <p className="mt-1.5 font-mono text-xs leading-snug text-fg-muted">{caption}</p> : null}
         {actions ? <div className="mt-2">{actions}</div> : null}
         {children}
       </div>
