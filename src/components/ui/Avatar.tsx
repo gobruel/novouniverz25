@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 
 export interface AvatarPerson {
@@ -33,10 +33,13 @@ export function Avatar({
   size = "md",
   className,
   tooltip = false,
+  style,
 }: {
   person: AvatarPerson;
   size?: keyof typeof sizes;
   className?: string;
+  /** Estilo extra (ex.: anel na cor de destaque do perfil). */
+  style?: CSSProperties;
   /** Nome em dica ao passar o mouse: só onde o nome não aparece ao lado (pilhas). */
   tooltip?: boolean;
 }) {
@@ -52,7 +55,7 @@ export function Avatar({
         sizes[size],
         className,
       )}
-      style={{ backgroundColor: person.removed ? "#828282" : person.avatarColor }}
+      style={{ backgroundColor: person.removed ? "#828282" : person.avatarColor, ...style }}
     >
       {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element

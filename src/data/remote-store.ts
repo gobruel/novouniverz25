@@ -6,7 +6,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StoredGroupChart } from "@/domain/stored-charts";
-import type { Category, ChartListener, Friendship, Group, LastfmConnection, Movement, MusicItem, User, UserWeeklyRanking, Week, WeekStats } from "@/domain/types";
+import type { Category, ChartListener, Friendship, Group, LastfmConnection, Movement, MusicItem, ProfileLook, User, UserWeeklyRanking, Week, WeekStats } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
 import type { GenreId } from "@/domain/group-stats";
 import type { FriendRequestsFrom, GroupInvitesFrom, PreviewTop, PrivacySettings } from "@/domain/privacy-rules";
@@ -17,7 +17,10 @@ import { rankingSlices, type Slices } from "./ranking-slices";
 // ---------- Linhas do banco ----------
 
 interface ProfileRow { id: string; handle: string | null; display_name: string; avatar_color: string; avatar_url: string | null; removed_at: string | null }
-interface DetailsRow { user_id: string; member_since: string }
+interface DetailsRow {
+  user_id: string; member_since: string; cover: string | null; accent: string | null;
+  track_name: string | null; track_artist: string | null; track_image_url: string | null;
+}
 interface PrivacyRow {
   user_id: string; show_top_in_preview: boolean; friend_requests: FriendRequestsFrom; in_suggestions: boolean; group_invites: GroupInvitesFrom;
 }
@@ -164,6 +167,14 @@ function itemOf(i: ItemRow): MusicItem {
   return { id: i.id, category: i.category, name: i.name, ...(i.artist_name ? { artistName: i.artist_name } : {}), imageUrl: i.image_url, genre: i.genre };
 }
 
+function lookOf(d: DetailsRow): ProfileLook {
+  return {
+    cover: d.cover,
+    accent: d.accent,
+    track: d.track_name ? { name: d.track_name, artist: d.track_artist, imageUrl: d.track_image_url } : null,
+  };
+}
+
 function userOf(p: ProfileRow, extra: Partial<User> = {}): User {
   return {
     id: p.id,
@@ -283,7 +294,7 @@ async function readAll(): Promise<AppDb> {
   const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, chartHeads, chartEntries, chartListeners, weekMembers] =
     await Promise.all([
       selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
-      selectAll<DetailsRow>(sb, "profile_details", "user_id, member_since"),
+      selectAll<DetailsRow>(sb, "profile_details", "user_id, member_since, cover, accent, track_name, track_artist, track_image_url"),
       selectAll<LastfmRow>(sb, "lastfm_connections", "user_id, username, connected_at"),
       selectAll<SyncRow>(sb, "sync_state", "user_id, status, failure_kind, last_success_at, last_attempt_at, next_retry_at, progress_done, progress_total"),
       selectAll<SyncErrorRow>(sb, "sync_error_details", "user_id, message"),
@@ -348,6 +359,7 @@ async function readAll(): Promise<AppDb> {
   const users: User[] = profiles.map((p) =>
     userOf(p, {
       memberSince: detailsBy.get(p.id)?.member_since,
+      ...(detailsBy.has(p.id) ? { look: lookOf(detailsBy.get(p.id)!) } : {}),
       ...(privacyBy.has(p.id) ? { privacy: privacyOf(privacyBy.get(p.id)!) } : {}),
       email: p.id === me ? session.user.email : undefined,
       lastfm: lastfmOf(lastfmBy.get(p.id), syncBy.get(p.id), errorBy.get(p.id)?.message),

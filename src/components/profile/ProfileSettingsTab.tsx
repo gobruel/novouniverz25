@@ -5,10 +5,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Radio } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { ConfirmDialog, Modal } from "@/components/ui/Modal";
 import { SyncStatus } from "@/components/ui/SyncStatus";
-import { Tag } from "@/components/ui/Tag";
 import { TextField } from "@/components/ui/TextField";
 import { ACCOUNT_DELETION_DAYS, PROFILE_LIMITS } from "@/domain/constants";
 import type { Group, User } from "@/domain/types";
@@ -19,6 +17,7 @@ import { SettingsField, SettingsSection } from "@/components/ui/SettingsCard";
 import { useSyncPolling } from "@/data/use-sync-polling";
 import { BlockedUsersCard } from "./BlockedUsersCard";
 import { DataExportCard } from "./DataExportCard";
+import { PersonalizationCard } from "./PersonalizationCard";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
 import { FRIEND_REQUEST_OPTIONS, GROUP_INVITE_OPTIONS } from "@/data/privacy-texts";
@@ -30,7 +29,7 @@ type Feedback = { tone: "success" | "error"; text: string } | null;
 
 /**
  * Configuração do perfil (perfil - configuração no Figma): Informações com "Editar"
- * por campo, Privacidade, Last.fm, Personalização ("Em breve") e Zona de perigo.
+ * por campo, Privacidade, Last.fm, Personalização (teste do redesign) e Zona de perigo.
  */
 export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: User; startEditing: boolean; onDeleted: () => void }) {
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -45,15 +44,7 @@ export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: Us
       <LastfmCard user={user} onFeedback={setFeedback} />
       <BlockedUsersCard />
       <DataExportCard user={user} />
-      <Card className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div className="opacity-50">
-          <h2 className="text-h4">Personalização</h2>
-          <p className="mt-1 text-label2">Troca de avatares, cores, estilo…</p>
-        </div>
-        <Tag tone="neutral" className="self-start px-5 py-2 sm:self-auto">
-          Em breve
-        </Tag>
-      </Card>
+      <PersonalizationCard user={user} />
       <DangerZone user={user} onDeleted={onDeleted} />
     </div>
   );

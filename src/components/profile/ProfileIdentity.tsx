@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Avatar, type AvatarPerson } from "@/components/ui/Avatar";
 import { formatLongDate } from "@/lib/format";
 
@@ -6,14 +7,17 @@ export function ProfileIdentity({
   user,
   titleId,
   showMemberSince = true,
+  ringStyle,
 }: {
   user: AvatarPerson & { handle: string; memberSince?: string };
+  /** Anel na cor de destaque (personalização). */
+  ringStyle?: CSSProperties;
   titleId: string;
   showMemberSince?: boolean;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-4 sm:gap-7">
-      <Avatar person={user} size="lg" className="size-20 shrink-0 text-2xl ring-0 sm:size-32 sm:text-4xl" />
+      <Avatar person={user} size="lg" style={ringStyle} className="size-20 shrink-0 text-2xl ring-0 sm:size-32 sm:text-4xl" />
       <div className="min-w-0">
         {showMemberSince && user.memberSince ? (
           <p className="font-mono text-label2 text-fg/90">Membro desde {formatLongDate(user.memberSince)}</p>

@@ -5,15 +5,27 @@ import type { ProfileSummary } from "@/data/personal-chart";
 import type { User } from "@/domain/types";
 import { ProfileIdentity } from "./ProfileIdentity";
 import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { coverOf } from "@/data/profile-look";
+import { ProfileCoverBand, ProfileTrack, accentRing } from "./ProfileLookParts";
 
 /**
  * Topo do perfil (perfil de usuário.jpeg): membro desde, nome, @usuário,
  * Plays/Semana, Grupos, Editar perfil e Compartilhar (em breve).
  */
 export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: ProfileSummary; onEdit: () => void }) {
+  const cover = Boolean(coverOf(user.look?.cover));
   return (
-    <section aria-labelledby="perfil-titulo" className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8 lg:mt-12">
-      <ProfileIdentity user={user} titleId="perfil-titulo" />
+    <>
+    <ProfileCoverBand look={user.look} />
+    <section
+      aria-labelledby="perfil-titulo"
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-x-10 gap-y-8",
+        cover ? "relative -mt-10 px-2 sm:-mt-16 sm:px-6" : "mt-8 lg:mt-12",
+      )}
+    >
+      <ProfileIdentity user={user} titleId="perfil-titulo" ringStyle={accentRing(user.look)} />
 
       <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
         <div className="flex items-start gap-8 sm:gap-10">
@@ -35,5 +47,8 @@ export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: 
         </div>
       </div>
     </section>
+    {/* Teste do redesign: a música do perfil faz parte do topo, acima das abas. */}
+    <ProfileTrack look={user.look} className={cn("mt-6", cover && "sm:ml-6")} />
+    </>
   );
 }
