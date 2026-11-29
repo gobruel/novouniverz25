@@ -15,9 +15,16 @@ export function ProfileCoverBand({ look }: { look?: ProfileLook }) {
   const cover = coverOf(look?.cover);
   if (!cover) return null;
   return (
-    <div aria-hidden className="relative mt-6 h-28 overflow-hidden rounded-card sm:h-40" style={{ background: cover.css }}>
-      <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-bg/70" />
-    </div>
+    // Esmaece de cima para baixo até sumir no fundo roxo (sem borda embaixo).
+    <div
+      aria-hidden
+      className="mt-6 h-32 rounded-t-card sm:h-48"
+      style={{
+        background: cover.css,
+        maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.85) 35%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.85) 35%, transparent 100%)",
+      }}
+    />
   );
 }
 

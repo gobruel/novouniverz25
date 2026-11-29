@@ -4,9 +4,9 @@
  */
 import type { Category } from "@/domain/types";
 
-export type GroupTab = "chart" | "feed" | "conquistas" | "membros" | "configuracao";
+export type GroupTab = "chart" | "feed" | "conquistas" | "almanaque" | "membros" | "configuracao";
 
-export const GROUP_TABS: GroupTab[] = ["chart", "feed", "conquistas", "membros", "configuracao"];
+export const GROUP_TABS: GroupTab[] = ["chart", "feed", "conquistas", "almanaque", "membros", "configuracao"];
 
 export const CATEGORY_PARAM: Record<Category, string> = { artist: "artista", track: "musica", album: "album" };
 

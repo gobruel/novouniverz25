@@ -21,6 +21,7 @@ import { setPrimaryGroup } from "@/services/session";
 import { isSlugResolved, lookupGroupSlug } from "@/data/remote-store";
 import { ChartTab } from "./ChartTab";
 import { ComingSoonTab } from "./ComingSoonTab";
+import { AlmanacTab } from "./AlmanacTab";
 import { FeedTab } from "./FeedTab";
 import { GroupHeader } from "./GroupHeader";
 import { MembersTab } from "./MembersTab";
@@ -31,6 +32,7 @@ const TAB_LABEL: Record<GroupTab, string> = {
   chart: "Charts",
   feed: "Feed",
   conquistas: "Conquistas",
+  almanaque: "Almanaque",
   membros: "Membros",
   configuracao: "Configuração",
 };
@@ -131,6 +133,7 @@ export function GroupScreen({ slug }: { slug: string }) {
               )}
               {tab === "feed" && <FeedTab key={group.id} group={group} userId={userId} />}
               {tab === "conquistas" && <ComingSoonTab kind="conquistas" />}
+              {tab === "almanaque" && <AlmanacTab group={group} />}
               {tab === "membros" && <MembersTab group={group} userId={userId} />}
               {tab === "configuracao" && (
                 <SettingsTab

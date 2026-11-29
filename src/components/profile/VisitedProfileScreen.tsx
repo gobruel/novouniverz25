@@ -252,9 +252,9 @@ function VisitedTabs({ children }: { children: ReactNode }) {
   );
 }
 
-/** Uma coluna do top 5: o #1 em destaque com a capa e os #2 a #5 em lista. */
+/** O #1 da semana numa categoria: capa, nome e plays (teste do redesign: sem os #2 a #5). */
 function TopFiveColumn({ category, entries, accent }: { category: Category; entries: TopListEntry[]; accent: AccentOption }) {
-  const [first, ...rest] = entries;
+  const [first] = entries;
   return (
     <article aria-label={`Top ${CATEGORY_LABEL[category]}`} className="relative">
       <span
@@ -278,23 +278,7 @@ function TopFiveColumn({ category, entries, accent }: { category: Category; entr
         ) : null}
       </div>
       {first ? (
-        <ol className="mt-1">
-          {rest.map((e) => (
-            <li key={e.item.id} className="flex items-center gap-3 border-b border-white/10 py-2.5">
-              <span className="w-8 shrink-0 text-body1 font-extrabold">#{e.position}</span>
-              <span className="min-w-0 flex-1">
-                <span title={e.item.name} className="block truncate text-label1 font-bold">
-                  {e.item.name}
-                </span>
-                {e.item.artistName ? <span className="block truncate text-xs text-fg-muted">{e.item.artistName}</span> : null}
-              </span>
-              <span className="flex shrink-0 flex-col items-center">
-                <span className="font-mono text-label1 font-bold tabular-nums">{formatNumber(e.plays)}</span>
-                <span className="text-xs font-bold tracking-wide text-fg-muted uppercase">Plays</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <p className="mt-2 font-mono text-label2 text-fg-muted">{formatNumber(first.plays)} plays</p>
       ) : (
         <p className="mt-3 text-label2 text-fg-muted">Nada nesta categoria na semana.</p>
       )}

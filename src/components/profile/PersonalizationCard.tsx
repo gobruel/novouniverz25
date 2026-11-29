@@ -181,7 +181,14 @@ export function PersonalizationCard({ user }: { user: User }) {
         <div>
           <p className="mb-2.5 text-xs font-semibold tracking-wide text-fg-muted uppercase">Prévia</p>
           <div className="overflow-hidden rounded-card border border-white/10">
-            <div className="h-20" style={{ background: cover?.css ?? "var(--color-surface)" }} />
+            <div
+              className="h-20"
+              style={{
+                background: cover?.css ?? "transparent",
+                maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.85) 35%, transparent 100%)",
+                WebkitMaskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.85) 35%, transparent 100%)",
+              }}
+            />
             <div className="px-5 pb-5">
               <Avatar
                 person={user}
