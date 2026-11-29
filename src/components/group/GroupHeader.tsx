@@ -34,10 +34,10 @@ export function GroupHeader({ group }: { group: Group }) {
           </h1>
           {group.tagline ? <p className="mt-2 text-base text-fg-muted sm:text-lg">{group.tagline}</p> : null}
         </div>
-        <div className="flex items-start gap-8 sm:gap-10">
+        <div className="flex items-start gap-5 sm:gap-10">
           <Stat layout="label-first" size="lg" label="Semanas" value={weeks} />
           <div className="flex flex-col items-center gap-1.5">
-            <span className="font-mono text-body3 whitespace-nowrap text-fg-muted">Próxima atualização</span>
+            <span className="font-mono text-xs whitespace-nowrap text-fg-muted sm:text-body3">Próxima atualização</span>
             <NextChartCountdown />
           </div>
           <div className="flex flex-col items-center gap-1.5">
