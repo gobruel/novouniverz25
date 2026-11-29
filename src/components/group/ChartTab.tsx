@@ -48,7 +48,14 @@ export function ChartTab({
   const editions = specialEditionsPreview(group.startDate);
   const [editionId, setEditionId] = useState(editions[0].id);
   const edition = editions.find((e) => e.id === editionId) ?? editions[0];
-  const toggle = <ChartModeToggle mode={mode} onChange={setMode} isLatest={weekIndex === weeks.length - 1} />;
+  const toggle = (
+    <ChartModeToggle
+      mode={mode}
+      onChange={setMode}
+      isLatest={weekIndex === weeks.length - 1}
+      onGoLatest={() => weeks.length > 0 && selectWeek(weeks[weeks.length - 1].id)}
+    />
+  );
   const [openPanel, setOpenPanel] = useState<{ itemId: string; panel: ChartRowPanel } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const requestKey = `${group.id}|${week?.id ?? ""}|${category}|${attempt}`;

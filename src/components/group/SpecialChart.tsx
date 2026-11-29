@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { Tag } from "@/components/ui/Tag";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Popover } from "@/components/ui/Popover";
 import { SPECIAL_KIND_LABEL, type SpecialEdition } from "@/data/special-charts";
@@ -13,7 +14,18 @@ export type ChartMode = "semanal" | "especial";
  * Semanal / Especial, no lugar da etiqueta "Atual" (teste do redesign, 29/11/2026).
  * Semanal ativo em roxo (a cor da etiqueta "Atual"); Especial ativo em ouro (a cor do #1).
  */
-export function ChartModeToggle({ mode, onChange, isLatest }: { mode: ChartMode; onChange: (m: ChartMode) => void; isLatest?: boolean }) {
+export function ChartModeToggle({
+  mode,
+  onChange,
+  isLatest,
+  onGoLatest,
+}: {
+  mode: ChartMode;
+  onChange: (m: ChartMode) => void;
+  isLatest?: boolean;
+  /** Fora da semana mais recente, "Ir para atual" volta para ela. */
+  onGoLatest?: () => void;
+}) {
   return (
     <div className="flex items-center gap-2">
       <div role="radiogroup" aria-label="Tipo de chart" className="inline-flex rounded-full border border-fg-muted/40 bg-[#10002a] p-0.5">
@@ -36,7 +48,16 @@ export function ChartModeToggle({ mode, onChange, isLatest }: { mode: ChartMode;
           );
         })}
       </div>
-      {mode === "semanal" && isLatest ? <span className="text-xs font-semibold text-primary-200">Atual</span> : null}
+      {mode === "semanal" && isLatest ? <Tag className="py-0.5">Atual</Tag> : null}
+      {mode === "semanal" && !isLatest && onGoLatest ? (
+        <button
+          type="button"
+          onClick={onGoLatest}
+          className="inline-flex items-center gap-1 rounded-full border border-primary-300 px-3 py-0.5 text-xs font-bold text-primary-200 transition-colors hover:bg-primary-500 hover:text-fg"
+        >
+          Ir para atual <ArrowRight aria-hidden size={13} />
+        </button>
+      ) : null}
     </div>
   );
 }
