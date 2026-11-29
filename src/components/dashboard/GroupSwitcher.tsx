@@ -19,15 +19,15 @@ export function GroupSwitcher({
 }) {
   const current = groups.find((g) => g.id === value);
   return (
-    // Teste do redesign: largura fixa (nunca quebra nem estica); nome cortado com "…".
-    // Desktop: "Grupo principal" em cima e o nome embaixo; celular: só o nome.
+    // Teste do redesign: uma linha só, largura fixa (nunca quebra nem estica); o nome é cortado com "…".
+    // Desktop: "Grupo principal: Nome"; celular: só o nome.
     <div
       title={current?.name}
-      className="relative flex h-11 w-[6.5rem] shrink-0 items-center justify-between gap-1.5 rounded-full border border-fg-muted/50 px-3 transition-colors focus-within:border-primary-500 hover:border-fg sm:h-12 sm:w-[16rem] sm:px-5"
+      className="relative flex h-11 w-[6.5rem] shrink-0 items-center justify-between gap-2 rounded-full border border-fg-muted/50 px-3 transition-colors focus-within:border-primary-500 hover:border-fg sm:h-12 sm:w-[17rem] sm:px-5"
     >
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="hidden text-xs text-fg-muted sm:block">Grupo principal</span>
-        <b className="truncate text-label2 font-bold text-primary-200">{current?.name}</b>
+      <span className="min-w-0 truncate text-label2">
+        <span className="hidden sm:inline">Grupo principal: </span>
+        <b className="font-bold text-primary-200">{current?.name}</b>
       </span>
       <ChevronsUpDown aria-hidden size={18} className="shrink-0" />
       <select
