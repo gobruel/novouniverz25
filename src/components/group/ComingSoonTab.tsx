@@ -1,6 +1,7 @@
 import { Trophy } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
 import { AchievementProgressList } from "./AchievementProgressList";
+import { AchievementWall } from "./Achievements";
 
 /**
  * Conquistas (grupo e perfil): só a estrutura (prioridades › Decisões da Parte A; o Feed entrou no lote B da Fase 3).
@@ -31,26 +32,16 @@ export function ComingSoonTab({ kind }: { kind: keyof typeof CONTENT }) {
         <h2 id={`${kind}-titulo`} className="text-h3">
           {c.title}
         </h2>
-        <Tag tone="neutral">Em breve</Tag>
+        <Tag tone="neutral">Prévia</Tag>
       </div>
-      <p className="mt-2 text-body3 text-fg/90">{c.intro} Esta aba chega numa próxima fase.</p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {c.sections.filter((s) => !(kind === "conquistas" && s === "Progresso e desbloqueios")).map((s) => (
-          <li key={s} className="rounded-card border border-dashed border-primary-700 p-6">
-            <p className="text-body1 font-extrabold text-fg/80">{s}</p>
-            <div aria-hidden className="mt-4 space-y-2">
-              <span className="block h-3 w-3/4 rounded-full bg-white/5" />
-              <span className="block h-3 w-1/2 rounded-full bg-white/5" />
-            </div>
-          </li>
-        ))}
-      </ul>
-      {/* Teste do redesign: no grupo, Progresso e desbloqueios já aparece com o visual (dados de exemplo). */}
-      {kind === "conquistas" ? (
-        <div className="mt-10">
-          <AchievementProgressList />
-        </div>
-      ) : null}
+      <p className="mt-2 text-body3 text-fg/90">{c.intro} Por enquanto, só o visual, com dados de exemplo.</p>
+      {/* Teste do redesign: certificações (quadros com vinil) e Progresso e desbloqueios. */}
+      <div className="mt-8">
+        <AchievementWall />
+      </div>
+      <div className="mt-10">
+        <AchievementProgressList />
+      </div>
     </section>
   );
 }

@@ -20,7 +20,7 @@ import { ChartToolbar } from "./ChartToolbar";
 import { CATEGORY_PARAM, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
-import { ShareImageDialog } from "./ExportShare";
+import { ShareImageDialog, groupSharePreview } from "./ExportShare";
 import { ChartModeToggle, SpecialChartPending, SpecialHeader, type ChartMode } from "./SpecialChart";
 import { specialEditionsPreview, specialMonthsPreview } from "@/data/special-charts";
 
@@ -183,7 +183,7 @@ export function ChartTab({
           <GroupStatsSidebar group={group} weekId={week?.id ?? null} category={category} />
         </div>
       </div>
-      <ShareImageDialog group={group} open={shareOpen} onClose={() => setShareOpen(false)} />
+      <ShareImageDialog preview={groupSharePreview(group)} open={shareOpen} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

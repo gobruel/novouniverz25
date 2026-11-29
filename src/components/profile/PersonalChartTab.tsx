@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { CalendarX2, Music2, Radio } from "lucide-react";
 import { ActiveFilters } from "@/components/group/ActiveFilters";
 import { ChartRow, type ChartRowPanel } from "@/components/group/ChartRow";
-import { ChartSidebar } from "@/components/group/ChartSidebar";
+import { LatestAchievements } from "@/components/group/Achievements";
+import { ExportShareBox, personalSharePreview } from "@/components/group/ExportShare";
 import { ChartError, ChartListSkeleton, ChartNoResults } from "@/components/group/ChartStates";
 import { SyncLine, WeekStats } from "@/components/group/ChartTab";
 import { ChartToolbar } from "@/components/group/ChartToolbar";
@@ -19,7 +20,6 @@ import type { Category, User } from "@/domain/types";
 import { chartService, type PersonalChartLoadResult } from "@/services/charts";
 import { ProfileWeekSummary, SummaryToggle } from "./ProfileWeekSummary";
 import { CATEGORY_OPTIONS } from "@/data/categories";
-import { PROFILE_SIDEBAR } from "@/data/coming-soon";
 import { useStoredToggle } from "@/lib/use-stored-toggle";
 
 /** O chart pessoal não tem pontos (prioridades › Decisões da Parte A › Perfil pessoal). */
@@ -180,7 +180,11 @@ export function PersonalChartTab({
         </div>
       </div>
       <div className="mt-2">
-        <ChartSidebar slots={PROFILE_SIDEBAR} />
+        {/* Teste do redesign: Últimas conquistas (prévia, 4 por linha) e Exportar no roxo. */}
+        <aside aria-label="Conquistas e compartilhar" className="hidden flex-col gap-8 lg:flex">
+          <LatestAchievements />
+          <ExportShareBox preview={personalSharePreview(user)} />
+        </aside>
       </div>
     </div>
   );

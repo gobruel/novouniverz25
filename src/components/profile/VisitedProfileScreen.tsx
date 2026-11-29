@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, Ban, Lock, Music2, SearchX } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
 import { Footer } from "@/components/layout/Footer";
@@ -13,7 +13,6 @@ import { CoverImage } from "@/components/ui/CoverImage";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Spinner";
 import { Stat } from "@/components/ui/Stat";
-import { Tag } from "@/components/ui/Tag";
 import { getCurrentUserId, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
 import { readVisitedProfile, type MatchView, type TopListEntry } from "@/data/social";
 import { useStoreReady } from "@/data/use-store";
@@ -28,6 +27,10 @@ import { CATEGORIES, CATEGORY_LABEL } from "@/data/categories";
 import { ProfileIdentity } from "./ProfileIdentity";
 import { InviteToGroup } from "./InviteToGroup";
 import { PreviewTopRow } from "./PreviewTopRow";
+import { ProfileCoverBand, ProfileTrack, accentRing } from "./ProfileLookParts";
+import { AchievementWall, LatestAchievements } from "@/components/group/Achievements";
+import { Tabs } from "@/components/ui/Tabs";
+import { accentOf, coverOf, type AccentOption } from "@/data/profile-look";
 
 
 /**
@@ -133,23 +136,26 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
               />
             ) : (
               <div className="mt-12 lg:mt-16 lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
+                <VisitedTabs>
                 <section aria-labelledby="top5-titulo">
-                  <h2 id="top5-titulo" className="sr-only">
-                    Top 5{result.top.week ? `, ${formatWeekRange(result.top.week.start, result.top.week.end)}` : ""}
-                  </h2>
+                  {result.top.week ? (
+                    <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h2 id="top5-titulo" className="font-display text-[1.5rem] leading-tight font-extrabold sm:text-[1.75rem]">
+                        O #1 da semana
+                      </h2>
+                      <span className="font-mono text-label2 text-fg-muted">{formatWeekRange(result.top.week.start, result.top.week.end)}</span>
+                    </div>
+                  ) : (
+                    <h2 id="top5-titulo" className="sr-only">Top 5</h2>
+                  )}
                   {result.hasHistory && result.top.week ? (
-                    <>
-                      <ul className="grid gap-10 sm:grid-cols-3 sm:gap-5">
-                        {CATEGORIES.map((c) => (
-                          <li key={c}>
-                            <TopFiveColumn category={c} entries={result.top.lists[c]} />
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mt-6 font-mono text-label2 text-fg-muted">
-                        Semana de {formatWeekRange(result.top.week.start, result.top.week.end)}
-                      </p>
-                    </>
+                    <ul className="grid gap-10 sm:grid-cols-3 sm:gap-5">
+                      {CATEGORIES.map((c) => (
+                        <li key={c}>
+                          <TopFiveColumn category={c} entries={result.top.lists[c]} accent={accentOf(result.user.look?.accent)} />
+                        </li>
+                      ))}
+                    </ul>
                   ) : (
                     <EmptyState
                       icon={<Music2 size={36} />}
@@ -158,6 +164,7 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
                     />
                   )}
                 </section>
+                </VisitedTabs>
                 <VisitedSidebar
                   shared={result.shared}
                   match={result.match}
@@ -194,9 +201,18 @@ function VisitedHeader({
   weekPlays: number | null;
   groupCount: number | null;
 }) {
+  const cover = groupCount !== null && Boolean(coverOf(user.look?.cover));
   return (
-    <section aria-labelledby="visitado-titulo" className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-8 lg:mt-12">
-      <ProfileIdentity user={user} titleId="visitado-titulo" showMemberSince={groupCount !== null} />
+    <>
+    {groupCount !== null ? <ProfileCoverBand look={user.look} /> : null}
+    <section
+      aria-labelledby="visitado-titulo"
+      className={cn(
+        "flex flex-wrap items-end justify-between gap-x-10 gap-y-8",
+        cover ? "relative -mt-10 px-2 sm:-mt-16 sm:px-6" : "mt-8 lg:mt-12",
+      )}
+    >
+      <ProfileIdentity user={user} titleId="visitado-titulo" showMemberSince={groupCount !== null} ringStyle={groupCount !== null ? accentRing(user.look) : undefined} />
       <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
         {groupCount !== null ? (
           <div className="flex items-start gap-8 sm:gap-10">
@@ -209,15 +225,42 @@ function VisitedHeader({
         ) : null}
       </div>
     </section>
+    {groupCount !== null ? <ProfileTrack look={user.look} className={cn("mt-6", cover && "sm:ml-6")} /> : null}
+    </>
+  );
+}
+
+/** Abas do perfil visitado (teste do redesign): Agora e Conquistas (prévia). [DECIDIR] aba Charts com o chart completo da pessoa. */
+function VisitedTabs({ children }: { children: ReactNode }) {
+  const [tab, setTab] = useState<"agora" | "conquistas">("agora");
+  return (
+    <div className="min-w-0">
+      <Tabs
+        label="Seções do perfil"
+        idPrefix="visitado"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: "agora", label: "Agora" },
+          { value: "conquistas", label: "Conquistas" },
+        ]}
+      />
+      <div id={`visitado-panel-${tab}`} role="tabpanel" aria-labelledby={`visitado-tab-${tab}`} className="pt-6 lg:pt-8">
+        {tab === "agora" ? children : <AchievementWall />}
+      </div>
+    </div>
   );
 }
 
 /** Uma coluna do top 5: o #1 em destaque com a capa e os #2 a #5 em lista. */
-function TopFiveColumn({ category, entries }: { category: Category; entries: TopListEntry[] }) {
+function TopFiveColumn({ category, entries, accent }: { category: Category; entries: TopListEntry[]; accent: AccentOption }) {
   const [first, ...rest] = entries;
   return (
     <article aria-label={`Top ${CATEGORY_LABEL[category]}`} className="relative">
-      <span className="absolute -top-3 -left-3 z-10 rounded-t-lg rounded-br-lg bg-primary-500 px-3 py-1.5 text-label2 font-bold">
+      <span
+        className="absolute -top-3 -left-3 z-10 rounded-t-lg rounded-br-lg px-3 py-1.5 text-label2 font-bold"
+        style={{ backgroundColor: accent.hex, color: accent.onAccent }}
+      >
         {`Top ${CATEGORY_LABEL[category]}`}
       </span>
       <div className="relative overflow-hidden rounded-md">
@@ -275,22 +318,20 @@ function VisitedSidebar({
   const name = target.displayName;
   return (
     <aside aria-label={`Você e ${name}`} className="mt-12 flex flex-col items-center gap-10 text-center lg:mt-0">
-      <section className="w-full rounded-card border border-dashed border-primary-700/70 p-5">
-        <div className="flex items-center justify-center gap-2">
-          <h2 className="text-body3 font-bold text-fg/80">Últimas conquistas</h2>
-          <Tag tone="neutral" className="px-2 py-0.5 text-xs">
-            Em breve
-          </Tag>
-        </div>
-      </section>
+      <LatestAchievements className="w-full" />
 
       <section className="w-full">
         <h2 className="text-body3 font-bold">Seus grupos em comum</h2>
         {shared.length > 0 ? (
-          <ul className="mt-2 flex flex-col gap-1">
-            {shared.map((g) => (
-              <li key={g.id}>
-                <Link href={`/grupo/${g.slug}`} title={g.name} className="block truncate text-body1 font-extrabold hover:text-secondary-500">
+          // Teste do redesign: botões em duas colunas; com número ímpar, o último ocupa as duas.
+          <ul className="mt-3 grid grid-cols-2 gap-2">
+            {shared.map((g, i) => (
+              <li key={g.id} className={cn(shared.length % 2 === 1 && i === shared.length - 1 && "col-span-2")}>
+                <Link
+                  href={`/grupo/${g.slug}`}
+                  title={g.name}
+                  className="block truncate rounded-full border border-fg-muted/60 px-3 py-2 text-label2 font-bold transition-colors hover:border-fg hover:bg-white/5"
+                >
                   {g.name}
                 </Link>
               </li>
@@ -318,7 +359,7 @@ function VisitedSidebar({
         ) : (
           <p className="mt-2 text-label2 text-fg-muted">Sem semana com dados de vocês dois.</p>
         )}
-        <Button size="sm" className="mt-4" disabled title={friend === "friends" ? "Comparar com amigo (em breve)" : "Comparar (em breve)"}>
+        <Button size="sm" className="mt-4 w-full" disabled title={friend === "friends" ? "Comparar com amigo (em breve)" : "Comparar (em breve)"}>
           Comparar com amigo
         </Button>
       </section>

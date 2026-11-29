@@ -12,7 +12,9 @@ import { Switch } from "@/components/ui/Switch";
 import { TextField } from "@/components/ui/TextField";
 import { CATEGORIES, getLatestGroupSummary } from "@/data/group-summary";
 import { listActiveMembers } from "@/data/repository";
-import type { Category, Group } from "@/domain/types";
+import type { Category, Group, MusicItem, User } from "@/domain/types";
+import { profileSummary } from "@/data/personal-chart";
+import { getItem, getUserWeeklyRanking } from "@/data/repository";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatWeekRange } from "@/lib/format";
 
@@ -24,8 +26,66 @@ import { formatNumber, formatWeekRange } from "@/lib/format";
 
 const TOP_LABEL: Record<Category, string> = { artist: "Top 1 Artista", track: "Top 1 Música", album: "Top 1 Álbum" };
 
+/**
+ * O que a janela mostra: o mesmo para o grupo e para o chart pessoal.
+ * `link` é o endereço copiado em "Copiar link"; `people` aparece com "Fotos".
+ */
+export interface SharePreview {
+  title: string;
+  weekNumber: number;
+  week: { start: string; end: string };
+  top: Record<Category, { item: MusicItem; plays: number } | null>;
+  totalPlays: number | null;
+  people: User[];
+  link: string;
+}
+
+/** Prévia do grupo: a última semana fechada. */
+export function groupSharePreview(group: Group): SharePreview | null {
+  const s = getLatestGroupSummary(group);
+  if (!s) return null;
+  const top = {} as SharePreview["top"];
+  for (const c of CATEGORIES) top[c] = s.top[c] ? { item: s.top[c]!.item, plays: s.top[c]!.entry.plays } : null;
+  return {
+    title: group.name,
+    weekNumber: s.weekNumber,
+    week: s.week,
+    top,
+    totalPlays: s.totalPlays,
+    people: listActiveMembers(group),
+    link: `/grupo/${group.slug}?semana=${s.week.id}`,
+  };
+}
+
+/** Prévia do chart pessoal: a última semana com dados. */
+export function personalSharePreview(user: User): SharePreview | null {
+  const s = profileSummary(user);
+  if (!s.week) return null;
+  const week = s.week;
+  const top = {} as SharePreview["top"];
+  for (const c of CATEGORIES) {
+    const first = getUserWeeklyRanking(user.id, week.id, c)?.entries.find((e) => e.position === 1);
+    const item = first ? getItem(first.itemId) : undefined;
+    top[c] = first && item ? { item, plays: first.plays } : null;
+  }
+  return {
+    title: user.displayName,
+    weekNumber: s.weekIndex + 1,
+    week,
+    top,
+    totalPlays: s.weekPlays,
+    people: [user],
+    link: `/perfil/${user.handle}`,
+  };
+}
+
 /** Card da coluna do grupo (grupo.jpeg › Exportar e Compartilhar), com o fundo roxo. */
 export function ExportShareCard({ group }: { group: Group }) {
+  return <ExportShareBox preview={groupSharePreview(group)} />;
+}
+
+/** O card roxo com os dois botões; serve ao grupo e ao perfil. */
+export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
   const [open, setOpen] = useState<"image" | "playlist" | null>(null);
   return (
     <section aria-labelledby="exportar-titulo" className="rounded-card bg-surface p-5 text-center">
@@ -39,8 +99,8 @@ export function ExportShareCard({ group }: { group: Group }) {
       <Button size="sm" variant="ghost" className="mt-2 w-full" icon={<Share2 aria-hidden size={16} />} onClick={() => setOpen("image")}>
         Compartilhar em imagem
       </Button>
-      <ShareImageDialog group={group} open={open === "image"} onClose={() => setOpen(null)} />
-      <PlaylistDialog group={group} open={open === "playlist"} onClose={() => setOpen(null)} />
+      <ShareImageDialog preview={preview} open={open === "image"} onClose={() => setOpen(null)} />
+      <PlaylistDialog preview={preview} open={open === "playlist"} onClose={() => setOpen(null)} />
     </section>
   );
 }
@@ -53,9 +113,8 @@ const MODELS = [
 ] as const;
 
 /** "Compartilhar em imagem": prévia à esquerda, escolhas à direita. */
-export function ShareImageDialog({ group, open, onClose }: { group: Group; open: boolean; onClose: () => void }) {
-  const summary = getLatestGroupSummary(group);
-  const members = listActiveMembers(group);
+export function ShareImageDialog({ preview: summary, open, onClose }: { preview: SharePreview | null; open: boolean; onClose: () => void }) {
+  const members = summary?.people ?? [];
   const [model, setModel] = useState<string>("resumao");
   const [format, setFormat] = useState<"vertical" | "horizontal">("vertical");
   const [show, setShow] = useState({ name: true, plays: true, members: false });
@@ -64,7 +123,7 @@ export function ShareImageDialog({ group, open, onClose }: { group: Group; open:
   async function copyLink() {
     if (!summary) return;
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/grupo/${group.slug}?semana=${summary.week.id}`);
+      await navigator.clipboard.writeText(`${window.location.origin}${summary.link}`);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -74,7 +133,7 @@ export function ShareImageDialog({ group, open, onClose }: { group: Group; open:
   return (
     <Modal open={open} onClose={onClose} title={summary ? `Compartilhar a semana #${summary.weekNumber}` : "Compartilhar"} className="max-w-4xl! p-0! [&>div:first-child]:border-b [&>div:first-child]:border-white/10 [&>div:first-child]:px-6 [&>div:first-child]:py-5 [&>div:last-child]:mt-0!">
       {!summary ? (
-        <p className="p-6 text-body3 text-fg-muted">O grupo ainda não tem nenhuma semana fechada para compartilhar.</p>
+        <p className="p-6 text-body3 text-fg-muted">Ainda não há nenhuma semana fechada para compartilhar.</p>
       ) : (
         <div className="grid text-left md:grid-cols-[1fr_20rem]">
           <div className="flex min-h-[28rem] items-center justify-center bg-[repeating-conic-gradient(#1a0136_0_25%,#14002b_0_50%)] bg-[length:22px_22px] p-6">
@@ -88,7 +147,7 @@ export function ShareImageDialog({ group, open, onClose }: { group: Group; open:
                 <Logo className="text-sm!" />
                 {show.members ? <AvatarStack people={members} size="xs" max={4} label={`${members.length} membros`} /> : null}
               </div>
-              {show.name ? <p className={cn("font-display leading-none font-extrabold", format === "vertical" ? "mt-3 text-[1.5rem]" : "mt-2 text-lg")}>{group.name}</p> : null}
+              {show.name ? <p className={cn("font-display leading-none font-extrabold", format === "vertical" ? "mt-3 text-[1.5rem]" : "mt-2 text-lg")}>{summary.title}</p> : null}
               <p className="mt-1 font-mono text-xs text-fg-muted">
                 Semana #{summary.weekNumber} · {formatWeekRange(summary.week.start, summary.week.end)}
               </p>
@@ -101,14 +160,14 @@ export function ShareImageDialog({ group, open, onClose }: { group: Group; open:
                       <div className="min-w-0">
                         <p className="text-xs font-bold tracking-wide text-primary-300 uppercase">{TOP_LABEL[c]}</p>
                         <p className="truncate text-label2 font-extrabold">{top?.item.name ?? "–"}</p>
-                        {show.plays && top ? <p className="truncate text-xs text-fg-muted">{formatNumber(top.entry.plays)} plays</p> : null}
+                        {show.plays && top ? <p className="truncate text-xs text-fg-muted">{formatNumber(top.plays)} plays</p> : null}
                       </div>
                     </div>
                   );
                 })}
               </div>
               <p className="mt-auto flex justify-between pt-2 font-mono text-xs text-fg-muted">
-                <span>{show.plays ? `${formatNumber(summary.totalPlays)} plays` : ""}</span>
+                <span>{show.plays && summary.totalPlays !== null ? `${formatNumber(summary.totalPlays)} plays` : ""}</span>
                 <span>univer25</span>
               </p>
             </div>
@@ -146,9 +205,9 @@ export function ShareImageDialog({ group, open, onClose }: { group: Group; open:
             </div>
             <div className="flex flex-col gap-3">
               <p className="text-label1">Mostrar</p>
-              <ShowOption label="Nome do grupo" checked={show.name} onChange={(v) => setShow({ ...show, name: v })} />
+              <ShowOption label="Nome" checked={show.name} onChange={(v) => setShow({ ...show, name: v })} />
               <ShowOption label="Plays" checked={show.plays} onChange={(v) => setShow({ ...show, plays: v })} />
-              <ShowOption label="Fotos dos membros" checked={show.members} onChange={(v) => setShow({ ...show, members: v })} />
+              <ShowOption label="Fotos" checked={show.members} onChange={(v) => setShow({ ...show, members: v })} />
             </div>
             <div className="mt-auto flex flex-col gap-2">
               <Button disabled title="Em teste: a imagem ainda não é gerada">
@@ -182,10 +241,9 @@ const SERVICES = [
 ] as const;
 
 /** "Transformar em playlist": só a parte das escolhas (o funcionamento fica para depois). */
-function PlaylistDialog({ group, open, onClose }: { group: Group; open: boolean; onClose: () => void }) {
-  const summary = getLatestGroupSummary(group);
+function PlaylistDialog({ preview: summary, open, onClose }: { preview: SharePreview | null; open: boolean; onClose: () => void }) {
   const [service, setService] = useState<string>("spotify");
-  const [name, setName] = useState(summary ? `${group.name} · Semana #${summary.weekNumber}` : group.name);
+  const [name, setName] = useState(summary ? `${summary.title} · Semana #${summary.weekNumber}` : "Meu chart");
   const [update, setUpdate] = useState<"once" | "weekly">("once");
   return (
     <Modal open={open} onClose={onClose} title="Transformar em playlist" className="max-w-xl!">
