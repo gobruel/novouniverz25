@@ -21,6 +21,8 @@ import { CATEGORY_PARAM, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
 import { ShareImageDialog } from "./ExportShare";
+import { ChartModeToggle, SpecialChartPending, SpecialHeader, type ChartMode } from "./SpecialChart";
+import { specialEditionsPreview } from "@/data/special-charts";
 
 /** Aba Chart: categorias, semanas, busca, filtros e ranking. */
 export function ChartTab({
@@ -42,6 +44,11 @@ export function ChartTab({
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
   const [shareOpen, setShareOpen] = useState(false);
+  const [mode, setMode] = useState<ChartMode>("semanal");
+  const editions = specialEditionsPreview(group.startDate);
+  const [editionId, setEditionId] = useState(editions[0].id);
+  const edition = editions.find((e) => e.id === editionId) ?? editions[0];
+  const toggle = <ChartModeToggle mode={mode} onChange={setMode} isLatest={weekIndex === weeks.length - 1} />;
   const [openPanel, setOpenPanel] = useState<{ itemId: string; panel: ChartRowPanel } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const requestKey = `${group.id}|${week?.id ?? ""}|${category}|${attempt}`;
@@ -79,8 +86,13 @@ export function ChartTab({
     <div>
       {week ? (
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-          <WeekPicker weeks={weeks} index={weekIndex} onSelect={selectWeek} />
-          <WeekStats loading={loading} stats={view?.chart.stats ?? null} />
+          {/* Teste do redesign: Semanal/Especial no lugar do "Atual"; o especial é só visual por enquanto. */}
+          {mode === "especial" ? (
+            <SpecialHeader editions={editions} edition={edition} onSelect={setEditionId} toggle={toggle} />
+          ) : (
+            <WeekPicker weeks={weeks} index={weekIndex} onSelect={selectWeek} topSlot={toggle} />
+          )}
+          {mode === "semanal" ? <WeekStats loading={loading} stats={view?.chart.stats ?? null} /> : null}
         </div>
       ) : null}
 
@@ -104,7 +116,9 @@ export function ChartTab({
           ) : null}
 
           <div className="mt-6" aria-live="polite" aria-busy={loading}>
-            {loading ? (
+            {mode === "especial" ? (
+              <SpecialChartPending edition={edition} />
+            ) : loading ? (
               <ChartListSkeleton />
             ) : result?.status === "error" ? (
               <ChartError message={result.message} onRetry={() => setAttempt((n) => n + 1)} />

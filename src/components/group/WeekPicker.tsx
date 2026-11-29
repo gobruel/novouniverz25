@@ -18,12 +18,15 @@ export function WeekPicker({
   index,
   onSelect,
   titleAction,
+  topSlot,
 }: {
   weeks: Week[];
   index: number;
   onSelect: (weekId: string) => void;
   /** Botão ao lado do título (ex.: "Mostrar resumo" no perfil). */
   titleAction?: ReactNode;
+  /** No lugar da etiqueta "Atual" (ex.: seletor Semanal/Especial no grupo). */
+  topSlot?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const week = weeks[index];
@@ -31,7 +34,7 @@ export function WeekPicker({
 
   return (
     <div className="min-w-0">
-      <div className="h-6">{isLatest ? <Tag className="py-0.5">Atual</Tag> : null}</div>
+      <div className="h-6">{topSlot ?? (isLatest ? <Tag className="py-0.5">Atual</Tag> : null)}</div>
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
         <h2 className="font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
           Semana <span className="text-primary-300">#{index + 1}</span>
