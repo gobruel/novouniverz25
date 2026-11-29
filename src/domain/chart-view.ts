@@ -179,26 +179,3 @@ export function topThresholds(chartSize: number): number[] {
 export function weeksInTop(chartRun: (number | null)[], n: number): number {
   return chartRun.filter((p) => p !== null && p <= n).length;
 }
-
-/** Movimento de cada célula do Chart Run em relação à semana anterior (estilo das tabelas de chart). */
-export type RunMove = "debut" | "up" | "down" | "same" | "re-entry" | "out";
-
-export function chartRunMoves(cells: ChartRunCell[]): RunMove[] {
-  let last: number | null = null;
-  let seen = false;
-  return cells.map((cell, i) => {
-    if (cell.position === null) {
-      last = null;
-      return "out";
-    }
-    let move: RunMove;
-    if (!seen) move = "debut";
-    else if (last === null || cells[i - 1]?.position === null) move = "re-entry";
-    else if (cell.position < last) move = "up";
-    else if (cell.position > last) move = "down";
-    else move = "same";
-    seen = true;
-    last = cell.position;
-    return move;
-  });
-}
