@@ -219,7 +219,7 @@ São dois recursos de comparação:
 
 Nos documentos anteriores, "Math do grupo" era o Match do grupo. Os dois ficam para a Fase 3.
 
-- Match entre amigos: itens em comum no top 25 das duas pessoas ÷ 25, por categoria. O resultado é a média das três categorias.
+- Match entre amigos (**revisto em 29/11/2026**, substitui "itens em comum no top 25 ÷ 25"): por categoria, (plays da pessoa A nos itens em comum + plays da pessoa B nos itens em comum) ÷ (total de plays de A + total de plays de B) na semana. O resultado é a média das três categorias. Vale também para o Match do grupo, que continua sendo a média dos pares.
 - Match entre amigos, período (Parte A, 26/11/2026): a última semana fechada em que as duas pessoas têm dados.
 - **Frase do Match** (decidido em 27/11/2026): 0–14 "Gostos diferentes", 15–29 "Tem coisa em comum", 30–49 "Boa sintonia", 50–69 "Já é amizade sincera!", 70+ "Quase perfeito!".
 - **Match do grupo (decidido em 28/11/2026):** média do Match entre amigos de todos os pares de membros que têm dados na semana mostrada; mesmas frases. "Ver comparação completa" abre uma tabela com o Match de cada par e os itens que todos ouviram.
@@ -235,10 +235,11 @@ O redesign não tem espaço para charts especiais. Ficam para o futuro.
 
 **Teste do redesign (29/11/2026, branch `redesign`, só o visual):** no chart do grupo, o seletor Semanal/Especial fica no lugar do "Atual"; o Especial tem as edições Fim de ano, Meio do ano, Mensal (com seletor de mês) e Desde sempre, e por enquanto mostra só um aviso no lugar do ranking. Pendências:
 
-- `[DECIDIR]` Critério de ordem do especial: soma dos pontos do período com os plays como desempate (como no semanal)? Ou soma dos plays?
-- `[DECIDIR]` Quais tipos entram além de Meio e Fim de ano: Mensal e Desde sempre.
-- `[DECIDIR]` Quando cada especial "sai" (no fechamento da última semana do período?) e se gera notificação.
-- `[DECIDIR]` Os especiais também valem para o chart pessoal?
+- **Decidido (29/11/2026) › Ordem:** soma dos pontos dos charts semanais do período, com a soma dos plays como desempate. Períodos: Mensal = os charts daquele mês; Meio do ano = 1/1 a 30/6; Fim de ano = 1/1 a 31/12. A tela mostra o período (mês e ano) e um aviso de quando o especial atualiza.
+- **Decidido (29/11/2026) › Semana entre dois períodos:** a semana conta só no período em que ela fecha. Ex.: a que fecha depois de 31/12 não entra no Fim de ano daquele ano (vai para o ano seguinte); o mesmo vale para o mês e o Meio do ano.
+- **Decidido (29/11/2026) › Tipos:** Mensal, Meio do ano e Fim de ano. Sem "Desde sempre" (sai do visual; o Almanaque já cobre os recordes de todo o período).
+- **Decidido (29/11/2026) › Quando sai:** só quando fecha a última semana do período, sem versão parcial. Gera notificação no sino. Enquanto o período não terminou, a tela mostra o aviso de quando sai (estado vazio).
+- **Adiado (29/11/2026) › Chart pessoal:** no lançamento os especiais são só do grupo.
 
 ## Identidade dos itens (nomes que mudam no Last.fm)
 
@@ -320,10 +321,10 @@ A solução planejada deve:
 
 **Teste do redesign (29/11/2026, branch `redesign`, só o visual com dados de exemplo):** conquistas como certificações (um vinil com a cor do nível no centro; quadro com plaquinha na aba Conquistas; mini vinil 4 por linha em "Últimas conquistas"), mais Progresso e desbloqueios. Pendências:
 
-- `[DECIDIR]` A lista de conquistas da primeira versão (ideias da prévia: Reinado, Estreia no topo, Maratona, A volta, Trinca, Ano completo, Unanimidade, Mil vozes).
-- `[DECIDIR]` Os níveis (bronze, ouro, platina, diamante) e o que faz subir de nível.
-- `[DECIDIR]` Recorde que pode ser quebrado ou conquista para sempre.
-- `[DECIDIR]` Aviso no sino ao ganhar uma conquista.
+- **Adiado (29/11/2026):** Conquistas ficam para depois do lançamento. A prévia com dados de exemplo sai e a aba/os cartões mostram "Em breve". Continuam em aberto (para depois):
+  - Os níveis (bronze, ouro, platina, diamante) e o que faz subir de nível.
+  - Recorde que pode ser quebrado ou conquista para sempre.
+  - Aviso no sino ao ganhar uma conquista.
 
 ## Privacidade e exclusão
 
@@ -465,11 +466,16 @@ A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assun
 
 Pendências para a próxima sessão:
 
-- `[DECIDIR]` O que dos testes 1 a 18 do branch `redesign` fica e vai para o `main`.
-- `[DECIDIR]` Avatar por envio de imagem (armazenamento, limite de tamanho, moderação e denúncia).
-- `[DECIDIR]` Aba Charts no perfil visitado (o chart completo da pessoa): hoje o perfil completo mostra só o Top 5.
-- `[DECIDIR]` Almanaque: quais recordes entram (cartões), se o ranking mostra algo além do número (o Chart Run ficaria grande demais com muitas semanas) e se há uma versão no perfil.
-- `[DECIDIR]` Exportar: modelos e formatos de imagem, geração (no servidor ou no navegador), foto de artista do Deezer e nomes de membros dentro da imagem.
-- `[DECIDIR]` Playlist: qual serviço e se é atualizada toda semana.
-- `[DECIDIR]` Comparar com amigo: o que a tela mostra.
-- `[DECIDIR]` Modo claro: Lavanda, Névoa ou Crepúsculo (`revisao-visual/redesign/proposta-5-pendencias.html`, seção 5).
+- **Decidido (29/11/2026):** os Testes 1 a 19 do branch `redesign` já foram para o `main` (commit `8a64307`). O que muda agora segue as decisões acima.
+- **Adiado (29/11/2026):** avatar por envio de imagem. No lançamento do teste fica a foto do Last.fm.
+- **Decidido (29/11/2026):** o perfil visitado mostra só os #1 (como no Teste 19). Sem aba Charts e sem o chart completo da pessoa.
+- **Decidido (29/11/2026) › Almanaque:** só no grupo. Um seletor (Artistas, Músicas, Álbuns); sai o segundo seletor e o painel "Pessoas do grupo" (o cartão "Quem mais levou artistas ao chart" também saiu). Os recordes ficam numa lista na lateral esquerda (como o menu da v3) e o ranking do recorde escolhido à direita, só com o número (sem Chart Run). Recordes:
+  - **Semanas no topo:** total de semanas em #1.
+  - **Reinado mais longo:** mais semanas seguidas em #1.
+  - **Maiores estreias:** melhor posição na semana de estreia (desempate pelos pontos da estreia).
+  - **All Kill:** semanas em que o mesmo artista é #1 em Artistas e tem a música #1 e o álbum #1. Com este recorde, o seletor fica desativado.
+  - **Mais semanas no chart:** total de semanas no chart.
+- **Adiado (29/11/2026) › Exportar:** fica para depois do lançamento. Já decidido: uma janela só de Exportar (no grupo e no perfil): primeiro escolhe Pessoal ou um grupo, depois o modelo e o formato. Continuam em aberto: modelos, formatos, geração (servidor ou navegador), foto do Deezer e nomes dos membros na imagem.
+- **Adiado (29/11/2026) › Playlist:** depois do lançamento. Direção: uma playlist por grupo na conta de quem conectar, atualizada toda semana (troca as músicas pelo Top 20), começando pelo Spotify. Antes, o Claude confere os limites da API (modo de desenvolvimento do Spotify, apps novos no Deezer) e a busca das músicas.
+- **Decidido (29/11/2026) › Comparar:** no perfil e no grupo aparece só o Match em %. "Comparar" abre o detalhe: gráfico do Match nas últimas 5 semanas e os itens em comum, com cores por categoria (Artistas, Músicas, Álbuns) na informação, nunca no número. No Match do grupo, a lista mostra os 3 pares mais parecidos e os 3 menos parecidos, com "Ver todos".
+- **Adiado (29/11/2026) › Modo claro:** o lançamento sai só no modo escuro. Opções guardadas: Lavanda, Névoa ou Crepúsculo (`revisao-visual/redesign/proposta-5-pendencias.html`, seção 5).
