@@ -31,7 +31,7 @@ export const ALMANAC_RECORDS: AlmanacRecordInfo[] = [
 
 export interface AlmanacWeekLink {
   weekId: string;
-  /** "Sem. N" (número da semana no grupo). */
+  /** "S5" = semana 5 do grupo. */
   label: string;
 }
 
@@ -41,6 +41,8 @@ export interface AlmanacViewRow {
   value: number;
   /** Texto do detalhe (Mais semanas no chart). */
   detail?: string;
+  /** Maiores estreias: posição na semana de estreia. */
+  position?: number;
   /** Semanas com link para o chart. Reinado: só a primeira e a última. */
   weeks: AlmanacWeekLink[];
   /** Reinado: as semanas formam um intervalo ("de … a …"). */
@@ -68,9 +70,9 @@ export function readAlmanac(group: Group, record: AlmanacRecordId, category: Cat
   const index = new Map(listWeeksForGroup(group).map((w, i) => [w.id, i + 1]));
   const link = (id: string): AlmanacWeekLink[] => {
     const n = index.get(id);
-    return n ? [{ weekId: id, label: `Sem. ${n}` }] : [];
+    return n ? [{ weekId: id, label: `S${n}` }] : [];
   };
-  let ranked: (AlmanacRow & { detail?: string })[];
+  let ranked: (AlmanacRow & { detail?: string; position?: number })[];
   if (record === "all-kill") {
     const artist = closedWeeks(group, "artist");
     if (artist.length === 0) return { status: "no-history" };
@@ -98,7 +100,7 @@ export function readAlmanac(group: Group, record: AlmanacRecordId, category: Cat
     const item = getItem(r.itemId);
     if (!item) return;
     const ids = record === "reinado" ? [r.weekIds[0], r.weekIds[r.weekIds.length - 1]] : r.weekIds;
-    rows.push({ rank: i + 1, item, value: r.value, detail: r.detail, weeks: ids.flatMap(link), range: record === "reinado" });
+    rows.push({ rank: i + 1, item, value: r.value, detail: r.detail, position: r.position, weeks: ids.flatMap(link), range: record === "reinado" });
   });
   return { status: "ok", rows };
 }

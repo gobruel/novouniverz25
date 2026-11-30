@@ -50,8 +50,8 @@ describe("Almanaque", () => {
       { weekId: "w2", entries: [e("b", 1, 99)] },
     ];
     expect(biggestDebuts(list)).toEqual([
-      { itemId: "c", value: 80, weekIds: ["w1"] },
-      { itemId: "a", value: 50, weekIds: ["w0"] },
+      { itemId: "c", value: 80, weekIds: ["w1"], position: 1 },
+      { itemId: "a", value: 50, weekIds: ["w0"], position: 1 },
     ]);
     expect(biggestDebuts(list, 2).map((r) => r.itemId)).toEqual(["b", "d"]);
     expect(biggestDebuts(list, 0).map((r) => r.itemId)).toEqual(["c", "a", "b", "d"]);

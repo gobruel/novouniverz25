@@ -175,6 +175,11 @@ export function AlmanacTab({ group }: { group: Group }) {
                     <th scope="col" className="py-2 pl-3">
                       {CATEGORY_OPTIONS.find((o) => o.value === weekCategory)?.label}
                     </th>
+                    {record.id === "estreias" ? (
+                      <th scope="col" className="w-16 py-2 text-center">
+                        Posição
+                      </th>
+                    ) : null}
                     <th scope="col" className="hidden w-48 py-2 sm:table-cell">
                       {record.detailLabel}
                     </th>
@@ -197,6 +202,7 @@ export function AlmanacTab({ group }: { group: Group }) {
                           </span>
                         </div>
                       </td>
+                      {record.id === "estreias" ? <td className="py-2.5 text-center font-mono text-label1 font-bold">#{row.position}</td> : null}
                       <td className="hidden py-2.5 text-label2 text-fg-muted sm:table-cell">{weekLinks(row)}</td>
                       <td className="py-2.5 text-right font-mono text-h4 font-bold text-move-new">{row.value}</td>
                     </tr>

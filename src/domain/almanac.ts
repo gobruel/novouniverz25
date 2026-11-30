@@ -97,23 +97,28 @@ export function weeksOnChart(weeks: AlmanacWeek[]): ChartWeeksRow[] {
   return rank([...rows.values()], reached);
 }
 
+export interface DebutRow extends AlmanacRow {
+  /** Posição na semana de estreia. */
+  position: number;
+}
+
 /**
  * Maiores estreias: itens que estrearam na posição escolhida (0 = todas), ordenados pelos plays
  * da semana de estreia (value = plays; weekIds = [semana da estreia]).
  */
-export function biggestDebuts(weeks: AlmanacWeek[], position = 1): AlmanacRow[] {
+export function biggestDebuts(weeks: AlmanacWeek[], position = 1): DebutRow[] {
   const seen = new Set<string>();
-  const rows: (AlmanacRow & { week: number })[] = [];
+  const rows: (DebutRow & { week: number })[] = [];
   weeks.forEach((w, i) =>
     w.entries.forEach((e) => {
       if (seen.has(e.itemId)) return;
       seen.add(e.itemId);
-      if (position === 0 || e.position === position) rows.push({ itemId: e.itemId, value: e.plays, weekIds: [w.weekId], week: i });
+      if (position === 0 || e.position === position) rows.push({ itemId: e.itemId, value: e.plays, weekIds: [w.weekId], position: e.position, week: i });
     }),
   );
   return rows
     .sort((a, b) => b.value - a.value || a.week - b.week || a.itemId.localeCompare(b.itemId))
-    .map(({ itemId, value, weekIds }) => ({ itemId, value, weekIds }));
+    .map(({ itemId, value, weekIds, position: p }) => ({ itemId, value, weekIds, position: p }));
 }
 
 /** Os três charts de uma semana, para o All Kill. */
