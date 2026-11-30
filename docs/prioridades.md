@@ -75,7 +75,7 @@ Ler esta lista na sessão de migração. Marcar cada item com a data quando term
 - [x] (29/11/2026) **L1 — Segurança:** `server-only`, limite do `/api/sync/acordar`, cabeçalhos de segurança, advisors do Supabase, `npm audit`.
 - [x] (29/11/2026) **L2 — Termos, Privacidade e idade:** textos reais para o advogado; idade mínima de 18 anos no cadastro.
 - [x] (29/11/2026) **L3 — Prontidão:** gêneros e fotos completos sem esperar semanas; backup manual com passo a passo (decisão B); custos e limites conferidos.
-- [ ] (30/11/2026, em parte; ver `passagem.md` › Próximo passo 7) **L4 — Ensaio geral** no ambiente de teste, com 2 ou 3 contas, de todos os fluxos que nunca foram vistos na tela.
+- [x] (30/11/2026) **L4 — Ensaio geral** no ambiente de teste, com 2 ou 3 contas, de todos os fluxos que nunca foram vistos na tela.
 - [ ] **L5 — Migrar para produção** (sessão "Migrar para lançar" de `passagem.md` › Próximas sessões, com o checklist de lá). Depois dela, convidar as pessoas.
 
 O redesign é um teste em branch separado e **não bloqueia** o lançamento.
