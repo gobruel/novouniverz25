@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatShortDay } from "@/lib/format";
 
 /*
- * Chart Run (teste do redesign, 29/11/2026): esta semana pintada de roxo, pico com contorno
+ * Chart Run: esta semana pintada de roxo, pico com contorno
  * grosso, semanas no #1 em ouro ("Pico #1"), fora em cinza e as outras semanas só com um
  * contorno fino (sem entrar na legenda).
  */

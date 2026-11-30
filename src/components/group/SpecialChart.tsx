@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 export type ChartMode = "semanal" | "especial";
 
 /**
- * Semanal / Especial, no lugar da etiqueta "Atual" (teste do redesign, 29/11/2026).
+ * Semanal / Especial, no lugar da etiqueta "Atual".
  * Semanal ativo em roxo (a cor da etiqueta "Atual"); Especial ativo em ouro (a cor do #1).
  */
 export function ChartModeToggle({

@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * "Grupo principal: Univerzais" no cabeçalho (dashboard.jpeg).
- * Teste do redesign: uma linha só, largura fixa (nunca quebra nem estica; o nome é
+ * Uma linha só, largura fixa (nunca quebra nem estica; o nome é
  * cortado com "…"); a lista abre num painel no estilo do site, no lugar da lista
  * do sistema. Desktop: "Grupo principal: Nome"; celular: só o nome.
  */

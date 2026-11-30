@@ -6,7 +6,7 @@
  * - Janela: sexta 00h até a próxima sexta 00h (Brasília), sem incluir o fim.
  * - Ranking de artistas: artista principal (mainArtistName). Se o nome foi cortado,
  *   o MBID que veio é do artista combinado e não é usado.
- * - Músicas e álbuns: artista como veio (ver `[DECIDIR]` em regras › Identidade dos itens).
+ * - Músicas e álbuns: artista + título (regras › Identidade dos itens).
  * - Imagem: a estrela cinza do Last.fm conta como ausente. Artista não tem imagem pela API.
  */
 import { mainArtistName, type RawItem, itemKey } from "./item-identity";

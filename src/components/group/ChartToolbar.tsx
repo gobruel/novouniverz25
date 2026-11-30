@@ -69,7 +69,7 @@ export function ChartToolbar({
             {...props}
             disabled={disabled}
             className={cn(
-              // Teste do redesign: só o ícone, redondo como Compartilhar e Ajuda; o número de filtros ativos fica no canto.
+              // Só o ícone, redondo como Compartilhar e Ajuda; o número de filtros ativos fica no canto.
               "relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-40",
               activeCount > 0 || filterOpen ? "border-secondary-500 text-secondary-500" : "border-fg-muted/50 hover:border-fg",
             )}

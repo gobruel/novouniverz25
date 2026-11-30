@@ -1,4 +1,4 @@
-/** Configuração › Personalização (teste do redesign): grava capa, cor de destaque e música do perfil. */
+/** Configuração › Personalização: grava capa, cor de destaque e música do perfil. */
 import { refreshRemote } from "@/data/remote-store";
 import type { ProfileLook } from "@/domain/types";
 import { supabase } from "@/lib/supabase";

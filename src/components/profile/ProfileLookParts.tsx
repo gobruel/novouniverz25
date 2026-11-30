@@ -6,7 +6,7 @@ import type { ProfileLook } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
 /*
- * Partes da personalização no topo do perfil (teste do redesign, 29/11/2026):
+ * Partes da personalização no topo do perfil:
  * capa em degradê, anel da foto na cor de destaque e a música do perfil.
  */
 

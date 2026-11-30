@@ -47,7 +47,7 @@ export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: 
         </div>
       </div>
     </section>
-    {/* Teste do redesign: a música do perfil faz parte do topo, acima das abas. */}
+    {/* A música do perfil faz parte do topo, acima das abas. */}
     <ProfileTrack look={user.look} className={cn("mt-6", cover && "sm:ml-6")} />
     </>
   );

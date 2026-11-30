@@ -29,7 +29,7 @@ type Feedback = { tone: "success" | "error"; text: string } | null;
 
 /**
  * Configuração do perfil (perfil - configuração no Figma): Informações com "Editar"
- * por campo, Privacidade, Last.fm, Personalização (teste do redesign) e Zona de perigo.
+ * por campo, Privacidade, Last.fm, Personalização e Zona de perigo.
  */
 export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: User; startEditing: boolean; onDeleted: () => void }) {
   const [feedback, setFeedback] = useState<Feedback>(null);

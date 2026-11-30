@@ -185,7 +185,7 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
           </Button>
         </form>
       ) : (
-        // Teste do redesign: uma linha por pessoa; data, hora e ações aparecem ao passar o mouse
+        // Uma linha por pessoa; data, hora e ações aparecem ao passar o mouse
         // (sem mouse, as ações ficam visíveis; o leitor de tela sempre ouve a data).
         <div className="flex items-baseline gap-3">
           <p className="min-w-0 flex-1">

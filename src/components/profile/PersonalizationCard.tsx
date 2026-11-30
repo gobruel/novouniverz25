@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 import { profileLookService } from "@/services/profile-look";
 
 /**
- * Configuração › Personalização (teste do redesign, 29/11/2026): capa, cor de
+ * Configuração › Personalização: capa, cor de
  * destaque e música do perfil, com prévia ao vivo. Grava no banco de teste
  * (update_profile_look). Avatar: a foto do Last.fm continua no card do Last.fm;
  * enviar imagem fica para decidir (armazenamento e moderação).

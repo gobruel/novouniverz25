@@ -233,7 +233,7 @@ function VisitedHeader({
   );
 }
 
-/** Abas do perfil visitado (teste do redesign): Agora e Conquistas (prévia). [DECIDIR] aba Charts com o chart completo da pessoa. */
+/** Abas do perfil visitado: Agora e Conquistas (Em breve). Sem aba Charts (regras › decidido em 29/11/2026). */
 function VisitedTabs({ children }: { children: ReactNode }) {
   const [tab, setTab] = useState<"agora" | "conquistas">("agora");
   return (
@@ -255,7 +255,7 @@ function VisitedTabs({ children }: { children: ReactNode }) {
   );
 }
 
-/** O #1 da semana numa categoria: capa, nome e plays (teste do redesign: sem os #2 a #5). */
+/** O #1 da semana numa categoria: capa, nome e plays (sem os #2 a #5). */
 function TopFiveColumn({ category, entries, accent }: { category: Category; entries: TopListEntry[]; accent: AccentOption }) {
   const [first] = entries;
   return (
@@ -313,7 +313,7 @@ function VisitedSidebar({
       <section className="w-full">
         <h2 className="text-body3 font-bold">Seus grupos em comum</h2>
         {shared.length > 0 ? (
-          // Teste do redesign: botões em duas colunas; com número ímpar, o último ocupa as duas.
+          // Botões em duas colunas; com número ímpar, o último ocupa as duas.
           <ul className="mt-3 grid grid-cols-2 gap-2">
             {shared.map((g, i) => (
               <li key={g.id} className={cn(shared.length % 2 === 1 && i === shared.length - 1 && "col-span-2")}>

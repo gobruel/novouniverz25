@@ -59,7 +59,7 @@ export interface User {
   privacy?: Partial<PrivacySettings>;
   /** Prévia pública: o #1 de cada categoria da última semana fechada, se a pessoa ligou. */
   previewTop?: PreviewTop | null;
-  /** Personalização do perfil (teste do redesign): só quem vê o perfil completo recebe. */
+  /** Personalização do perfil: só quem vê o perfil completo recebe. */
   look?: ProfileLook;
 }
 

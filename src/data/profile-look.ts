@@ -1,5 +1,5 @@
 /**
- * Personalização do perfil (teste do redesign, 29/11/2026): as listas fechadas
+ * Personalização do perfil: as listas fechadas
  * que o banco aceita (migração 20261129120000_personalizacao_perfil.sql).
  * Capa = degradê nas cores do app; cor de destaque = anel da foto, etiquetas e música do perfil.
  */
