@@ -454,10 +454,11 @@ Decisões de 29/11:
 - **Decidido (29/11/2026):** o perfil visitado mostra só os #1 (como no Teste 19). Sem aba Charts e sem o chart completo da pessoa.
 - **Decidido (29/11/2026) › Almanaque:** só no grupo. Um seletor (Artistas, Músicas, Álbuns); sai o segundo seletor e o painel "Pessoas do grupo" (o cartão "Quem mais levou artistas ao chart" também saiu). Os recordes ficam numa lista na lateral esquerda (como o menu da v3) e o ranking do recorde escolhido à direita, só com o número (sem Chart Run). Recordes:
   - **Semanas no topo:** total de semanas em #1.
-  - **Reinado mais longo:** mais semanas seguidas em #1.
-  - **Maiores estreias:** melhor posição na semana de estreia (desempate pelos pontos da estreia).
+  - **Reinado mais longo:** mais semanas seguidas em #1; só conta a partir de 2 semanas.
+  - **Maiores estreias:** com um seletor de posição ("Estreou em #N", começa em #1), lista quem estreou nessa posição, ordenado pelos plays da semana de estreia.
   - **All Kill:** semanas em que o mesmo artista é #1 em Artistas e tem a música #1 e o álbum #1. Com este recorde, o seletor fica desativado.
   - **Mais semanas no chart:** total de semanas no chart.
+  - **Tabela (29/11/2026):** colunas # / item / detalhe / número; 30 por página. As semanas do recorde (Semanas no topo, Reinado de … a …, Estreia, All Kill) abrem o chart daquela semana; Mais semanas no chart mostra o pico (e se ainda está no chart). Empate: fica na frente quem chegou antes ao valor.
 - **Adiado (29/11/2026) › Exportar:** fica para depois do lançamento. Já decidido: uma janela só de Exportar (no grupo e no perfil): primeiro escolhe Pessoal ou um grupo, depois o modelo e o formato. Continuam em aberto: modelos, formatos, geração (servidor ou navegador), foto do Deezer e nomes dos membros na imagem.
 - **Adiado (29/11/2026) › Playlist:** depois do lançamento. Direção: uma playlist por grupo na conta de quem conectar, atualizada toda semana (troca as músicas pelo Top 20), começando pelo Spotify. Antes, o Claude confere os limites da API (modo de desenvolvimento do Spotify, apps novos no Deezer) e a busca das músicas.
 - **Decidido (29/11/2026) › Comparar:** no perfil e no grupo aparece só o Match em %. "Comparar" abre o detalhe: gráfico do Match nas últimas 5 semanas e os itens em comum, com cores por categoria (Artistas, Músicas, Álbuns) na informação, nunca no número. No Match do grupo, a lista mostra os 3 pares mais parecidos e os 3 menos parecidos, com "Ver todos".

@@ -2,10 +2,14 @@
  * Almanaque do grupo (regras › Personalização, perfis, exportar e Almanaque, 29/11/2026).
  * Regra pura: recebe os charts semanais fechados (só as posições visíveis), da semana
  * mais antiga para a mais recente, e devolve o ranking de cada recorde.
+ * Empate: fica na frente quem chegou antes ao valor.
  */
 import type { GroupChartEntry } from "./types";
 
 export type AlmanacRecordId = "semanas-no-topo" | "reinado" | "estreias" | "all-kill" | "semanas-no-chart";
+
+/** Reinado mais longo: só conta a partir de 2 semanas seguidas em #1. */
+export const MIN_REIGN_WEEKS = 2;
 
 /** Um chart semanal fechado de uma categoria. */
 export interface AlmanacWeek {
@@ -16,81 +20,100 @@ export interface AlmanacWeek {
 export interface AlmanacRow {
   itemId: string;
   value: number;
+  /** Semanas que fazem o recorde (para o link até a semana). */
+  weekIds: string[];
 }
 
-/** Ordena por valor (maior primeiro) e, no empate, por quem chegou antes ao valor. */
-function rank(values: Map<string, number>, firstSeen: Map<string, number>): AlmanacRow[] {
-  return [...values]
-    .filter(([, v]) => v > 0)
-    .map(([itemId, value]) => ({ itemId, value }))
-    .sort((a, b) => b.value - a.value || (firstSeen.get(a.itemId) ?? 0) - (firstSeen.get(b.itemId) ?? 0) || a.itemId.localeCompare(b.itemId));
+function rank<R extends AlmanacRow>(rows: R[], reached: Map<string, number>): R[] {
+  return rows
+    .filter((r) => r.value > 0)
+    .sort((a, b) => b.value - a.value || (reached.get(a.itemId) ?? 0) - (reached.get(b.itemId) ?? 0) || a.itemId.localeCompare(b.itemId));
 }
 
 const topOf = (w: AlmanacWeek) => w.entries.find((e) => e.position === 1)?.itemId;
 
 /** Semanas no topo: total de semanas em #1. */
 export function weeksAtTop(weeks: AlmanacWeek[]): AlmanacRow[] {
-  const values = new Map<string, number>();
+  const rows = new Map<string, AlmanacRow>();
   const reached = new Map<string, number>();
   weeks.forEach((w, i) => {
     const id = topOf(w);
     if (!id) return;
-    values.set(id, (values.get(id) ?? 0) + 1);
+    const row = rows.get(id) ?? { itemId: id, value: 0, weekIds: [] };
+    row.value += 1;
+    row.weekIds.push(w.weekId);
+    rows.set(id, row);
     reached.set(id, i);
   });
-  return rank(values, reached);
+  return rank([...rows.values()], reached);
 }
 
-/** Reinado mais longo: mais semanas seguidas em #1. */
+/** Reinado mais longo: mais semanas seguidas em #1 (a partir de 2). */
 export function longestReign(weeks: AlmanacWeek[]): AlmanacRow[] {
-  const best = new Map<string, number>();
+  const best = new Map<string, AlmanacRow>();
   const reached = new Map<string, number>();
+  let run: string[] = [];
   let current: string | undefined;
-  let streak = 0;
   weeks.forEach((w, i) => {
     const id = topOf(w);
-    streak = id && id === current ? streak + 1 : 1;
+    run = id && id === current ? [...run, w.weekId] : [w.weekId];
     current = id;
-    if (!id) return;
-    if (streak > (best.get(id) ?? 0)) {
-      best.set(id, streak);
+    if (!id || run.length < MIN_REIGN_WEEKS) return;
+    if (run.length > (best.get(id)?.value ?? 0)) {
+      best.set(id, { itemId: id, value: run.length, weekIds: run });
       reached.set(id, i);
     }
   });
-  return rank(best, reached);
+  return rank([...best.values()], reached);
+}
+
+export interface ChartWeeksRow extends AlmanacRow {
+  peak: number;
+  /** Semanas no pico. */
+  weeksAtPeak: number;
+  /** Está no chart da semana mais recente. */
+  onChart: boolean;
 }
 
 /** Mais semanas no chart: total de semanas no chart. */
-export function weeksOnChart(weeks: AlmanacWeek[]): AlmanacRow[] {
-  const values = new Map<string, number>();
+export function weeksOnChart(weeks: AlmanacWeek[]): ChartWeeksRow[] {
+  const rows = new Map<string, ChartWeeksRow>();
   const reached = new Map<string, number>();
+  const lastId = weeks.at(-1)?.weekId;
   weeks.forEach((w, i) =>
     w.entries.forEach((e) => {
-      values.set(e.itemId, (values.get(e.itemId) ?? 0) + 1);
+      const row = rows.get(e.itemId) ?? { itemId: e.itemId, value: 0, weekIds: [], peak: e.position, weeksAtPeak: 0, onChart: false };
+      row.value += 1;
+      row.weekIds.push(w.weekId);
+      if (e.position < row.peak) {
+        row.peak = e.position;
+        row.weeksAtPeak = 1;
+      } else if (e.position === row.peak) row.weeksAtPeak += 1;
+      row.onChart = w.weekId === lastId;
+      rows.set(e.itemId, row);
       reached.set(e.itemId, i);
     }),
   );
-  return rank(values, reached);
+  return rank([...rows.values()], reached);
 }
 
-export interface DebutRow {
-  itemId: string;
-  /** Posição na semana de estreia. */
-  value: number;
-  points: number;
-}
-
-/** Maiores estreias: melhor posição na semana de estreia; desempate pelos pontos da estreia. */
-export function biggestDebuts(weeks: AlmanacWeek[]): DebutRow[] {
-  const debut = new Map<string, DebutRow & { week: number }>();
+/**
+ * Maiores estreias: itens que estrearam na posição escolhida, ordenados pelos plays
+ * da semana de estreia (value = plays; weekIds = [semana da estreia]).
+ */
+export function biggestDebuts(weeks: AlmanacWeek[], position = 1): AlmanacRow[] {
+  const seen = new Set<string>();
+  const rows: (AlmanacRow & { week: number })[] = [];
   weeks.forEach((w, i) =>
     w.entries.forEach((e) => {
-      if (!debut.has(e.itemId)) debut.set(e.itemId, { itemId: e.itemId, value: e.position, points: e.points, week: i });
+      if (seen.has(e.itemId)) return;
+      seen.add(e.itemId);
+      if (e.position === position) rows.push({ itemId: e.itemId, value: e.plays, weekIds: [w.weekId], week: i });
     }),
   );
-  return [...debut.values()]
-    .sort((a, b) => a.value - b.value || b.points - a.points || a.week - b.week || a.itemId.localeCompare(b.itemId))
-    .map(({ itemId, value, points }) => ({ itemId, value, points }));
+  return rows
+    .sort((a, b) => b.value - a.value || a.week - b.week || a.itemId.localeCompare(b.itemId))
+    .map(({ itemId, value, weekIds }) => ({ itemId, value, weekIds }));
 }
 
 /** Os três charts de uma semana, para o All Kill. */
@@ -107,7 +130,7 @@ export interface AlmanacWeekAll {
  * principal na música e no álbum). Devolve o ID do item de artista.
  */
 export function allKills(weeks: AlmanacWeekAll[], artistKeyOf: (itemId: string) => string | undefined): AlmanacRow[] {
-  const values = new Map<string, number>();
+  const rows = new Map<string, AlmanacRow>();
   const reached = new Map<string, number>();
   weeks.forEach((w, i) => {
     const a = w.artist.find((e) => e.position === 1)?.itemId;
@@ -116,8 +139,11 @@ export function allKills(weeks: AlmanacWeekAll[], artistKeyOf: (itemId: string) 
     if (!a || !t || !b) return;
     const key = artistKeyOf(a);
     if (!key || artistKeyOf(t) !== key || artistKeyOf(b) !== key) return;
-    values.set(a, (values.get(a) ?? 0) + 1);
+    const row = rows.get(a) ?? { itemId: a, value: 0, weekIds: [] };
+    row.value += 1;
+    row.weekIds.push(w.weekId);
+    rows.set(a, row);
     reached.set(a, i);
   });
-  return rank(values, reached);
+  return rank([...rows.values()], reached);
 }

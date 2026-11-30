@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { allKills, biggestDebuts, longestReign, weeksAtTop, weeksOnChart, type AlmanacWeek } from "../almanac";
 import type { GroupChartEntry } from "../types";
 
-const e = (itemId: string, position: number, points = 0): GroupChartEntry => ({
+const e = (itemId: string, position: number, plays = 0): GroupChartEntry => ({
   itemId,
   position,
-  points,
-  plays: 0,
+  points: 0,
+  plays,
   movement: "same",
   peak: position,
   weeksOnChart: 1,
@@ -22,45 +22,38 @@ describe("Almanaque", () => {
 
   it("semanas no topo conta todas as semanas em #1", () => {
     expect(weeksAtTop(w)).toEqual([
-      { itemId: "a", value: 3 },
-      { itemId: "b", value: 2 },
+      { itemId: "a", value: 3, weekIds: ["w0", "w2", "w3"] },
+      { itemId: "b", value: 2, weekIds: ["w1", "w4"] },
     ]);
   });
 
-  it("reinado mais longo conta só as semanas seguidas", () => {
-    expect(longestReign(w)).toEqual([
-      { itemId: "a", value: 2 },
-      { itemId: "b", value: 1 },
-    ]);
+  it("reinado mais longo conta só semanas seguidas, a partir de 2", () => {
+    expect(longestReign(w)).toEqual([{ itemId: "a", value: 2, weekIds: ["w2", "w3"] }]);
   });
 
   it("no empate, fica na frente quem chegou antes ao valor", () => {
-    expect(longestReign(weeks(["b"], ["a"]))).toEqual([
-      { itemId: "b", value: 1 },
-      { itemId: "a", value: 1 },
+    expect(longestReign(weeks(["b"], ["b"], ["a"], ["a"])).map((r) => r.itemId)).toEqual(["b", "a"]);
+  });
+
+  it("mais semanas no chart: total, pico e se ainda está no chart", () => {
+    expect(weeksOnChart(w).map(({ itemId, value, peak, weeksAtPeak, onChart }) => ({ itemId, value, peak, weeksAtPeak, onChart }))).toEqual([
+      { itemId: "a", value: 5, peak: 1, weeksAtPeak: 3, onChart: true },
+      { itemId: "b", value: 4, peak: 1, weeksAtPeak: 2, onChart: true },
+      { itemId: "c", value: 1, peak: 2, weeksAtPeak: 1, onChart: false },
     ]);
   });
 
-  it("mais semanas no chart conta todas as aparições", () => {
-    expect(weeksOnChart(w)).toEqual([
-      { itemId: "a", value: 5 },
-      { itemId: "b", value: 4 },
-      { itemId: "c", value: 1 },
-    ]);
-  });
-
-  it("maiores estreias: posição da estreia, desempate pelos pontos da estreia", () => {
+  it("maiores estreias: só quem estreou na posição escolhida, pelos plays da semana", () => {
     const list: AlmanacWeek[] = [
       { weekId: "w0", entries: [e("a", 1, 50), e("b", 2, 40)] },
-      { weekId: "w1", entries: [e("c", 1, 80), e("a", 2, 70), e("d", 3, 10)] },
+      { weekId: "w1", entries: [e("c", 1, 80), e("a", 2, 70), e("d", 2, 10)] },
       { weekId: "w2", entries: [e("b", 1, 99)] },
     ];
     expect(biggestDebuts(list)).toEqual([
-      { itemId: "c", value: 1, points: 80 },
-      { itemId: "a", value: 1, points: 50 },
-      { itemId: "b", value: 2, points: 40 },
-      { itemId: "d", value: 3, points: 10 },
+      { itemId: "c", value: 80, weekIds: ["w1"] },
+      { itemId: "a", value: 50, weekIds: ["w0"] },
     ]);
+    expect(biggestDebuts(list, 2).map((r) => r.itemId)).toEqual(["b", "d"]);
   });
 
   it("All Kill exige o mesmo artista em #1 nas três categorias", () => {
@@ -74,7 +67,7 @@ describe("Almanaque", () => {
       ],
       (id) => key[id],
     );
-    expect(kills).toEqual([{ itemId: "ar1", value: 2 }]);
+    expect(kills).toEqual([{ itemId: "ar1", value: 2, weekIds: ["w0", "w3"] }]);
   });
 
   it("sem semanas, os rankings ficam vazios", () => {
