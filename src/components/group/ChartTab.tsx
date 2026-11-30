@@ -21,8 +21,9 @@ import { CATEGORY_PARAM, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
 import { ShareImageDialog, groupSharePreview } from "./ExportShare";
-import { ChartModeToggle, SpecialChartPending, SpecialHeader, type ChartMode } from "./SpecialChart";
-import { specialEditionsPreview, specialMonthsPreview } from "@/data/special-charts";
+import { ChartModeToggle, SpecialChartBody, SpecialHeader, type ChartMode } from "./SpecialChart";
+import { groupSpecialEditions, readSpecialChart } from "@/data/special-charts";
+import type { SpecialKind } from "@/domain/special-charts";
 
 /** Aba Chart: categorias, semanas, busca, filtros e ranking. */
 export function ChartTab({
@@ -45,11 +46,11 @@ export function ChartTab({
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
   const [shareOpen, setShareOpen] = useState(false);
   const [mode, setMode] = useState<ChartMode>("semanal");
-  const editions = specialEditionsPreview(group.startDate);
-  const [editionId, setEditionId] = useState(editions[0].id);
-  const edition = editions.find((e) => e.id === editionId) ?? editions[0];
-  const months = specialMonthsPreview(group.startDate, new Date());
-  const [monthIndex, setMonthIndex] = useState(months.length - 1);
+  // Especiais: listas por tipo, da edição mais antiga para a mais recente; abre no mês mais recente.
+  const lists = groupSpecialEditions(group, new Date());
+  const [pick, setPick] = useState<{ kind: SpecialKind; index: number } | null>(null);
+  const special = pick && lists[pick.kind][pick.index] ? pick : { kind: "mensal" as const, index: lists.mensal.length - 1 };
+  const specialPeriod = lists[special.kind][special.index];
   const toggle = (
     <ChartModeToggle
       mode={mode}
@@ -95,17 +96,9 @@ export function ChartTab({
     <div>
       {week ? (
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-          {/* Teste do redesign: Semanal/Especial no lugar do "Atual"; o especial é só visual por enquanto. */}
-          {mode === "especial" ? (
-            <SpecialHeader
-              editions={editions}
-              edition={edition}
-              onSelect={setEditionId}
-              toggle={toggle}
-              months={months}
-              monthIndex={monthIndex}
-              onMonth={setMonthIndex}
-            />
+          {/* Semanal/Especial no lugar do "Atual"; o especial soma os charts semanais do período. */}
+          {mode === "especial" && specialPeriod ? (
+            <SpecialHeader lists={lists} kind={special.kind} index={special.index} onSelect={(kind, index) => setPick({ kind, index })} toggle={toggle} />
           ) : (
             <WeekPicker weeks={weeks} index={weekIndex} onSelect={selectWeek} topSlot={toggle} />
           )}
@@ -133,8 +126,8 @@ export function ChartTab({
           ) : null}
 
           <div className="mt-6" aria-live="polite" aria-busy={loading}>
-            {mode === "especial" ? (
-              <SpecialChartPending edition={edition} month={edition.kind === "mensal" ? months[monthIndex] : null} />
+            {mode === "especial" && specialPeriod ? (
+              <SpecialChartBody result={readSpecialChart(group, specialPeriod, category)} category={category} />
             ) : loading ? (
               <ChartListSkeleton />
             ) : result?.status === "error" ? (

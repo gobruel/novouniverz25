@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { AvatarStack } from "@/components/ui/Avatar";
+import { CoverImage } from "@/components/ui/CoverImage";
 import { Tag } from "@/components/ui/Tag";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Popover } from "@/components/ui/Popover";
-import { SPECIAL_KIND_LABEL, type SpecialEdition, type SpecialMonth } from "@/data/special-charts";
 import { IconButton } from "@/components/ui/IconButton";
+import { SPECIAL_KIND_LABEL, brDay, periodTitle, type SpecialResult } from "@/data/special-charts";
+import type { SpecialKind, SpecialPeriod } from "@/domain/special-charts";
+import type { Category } from "@/domain/types";
 import { cn } from "@/lib/cn";
-
+import { formatNumber } from "@/lib/format";
 export type ChartMode = "semanal" | "especial";
 
 /**
@@ -63,29 +67,27 @@ export function ChartModeToggle({
   );
 }
 
-/** Cabeçalho do chart especial: título, período e o botão "Edições" (no lugar de semana e Histórico). */
+/** Cabeçalho do chart especial: título, período, setas entre edições do mesmo tipo e o botão "Edições". */
 export function SpecialHeader({
-  editions,
-  edition,
+  lists,
+  kind,
+  index,
   onSelect,
   toggle,
-  months,
-  monthIndex,
-  onMonth,
 }: {
-  editions: SpecialEdition[];
-  edition: SpecialEdition;
-  onSelect: (id: string) => void;
+  /** Edições por tipo, da mais antiga para a mais recente. */
+  lists: Record<SpecialKind, SpecialPeriod[]>;
+  kind: SpecialKind;
+  index: number;
+  onSelect: (kind: SpecialKind, index: number) => void;
   toggle: React.ReactNode;
-  /** Mensal: os meses disponíveis e o mês escolhido (seletor de mês no lugar das setas de semana). */
-  months: SpecialMonth[];
-  monthIndex: number;
-  onMonth: (index: number) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const month = edition.kind === "mensal" ? months[monthIndex] : null;
-  const title = month ? month.label : edition.title;
-  const highlight = month ? month.year : edition.highlight;
+  const list = lists[kind];
+  const period = list[index];
+  const { title, highlight } = periodTitle(period);
+  const monthly = kind === "mensal";
+  const kinds = (["fim-de-ano", "meio-do-ano", "mensal"] as const).filter((k) => lists[k].length > 0);
   return (
     <div className="min-w-0">
       <div className="h-6">{toggle}</div>
@@ -93,21 +95,23 @@ export function SpecialHeader({
         {title} <span className="text-move-new">{highlight}</span>
       </h2>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        {month ? (
-          <IconButton size="sm" label="Mês anterior" icon={<ArrowLeft size={16} />} disabled={monthIndex === 0} onClick={() => onMonth(monthIndex - 1)} />
-        ) : null}
+        <IconButton
+          size="sm"
+          label={monthly ? "Mês anterior" : "Ano anterior"}
+          icon={<ArrowLeft size={16} />}
+          disabled={index === 0}
+          onClick={() => onSelect(kind, index - 1)}
+        />
         <span className="font-mono text-label2 text-fg/90">
-          {month ? month.from : edition.from} – {month ? month.to : edition.to}
+          {brDay(period.from)} – {brDay(period.to)}
         </span>
-        {month ? (
-          <IconButton
-            size="sm"
-            label="Próximo mês"
-            icon={<ArrowRight size={16} />}
-            disabled={monthIndex === months.length - 1}
-            onClick={() => onMonth(monthIndex + 1)}
-          />
-        ) : null}
+        <IconButton
+          size="sm"
+          label={monthly ? "Próximo mês" : "Próximo ano"}
+          icon={<ArrowRight size={16} />}
+          disabled={index === list.length - 1}
+          onClick={() => onSelect(kind, index + 1)}
+        />
         <Popover
           open={open}
           onOpenChange={setOpen}
@@ -126,26 +130,19 @@ export function SpecialHeader({
           )}
         >
           <ul className="flex flex-col">
-            {editions.map((e) => (
-              <li key={e.id}>
+            {kinds.map((k) => (
+              <li key={k}>
                 <button
                   type="button"
                   onClick={() => {
-                    onSelect(e.id);
+                    onSelect(k, lists[k].length - 1);
                     setOpen(false);
                   }}
-                  aria-current={e.id === edition.id || undefined}
-                  className={cn(
-                    "flex w-full flex-col rounded-lg px-3 py-2 text-left hover:bg-white/5",
-                    e.id === edition.id && "bg-white/10",
-                  )}
+                  aria-current={k === kind || undefined}
+                  className={cn("flex w-full flex-col rounded-lg px-3 py-2 text-left hover:bg-white/5", k === kind && "bg-white/10")}
                 >
-                  <span className="text-body3 font-bold">
-                    {e.title} {e.highlight}
-                  </span>
-                  <span className="font-mono text-xs text-fg-muted">
-                    {e.kind === "mensal" ? "Um chart por mês" : `${SPECIAL_KIND_LABEL[e.kind]} · ${e.from} – ${e.to}`}
-                  </span>
+                  <span className="text-body3 font-bold">{SPECIAL_KIND_LABEL[k]}</span>
+                  <span className="font-mono text-xs text-fg-muted">{KIND_HINT[k]}</span>
                 </button>
               </li>
             ))}
@@ -156,13 +153,74 @@ export function SpecialHeader({
   );
 }
 
-/** Enquanto o cálculo não existe, o lugar do ranking avisa (o resto da tela não muda). */
-export function SpecialChartPending({ edition, month }: { edition: SpecialEdition; month?: SpecialMonth | null }) {
+const KIND_HINT: Record<SpecialKind, string> = {
+  "fim-de-ano": "1/1 a 31/12, um por ano",
+  "meio-do-ano": "1/1 a 30/6, um por ano",
+  mensal: "Um chart por mês",
+};
+
+/** Ranking do especial, ou o aviso de quando sai (estado vazio). */
+export function SpecialChartBody({ result, category }: { result: SpecialResult; category: Category }) {
+  const { title, highlight } = periodTitle(result.period);
+  if (result.status === "pending") {
+    return (
+      <EmptyState
+        icon={<Sparkles size={36} />}
+        title={`${title} ${highlight} sai em ${brDay(result.period.releaseDay)}`}
+        description="O especial soma os pontos dos charts semanais do período (desempate pelos plays). Ele sai quando fecha a última semana do período, e o grupo recebe um aviso no sino."
+      />
+    );
+  }
+  if (result.rows.length === 0) {
+    return <EmptyState icon={<Sparkles size={36} />} title={`${title} ${highlight}: sem itens`} description="Nenhum item entrou nos charts semanais deste período." />;
+  }
   return (
-    <EmptyState
-      icon={<Sparkles size={36} />}
-      title={`${month ? `${month.label} ${month.year}` : `${edition.title} ${edition.highlight}`.trim()}: em preparação`}
-      description="O chart especial soma plays e pontos de todas as semanas do período e monta um chart novo. O cálculo ainda está sendo definido."
-    />
+    <>
+      <p className="mb-2 text-label2 text-fg-muted">
+        {result.weeks} {result.weeks === 1 ? "semana somada" : "semanas somadas"} · ordem por pontos, desempate pelos plays
+      </p>
+      <ol aria-label={`Chart especial ${title} ${highlight}`} className="flex flex-col">
+        {result.rows.map(({ entry, item, listeners }) => (
+          <li key={item.id} className="flex flex-wrap items-center gap-3 border-b border-white/5 py-4 last:border-b-0 sm:flex-nowrap sm:gap-5">
+            <span className="w-10 shrink-0 text-center text-[1.75rem] leading-none font-black tabular-nums sm:w-12 sm:text-[2.25rem]">
+              {entry.position}
+              <span className="sr-only">º lugar</span>
+            </span>
+            <CoverImage src={item.imageUrl} alt={item.name} category={category} className="w-16 rounded-md sm:w-20" />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="min-w-0">
+                <h3 title={item.name} className="line-clamp-2 text-body1 font-black break-words">
+                  {item.name}
+                </h3>
+                {item.artistName ? <p className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}
+              </div>
+              {listeners.length > 0 ? (
+                <AvatarStack
+                  people={listeners.map((l) => l.user)}
+                  size="xs"
+                  max={7}
+                  label={`${listeners.length} ${listeners.length === 1 ? "ouvinte" : "ouvintes"}`}
+                />
+              ) : null}
+            </div>
+            <dl className="grid w-full shrink-0 grid-cols-4 gap-x-4 pl-13 text-xs sm:w-auto sm:pl-0 sm:text-right sm:text-label2">
+              <Stat label="Pontos" value={formatNumber(entry.points)} />
+              <Stat label="Plays" value={formatNumber(entry.plays)} />
+              <Stat label="Pico" value={`#${entry.peak}`} />
+              <Stat label="Semanas" value={String(entry.weeks)} />
+            </dl>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-fg-muted">{label}</dt>
+      <dd className="font-bold tabular-nums">{value}</dd>
+    </div>
   );
 }

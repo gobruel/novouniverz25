@@ -240,6 +240,7 @@ O redesign não tem espaço para charts especiais. Ficam para o futuro.
 - **Decidido (29/11/2026) › Tipos:** Mensal, Meio do ano e Fim de ano. Sem "Desde sempre" (sai do visual; o Almanaque já cobre os recordes de todo o período).
 - **Decidido (29/11/2026) › Quando sai:** só quando fecha a última semana do período, sem versão parcial. Gera notificação no sino. Enquanto o período não terminou, a tela mostra o aviso de quando sai (estado vazio).
 - **Adiado (29/11/2026) › Chart pessoal:** no lançamento os especiais são só do grupo.
+- **Feito (29/11/2026):** regra em `domain/special-charts.ts` (testes em `domain/__tests__/special-charts.test.ts`), tela em `SpecialChart.tsx`. Soma só os itens que apareceram no chart semanal exibido (top do tamanho do grupo); o especial mostra o mesmo tamanho. O especial sai na última quinta-feira do período (ex.: Fim de ano 2027 sai em 30/12/2027). Empate em pontos e plays: ordem fixa pelo id do item (`[DECIDIR]` se precisar de outro critério). Notificação no sino: pendente (precisa de migração no banco).
 
 ## Identidade dos itens (nomes que mudam no Last.fm)
 
