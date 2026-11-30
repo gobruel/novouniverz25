@@ -7,14 +7,14 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 
 - **Produto:** Fases 1 a 3 prontas no ambiente de teste; redesign (Testes 1 a 19) já no `main`. Todas as pendências do redesign, dos charts especiais e de Conquistas foram decididas em 29/11 (`regras-do-univer25.md`).
 - **Feito em 29/11:** 1. Match por plays (plays em comum ÷ total); 2. Comparar (`9213ba0`); 3. Charts especiais com dados reais (`f50d4d6`): regra pura `domain/special-charts.ts`, tela Especial com Mensal, Meio e Fim de ano, aviso "sai em dd/mm" até o fim do período.
-- **Testes:** `npm test` = 361; tsc, lint e build ok.
+- **Testes:** `npm test` = 362; tsc, lint e build ok.
 
 ## Próximo passo (um item por vez, com o ok do Gabriel)
 
-1. **Completar o especial** (pedido em 29/11):
-   - visual igual ao chart semanal (mesmo `ChartRow`), sem Chart Run;
+1. **Completar o especial** (pedido em 29/11). Feito (`cf279dd`): mesmo `ChartRow` sem Chart Run, lateral (gêneros, Match, ouvintes, exportar) somando o período (Match do período: plays de cada membro somados nas semanas, `mergeRankings`). Falta:
+
    - botão de interação (comentários e reações): hoje ficam presos à semana; no especial precisam ficar presos ao período → migração;
-   - coluna da direita acompanha o período: ouvintes, Match, gêneros, exportar e compartilhar;
+
    - aviso no sino quando o especial sai → migração.
    As migrações vão só para o `univer25-test` e só depois do ok do Gabriel.
 2. **Almanaque com dados reais:** 5 recordes na lateral esquerda, um seletor; All Kill desativa o seletor; sai "Pessoas do grupo".
