@@ -45,10 +45,18 @@ export function ChartTab({
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
   const [shareOpen, setShareOpen] = useState(false);
-  const [mode, setMode] = useState<ChartMode>("semanal");
+  // ?especial=<período> (aviso do sino) abre direto o chart especial.
+  const requestedSpecial = params.get("especial");
+  const [mode, setMode] = useState<ChartMode>(requestedSpecial ? "especial" : "semanal");
   // Especiais: listas por tipo, da edição mais antiga para a mais recente; abre no mês mais recente.
   const lists = groupSpecialEditions(group, new Date());
-  const [pick, setPick] = useState<{ kind: SpecialKind; index: number } | null>(null);
+  const [pick, setPick] = useState<{ kind: SpecialKind; index: number } | null>(() => {
+    for (const kind of Object.keys(lists) as SpecialKind[]) {
+      const index = lists[kind].findIndex((p) => p.id === requestedSpecial);
+      if (index >= 0) return { kind, index };
+    }
+    return null;
+  });
   const special = pick && lists[pick.kind][pick.index] ? pick : { kind: "mensal" as const, index: lists.mensal.length - 1 };
   const specialPeriod = lists[special.kind][special.index];
   const specialResult = mode === "especial" && specialPeriod ? readSpecialChart(group, specialPeriod, category) : null;
@@ -70,6 +78,9 @@ export function ChartTab({
 
   // Balão de cada linha: uma contagem por semana e categoria (o detalhe só ao abrir).
   const counts = useInteractionCounts(group.id, week?.id ?? null, category);
+  // Especial: a interação fica presa ao período (guardada na última semana dele).
+  const specialWeekId = specialResult?.status === "ok" ? (specialResult.weekIds.at(-1) ?? null) : null;
+  const specialCounts = useInteractionCounts(group.id, specialWeekId, category, specialPeriod?.id ?? "");
   const loading = loaded?.key !== requestKey;
   const result = loading ? null : loaded.result;
   const view = result?.status === "ok" ? result.view : null;
@@ -148,6 +159,15 @@ export function ChartTab({
                       panel={openPanel?.itemId === row.item.id ? openPanel.panel : null}
                       onPanelChange={(panel) => setOpenPanel(panel ? { itemId: row.item.id, panel } : null)}
                       special
+                      interaction={
+                        specialWeekId && specialPeriod
+                          ? {
+                              ref: { groupId: group.id, weekId: specialWeekId, category, itemId: row.item.id, period: specialPeriod.id },
+                              comments: specialCounts.status === "ready" ? (specialCounts.data[row.item.id]?.comments ?? 0) : 0,
+                              reactions: specialCounts.status === "ready" ? (specialCounts.data[row.item.id]?.reactions ?? 0) : 0,
+                            }
+                          : undefined
+                      }
                     />
                   ))}
                 </ol>

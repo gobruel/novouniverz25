@@ -57,5 +57,6 @@ describe("aviso de @menção", () => {
       "/grupo/univerzais?semana=w-2026-11-20&categoria=musica",
     );
     expect(notificationHref({ ...base, kind: "mention", week: null, mention: { on: "post" } })).toBe("/grupo/univerzais?aba=feed");
+    expect(notificationHref({ ...base, kind: "special-chart", week: "2026-11-20", period: "mensal-2026-11" })).toBe("/grupo/univerzais?especial=mensal-2026-11");
   });
 });

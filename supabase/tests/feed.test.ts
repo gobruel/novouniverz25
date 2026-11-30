@@ -131,6 +131,17 @@ describe("reações", () => {
     ]);
   });
 
+  it("chart especial: reações e comentários do período ficam separados da semana", async () => {
+    await rpc(beto, "toggle_item_reaction", [grupo, WEEK, "artist", item, "🔥", "mensal-2026-11"]);
+    await rpc(beto, "add_item_comment", [grupo, WEEK, "artist", item, "do mês", "mensal-2026-11"]);
+    expect((await interaction(beto)).reactions).toEqual([]);
+    const special = await rpc<{ reactions: unknown[]; comments: { body: string }[] }>(beto, "item_interaction", [grupo, WEEK, "artist", item, "mensal-2026-11"]);
+    expect(special.reactions).toEqual([{ emoji: "🔥", count: 1, mine: true }]);
+    expect(special.comments.map((c) => c.body)).toEqual(["do mês"]);
+    expect(await rpc(beto, "week_interaction_counts", [grupo, WEEK, "artist", "mensal-2026-11"])).toEqual({ [item]: { comments: 1, reactions: 1 } });
+    await expect(rpc(beto, "toggle_item_reaction", [grupo, WEEK, "artist", item, "🔥", "semestre-x"])).rejects.toThrow();
+  });
+
   it("só os 8 emojis da lista (a mesma do app) e só membros", async () => {
     await expect(rpc(beto, "toggle_item_reaction", [grupo, WEEK, "artist", item, "👍"])).rejects.toThrow("invalid-emoji");
     await expect(rpc(caio, "toggle_item_reaction", [grupo, WEEK, "artist", item, "🔥"])).rejects.toThrow("not-member");

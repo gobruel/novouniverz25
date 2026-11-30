@@ -153,9 +153,10 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 
 export const feedKey = (groupId: string) => `feed:${groupId}`;
 export const activityKey = (groupId: string) => `activity:${groupId}`;
-export const countsKey = (groupId: string, weekId: string, category: Category) => `counts:${groupId}:${weekId}:${category}`;
-export const interactionKey = (groupId: string, weekId: string, category: Category, itemId: string) =>
-  `item:${groupId}:${weekId}:${category}:${itemId}`;
+/** period: "" no chart semanal; o id do período no chart especial ("mensal-2026-11"). */
+export const countsKey = (groupId: string, weekId: string, category: Category, period = "") => `counts:${groupId}:${weekId}:${period}:${category}`;
+export const interactionKey = (groupId: string, weekId: string, category: Category, itemId: string, period = "") =>
+  `item:${groupId}:${weekId}:${period}:${category}:${itemId}`;
 
 // ---------- Leituras ----------
 
@@ -187,16 +188,16 @@ export function useGroupActivity(groupId: string) {
 }
 
 /** Contagem do balão; null quando não há grupo com interação (chart pessoal). */
-export function useInteractionCounts(groupId: string | null, weekId: string | null, category: Category) {
-  const key = groupId && weekId ? countsKey(groupId, weekId, category) : null;
+export function useInteractionCounts(groupId: string | null, weekId: string | null, category: Category, period = "") {
+  const key = groupId && weekId ? countsKey(groupId, weekId, category, period) : null;
   return useResource<InteractionCounts>(key, () =>
-    call("week_interaction_counts", { p_group: groupId, p_week: weekDate(weekId ?? ""), p_category: category }),
+    call("week_interaction_counts", { p_group: groupId, p_week: weekDate(weekId ?? ""), p_category: category, p_period: period }),
   );
 }
 
-export function useItemInteraction(groupId: string, weekId: string, category: Category, itemId: string) {
-  return useResource<ItemInteractionData>(interactionKey(groupId, weekId, category, itemId), () =>
-    call("item_interaction", { p_group: groupId, p_week: weekDate(weekId), p_category: category, p_item: itemId }),
+export function useItemInteraction(groupId: string, weekId: string, category: Category, itemId: string, period = "") {
+  return useResource<ItemInteractionData>(interactionKey(groupId, weekId, category, itemId, period), () =>
+    call("item_interaction", { p_group: groupId, p_week: weekDate(weekId), p_category: category, p_item: itemId, p_period: period }),
   );
 }
 

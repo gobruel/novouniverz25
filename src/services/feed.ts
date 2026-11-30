@@ -39,12 +39,14 @@ export interface ItemRef {
   weekId: string;
   category: Category;
   itemId: string;
+  /** Chart especial: id do período ("mensal-2026-11"); weekId é a última semana dele. */
+  period?: string;
 }
 
-const itemArgs = (r: ItemRef) => ({ p_group: r.groupId, p_week: weekDate(r.weekId), p_category: r.category, p_item: r.itemId });
+const itemArgs = (r: ItemRef) => ({ p_group: r.groupId, p_week: weekDate(r.weekId), p_category: r.category, p_item: r.itemId, p_period: r.period ?? "" });
 
 async function afterItem(r: ItemRef) {
-  await Promise.all([reload(interactionKey(r.groupId, r.weekId, r.category, r.itemId)), reload(countsKey(r.groupId, r.weekId, r.category))]);
+  await Promise.all([reload(interactionKey(r.groupId, r.weekId, r.category, r.itemId, r.period)), reload(countsKey(r.groupId, r.weekId, r.category, r.period))]);
 }
 
 export type NewAttachment = null | { kind: "item"; weekId: string; category: Category; itemId: string } | { kind: "spotify"; url: string };
@@ -74,7 +76,7 @@ export const feedService = {
 
   /** A reação muda na tela na hora; se o banco recusar, a releitura desfaz. */
   async reactItem(r: ItemRef, emoji: string): Promise<FeedResult> {
-    patch<ItemInteractionData>(interactionKey(r.groupId, r.weekId, r.category, r.itemId), (d) => ({
+    patch<ItemInteractionData>(interactionKey(r.groupId, r.weekId, r.category, r.itemId, r.period), (d) => ({
       ...d,
       reactions: toggleReaction(d.reactions, emoji, ORDER),
     }));

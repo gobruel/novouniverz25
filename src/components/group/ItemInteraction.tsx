@@ -23,7 +23,7 @@ import { ReactionBar } from "./ReactionBar";
  * apaga; o administrador apaga qualquer um (regras › Social da Fase 3).
  */
 export function ItemInteraction({ id, itemRef, itemName, onClose }: { id: string; itemRef: ItemRef; itemName: string; onClose: () => void }) {
-  const state = useItemInteraction(itemRef.groupId, itemRef.weekId, itemRef.category, itemRef.itemId);
+  const state = useItemInteraction(itemRef.groupId, itemRef.weekId, itemRef.category, itemRef.itemId, itemRef.period);
   const viewerId = getCurrentUserId() ?? "";
   const group = getGroup(itemRef.groupId);
   const viewerIsAdmin = group ? isAdmin(group, viewerId) : false;

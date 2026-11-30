@@ -6,7 +6,7 @@ import type { InvitationBlock } from "./privacy-rules";
 import type { Category } from "./types";
 import { weekFromFriday } from "./week-calendar";
 
-export type NotificationKind = "friend-request" | "friend-accepted" | "chart-closed" | "group-invite" | "mention";
+export type NotificationKind = "friend-request" | "friend-accepted" | "chart-closed" | "group-invite" | "mention" | "special-chart";
 
 export interface NotificationActor {
   id: string;
@@ -23,6 +23,8 @@ export interface AppNotification {
   readAt: string | null;
   /** Sexta da semana (chart fechado). */
   week: string | null;
+  /** Chart especial que saiu ("mensal-2026-11"). */
+  period?: string | null;
   /** Quem agiu; null quando a conta foi apagada. */
   actor: NotificationActor | null;
   /** Grupo do aviso; null quando o grupo foi apagado. */
@@ -55,6 +57,9 @@ export function notificationHref(n: AppNotification): string | null {
         return `/grupo/${n.group.slug}?semana=${weekFromFriday(n.week).id}${cat}`;
       }
       return `/grupo/${n.group.slug}?aba=feed`;
+    case "special-chart":
+      if (!n.group) return null;
+      return n.period ? `/grupo/${n.group.slug}?especial=${n.period}` : `/grupo/${n.group.slug}`;
     case "chart-closed":
       if (!n.group) return null;
       return n.week ? `/grupo/${n.group.slug}?semana=${weekFromFriday(n.week).id}` : `/grupo/${n.group.slug}`;

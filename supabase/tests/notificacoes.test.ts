@@ -15,6 +15,7 @@ let caio: { id: string };
 interface Listed {
   id: string;
   kind: string;
+  period?: string | null;
   readAt: string | null;
   week: string | null;
   actor: { id: string; displayName: string } | null;
@@ -140,8 +141,25 @@ describe("chart fechado", () => {
     await freeze(friday, ["album"]);
     const [aviso] = await list(beto);
     expect(aviso).toMatchObject({ kind: "chart-closed", week: friday, group: { slug: "grupo", name: "Grupo" }, actor: null });
-    expect(await list(ana)).toHaveLength(1);
+    expect((await list(ana)).filter((n) => n.kind === "chart-closed")).toHaveLength(1);
     expect(await list(caio)).toEqual([]);
+  });
+
+  it("especial: a última semana do período avisa (mês, meio e fim de ano)", async () => {
+    const closed = async (friday: string) =>
+      (await db.admin<{ r: string[] }>("select private.special_periods_closed_by($1::date) as r", [friday]))[0].r;
+    expect(await closed("2026-11-13")).toEqual([]); // fecha 19/11
+    expect(await closed("2026-11-20")).toEqual(["mensal-2026-11"]); // fecha 26/11
+    expect(await closed("2026-06-19")).toEqual(["mensal-2026-06", "meio-do-ano-2026"]); // fecha 25/06
+    expect(await closed("2026-12-25")).toEqual(["mensal-2026-12", "fim-de-ano-2026"]); // fecha 31/12
+  });
+
+  it("especial: a última semana do mês avisa uma vez cada membro ativo", async () => {
+    const friday = recentFriday();
+    await freeze(friday);
+    const specials = (await list(beto)).filter((n) => n.kind === "special-chart");
+    const expected = (await db.admin<{ r: string[] }>("select private.special_periods_closed_by($1::date) as r", [friday]))[0].r;
+    expect(specials.map((n) => n.period).sort()).toEqual([...expected].sort());
   });
 
   it("semanas antigas gravadas de uma vez não avisam", async () => {
@@ -153,7 +171,7 @@ describe("chart fechado", () => {
     await rpc(beto, "leave_group", [grupo]);
     await freeze(recentFriday());
     expect(await list(beto)).toEqual([]);
-    expect(await list(ana)).toHaveLength(1);
+    expect((await list(ana)).filter((n) => n.kind === "chart-closed")).toHaveLength(1);
   });
 });
 

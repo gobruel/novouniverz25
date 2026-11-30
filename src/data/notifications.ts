@@ -84,10 +84,23 @@ export function notificationText(n: AppNotification): { lead: string; rest: stri
         : { lead: who, rest: ` mencionou você no Feed de ${n.group?.name ?? "um grupo apagado"}.` };
     case "group-invite":
       return { lead: who, rest: ` convidou você para o grupo ${n.group?.name ?? "apagado"}.` };
+    case "special-chart":
+      return { lead: n.group?.name ?? "Um grupo apagado", rest: `: saiu o chart especial ${specialName(n.period)}.` };
     case "chart-closed": {
       const week = n.week ? weekFromFriday(n.week) : null;
       const range = week ? ` (${formatWeekRange(week.start, week.end)})` : "";
       return { lead: n.group?.name ?? "Um grupo apagado", rest: `: o chart da semana${range} fechou.` };
     }
   }
+}
+
+const MONTH_NAMES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+/** "de novembro de 2026", "do meio do ano de 2026", "do fim de ano de 2026". */
+export function specialName(period: string | null | undefined): string {
+  const m = period?.match(/^mensal-(\d{4})-(\d{2})$/);
+  if (m) return `de ${MONTH_NAMES[Number(m[2]) - 1]} de ${m[1]}`;
+  const y = period?.match(/^(meio-do-ano|fim-de-ano)-(\d{4})$/);
+  if (y) return `${y[1] === "meio-do-ano" ? "do meio do ano" : "do fim de ano"} de ${y[2]}`;
+  return "";
 }
