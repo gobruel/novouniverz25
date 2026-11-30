@@ -180,7 +180,7 @@ export function PersonalChartTab({
         </div>
       </div>
       <div className="mt-2">
-        {/* Teste do redesign: Últimas conquistas (prévia, 4 por linha) e Exportar no roxo. */}
+        {/* Últimas conquistas ("Em breve") e Exportar no roxo. */}
         <aside aria-label="Conquistas e compartilhar" className="hidden flex-col gap-8 lg:flex">
           <LatestAchievements />
           <ExportShareBox preview={personalSharePreview(user)} />

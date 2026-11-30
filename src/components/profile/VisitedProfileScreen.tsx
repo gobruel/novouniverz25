@@ -29,7 +29,8 @@ import { InviteToGroup } from "./InviteToGroup";
 import { CompareDialog } from "./CompareDialog";
 import { PreviewTopRow } from "./PreviewTopRow";
 import { ProfileCoverBand, ProfileTrack, accentRing } from "./ProfileLookParts";
-import { AchievementWall, LatestAchievements } from "@/components/group/Achievements";
+import { LatestAchievements } from "@/components/group/Achievements";
+import { ComingSoonTab } from "@/components/group/ComingSoonTab";
 import { Tabs } from "@/components/ui/Tabs";
 import { accentOf, coverOf, type AccentOption } from "@/data/profile-look";
 
@@ -248,7 +249,7 @@ function VisitedTabs({ children }: { children: ReactNode }) {
         ]}
       />
       <div id={`visitado-panel-${tab}`} role="tabpanel" aria-labelledby={`visitado-tab-${tab}`} className="pt-6 lg:pt-8">
-        {tab === "agora" ? children : <AchievementWall />}
+        {tab === "agora" ? children : <ComingSoonTab kind="conquistas-perfil" />}
       </div>
     </div>
   );

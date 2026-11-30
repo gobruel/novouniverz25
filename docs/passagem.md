@@ -15,10 +15,10 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 
    - FEITO: interação e aviso no sino (migração `20261129200000_charts_especiais.sql`, aplicada no `univer25-test` em 29/11; `?especial=<período>` abre o especial). Compartilhar e playlist com o nome e o período do especial (MVP; a imagem ainda vai ser redesenhada).
 
-2. **Almanaque com dados reais:** FEITO (regra pura `domain/almanac.ts` com testes, leitura `data/almanac.ts`, tela `AlmanacTab`; prévia apagada). Conferido em 1440/375. Depois (29/11): Reinado a partir de 2 semanas, Estreias com seletor de posição ("Todas" por padrão; por plays da semana), tabela com detalhe e links para a semana, 25 por página.
-3. **Conquistas:** tirar a prévia e mostrar "Em breve".
+2. **Almanaque com dados reais:** FEITO (regra pura `domain/almanac.ts` com testes, leitura `data/almanac.ts`, tela `AlmanacTab`; prévia apagada). Conferido em 1440/375. Depois (29/11): Reinado a partir de 2 semanas, Estreias com seletor de posição ("Todas" por padrão; por plays da semana), tabela com detalhe e links para a semana, 25 por página. Estreias com coluna Posição; semanas como "S5" (até 3 e "+N").
+3. **Conquistas:** FEITO. A aba (grupo e perfil) e o cartão "Últimas conquistas" mostram "Em breve"; prévia apagada.
 4. **Exportar:** manter só "Copiar link", o resto "Em breve" (confirmar com o Gabriel).
-5. Tirar do código as prévias que sobrarem (`data/achievements-preview.ts` etc.). Os dados fictícios do modo simulado ficam: os testes e a conferência sem login dependem deles.
+5. Tirar do código as prévias que sobrarem (se ainda houver alguma). Os dados fictícios do modo simulado ficam: os testes e a conferência sem login dependem deles.
 6. Rever as faixas das frases do Match; conferir em 1440/375.
 7. **Lançamento:** `prioridades.md` › Checklist do lançamento do teste (6 a 8 pessoas, nome UNIVER25, sem e-mail, sem planos pagos, idade 18). Lotes L1 segurança → L2 Termos/Privacidade/idade → L3 prontidão → L4 ensaio geral → L5 produção. Antes: o Gabriel faz os passos dele do checklist.
 
