@@ -226,14 +226,7 @@ Nos documentos anteriores, "Math do grupo" era o Match do grupo. Os dois ficam p
 
 ## Charts especiais
 
-Adiados. A versão atual possui Chart de Meio de Ano e Chart Anual. A implementação antiga indica que esses charts somam pontos e reproduções dentro do período correspondente, tanto para o chart geral quanto para os individuais.
-
-- Meio do ano: do primeiro chart do ano até o chart da quinta-feira até 30 de junho.
-- Fim de ano: do primeiro chart do ano até o chart da quinta-feira até 31 de dezembro.
-
-O redesign não tem espaço para charts especiais. Ficam para o futuro.
-
-**Teste do redesign (29/11/2026, branch `redesign`, só o visual):** no chart do grupo, o seletor Semanal/Especial fica no lugar do "Atual"; o Especial tem as edições Fim de ano, Meio do ano, Mensal (com seletor de mês) e Desde sempre, e por enquanto mostra só um aviso no lugar do ranking. Pendências:
+No chart do grupo, o seletor Semanal/Especial fica no lugar do "Atual".
 
 - **Decidido (29/11/2026) › Ordem:** soma dos pontos dos charts semanais do período, com a soma dos plays como desempate. Períodos: Mensal = os charts daquele mês; Meio do ano = 1/1 a 30/6; Fim de ano = 1/1 a 31/12. A tela mostra o período (mês e ano) e um aviso de quando o especial atualiza.
 - **Decidido (29/11/2026) › Semana entre dois períodos:** a semana conta só no período em que ela fecha. Ex.: a que fecha depois de 31/12 não entra no Fim de ano daquele ano (vai para o ano seguinte); o mesmo vale para o mês e o Meio do ano.
@@ -241,6 +234,7 @@ O redesign não tem espaço para charts especiais. Ficam para o futuro.
 - **Decidido (29/11/2026) › Quando sai:** só quando fecha a última semana do período, sem versão parcial. Gera notificação no sino. Enquanto o período não terminou, a tela mostra o aviso de quando sai (estado vazio).
 - **Adiado (29/11/2026) › Chart pessoal:** no lançamento os especiais são só do grupo.
 - **Feito (29/11/2026):** regra em `domain/special-charts.ts` (testes em `domain/__tests__/special-charts.test.ts`), tela em `SpecialChart.tsx`. Soma só os itens que apareceram no chart semanal exibido (top do tamanho do grupo); o especial mostra o mesmo tamanho. O especial sai na última quinta-feira do período (ex.: Fim de ano 2027 sai em 30/12/2027). Empate em pontos e plays: ordem fixa pelo id do item (`[DECIDIR]` se precisar de outro critério). Notificação no sino: pendente (precisa de migração no banco).
+- **A fazer (29/11/2026):** mesmo visual do chart semanal (sem Chart Run), botão de interação e coluna da direita (ouvintes, Match, gêneros, exportar, compartilhar) acompanhando o período.
 
 ## Identidade dos itens (nomes que mudam no Last.fm)
 
@@ -255,7 +249,7 @@ O Last.fm às vezes muda o nome de uma faixa. Exemplo: "Cowboy Carter" (Beyoncé
 
 - **Nome exibido (decidido em 27/11/2026):** mostra a grafia **mais recente** vista no Last.fm, inclusive nos charts antigos. O histórico continua ligado pelo ID interno.
 - Comparação só por igualdade exata após normalizar (minúsculas, sem acento das letras latinas, sem pontuação). Nomes apenas parecidos não são unidos.
-- MBID sempre tem prioridade. ~~O nome normalizado só entra quando não há MBID.~~ (Substituído em 27/11/2026: ver "O histórico não se divide", logo abaixo.)
+- MBID sempre tem prioridade (ver "O histórico não se divide", logo abaixo).
 - **Músicas e álbuns (decidido em 27/11/2026):** sem MBID, a chave é **artista + título** normalizados. "Intro" de dois artistas são itens diferentes. Artistas usam só o nome.
 - **O histórico não se divide (decidido em 27/11/2026).** Cada item guarda **todos os identificadores já vistos**: os MBIDs e as grafias. Qualquer um deles reconhece o item:
   - MBID já conhecido → o item dele (vence a grafia).
@@ -450,7 +444,7 @@ Implementado no lote A (28/11/2026; migração `20261128140000_convite_privacida
 
 ### Adiados (28/11/2026)
 
-- **Comparar com amigo:** fica para depois (ver junto).
+- **Comparar com amigo:** feito em 29/11 (`9213ba0`).
 - **Compartilhar e exportar** (imagem e playlist): fica para depois; o visual ainda não está definido.
 - **Conquistas:** depois da Fase 3 (continuam com as perguntas de Conquistas).
 - **Tema claro:** o Figma não tem a paleta clara; o botão continua desabilitado.

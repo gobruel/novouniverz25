@@ -167,7 +167,7 @@ export function SpecialChartBody({ result, category }: { result: SpecialResult; 
       <EmptyState
         icon={<Sparkles size={36} />}
         title={`${title} ${highlight} sai em ${brDay(result.period.releaseDay)}`}
-        description="O especial soma os pontos dos charts semanais do período (desempate pelos plays). Ele sai quando fecha a última semana do período, e o grupo recebe um aviso no sino."
+        description="O especial soma os pontos dos charts semanais do período (desempate pelos plays). Ele sai quando fecha a última semana do período."
       />
     );
   }
