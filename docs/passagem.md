@@ -17,7 +17,7 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 
 2. **Almanaque com dados reais:** FEITO (regra pura `domain/almanac.ts` com testes, leitura `data/almanac.ts`, tela `AlmanacTab`; prévia apagada). Conferido em 1440/375. Depois (29/11): Reinado a partir de 2 semanas, Estreias com seletor de posição ("Todas" por padrão; por plays da semana), tabela com detalhe e links para a semana, 25 por página. Estreias com coluna Posição; semanas como "S5" (até 3 e "+N").
 3. **Conquistas:** FEITO. A aba (grupo e perfil) e o cartão "Últimas conquistas" mostram "Em breve"; prévia apagada.
-4. **Exportar:** FEITO. Card e janela Compartilhar só com "Copiar link"; imagem e playlist "em breve" (a janela de imagem e a de playlist saíram do código).
+4. **Exportar:** FEITO. Link curto `/grupo/<grupo>?semana=5` (número da semana; o ID antigo continua valendo) com título e descrição na prévia ao colar (sem nome do grupo, que é privado; imagem fica para depois). Card e janela Compartilhar só com "Copiar link"; imagem e playlist "em breve" (a janela de imagem e a de playlist saíram do código).
 5. Tirar do código as prévias que sobrarem (se ainda houver alguma). Os dados fictícios do modo simulado ficam: os testes e a conferência sem login dependem deles.
 6. Rever as faixas das frases do Match; conferir em 1440/375.
 7. **Lançamento:** `prioridades.md` › Checklist do lançamento do teste (6 a 8 pessoas, nome UNIVER25, sem e-mail, sem planos pagos, idade 18). Lotes L1 segurança → L2 Termos/Privacidade/idade → L3 prontidão → L4 ensaio geral → L5 produção. Antes: o Gabriel faz os passos dele do checklist.

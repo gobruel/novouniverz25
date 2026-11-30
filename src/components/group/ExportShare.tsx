@@ -69,7 +69,7 @@ export function groupSharePreview(group: Group): SharePreview | null {
     top,
     totalPlays: s.totalPlays,
     people: listActiveMembers(group),
-    link: `/grupo/${group.slug}?semana=${s.week.id}`,
+    link: `/grupo/${group.slug}?semana=${s.weekNumber}`,
   };
 }
 

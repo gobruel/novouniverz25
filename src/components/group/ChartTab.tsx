@@ -17,7 +17,7 @@ import { ChartRow, type ChartRowPanel } from "./ChartRow";
 import { GroupStatsSidebar } from "./GroupStatsSidebar";
 import { ChartError, ChartListSkeleton, ChartNoHistory, ChartNoResults, ChartUnavailable, EmptyCategory } from "./ChartStates";
 import { ChartToolbar } from "./ChartToolbar";
-import { CATEGORY_PARAM, parseCategory } from "./group-url";
+import { CATEGORY_PARAM, findWeekIndex, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
 import { ShareImageDialog, groupSharePreview, specialSharePreview } from "./ExportShare";
@@ -38,8 +38,8 @@ export function ChartTab({
   const category = parseCategory(params.get("categoria"));
   const weeks = groupWeeks(group);
   const requested = params.get("semana");
-  // Sem ?semana= (ou com uma semana que não existe), abre a mais recente.
-  const found = weeks.findIndex((w) => w.id === requested);
+  // ?semana= aceita o número (5) ou o ID; sem ele (ou se não existir), abre a mais recente.
+  const found = findWeekIndex(weeks, requested);
   const weekIndex = found >= 0 ? found : weeks.length - 1;
   const week = weekIndex >= 0 ? weeks[weekIndex] : null;
 

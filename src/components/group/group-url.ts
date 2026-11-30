@@ -23,3 +23,24 @@ export function parseCategory(value: string | null): Category {
 export function groupHref(slug: string, category?: Category) {
   return category && category !== "artist" ? `/grupo/${slug}?categoria=${CATEGORY_PARAM[category]}` : `/grupo/${slug}`;
 }
+
+/**
+ * Semana pedida em ?semana=: o número da semana no grupo ("5", usado no link
+ * compartilhado) ou o ID da semana (links antigos e navegação). -1 se não existir.
+ */
+export function findWeekIndex(weeks: { id: string }[], requested: string | null): number {
+  if (!requested) return -1;
+  if (/^\d+$/.test(requested)) {
+    const n = Number(requested);
+    return n >= 1 && n <= weeks.length ? n - 1 : -1;
+  }
+  return weeks.findIndex((w) => w.id === requested);
+}
+
+/** Título e descrição do link compartilhado (prévia ao colar). Não lê o banco: o grupo é privado. */
+export function shareLinkText(semana: string | null, especial: string | null): { title: string; description: string } {
+  const description = "Chart musical do grupo no UNIVER25.";
+  if (especial) return { title: "Chart especial · UNIVER25", description };
+  if (semana && /^\d+$/.test(semana)) return { title: `Semana #${semana} · UNIVER25`, description };
+  return { title: "Grupo · UNIVER25", description };
+}
