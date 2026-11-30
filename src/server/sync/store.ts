@@ -19,6 +19,8 @@ export interface SyncJob {
 
 export type JobOutcome =
   | { outcome: "done" }
+  /** Acabou o tempo da rodada no meio do histórico: volta para o fim da fila, sem erro. */
+  | { outcome: "continue" }
   | { outcome: "retry"; code: string; message: string; retryAt: Date }
   | { outcome: "failed"; code: string; message: string };
 

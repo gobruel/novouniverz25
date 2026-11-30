@@ -81,7 +81,7 @@ for (const username of usernames) {
       ...store,
       claimJob: async () => (given ? null : ((given = true), once)),
       finishJob: async (_id, r) => {
-        finished = r.outcome === "done" ? "done" : `${r.outcome} ${r.code}`;
+        finished = "code" in r ? `${r.outcome} ${r.code}` : r.outcome;
       },
       setProgress: (u, d, t) => store.setProgress(u, d, t),
       linkOf: (u) => store.linkOf(u),

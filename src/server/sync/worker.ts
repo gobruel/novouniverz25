@@ -81,12 +81,12 @@ export class SyncWorker {
   }
 
   /** Pega e processa um trabalho. false quando a fila não tem nada pronto. */
-  async runOne(): Promise<boolean> {
+  async runOne(deadline?: number): Promise<boolean> {
     const job = await this.deps.store.claimJob();
     if (!job) return false;
     let result: JobOutcome;
     try {
-      result = await this.process(job);
+      result = await this.process(job, deadline);
     } catch (e) {
       // Erro nosso (banco, código): temporário, para não perder o trabalho.
       const failure: FetchFailure = { status: "failed", failure: "temporary", code: "interno", message: String(e) };
@@ -104,11 +104,12 @@ export class SyncWorker {
    */
   async runUntilEmpty(deadline?: number): Promise<number> {
     let n = 0;
-    while ((deadline === undefined || Date.now() < deadline) && (await this.runOne())) n++;
+    while ((deadline === undefined || Date.now() < deadline) && (await this.runOne(deadline))) n++;
     return n;
   }
 
-  private async process(job: SyncJob): Promise<JobOutcome> {
+  /** Com `deadline`, para entre duas semanas quando o tempo acaba ("continue"); as semanas guardadas ficam. */
+  private async process(job: SyncJob, deadline?: number): Promise<JobOutcome> {
     const { store } = this.deps;
     const catalog = await this.loadCatalog();
     const source = new LastfmScrobbleSource({ client: this.deps.client, catalog, linkOf: (id) => store.linkOf(id) });
@@ -121,6 +122,7 @@ export class SyncWorker {
     await store.setProgress(job.userId, done, total);
 
     for (const friday of missing) {
+      if (deadline !== undefined && Date.now() >= deadline) return { outcome: "continue" };
       const week = await source.fetchWeek(job.userId, `w-${friday}`);
       if (week.status === "failed") {
         if (week.failure === "permanent") return { outcome: "failed", code: week.code ?? "?", message: week.message };

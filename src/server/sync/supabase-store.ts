@@ -45,8 +45,8 @@ export class SupabaseSyncStore implements SyncStore, GenreStore {
       await this.db.rpc("finish_sync_job", {
         p_job: jobId,
         p_outcome: r.outcome,
-        p_code: r.outcome === "done" ? null : r.code,
-        p_message: r.outcome === "done" ? null : r.message,
+        p_code: "code" in r ? r.code : null,
+        p_message: "message" in r ? r.message : null,
         p_retry_at: r.outcome === "retry" ? r.retryAt.toISOString() : null,
       }),
       "finish_sync_job",

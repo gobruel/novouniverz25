@@ -28,7 +28,7 @@ class MemoryStore implements SyncStore {
   }
   async finishJob(id: number, result: JobOutcome) {
     this.finished.push({ id, result });
-    this.jobs.find((j) => j.id === id)!.status = result.outcome === "retry" ? "waiting" : result.outcome;
+    this.jobs.find((j) => j.id === id)!.status = result.outcome === "retry" ? "waiting" : result.outcome === "continue" ? "queued" : result.outcome;
   }
   async setProgress(_u: string, done: number, total: number) {
     this.progress.push([done, total]);
@@ -93,6 +93,18 @@ describe("semanas e esperas", () => {
 });
 
 describe("histórico na primeira conexão", () => {
+  it("sem tempo na rodada, volta para a fila sem erro e continua na próxima", async () => {
+    const store = new MemoryStore();
+    store.jobs.push({ id: 1, userId: "u1", kind: "backfill", weekId: null, attempts: 0, status: "queued" });
+    const { w } = worker(store);
+    expect(await w.runOne(Date.now() - 1)).toBe(true);
+    expect(store.finished).toEqual([{ id: 1, result: { outcome: "continue" } }]);
+    expect(store.weeks.size).toBe(0);
+    expect(await w.runUntilEmpty()).toBe(1);
+    expect(store.finished[1]).toEqual({ id: 1, result: { outcome: "done" } });
+    expect(store.weeks.size).toBe(5);
+  });
+
   it("busca as 5 semanas, grava os rankings e mostra o progresso", async () => {
     const store = new MemoryStore();
     store.jobs.push({ id: 1, userId: "u1", kind: "backfill", weekId: null, attempts: 0, status: "queued" });
