@@ -52,6 +52,11 @@ async function authorizedFetch(url: string, init: RequestInit) {
   }).catch(() => null);
 }
 
+/** Acorda a fila do Last.fm no servidor (o servidor limita a 1 pedido por minuto). */
+export function wakeSyncQueue() {
+  void authorizedFetch("/api/sync/acordar", { method: "POST" });
+}
+
 const HANDLE_ERRORS: Record<string, string> = {
   "handle-taken": "Esse @usuário já está em uso.",
   "invalid-handle": "Use só letras sem acento, números, ponto e sublinhado.",

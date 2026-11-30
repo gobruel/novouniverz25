@@ -20,7 +20,7 @@ import { SupabaseSyncStore } from "@/server/sync/supabase-store";
 import { cronSecret, wakeSync } from "@/server/sync/trigger";
 import { SyncWorker, historyStartFromEnv } from "@/server/sync/worker";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 function authorized(request: Request): boolean {
   const secret = cronSecret();
@@ -43,7 +43,7 @@ async function handle(request: Request) {
     historyStart: historyStartFromEnv(),
     log: (m) => console.log(`[sync] ${m}`),
   });
-  const deadline = Date.now() + 45_000;
+  const deadline = Date.now() + 240_000;
   const report = await runRoutine({
     store: new SupabaseRoutineStore(admin),
     processQueue: (d) => worker.runUntilEmpty(d),
