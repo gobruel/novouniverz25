@@ -7,7 +7,7 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 
 - **Produto:** Fases 1 a 3 prontas no ambiente de teste; redesign (Testes 1 a 19) já no `main`. Todas as pendências do redesign, dos charts especiais e de Conquistas foram decididas em 29/11 (`regras-do-univer25.md`).
 - **Feito em 29/11:** 1. Match por plays (plays em comum ÷ total); 2. Comparar (`9213ba0`); 3. Charts especiais com dados reais (`f50d4d6`): regra pura `domain/special-charts.ts`, tela Especial com Mensal, Meio e Fim de ano, aviso "sai em dd/mm" até o fim do período.
-- **Testes:** `npm test` = 365; tsc, lint e build ok.
+- **Testes:** `npm test` = 372; tsc, lint e build ok.
 
 ## Próximo passo (um item por vez, com o ok do Gabriel)
 
@@ -15,10 +15,10 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 
    - FEITO: interação e aviso no sino (migração `20261129200000_charts_especiais.sql`, aplicada no `univer25-test` em 29/11; `?especial=<período>` abre o especial). Compartilhar e playlist com o nome e o período do especial (MVP; a imagem ainda vai ser redesenhada).
 
-2. **Almanaque com dados reais:** 5 recordes na lateral esquerda, um seletor; All Kill desativa o seletor; sai "Pessoas do grupo".
+2. **Almanaque com dados reais:** FEITO (regra pura `domain/almanac.ts` com testes, leitura `data/almanac.ts`, tela `AlmanacTab`; prévia apagada). Conferido em 1440/375.
 3. **Conquistas:** tirar a prévia e mostrar "Em breve".
 4. **Exportar:** manter só "Copiar link", o resto "Em breve" (confirmar com o Gabriel).
-5. Tirar do código as prévias que sobrarem (`data/achievements-preview.ts`, `data/almanac-preview.ts` etc.). Os dados fictícios do modo simulado ficam: os testes e a conferência sem login dependem deles.
+5. Tirar do código as prévias que sobrarem (`data/achievements-preview.ts` etc.). Os dados fictícios do modo simulado ficam: os testes e a conferência sem login dependem deles.
 6. Rever as faixas das frases do Match; conferir em 1440/375.
 7. **Lançamento:** `prioridades.md` › Checklist do lançamento do teste (6 a 8 pessoas, nome UNIVER25, sem e-mail, sem planos pagos, idade 18). Lotes L1 segurança → L2 Termos/Privacidade/idade → L3 prontidão → L4 ensaio geral → L5 produção. Antes: o Gabriel faz os passos dele do checklist.
 
@@ -43,7 +43,7 @@ npm test           # Vitest
 npx tsc --noEmit
 ```
 
-- `NEXT_PUBLIC_DATA_MODE=simulado npm run build` gera o build com dados fictícios, sem login (bom para conferir telas).
+- `NEXT_PUBLIC_DATA_MODE=simulado npm run build` gera o build para conferir telas (abre `/grupo/teste-lastfm` sem login).
 - O Next só permite um `next dev` por pasta; outra sessão pode já ter um rodando. Para conferir o visual com certeza, usar build + "prod".
 - Rota dinâmica presa em "Abrindo…": deixar o painel do navegador visível ou navegar por dentro do app. Preso no dev depois de um build: parar o dev e apagar `.next/dev`.
 - Stack: Next.js 16 (App Router), TypeScript, Tailwind 4, Supabase, `lucide-react`. Ler `AGENTS.md`; a documentação do Next fica em `node_modules/next/dist/docs/`.

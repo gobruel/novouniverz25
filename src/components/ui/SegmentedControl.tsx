@@ -14,11 +14,13 @@ interface Props<T extends string> {
   value: T;
   onChange: (value: T) => void;
   size?: "sm" | "md";
+  /** Desativa o seletor inteiro (ex.: All Kill no Almanaque). */
+  disabled?: boolean;
   className?: string;
 }
 
 /** Seletor em pílula (Artista / Música / Álbum). Navegável por setas. */
-export function SegmentedControl<T extends string>({ label, options, value, onChange, size = "md", className }: Props<T>) {
+export function SegmentedControl<T extends string>({ label, options, value, onChange, size = "md", disabled = false, className }: Props<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function onKeyDown(e: KeyboardEvent, index: number) {
@@ -33,7 +35,8 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("inline-flex w-fit max-w-full rounded-full border border-fg-muted/40 bg-[#10002a] p-1", className)}
+      aria-disabled={disabled || undefined}
+      className={cn("inline-flex w-fit max-w-full rounded-full border border-fg-muted/40 bg-[#10002a] p-1", disabled && "opacity-50", className)}
     >
       {options.map((opt, i) => {
         const selected = opt.value === value;
@@ -46,13 +49,15 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             type="button"
             role="radio"
             aria-checked={selected}
+            disabled={disabled}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
               "rounded-full transition-colors",
               size === "md" ? "px-5 py-2 text-label1" : "px-4 py-1.5 text-label2 font-semibold",
-              selected ? "bg-secondary-500 text-neutral-950" : "text-fg hover:text-secondary-200",
+              selected ? "bg-secondary-500 text-neutral-950" : "text-fg enabled:hover:text-secondary-200",
+              disabled && "cursor-not-allowed",
             )}
           >
             {opt.label}
