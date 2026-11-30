@@ -2,7 +2,8 @@
  * Rotina semanal do Last.fm. Quem chama: o agendador da Vercel uma vez por
  * dia (vercel.json, perto da 00h05 de Brasília; na sexta, abre a semana) e o
  * próprio app sob demanda (conectar o Last.fm, "Tentar novamente"). Se a fila
- * não esvaziar no limite de tempo, chama a si mesma de novo até esvaziar.
+ * não esvaziar no limite de tempo (ou sobrar artista sem gênero), chama a si
+ * mesma de novo até acabar.
  * Idempotente: abre a semana que acabou, processa a fila, procura fotos,
  * aplica o prazo de 48 h, grava e congela os charts e fecha a semana.
  * Protegida por "Authorization: Bearer <CRON_SECRET>" (ou SYNC_CRON_SECRET).
@@ -51,8 +52,8 @@ async function handle(request: Request) {
     deadline,
     log: (m) => console.log(`[rotina] ${m}`),
   });
-  // Acabou o tempo com trabalho na fila: mais uma rodada, até esvaziar.
-  const more = Date.now() >= deadline && report.jobs > 0;
+  // Acabou o tempo com trabalho na fila ou artista sem gênero: mais uma rodada, até acabar.
+  const more = (Date.now() >= deadline && report.jobs > 0) || report.genresPending === true;
   if (more) after(wakeSync);
   return Response.json({ ...report, more }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -15,7 +15,9 @@
     "sync:rodar": "tsx --conditions=react-server --env-file=.env scripts/sync-rodar.mts",
     "lastfm:ligar-teste": "tsx --conditions=react-server --env-file=.env scripts/lastfm-ligar-teste.mts",
     "sync:rotina": "tsx --conditions=react-server --env-file=.env scripts/sync-rotina.mts",
-    "grupo:teste": "tsx --conditions=react-server --env-file=.env scripts/grupo-teste.mts"
+    "grupo:teste": "tsx --conditions=react-server --env-file=.env scripts/grupo-teste.mts",
+    "db:backup": "node --env-file=.env scripts/db-backup.mjs",
+    "db:restaurar": "node --env-file=.env scripts/db-restaurar.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -31,10 +33,12 @@
     "@electric-sql/pglite": "^0.6.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "pg": "^8.23.1",
     "supabase": "^3.4.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",

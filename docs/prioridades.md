@@ -74,7 +74,7 @@ Ler esta lista na sessão de migração. Marcar cada item com a data quando term
 
 - [x] (29/11/2026) **L1 — Segurança:** `server-only`, limite do `/api/sync/acordar`, cabeçalhos de segurança, advisors do Supabase, `npm audit`.
 - [x] (29/11/2026) **L2 — Termos, Privacidade e idade:** textos reais para o advogado; idade mínima de 18 anos no cadastro.
-- [ ] **L3 — Prontidão:** gêneros e fotos completos sem esperar semanas; backup manual com passo a passo (decisão B); custos e limites conferidos.
+- [x] (29/11/2026) **L3 — Prontidão:** gêneros e fotos completos sem esperar semanas; backup manual com passo a passo (decisão B); custos e limites conferidos.
 - [ ] **L4 — Ensaio geral** no ambiente de teste, com 2 ou 3 contas, de todos os fluxos que nunca foram vistos na tela.
 - [ ] **L5 — Migrar para produção** (sessão "Migrar para lançar" de `passagem.md` › Próximas sessões, com o checklist de lá). Depois dela, convidar as pessoas.
 
@@ -141,14 +141,14 @@ O redesign é um teste em branch separado e **não bloqueia** o lançamento.
 | Ritmo da fila entre instâncias | Só com escala. |
 | Monetização | Exige contrato comercial com o Last.fm e sair do plano Hobby da Vercel. |
 
-### Custos e limites (a conferir no L3)
+### Custos e limites (conferidos no L3, 29/11/2026)
 
-Valores de memória; os números conferidos entram aqui no L3. Com 6 a 8 pessoas, nada chega perto dos limites.
+Conferido na documentação oficial do Supabase e da Vercel em 29/11/2026; o que não deu para confirmar está como [reverificar]. Com 6 a 8 pessoas, nada chega perto dos limites.
 
 | Serviço | O que importa |
 |---|---|
-| Vercel Hobby | Só sem fins comerciais (é o caso). Cron uma vez por dia. Cotas mensais de funções. |
-| Supabase Free | Teste e produção ocupam os 2 projetos gratuitos. Banco de ~500 MB (~1 MB por pessoa, medido). Projeto parado por uma semana é pausado (o cron diário deve evitar; conferir). Conferir se há backup. |
+| Vercel Hobby | Só sem fins comerciais (é o caso). Cron uma vez por dia (vercel.json); as rodadas extras da rotina são chamadas pela própria rota. Tempo máximo da rotina: 60 s (`maxDuration`). [reverificar] cotas mensais de funções no painel da Vercel depois da primeira semana. |
+| Supabase Free | Teste e produção ocupam os 2 projetos gratuitos. Banco de ~500 MB (~1 MB por pessoa, medido) [reverificar o tamanho no painel]. Pausa: projeto com pouca atividade em 7 dias é pausado, com e-mail de aviso uma semana antes; "alguns pedidos por dia" evitam, e a rotina diária faz isso. Pausado, volta pelo painel em até 90 dias. **Sem backup para baixar no plano gratuito** (por isso o `npm run db:backup`, decisão B). |
 | Last.fm | Sem custo, sem fins comerciais, crédito no rodapé, limite não publicado (erro 29). |
 | Deezer | Sem chave, sem fins comerciais, limite por IP, só o endereço da imagem. |
 | Spotify oEmbed | Público, sem chave. |
@@ -170,7 +170,12 @@ Valores de memória; os números conferidos entram aqui no L3. Com 6 a 8 pessoas
 ### Decididas depois (28/11/2026)
 
 - **A. Endereço da produção:** projeto novo na Vercel, **novouniver25.vercel.app** (conferir se o nome está livre ao criar), com o Supabase **univer25-prod**. O `univer25-teste` continua sendo o ambiente de teste.
-- **B. Backup:** uma cópia manual do banco de produção **antes de cada migração em produção**, guardada no computador do Gabriel, fora do Git. O L3 cria o comando (`npm run db:backup` ou parecido) e escreve aqui o passo a passo para o Gabriel rodar sozinho, inclusive como restaurar.
+- **B. Backup:** uma cópia do banco de produção **antes de cada migração em produção**, guardada no computador do Gabriel, fora do Git. Feito no L3:
+  - **Preparar uma vez:** no painel do Supabase do projeto, botão **Connect** › **Session pooler**, copiar o endereço, trocar `[YOUR-PASSWORD]` pela senha do banco e colar no `.env` como `SUPABASE_DB_URL=...`. Esse endereço nunca vai para a Vercel nem para o Git.
+  - **Fazer a cópia:** `npm run db:backup`. Sai um arquivo em `backups/<projeto>/<data>.json` (a pasta está no `.gitignore`): dados das tabelas do app e dos logins (com a senha cifrada). A estrutura não vai junto, porque vem das migrações.
+  - **Quem migra roda antes:** toda sessão do Claude que for aplicar migração em produção roda `npm run db:backup` antes e diz onde ficou o arquivo. Se faltar `SUPABASE_DB_URL`, para e pede.
+  - **Restaurar:** `npm run db:restaurar -- backups/<projeto>/<arquivo>.json <ref do projeto>`. Apaga os dados atuais e põe os da cópia; o ref tem que ser o do `SUPABASE_DB_URL`. As pessoas precisam entrar de novo.
+  - [reverificar] backup e volta rodaram só no banco de teste local (PGlite). Falta rodar uma vez no `univer25-test` (com o ok do Gabriel), inclusive conferir se o Supabase deixa desligar os gatilhos durante a volta (`session_replication_role`).
 - **C. Contato nos Termos:** "Em breve" (teste entre amigos). Avisar o advogado; um canal de verdade entra antes de abrir ao público.
 
 ## Fase 4 — Evolução

@@ -49,3 +49,6 @@ next-env.d.ts
 
 # prints da revisão visual (ficam só nesta máquina)
 /revisao-visual/
+
+# backups do banco (npm run db:backup): dados pessoais, nunca no Git
+/backups/

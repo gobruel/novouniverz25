@@ -60,6 +60,8 @@ export interface RoutineReport {
   purged: number;
   /** Artistas que ganharam gênero (Mix de gêneros); ausente quando a rotina não procura. */
   genres?: number;
+  /** Sobrou artista sem gênero quando o tempo acabou (a rota chama outra rodada). */
+  genresPending?: boolean;
 }
 
 export async function runRoutine(deps: {
@@ -69,7 +71,7 @@ export async function runRoutine(deps: {
   /** Procura fotos que faltam (até o horário). */
   fillImages?: (deadline: number) => Promise<number>;
   /** Procura o gênero dos artistas (até o horário). */
-  fillGenres?: (deadline: number) => Promise<number>;
+  fillGenres?: (deadline: number) => Promise<{ found: number; pending: boolean }>;
   now?: () => Date;
   deadline?: number;
   log?: (msg: string) => void;
@@ -84,7 +86,11 @@ export async function runRoutine(deps: {
   // 2. Fila.
   if (deps.processQueue) report.jobs = await deps.processQueue(deps.deadline ?? Date.now() + 50_000);
   if (deps.fillImages) report.images = await deps.fillImages(deps.deadline ?? Date.now() + 50_000);
-  if (deps.fillGenres) report.genres = await deps.fillGenres(deps.deadline ?? Date.now() + 50_000);
+  if (deps.fillGenres) {
+    const g = await deps.fillGenres(deps.deadline ?? Date.now() + 50_000);
+    report.genres = g.found;
+    report.genresPending = g.pending;
+  }
 
   // 3. Prazo de 48 h nas semanas em fechamento.
   const weeks = await store.weeks();
