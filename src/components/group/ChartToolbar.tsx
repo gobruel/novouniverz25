@@ -40,7 +40,7 @@ export function ChartToolbar({
   /** Texto da Ajuda; sem ele, a explicação do chart do grupo. */
   help?: ReactNode;
   searchLabel?: string;
-  /** Abre "Compartilhar em imagem" (só no chart do grupo, por enquanto). */
+  /** Abre "Compartilhar" (copiar link) (só no chart do grupo, por enquanto). */
   onShare?: () => void;
 }) {
   const [filterOpen, setFilterOpen] = useState(false);
@@ -90,7 +90,7 @@ export function ChartToolbar({
       <IconButton
         size="md"
         className="size-10"
-        label={onShare ? "Compartilhar em imagem" : "Compartilhar (em breve)"}
+        label={onShare ? "Compartilhar" : "Compartilhar (em breve)"}
         icon={<Share2 size={18} />}
         disabled={!onShare}
         onClick={onShare}
