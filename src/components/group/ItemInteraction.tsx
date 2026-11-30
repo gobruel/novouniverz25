@@ -172,6 +172,8 @@ function CommentRow({ c, itemRef, viewerId, viewerIsAdmin }: { c: ItemComment; i
           </label>
           <input
             id={`editar-${c.id}`}
+            // O botão "Editar" some ao abrir: o foco vai para o campo, e não se perde.
+            autoFocus
             value={draft}
             maxLength={FEED_LIMITS.commentMax}
             onChange={(e) => setDraft(e.target.value)}
