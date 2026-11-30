@@ -15,18 +15,20 @@ import type { Category, Group } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { CATEGORY_PARAM } from "./group-url";
 
-/** Linhas por página (pedido em 29/11/2026). */
-const PAGE_SIZE = 30;
+/** Linhas por página (25, pedido em 29/11/2026). */
+const PAGE_SIZE = 25;
+/** Semanas com link por linha; o resto vira "+N". */
+const MAX_WEEK_LINKS = 3;
 
 /**
  * Almanaque (decidido em 29/11/2026): recordes na lateral esquerda, ranking em tabela à
- * direita, 30 por página. Um seletor de categoria (desativado no All Kill); nas estreias,
+ * direita, 25 por página. Um seletor de categoria (desativado no All Kill); nas estreias,
  * também a posição de estreia. As semanas do recorde abrem o chart daquela semana.
  */
 export function AlmanacTab({ group }: { group: Group }) {
   const [category, setCategory] = useState<Category>("artist");
   const [recordId, setRecordId] = useState<AlmanacRecordId>(ALMANAC_RECORDS[0].id);
-  const [debutPosition, setDebutPosition] = useState(1);
+  const [debutPosition, setDebutPosition] = useState(0);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const record = ALMANAC_RECORDS.find((r) => r.id === recordId) ?? ALMANAC_RECORDS[0];
@@ -63,12 +65,19 @@ export function AlmanacTab({ group }: { group: Group }) {
       </Link>
     ));
     if (row.range && links.length === 2) return <>{links[0]} → {links[1]}</>;
-    return links.map((l, i) => (
-      <span key={i}>
-        {i > 0 ? " · " : null}
-        {l}
-      </span>
-    ));
+    // Muitas semanas: as 3 primeiras com link e "+N" (as outras no título).
+    const rest = row.weeks.slice(MAX_WEEK_LINKS);
+    return (
+      <>
+        {links.slice(0, MAX_WEEK_LINKS).map((l, i) => (
+          <span key={i}>
+            {i > 0 ? " · " : null}
+            {l}
+          </span>
+        ))}
+        {rest.length > 0 ? <span title={rest.map((w) => w.label).join(", ")}> · +{rest.length}</span> : null}
+      </>
+    );
   };
 
   return (
@@ -91,6 +100,7 @@ export function AlmanacTab({ group }: { group: Group }) {
               onChange={(e) => reset(setDebutPosition)(Number(e.target.value))}
               className="rounded-full border border-fg-muted/40 bg-[#10002a] px-3 py-1.5 font-mono"
             >
+              <option value={0}>Todas</option>
               {Array.from({ length: group.chartSize }, (_, i) => i + 1).map((p) => (
                 <option key={p} value={p}>
                   #{p}
@@ -150,7 +160,7 @@ export function AlmanacTab({ group }: { group: Group }) {
                   : record.id === "reinado"
                     ? "Ninguém ficou 2 semanas seguidas em #1."
                     : record.id === "estreias"
-                      ? `Nada estreou em #${debutPosition}.`
+                      ? debutPosition === 0 ? "Nenhuma estreia ainda." : `Nada estreou em #${debutPosition}.`
                       : "Nenhum item tem este recorde ainda."
               }
             />

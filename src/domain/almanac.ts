@@ -98,7 +98,7 @@ export function weeksOnChart(weeks: AlmanacWeek[]): ChartWeeksRow[] {
 }
 
 /**
- * Maiores estreias: itens que estrearam na posição escolhida, ordenados pelos plays
+ * Maiores estreias: itens que estrearam na posição escolhida (0 = todas), ordenados pelos plays
  * da semana de estreia (value = plays; weekIds = [semana da estreia]).
  */
 export function biggestDebuts(weeks: AlmanacWeek[], position = 1): AlmanacRow[] {
@@ -108,7 +108,7 @@ export function biggestDebuts(weeks: AlmanacWeek[], position = 1): AlmanacRow[] 
     w.entries.forEach((e) => {
       if (seen.has(e.itemId)) return;
       seen.add(e.itemId);
-      if (e.position === position) rows.push({ itemId: e.itemId, value: e.plays, weekIds: [w.weekId], week: i });
+      if (position === 0 || e.position === position) rows.push({ itemId: e.itemId, value: e.plays, weekIds: [w.weekId], week: i });
     }),
   );
   return rows

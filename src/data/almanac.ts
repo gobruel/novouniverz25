@@ -5,7 +5,7 @@
 import { allKills, biggestDebuts, longestReign, weeksAtTop, weeksOnChart, type AlmanacRecordId, type AlmanacRow, type AlmanacWeek } from "@/domain/almanac";
 import { visibleEntries } from "@/domain/chart-view";
 import { mainArtistName, nameKey } from "@/domain/item-identity";
-import type { Category, Group, MusicItem, Week } from "@/domain/types";
+import type { Category, Group, MusicItem } from "@/domain/types";
 import { getGroupWeekChart, getItem, listWeeksForGroup } from "./repository";
 
 export interface AlmanacRecordInfo {
@@ -24,14 +24,14 @@ export interface AlmanacRecordInfo {
 export const ALMANAC_RECORDS: AlmanacRecordInfo[] = [
   { id: "semanas-no-topo", title: "Semanas no topo", measures: "Total de semanas em #1.", valueLabel: "Semanas", detailLabel: "Semanas em #1" },
   { id: "reinado", title: "Reinado mais longo", measures: "Mais semanas seguidas em #1 (a partir de 2).", valueLabel: "Seguidas", detailLabel: "Reinado" },
-  { id: "estreias", title: "Maiores estreias", measures: "Quem estreou na posição escolhida, pelos plays da semana de estreia.", valueLabel: "Plays", detailLabel: "Estreia" },
+  { id: "estreias", title: "Maiores estreias", measures: "Estreias pelos plays da semana de estreia (todas ou só uma posição).", valueLabel: "Plays", detailLabel: "Estreia" },
   { id: "all-kill", title: "All Kill", measures: "Semanas com artista, música e álbum do mesmo artista em #1.", valueLabel: "Semanas", detailLabel: "Semanas", allCategories: true },
   { id: "semanas-no-chart", title: "Mais semanas no chart", measures: "Total de semanas no chart.", valueLabel: "Semanas", detailLabel: "Pico" },
 ];
 
 export interface AlmanacWeekLink {
   weekId: string;
-  /** dd/mm do início da semana. */
+  /** "Sem. N" (número da semana no grupo). */
   label: string;
 }
 
@@ -62,13 +62,13 @@ function artistKeyOf(itemId: string): string | undefined {
   return nameKey(mainArtistName(item.category === "artist" ? item.name : (item.artistName ?? "")));
 }
 
-const dayMonth = (w: Week) => `${w.start.slice(8, 10)}/${w.start.slice(5, 7)}`;
+/** Número da semana no grupo (1 = primeira). */
 
-export function readAlmanac(group: Group, record: AlmanacRecordId, category: Category, debutPosition = 1): AlmanacResult {
-  const byId = new Map(listWeeksForGroup(group).map((w) => [w.id, w]));
+export function readAlmanac(group: Group, record: AlmanacRecordId, category: Category, debutPosition = 0): AlmanacResult {
+  const index = new Map(listWeeksForGroup(group).map((w, i) => [w.id, i + 1]));
   const link = (id: string): AlmanacWeekLink[] => {
-    const w = byId.get(id);
-    return w ? [{ weekId: id, label: dayMonth(w) }] : [];
+    const n = index.get(id);
+    return n ? [{ weekId: id, label: `Sem. ${n}` }] : [];
   };
   let ranked: (AlmanacRow & { detail?: string })[];
   if (record === "all-kill") {
@@ -90,7 +90,7 @@ export function readAlmanac(group: Group, record: AlmanacRecordId, category: Cat
       ranked = weeksOnChart(weeks).map((r) => ({
         ...r,
         weekIds: [],
-        detail: `#${r.peak}${r.weeksAtPeak > 1 ? ` (×${r.weeksAtPeak})` : ""}${r.onChart ? " · no chart" : ""}`,
+        detail: `#${r.peak}${r.weeksAtPeak > 1 ? ` (×${r.weeksAtPeak})` : ""}${r.onChart ? " · na semana atual" : ""}`,
       }));
   }
   const rows: AlmanacViewRow[] = [];

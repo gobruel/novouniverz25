@@ -54,6 +54,7 @@ describe("Almanaque", () => {
       { itemId: "a", value: 50, weekIds: ["w0"] },
     ]);
     expect(biggestDebuts(list, 2).map((r) => r.itemId)).toEqual(["b", "d"]);
+    expect(biggestDebuts(list, 0).map((r) => r.itemId)).toEqual(["c", "a", "b", "d"]);
   });
 
   it("All Kill exige o mesmo artista em #1 nas três categorias", () => {
