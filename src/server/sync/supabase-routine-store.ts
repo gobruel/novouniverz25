@@ -1,3 +1,4 @@
+import "server-only";
 /** RoutineStore com o Supabase (chave de serviço). */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ItemNames } from "@/domain/item-identity";

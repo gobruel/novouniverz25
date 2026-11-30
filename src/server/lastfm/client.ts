@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Cliente da API do Last.fm (só no servidor: usa a chave e o segredo).
  * - Ritmo constante (LASTFM_QUEUE.requestsPerSecond) para todas as chamadas deste processo.

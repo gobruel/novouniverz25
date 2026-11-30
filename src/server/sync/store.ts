@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * O que a fila precisa do banco. A implementação real (supabase-store.ts) usa
  * a chave de serviço; os testes usam uma em memória. Separar isso deixa o

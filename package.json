@@ -11,11 +11,11 @@
     "test:watch": "vitest",
     "db:migrar": "supabase db push --remote",
     "db:conferir": "node scripts/conferir-supabase.mjs",
-    "lastfm:conferir": "tsx --env-file=.env scripts/lastfm-conferir-fonte.mts",
-    "sync:rodar": "tsx --env-file=.env scripts/sync-rodar.mts",
-    "lastfm:ligar-teste": "tsx --env-file=.env scripts/lastfm-ligar-teste.mts",
-    "sync:rotina": "tsx --env-file=.env scripts/sync-rotina.mts",
-    "grupo:teste": "tsx --env-file=.env scripts/grupo-teste.mts"
+    "lastfm:conferir": "tsx --conditions=react-server --env-file=.env scripts/lastfm-conferir-fonte.mts",
+    "sync:rodar": "tsx --conditions=react-server --env-file=.env scripts/sync-rodar.mts",
+    "lastfm:ligar-teste": "tsx --conditions=react-server --env-file=.env scripts/lastfm-ligar-teste.mts",
+    "sync:rotina": "tsx --conditions=react-server --env-file=.env scripts/sync-rotina.mts",
+    "grupo:teste": "tsx --conditions=react-server --env-file=.env scripts/grupo-teste.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -24,7 +24,8 @@
     "lucide-react": "^1.81.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",

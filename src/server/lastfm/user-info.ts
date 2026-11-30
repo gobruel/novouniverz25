@@ -1,3 +1,4 @@
+import "server-only";
 /** Perfil público da pessoa no Last.fm (user.getInfo): nome real e foto. */
 import { bestImage } from "@/domain/lastfm-week";
 import type { LastfmClient, LastfmResult } from "./client";

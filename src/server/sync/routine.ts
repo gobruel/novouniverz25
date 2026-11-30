@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Rotina semanal (regras › Last.fm › Sincronização; Ciclo de vida do grupo).
  * Roda de tempos em tempos (agendada no servidor ou por comando) e é idempotente:

@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Supabase com a chave de serviço (só no servidor). Quem é a pessoa sai
  * sempre do token da sessão dela, nunca de um id enviado pelo navegador.

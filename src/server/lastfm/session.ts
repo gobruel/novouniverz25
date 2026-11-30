@@ -1,3 +1,4 @@
+import "server-only";
 /** Troca o token da autorização pela sessão do Last.fm (auth.getSession, assinado). */
 import type { LastfmClient, LastfmResult } from "./client";
 

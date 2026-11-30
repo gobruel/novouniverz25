@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Foto de artista pela API pública do Deezer (regras › Imagens › Foto de artista).
  * 1. Mesmo nome normalizado: aceita (entre homônimos, o de mais fãs).

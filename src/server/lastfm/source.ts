@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Fonte Last.fm dos rankings semanais (mesma interface da fonte fictícia).
  * Uma busca do histórico por semana e por pessoa monta as três categorias:

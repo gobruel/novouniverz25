@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * SyncStore com o Supabase (chave de serviço). Lê e grava só o que a fila
  * precisa: trabalhos, conexão, catálogo de itens e rankings da pessoa.

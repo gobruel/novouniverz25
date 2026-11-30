@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Processador da fila de sincronização (regras › Last.fm › Sincronização).
  *

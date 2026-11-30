@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Pedido de autorização no Last.fm: quem pediu e para onde voltar.
  * Vai num cookie assinado (HMAC), só para as rotas /api/lastfm, válido por

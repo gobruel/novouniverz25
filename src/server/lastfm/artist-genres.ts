@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Gênero dos artistas (Mix de gêneros, Fase 3 › lote C): a tag mais forte do
  * Last.fm (artist.getTopTags) que estiver na lista de src/data/genres.ts.

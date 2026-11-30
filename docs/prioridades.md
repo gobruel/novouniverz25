@@ -72,7 +72,7 @@ Ler esta lista na sessão de migração. Marcar cada item com a data quando term
 
 **Sessões de código (uma cada, nesta ordem):**
 
-- [ ] **L1 — Segurança:** `server-only`, limite do `/api/sync/acordar`, cabeçalhos de segurança, advisors do Supabase, `npm audit`.
+- [x] (29/11/2026) **L1 — Segurança:** `server-only`, limite do `/api/sync/acordar`, cabeçalhos de segurança, advisors do Supabase, `npm audit`.
 - [ ] **L2 — Termos, Privacidade e idade:** textos reais para o advogado; idade mínima de 18 anos no cadastro.
 - [ ] **L3 — Prontidão:** gêneros e fotos completos sem esperar semanas; backup manual com passo a passo (decisão B); custos e limites conferidos.
 - [ ] **L4 — Ensaio geral** no ambiente de teste, com 2 ou 3 contas, de todos os fluxos que nunca foram vistos na tela.
@@ -125,6 +125,7 @@ O redesign é um teste em branch separado e **não bloqueia** o lançamento.
 | Medir o chart pessoal com histórico longo (99 semanas) | O teste tem 5 semanas; os convidados conectam desde 03/01/2025. |
 | Fila com todo mundo entrando junto | 2 req/s para o sistema todo, de 1 a 3 min por pessoa: com 8 pessoas, a última espera uns 20 min. Avisar no convite. |
 | Acompanhar uso (banco, funções, Last.fm) | Com 8 pessoas fica longe dos limites; olhar uma vez por semana. |
+| Música do perfil por busca (pedido em 29/11/2026) | Hoje é uma do próprio chart. Ideia: buscar qualquer música no Last.fm (`track.search`) e escolher da lista; nunca texto livre. Precisa de migração. |
 
 ### Mais tarde
 

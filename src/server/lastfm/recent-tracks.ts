@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Histórico de scrobbles de uma pessoa numa janela (todas as páginas).
  * Com a sessão da pessoa (`sk`), a chamada vai assinada: pode ler o histórico

@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Acorda a rotina do Last.fm sob demanda (sem agendador a cada poucos minutos):
  * depois de conectar o Last.fm, do "Tentar novamente" e quando uma rodada não
