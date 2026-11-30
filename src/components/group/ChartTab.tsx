@@ -21,7 +21,7 @@ import { CATEGORY_PARAM, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
 import { ShareImageDialog, groupSharePreview } from "./ExportShare";
-import { ChartModeToggle, SpecialChartBody, SpecialHeader, type ChartMode } from "./SpecialChart";
+import { ChartModeToggle, SpecialChartEmpty, SpecialHeader, type ChartMode } from "./SpecialChart";
 import { groupSpecialEditions, readSpecialChart } from "@/data/special-charts";
 import type { SpecialKind } from "@/domain/special-charts";
 
@@ -51,14 +51,8 @@ export function ChartTab({
   const [pick, setPick] = useState<{ kind: SpecialKind; index: number } | null>(null);
   const special = pick && lists[pick.kind][pick.index] ? pick : { kind: "mensal" as const, index: lists.mensal.length - 1 };
   const specialPeriod = lists[special.kind][special.index];
-  const toggle = (
-    <ChartModeToggle
-      mode={mode}
-      onChange={setMode}
-      isLatest={weekIndex === weeks.length - 1}
-      onGoLatest={() => weeks.length > 0 && selectWeek(weeks[weeks.length - 1].id)}
-    />
-  );
+  const specialResult = mode === "especial" && specialPeriod ? readSpecialChart(group, specialPeriod, category) : null;
+  const specialRows = specialResult?.status === "ok" ? filterChartEntries(specialResult.rows, filters) : [];
   const [openPanel, setOpenPanel] = useState<{ itemId: string; panel: ChartRowPanel } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const requestKey = `${group.id}|${week?.id ?? ""}|${category}|${attempt}`;
@@ -91,6 +85,15 @@ export function ChartTab({
     setOpenPanel(null);
     onParamsChange({ categoria: c === "artist" ? null : CATEGORY_PARAM[c] });
   }
+
+  const toggle = (
+    <ChartModeToggle
+      mode={mode}
+      onChange={setMode}
+      isLatest={weekIndex === weeks.length - 1}
+      onGoLatest={() => weeks.length > 0 && selectWeek(weeks[weeks.length - 1].id)}
+    />
+  );
 
   return (
     <div>
@@ -126,8 +129,29 @@ export function ChartTab({
           ) : null}
 
           <div className="mt-6" aria-live="polite" aria-busy={loading}>
-            {mode === "especial" && specialPeriod ? (
-              <SpecialChartBody result={readSpecialChart(group, specialPeriod, category)} category={category} />
+            {specialResult ? (
+              specialResult.status === "pending" || specialResult.rows.length === 0 ? (
+                <SpecialChartEmpty result={specialResult} />
+              ) : specialRows.length === 0 ? (
+                <ChartNoResults onClear={() => setFilters(EMPTY_FILTERS)} />
+              ) : (
+                <ol aria-label="Chart especial" className="flex flex-col">
+                  {specialRows.map((row) => (
+                    <ChartRow
+                      key={row.item.id}
+                      row={row}
+                      category={category}
+                      weeks={weeks}
+                      weekIndex={weekIndex}
+                      chartSize={group.chartSize}
+                      hiddenStats={filters.hiddenStats}
+                      panel={openPanel?.itemId === row.item.id ? openPanel.panel : null}
+                      onPanelChange={(panel) => setOpenPanel(panel ? { itemId: row.item.id, panel } : null)}
+                      special
+                    />
+                  ))}
+                </ol>
+              )
             ) : loading ? (
               <ChartListSkeleton />
             ) : result?.status === "error" ? (
@@ -173,7 +197,16 @@ export function ChartTab({
           </div>
         </div>
         <div className="mt-8">
-          <GroupStatsSidebar group={group} weekId={week?.id ?? null} category={category} />
+          {specialResult ? (
+            <GroupStatsSidebar
+              group={group}
+              weekIds={specialResult.status === "ok" ? specialResult.weekIds : []}
+              category={category}
+              specialItems={specialResult.status === "ok" ? specialResult.rows.map((r) => r.item) : []}
+            />
+          ) : (
+            <GroupStatsSidebar group={group} weekIds={week ? [week.id] : []} category={category} />
+          )}
         </div>
       </div>
       <ShareImageDialog preview={groupSharePreview(group)} open={shareOpen} onClose={() => setShareOpen(false)} />

@@ -2,17 +2,13 @@
 
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, Sparkles } from "lucide-react";
-import { AvatarStack } from "@/components/ui/Avatar";
-import { CoverImage } from "@/components/ui/CoverImage";
 import { Tag } from "@/components/ui/Tag";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Popover } from "@/components/ui/Popover";
 import { IconButton } from "@/components/ui/IconButton";
 import { SPECIAL_KIND_LABEL, brDay, periodTitle, type SpecialResult } from "@/data/special-charts";
 import type { SpecialKind, SpecialPeriod } from "@/domain/special-charts";
-import type { Category } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { formatNumber } from "@/lib/format";
 export type ChartMode = "semanal" | "especial";
 
 /**
@@ -159,8 +155,8 @@ const KIND_HINT: Record<SpecialKind, string> = {
   mensal: "Um chart por mês",
 };
 
-/** Ranking do especial, ou o aviso de quando sai (estado vazio). */
-export function SpecialChartBody({ result, category }: { result: SpecialResult; category: Category }) {
+/** Antes do fim do período: o aviso de quando o especial sai. Depois, sem itens: estado vazio. */
+export function SpecialChartEmpty({ result }: { result: SpecialResult }) {
   const { title, highlight } = periodTitle(result.period);
   if (result.status === "pending") {
     return (
@@ -171,56 +167,5 @@ export function SpecialChartBody({ result, category }: { result: SpecialResult; 
       />
     );
   }
-  if (result.rows.length === 0) {
-    return <EmptyState icon={<Sparkles size={36} />} title={`${title} ${highlight}: sem itens`} description="Nenhum item entrou nos charts semanais deste período." />;
-  }
-  return (
-    <>
-      <p className="mb-2 text-label2 text-fg-muted">
-        {result.weeks} {result.weeks === 1 ? "semana somada" : "semanas somadas"} · ordem por pontos, desempate pelos plays
-      </p>
-      <ol aria-label={`Chart especial ${title} ${highlight}`} className="flex flex-col">
-        {result.rows.map(({ entry, item, listeners }) => (
-          <li key={item.id} className="flex flex-wrap items-center gap-3 border-b border-white/5 py-4 last:border-b-0 sm:flex-nowrap sm:gap-5">
-            <span className="w-10 shrink-0 text-center text-[1.75rem] leading-none font-black tabular-nums sm:w-12 sm:text-[2.25rem]">
-              {entry.position}
-              <span className="sr-only">º lugar</span>
-            </span>
-            <CoverImage src={item.imageUrl} alt={item.name} category={category} className="w-16 rounded-md sm:w-20" />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="min-w-0">
-                <h3 title={item.name} className="line-clamp-2 text-body1 font-black break-words">
-                  {item.name}
-                </h3>
-                {item.artistName ? <p className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}
-              </div>
-              {listeners.length > 0 ? (
-                <AvatarStack
-                  people={listeners.map((l) => l.user)}
-                  size="xs"
-                  max={7}
-                  label={`${listeners.length} ${listeners.length === 1 ? "ouvinte" : "ouvintes"}`}
-                />
-              ) : null}
-            </div>
-            <dl className="grid w-full shrink-0 grid-cols-4 gap-x-4 pl-13 text-xs sm:w-auto sm:pl-0 sm:text-right sm:text-label2">
-              <Stat label="Pontos" value={formatNumber(entry.points)} />
-              <Stat label="Plays" value={formatNumber(entry.plays)} />
-              <Stat label="Pico" value={`#${entry.peak}`} />
-              <Stat label="Semanas" value={String(entry.weeks)} />
-            </dl>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-fg-muted">{label}</dt>
-      <dd className="font-bold tabular-nums">{value}</dd>
-    </div>
-  );
+  return <EmptyState icon={<Sparkles size={36} />} title={`${title} ${highlight}: sem itens`} description="Nenhum item entrou nos charts semanais deste período." />;
 }

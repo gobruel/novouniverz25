@@ -151,3 +151,17 @@ export function genreShift(current: GenreCount[], previous: GenreCount[] | null)
   const before = previous && previous.length ? share(previous, top.genre) : null;
   return { genre: top.genre, delta: before === null ? null : Math.round(now - before) };
 }
+
+/**
+ * Junta os rankings semanais de um membro num ranking do período (charts especiais):
+ * plays somados por item, ordem por plays (empate pelo id), top `size`.
+ */
+export function mergeRankings(weeks: UserRankingEntry[][], size = 25): UserRankingEntry[] {
+  if (weeks.length === 1) return weeks[0];
+  const plays = new Map<string, number>();
+  for (const w of weeks) for (const e of w) plays.set(e.itemId, (plays.get(e.itemId) ?? 0) + e.plays);
+  return [...plays]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, size)
+    .map(([itemId, p], i) => ({ itemId, plays: p, position: i + 1 }));
+}

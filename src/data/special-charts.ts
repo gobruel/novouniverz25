@@ -4,7 +4,8 @@
  */
 import { visibleEntries } from "@/domain/chart-view";
 import { aggregateSpecial, isPeriodReleased, specialPeriods, weekInPeriod, type SpecialEntry, type SpecialKind, type SpecialPeriod } from "@/domain/special-charts";
-import type { Category, Group, MusicItem, User } from "@/domain/types";
+import type { Category, Group, GroupChartEntry } from "@/domain/types";
+import type { ChartRow, ChartRowListener } from "./group-chart";
 import { getGroupWeekChart, getItem, getUser, listWeeksForGroup } from "./repository";
 
 const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
@@ -38,13 +39,16 @@ export function groupSpecialEditions(group: Group, now: Date): Record<SpecialKin
   };
 }
 
-export interface SpecialRow {
-  entry: SpecialEntry;
-  item: MusicItem;
-  listeners: { user: User; plays: number }[];
-}
+/** Linha no formato do chart semanal (mesmo ChartRow), sem movimento nem Chart Run. */
+export type SpecialRow = ChartRow<GroupChartEntry>;
 
-export type SpecialResult = { status: "pending"; period: SpecialPeriod } | { status: "ok"; period: SpecialPeriod; rows: SpecialRow[]; weeks: number };
+export type SpecialResult =
+  | { status: "pending"; period: SpecialPeriod }
+  | { status: "ok"; period: SpecialPeriod; rows: SpecialRow[]; weekIds: string[] };
+
+function toEntry(e: SpecialEntry): GroupChartEntry {
+  return { itemId: e.itemId, position: e.position, points: e.points, plays: e.plays, movement: "same", peak: e.peak, weeksOnChart: e.weeks, chartRun: [], listeners: e.listeners };
+}
 
 export function readSpecialChart(group: Group, period: SpecialPeriod, category: Category): SpecialResult {
   const weeks = listWeeksForGroup(group).filter((w) => weekInPeriod(w, period));
@@ -57,10 +61,12 @@ export function readSpecialChart(group: Group, period: SpecialPeriod, category: 
     const item = getItem(entry.itemId);
     if (!item) continue;
     rows.push({
-      entry,
+      entry: toEntry(entry),
       item,
-      listeners: entry.listeners.map((l) => ({ user: getUser(l.userId), plays: l.plays })).filter((l): l is { user: User; plays: number } => Boolean(l.user)),
+      name: item.name,
+      artistName: item.artistName,
+      listeners: entry.listeners.map((l) => ({ user: getUser(l.userId), plays: l.plays })).filter((l): l is ChartRowListener => Boolean(l.user)),
     });
   }
-  return { status: "ok", period, rows, weeks: closed.length };
+  return { status: "ok", period, rows, weekIds: closed.map((w) => w.id) };
 }

@@ -31,6 +31,7 @@ export function ChartRow({
   panel,
   onPanelChange,
   interaction,
+  special = false,
 }: {
   row: ChartRowData;
   category: Category;
@@ -44,6 +45,8 @@ export function ChartRow({
   onPanelChange: (panel: ChartRowPanel | null) => void;
   /** Reações e comentários do item no grupo; sem isto, o balão não aparece (chart pessoal). */
   interaction?: { ref: ItemRef; comments: number; reactions: number };
+  /** Chart especial: sem "+" (Chart Run) e sem movimento. */
+  special?: boolean;
 }) {
   const { entry, item } = row;
   const isFirst = entry.position === 1;
@@ -104,7 +107,7 @@ export function ChartRow({
       )}
     >
       <div className="flex items-center gap-3 sm:gap-5">
-        <button
+        {special ? null : <button
           type="button"
           onClick={() => toggle("details")}
           aria-expanded={panel === "details"}
@@ -118,13 +121,13 @@ export function ChartRow({
           )}
         >
           {panel === "details" ? <Minus aria-hidden size={16} strokeWidth={2.5} /> : <Plus aria-hidden size={16} strokeWidth={2.5} />}
-        </button>
+        </button>}
         <div className="flex w-10 shrink-0 flex-col items-center gap-1 sm:w-12">
           <span className="text-[1.75rem] leading-none font-black tabular-nums sm:text-[2.25rem]">
             {entry.position}
             <span className="sr-only">º lugar</span>
           </span>
-          <MovementBadge movement={entry.movement} delta={entry.delta} />
+          {special ? null : <MovementBadge movement={entry.movement} delta={entry.delta} />}
         </div>
         <CoverImage
           src={item.imageUrl}
@@ -158,7 +161,7 @@ export function ChartRow({
           {chatButton}
         </div>
       ) : null}
-      {panel === "details" ? (
+      {panel === "details" && !special ? (
         <ChartItemDetails
           id={detailsId}
           row={row}

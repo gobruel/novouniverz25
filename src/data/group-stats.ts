@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from "react";
 import { activeMembers } from "@/domain/group-rules";
-import { genreMix, genreShift, groupMatch, momentArtist, topListeners, type GenreCount, type GenreId, type GroupMatch } from "@/domain/group-stats";
+import { genreMix, genreShift, groupMatch, mergeRankings, momentArtist, topListeners, type GenreCount, type GenreId, type GroupMatch } from "@/domain/group-stats";
 import type { Category, Group, MusicItem, User, UserRankingEntry, Week } from "@/domain/types";
 import { GENRES } from "./genres";
 import { groupWeeks, memberWeekPlays, readGroupWeek } from "./group-chart";
@@ -33,22 +33,25 @@ const loaded = (userId: string, weekId: string) => getDb().catalog.rankings.some
  * Garante as posições de todos os membros com dados na semana (a leitura inicial
  * só traz a última semana dos outros). "loading" até chegarem.
  */
-export function useWeekRankings(group: Group, weekId: string | null): "loading" | "ready" | "error" {
-  const missing = weekId ? membersWithData(group, weekId).filter((u) => !loaded(u, weekId)) : [];
-  const key = weekId && missing.length ? `${weekId}|${missing.join(",")}` : "";
+export function useWeekRankings(group: Group, weekIds: string[]): "loading" | "ready" | "error" {
+  const missing = weekIds.map((w) => ({ w, users: membersWithData(group, w).filter((u) => !loaded(u, w)) })).filter((m) => m.users.length);
+  const key = missing.map((m) => `${m.w}|${m.users.join(",")}`).join(";");
   const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
-    if (!key || !weekId) return;
-    ensureWeekRankings(missing, weekId).catch(() => setFailed(key));
+    if (!key) return;
+    Promise.all(missing.map((m) => ensureWeekRankings(m.users, m.w))).catch(() => setFailed(key));
     // missing vem de key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  if (!weekId || !key) return "ready";
+  if (!key) return "ready";
   return failed === key ? "error" : "loading";
 }
 
-function ranking(userId: string, weekId: string): Record<Category, UserRankingEntry[]> {
-  return Object.fromEntries(CATEGORIES.map((c) => [c, getUserWeeklyRanking(userId, weekId, c)?.entries ?? []])) as Record<Category, UserRankingEntry[]>;
+/** Ranking do membro no período: plays somados das semanas (uma semana = o ranking dela). */
+function ranking(userId: string, weekIds: string[]): Record<Category, UserRankingEntry[]> {
+  return Object.fromEntries(
+    CATEGORIES.map((c) => [c, mergeRankings(weekIds.map((w) => getUserWeeklyRanking(userId, w, c)?.entries ?? []))]),
+  ) as Record<Category, UserRankingEntry[]>;
 }
 
 export interface ListenerView {
@@ -56,27 +59,34 @@ export interface ListenerView {
   plays: number;
 }
 
-/** Maiores ouvintes da semana (top 3). */
-export function weekTopListeners(group: Group, weekId: string): ListenerView[] {
+/** Maiores ouvintes das semanas (top 3; plays somados). */
+export function weekTopListeners(group: Group, weekIds: string[]): ListenerView[] {
   const list = activeMembers(group).map((m) => {
     const user = getUser(m.userId);
-    return { userId: m.userId, name: user?.displayName ?? "", plays: memberWeekPlays(m.userId, weekId) };
+    const plays = weekIds.map((w) => memberWeekPlays(m.userId, w)).filter((p): p is number => p !== null);
+    return { userId: m.userId, name: user?.displayName ?? "", plays: plays.length ? plays.reduce((a, b) => a + b, 0) : null };
   });
   return topListeners(list)
     .map((l) => ({ user: getUser(l.userId), plays: l.plays }))
     .filter((l): l is ListenerView => Boolean(l.user));
 }
 
-/** Match do grupo na semana (null: menos de 2 membros com dados). */
-export function weekGroupMatch(group: Group, weekId: string): GroupMatch | null {
-  return groupMatch(membersWithData(group, weekId).map((userId) => ({ userId, ranking: ranking(userId, weekId) })));
+/** Match do grupo nas semanas (null: menos de 2 membros com dados). */
+export function weekGroupMatch(group: Group, weekIds: string[]): GroupMatch | null {
+  const users = [...new Set(weekIds.flatMap((w) => membersWithData(group, w)))];
+  return groupMatch(users.map((userId) => ({ userId, ranking: ranking(userId, weekIds) })));
 }
 
 /** Mix de gêneros dos itens do chart da semana (null: chart indisponível). */
 export function weekGenreMix(group: Group, weekId: string, category: Category): { mix: GenreCount[]; unknown: number } | null {
   const r = readGroupWeek(group, weekId, category);
   if (r.status !== "ok") return null;
-  const genres = r.view.rows.map((row) => row.item.genre);
+  return itemsGenreMix(r.view.rows.map((row) => row.item));
+}
+
+/** Mix de gêneros de uma lista de itens (ex.: o chart especial). */
+export function itemsGenreMix(items: MusicItem[]): { mix: GenreCount[]; unknown: number } {
+  const genres = items.map((i) => i.genre);
   return { mix: genreMix(genres, ORDER), unknown: genres.filter((g) => !g).length };
 }
 
@@ -93,7 +103,7 @@ export interface ListenerOfMoment {
 
 /** Ouvinte do momento (Dashboard): o #1 dos Maiores ouvintes da semana do resumo (a última fechada com chart). */
 export function listenerOfMoment(group: Group, week: Week): ListenerOfMoment | null {
-  const [first] = weekTopListeners(group, week.id);
+  const [first] = weekTopListeners(group, [week.id]);
   if (!first) return null;
   const top = momentArtist(getUserWeeklyRanking(first.user.id, week.id, "artist")?.entries ?? []);
   const artist = top ? getItem(top.itemId) : undefined;

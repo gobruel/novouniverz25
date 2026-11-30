@@ -86,3 +86,17 @@ describe("Charts especiais › soma", () => {
     expect(aggregateSpecial([])).toEqual([]);
   });
 });
+
+describe("Charts especiais › ranking do membro no período", () => {
+  it("soma os plays das semanas e reordena", async () => {
+    const { mergeRankings } = await import("../group-stats");
+    const merged = mergeRankings([
+      [{ itemId: "a", position: 1, plays: 10 }, { itemId: "b", position: 2, plays: 8 }],
+      [{ itemId: "b", position: 1, plays: 9 }],
+    ]);
+    expect(merged).toEqual([
+      { itemId: "b", plays: 17, position: 1 },
+      { itemId: "a", plays: 10, position: 2 },
+    ]);
+  });
+});

@@ -8,14 +8,14 @@ import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Spinner";
 import { ExportShareCard } from "./ExportShare";
 import { GENRES_SHOWN, genreLabel } from "@/data/genres";
-import { useWeekRankings, weekGenreMix, weekGroupMatch, weekTopListeners } from "@/data/group-stats";
+import { itemsGenreMix, useWeekRankings, weekGenreMix, weekGroupMatch, weekTopListeners } from "@/data/group-stats";
 import { getUser } from "@/data/repository";
 import { profileHref } from "@/data/social";
 import type { GroupMatch } from "@/domain/group-stats";
 import { extremePairs, matchLabel } from "@/domain/social-rules";
 import { CommonByCategory } from "@/components/profile/CompareDialog";
 import { cn } from "@/lib/cn";
-import type { Category, Group } from "@/domain/types";
+import type { Category, Group, MusicItem } from "@/domain/types";
 import { formatNumber } from "@/lib/format";
 
 /**
@@ -23,12 +23,26 @@ import { formatNumber } from "@/lib/format";
  * Maiores ouvintes da semana mostrada; Exportar e Compartilhar (visual em teste). Só no
  * desktop (mapa-de-telas › Chart).
  */
-export function GroupStatsSidebar({ group, weekId, category }: { group: Group; weekId: string | null; category: Category }) {
-  const status = useWeekRankings(group, weekId);
-  if (!weekId) return null;
+export function GroupStatsSidebar({
+  group,
+  weekIds,
+  category,
+  specialItems,
+}: {
+  group: Group;
+  /** A semana mostrada, ou todas as semanas do chart especial. */
+  weekIds: string[];
+  category: Category;
+  /** Chart especial: itens do ranking (para o Mix de gêneros); os números somam as semanas do período. */
+  specialItems?: MusicItem[];
+}) {
+  const status = useWeekRankings(group, weekIds);
+  if (weekIds.length === 0) return null;
+  const when = specialItems ? "do período" : "da semana";
+  const data = specialItems ? itemsGenreMix(specialItems) : weekGenreMix(group, weekIds[0], category);
   return (
-    <aside aria-label="Estatísticas da semana" className="hidden flex-col gap-8 lg:flex">
-      <GenreMixBlock group={group} weekId={weekId} category={category} />
+    <aside aria-label={`Estatísticas ${when}`} className="hidden flex-col gap-8 lg:flex">
+      <GenreMixBlock data={data} />
       {status === "loading" ? (
         <div aria-busy="true" className="flex flex-col gap-4">
           <span className="sr-only">Carregando o Match e os maiores ouvintes…</span>
@@ -37,12 +51,12 @@ export function GroupStatsSidebar({ group, weekId, category }: { group: Group; w
         </div>
       ) : status === "error" ? (
         <p role="alert" className="text-label2 text-fg-muted">
-          Não deu para carregar o Match e os maiores ouvintes desta semana. Recarregue a página.
+          Não deu para carregar o Match e os maiores ouvintes {specialItems ? "deste período" : "desta semana"}. Recarregue a página.
         </p>
       ) : (
         <>
-          <MatchBlock group={group} weekId={weekId} />
-          <ListenersBlock group={group} weekId={weekId} />
+          <MatchBlock group={group} weekIds={weekIds} />
+          <ListenersBlock group={group} weekIds={weekIds} when={when} />
         </>
       )}
       <ExportShareCard group={group} />
@@ -51,8 +65,7 @@ export function GroupStatsSidebar({ group, weekId, category }: { group: Group; w
 }
 
 /** Mix de gêneros: os 5 maiores (GENRES_SHOWN) entre os itens do chart da semana (a categoria aberta). */
-function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: string; category: Category }) {
-  const data = weekGenreMix(group, weekId, category);
+function GenreMixBlock({ data }: { data: ReturnType<typeof itemsGenreMix> | null }) {
   const top = data?.mix.slice(0, GENRES_SHOWN) ?? [];
   const max = top[0]?.count ?? 0;
   return (
@@ -87,8 +100,8 @@ function GenreMixBlock({ group, weekId, category }: { group: Group; weekId: stri
   );
 }
 
-function MatchBlock({ group, weekId }: { group: Group; weekId: string }) {
-  const match = weekGroupMatch(group, weekId);
+function MatchBlock({ group, weekIds }: { group: Group; weekIds: string[] }) {
+  const match = weekGroupMatch(group, weekIds);
   const [open, setOpen] = useState(false);
   return (
     <section aria-labelledby="match-grupo-titulo" className="rounded-card bg-primary-950/80 p-5 text-center">
@@ -177,15 +190,15 @@ function PairList({ title, pairs, scroll = false }: { title: string; pairs: Grou
   );
 }
 
-function ListenersBlock({ group, weekId }: { group: Group; weekId: string }) {
-  const list = weekTopListeners(group, weekId);
+function ListenersBlock({ group, weekIds, when }: { group: Group; weekIds: string[]; when: string }) {
+  const list = weekTopListeners(group, weekIds);
   return (
     <section aria-labelledby="ouvintes-titulo">
       <h3 id="ouvintes-titulo" className="text-body3 font-bold">
-        Maiores ouvintes da semana
+        Maiores ouvintes {when}
       </h3>
       {list.length === 0 ? (
-        <p className="mt-2 text-label2 text-fg-muted">Ninguém tem dados nesta semana.</p>
+        <p className="mt-2 text-label2 text-fg-muted">Ninguém tem dados {when === "da semana" ? "nesta semana" : "neste período"}.</p>
       ) : (
         <ol className="mt-3 flex flex-col gap-3">
           {list.map((l, i) => (

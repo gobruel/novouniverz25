@@ -14,7 +14,7 @@ import { formatNumber } from "@/lib/format";
  * pesou na semana da pessoa (decidido em 28/11/2026, no lugar das "horas ouvidas").
  */
 export function ListenerOfMomentBlock({ group, week }: { group: Group; week: Week }) {
-  const status = useWeekRankings(group, week.id);
+  const status = useWeekRankings(group, [week.id]);
   const moment = status === "ready" ? listenerOfMoment(group, week) : null;
 
   return (
