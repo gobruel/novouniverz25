@@ -73,7 +73,7 @@ Ler esta lista na sessão de migração. Marcar cada item com a data quando term
 **Sessões de código (uma cada, nesta ordem):**
 
 - [x] (29/11/2026) **L1 — Segurança:** `server-only`, limite do `/api/sync/acordar`, cabeçalhos de segurança, advisors do Supabase, `npm audit`.
-- [ ] **L2 — Termos, Privacidade e idade:** textos reais para o advogado; idade mínima de 18 anos no cadastro.
+- [x] (29/11/2026) **L2 — Termos, Privacidade e idade:** textos reais para o advogado; idade mínima de 18 anos no cadastro.
 - [ ] **L3 — Prontidão:** gêneros e fotos completos sem esperar semanas; backup manual com passo a passo (decisão B); custos e limites conferidos.
 - [ ] **L4 — Ensaio geral** no ambiente de teste, com 2 ou 3 contas, de todos os fluxos que nunca foram vistos na tela.
 - [ ] **L5 — Migrar para produção** (sessão "Migrar para lançar" de `passagem.md` › Próximas sessões, com o checklist de lá). Depois dela, convidar as pessoas.

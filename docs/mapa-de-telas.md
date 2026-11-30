@@ -35,7 +35,7 @@ Criar uma conta na plataforma.
 - cadastro por e-mail;
 - senha;
 - possibilidade de Google [ADIADO];
-- confirmação de idade mínima (13 anos);
+- confirmação de idade mínima (18 anos no teste, `MIN_AGE`);
 - termos de uso;
 - política de privacidade;
 - link para login;

@@ -43,7 +43,7 @@ export const authService: AuthService = {
     const { data, error } = await supabase().auth.signUp({
       email: norm(email),
       password,
-      // A caixa "Tenho 13 anos ou mais" já foi marcada; o banco recusa a conta sem isso.
+      // A caixa de idade mínima (MIN_AGE) já foi marcada; o banco recusa a conta sem isso.
       options: { data: { age_confirmed: true }, emailRedirectTo: returnUrl("/cadastro?etapa=lastfm") },
     });
     if (error) {

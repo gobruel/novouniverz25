@@ -12,7 +12,7 @@ export const LIMITS = {
 } as const;
 
 /** Idade mínima declarada no cadastro. */
-export const MIN_AGE = 13;
+export const MIN_AGE = 18;
 
 /** Figma (cadastro): "Use 8 ou mais caracteres." */
 export const PASSWORD_MIN_LENGTH = 8;

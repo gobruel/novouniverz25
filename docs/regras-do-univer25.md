@@ -323,7 +323,7 @@ O usuário deve poder:
 
 Outras regras:
 
-- **Idade mínima no teste com usuários reais: 18 anos** (decidido em 28/11/2026, até a revisão do advogado; implementar no lote L2 de `prioridades.md`). A regra anterior segue abaixo para quando a revisão disser como tratar 13 a 17.
+- **Idade mínima no teste com usuários reais: 18 anos** (decidido em 28/11/2026, até a revisão do advogado; feito no L2: `MIN_AGE = 18`). A regra anterior segue abaixo para quando a revisão disser como tratar 13 a 17.
 - **Idade mínima: 13 anos**, declarada no cadastro por uma **caixa de confirmação** ("Tenho 13 anos ou mais"), sem coletar data de nascimento (decidido em 26/11/2026). Sem a confirmação, o cadastro mostra "idade mínima não atingida" e não continua. Conferir os termos do próprio Last.fm e fazer revisão jurídica antes do lançamento, por causa da proteção de menores na LGPD.
 - Membros que entram depois podem ver todo o histórico anterior do grupo.
 - Quem participa de um grupo mostra seu top ao grupo (na v1 não há como ocultar).
