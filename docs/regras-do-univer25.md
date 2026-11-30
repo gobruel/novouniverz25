@@ -69,7 +69,6 @@ Semanas fechadas **nunca são recalculadas** na v1. O único recálculo é o do 
 
 `[DECIDIR]` **Editar chart.** Uma ferramenta para corrigir um chart (por exemplo, juntar itens que o Last.fm separou ou tirar um item errado). Fica para mais adiante. Em aberto: quem pode editar, quais edições são permitidas, se vale para semanas fechadas (e, nesse caso, como entra a versão auditável descrita acima) e como os membros ficam sabendo.
 
-
 ## Last.fm
 
 ### Decidido
@@ -306,16 +305,6 @@ A solução planejada deve:
 
 ## Conquistas
 
-### `[ADIADO]`
-
-- Quais conquistas entram na primeira versão?
-- Elas são calculadas automaticamente?
-- Podem ser desbloqueadas uma única vez?
-- Conquistas individuais aparecem no perfil e no grupo?
-- Conquistas coletivas pertencem ao grupo ou a cada membro?
-
-**Teste do redesign (29/11/2026, branch `redesign`, só o visual com dados de exemplo):** conquistas como certificações (um vinil com a cor do nível no centro; quadro com plaquinha na aba Conquistas; mini vinil 4 por linha em "Últimas conquistas"), mais Progresso e desbloqueios. Pendências:
-
 - **Adiado (29/11/2026):** Conquistas ficam para depois do lançamento. A prévia com dados de exemplo sai e a aba/os cartões mostram "Em breve". Continuam em aberto (para depois):
   - Os níveis (bronze, ouro, platina, diamante) e o que faz subir de nível.
   - Recorde que pode ser quebrado ou conquista para sempre.
@@ -455,13 +444,12 @@ A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assun
 - Ao excluir os dados vinculados ao Last.fm, as semanas fechadas ficam como estão e a pessoa aparece como "Usuário removido". Só as semanas novas mudam.
 - A LGPD precisa de revisão jurídica antes do lançamento, inclusive sobre manter plays anonimizados.
 
-## Redesign: personalização, perfis, exportar e Almanaque (teste de 29/11/2026)
+## Personalização, perfis, exportar e Almanaque (29/11/2026)
 
 **Decidido e no banco de teste (`20261129120000_personalizacao_perfil.sql`):** a pessoa escolhe capa (11 degradês ou nenhuma), cor de destaque (6) e música do perfil (uma do próprio chart). Só quem vê o perfil completo enxerga; a exportação dos dados leva as escolhas.
 
-Pendências para a próxima sessão:
+Decisões de 29/11:
 
-- **Decidido (29/11/2026):** os Testes 1 a 19 do branch `redesign` já foram para o `main` (commit `8a64307`). O que muda agora segue as decisões acima.
 - **Adiado (29/11/2026):** avatar por envio de imagem. No lançamento do teste fica a foto do Last.fm.
 - **Decidido (29/11/2026):** o perfil visitado mostra só os #1 (como no Teste 19). Sem aba Charts e sem o chart completo da pessoa.
 - **Decidido (29/11/2026) › Almanaque:** só no grupo. Um seletor (Artistas, Músicas, Álbuns); sai o segundo seletor e o painel "Pessoas do grupo" (o cartão "Quem mais levou artistas ao chart" também saiu). Os recordes ficam numa lista na lateral esquerda (como o menu da v3) e o ranking do recorde escolhido à direita, só com o número (sem Chart Run). Recordes:
