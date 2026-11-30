@@ -14,7 +14,6 @@ import { DELETE_ACCOUNT_WORD, profileService } from "@/services/profile";
 import { authService } from "@/services/auth";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
 import { SettingsField, SettingsSection } from "@/components/ui/SettingsCard";
-import { useSyncPolling } from "@/data/use-sync-polling";
 import { BlockedUsersCard } from "./BlockedUsersCard";
 import { DataExportCard } from "./DataExportCard";
 import { PersonalizationCard } from "./PersonalizationCard";
@@ -245,7 +244,6 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const lastfm = user.lastfm;
-  useSyncPolling(lastfm);
 
   async function connect() {
     setBusy(true);
@@ -276,13 +274,9 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
   /** Copia a foto atual do Last.fm (uma vez; não acompanha mudanças de lá). */
   async function usePhoto() {
     setBusy(true);
-    const ok = await profileService.useLastfmPhoto(true);
+    const r = await profileService.useLastfmPhoto(true);
     setBusy(false);
-    onFeedback(
-      ok
-        ? { tone: "success", text: "Foto do Last.fm aplicada ao seu perfil." }
-        : { tone: "error", text: "Não conseguimos buscar a foto no Last.fm. Tente de novo." },
-    );
+    onFeedback(r.ok ? { tone: "success", text: "Foto do Last.fm aplicada ao seu perfil." } : { tone: "error", text: r.message });
   }
 
   return (

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getDbVersion, getDb, subscribeDb } from "@/data/store";
 import { startRemoteSync } from "@/data/remote-store";
+import { useSyncPolling } from "@/data/use-sync-polling";
 
 /** Telas que pedem login. O perfil visitado (/perfil/@x) abre para visitantes. */
 function needsLogin(path: string) {
@@ -17,6 +18,7 @@ function needsLogin(path: string) {
 export function SessionGate() {
   const path = usePathname();
   const router = useRouter();
+  useSyncPolling();
 
   useEffect(() => {
     startRemoteSync();

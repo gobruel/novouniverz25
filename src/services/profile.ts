@@ -57,6 +57,12 @@ export function wakeSyncQueue() {
   void authorizedFetch("/api/sync/acordar", { method: "POST" });
 }
 
+const PHOTO_ERRORS: Record<string, string> = {
+  "no-photo": "Seu perfil do Last.fm não tem foto.",
+  "not-connected": "Conecte o Last.fm para usar a foto de lá.",
+  "not-authenticated": "Sua sessão terminou. Entre de novo para continuar.",
+};
+
 const HANDLE_ERRORS: Record<string, string> = {
   "handle-taken": "Esse @usuário já está em uso.",
   "invalid-handle": "Use só letras sem acento, números, ponto e sublinhado.",
@@ -73,10 +79,16 @@ export const profileService = {
     return res?.ok ? ((await res.json()) as LastfmProfileSuggestion) : null;
   },
 
-  async useLastfmPhoto(use: boolean): Promise<boolean> {
+  /** Usa (ou tira) a foto do Last.fm. Erro vem com o texto para a tela. */
+  async useLastfmPhoto(use: boolean): Promise<{ ok: true } | { ok: false; message: string }> {
     const res = await authorizedFetch("/api/lastfm/perfil", { method: "POST", body: JSON.stringify({ usar: use }) });
-    if (res?.ok) await refreshRemote();
-    return Boolean(res?.ok);
+    if (!res?.ok) {
+      const code = res ? ((await res.json().catch(() => ({}))) as { error?: string }).error : undefined;
+      return { ok: false, message: PHOTO_ERRORS[code ?? ""] ?? "Não conseguimos buscar a foto no Last.fm. Tente de novo." };
+    }
+    // A foto já foi gravada: falha ao reler a tela não vira erro (a próxima leitura traz a foto).
+    await refreshRemote().catch(() => undefined);
+    return { ok: true };
   },
 
   async updateProfile(userId: string, input: { displayName: string; handle: string }): Promise<UpdateProfileResult> {

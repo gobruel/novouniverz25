@@ -11,19 +11,27 @@ export function cronSecret(): string {
   return process.env.CRON_SECRET || process.env.SYNC_CRON_SECRET || "";
 }
 
-/** Chama /api/sync/rotina sem esperar ela terminar (ela roda na própria chamada). */
+/**
+ * Chama /api/sync/rotina e espera só o "aceito" (202): a rotina responde na hora
+ * e trabalha depois da resposta. Antes a chamada era cortada em 3 s, e o corte
+ * podia derrubar a rodada do outro lado.
+ */
 export async function wakeSync(): Promise<void> {
   const base = process.env.APP_URL;
   const secret = cronSecret();
-  if (!base || secret.length < 16) return;
+  if (!base || secret.length < 16) {
+    console.warn("[acordar] sem APP_URL ou CRON_SECRET");
+    return;
+  }
   try {
-    await fetch(new URL("/api/sync/rotina", base), {
+    const res = await fetch(new URL("/api/sync/rotina", base), {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}` },
-      // Só o tempo de a chamada chegar; a rotina segue sozinha do outro lado.
-      signal: AbortSignal.timeout(3_000),
+      signal: AbortSignal.timeout(20_000),
     });
-  } catch {
-    // Tempo esgotado é o esperado (a rotina continua). Falha de rede: o agendador diário pega depois.
+    if (res.status !== 202) console.warn(`[acordar] rotina respondeu ${res.status}`);
+  } catch (e) {
+    // Falha de rede: a tela acorda de novo em 2 min e o agendador diário pega depois.
+    console.warn(`[acordar] falhou: ${e instanceof Error ? e.message : String(e)}`);
   }
 }

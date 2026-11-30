@@ -46,8 +46,12 @@ export async function POST(request: Request) {
   const c = await context(request);
   if ("error" in c) return c.error;
   const body = (await request.json().catch(() => ({}))) as { usar?: unknown };
+  if (body.usar === true && !c.info.imageUrl) return Response.json({ error: "no-photo" }, { status: 404 });
   const avatarUrl = body.usar === true ? c.info.imageUrl : null;
   const { error } = await c.admin.from("profiles").update({ avatar_url: avatarUrl }).eq("id", c.userId);
-  if (error) return Response.json({ error: "failed" }, { status: 500 });
+  if (error) {
+    console.error(`[lastfm/perfil] profiles: ${error.message}`);
+    return Response.json({ error: "failed" }, { status: 500 });
+  }
   return Response.json({ ok: true, avatarUrl });
 }

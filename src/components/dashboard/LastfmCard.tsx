@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/Button";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import type { User } from "@/domain/types";
 import { LastfmReturnNotice, useLastfmReturn } from "@/components/ui/LastfmReturnNotice";
-import { useSyncPolling } from "@/data/use-sync-polling";
 import { profileService } from "@/services/profile";
 import { authService } from "@/services/auth";
 
@@ -21,7 +20,6 @@ export function LastfmCard({ user }: { user: User }) {
   const [error, setError] = useState(false);
   const lastfmReturn = useLastfmReturn();
   const [retryError, setRetryError] = useState<string | null>(null);
-  useSyncPolling(user.lastfm);
 
   if (user.lastfm.status !== "disconnected") {
     // Falha na sincronização: avisa e oferece ressincronizar (decidido em 27/11/2026).

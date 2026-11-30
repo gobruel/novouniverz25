@@ -16,8 +16,12 @@ export async function POST(request: Request) {
   const userId = await userIdFromRequest(admin, request);
   if (!userId) return Response.json({ error: "not-authenticated" }, { status: 401 });
   const { data, error } = await admin.rpc("claim_sync_wake", { p_user: userId, p_interval_seconds: WAKE_INTERVAL_SECONDS });
-  if (error) return Response.json({ error: "failed" }, { status: 500 });
+  if (error) {
+    console.error(`[acordar] claim_sync_wake: ${error.message}`);
+    return Response.json({ error: "failed" }, { status: 500 });
+  }
   if (!data) return Response.json({ error: "too-soon" }, { status: 429 });
+  console.log("[acordar] aceito");
   after(wakeSync);
   return Response.json({ ok: true });
 }

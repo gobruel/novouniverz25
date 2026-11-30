@@ -65,7 +65,7 @@ export function DashboardScreen() {
         ) : (
           <div>
             <h1 className="font-display text-h2">Oi, {user?.displayName.split(" ")[0] ?? "você"}!</h1>
-            <p className="mt-2 text-body2 text-fg/90">Seus charts aparecem aqui quando você estiver em um grupo.</p>
+            <p className="mt-2 text-body1 text-fg/90">Seus charts aparecem aqui quando você estiver em um grupo.</p>
           </div>
         )}
         <div className="mt-20 lg:mt-28">

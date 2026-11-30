@@ -50,7 +50,7 @@ export function GroupsSection({
             Escolha um{" "}
             <em className="bg-gradient-to-r from-secondary-500 to-secondary-50 bg-clip-text pr-1 text-transparent">grupo</em>
           </h2>
-          <p className="mt-1 text-label1 text-fg/90">
+          <p className="mt-1 text-body1 text-fg/90">
             {groups.length === 0
               ? "Você ainda não participa de nenhum grupo."
               : `Você tem ${groups.length} ${groups.length === 1 ? "grupo" : "grupos"} de ${LIMITS.maxGroupsPerUser}.`}
