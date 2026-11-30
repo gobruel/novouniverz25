@@ -19,7 +19,7 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 3. **Conquistas:** FEITO. A aba (grupo e perfil) e o cartão "Últimas conquistas" mostram "Em breve"; prévia apagada.
 4. **Exportar:** FEITO. Link curto `/grupo/<grupo>?semana=5` (número da semana; o ID antigo continua valendo) com título e descrição na prévia ao colar (sem nome do grupo, que é privado; imagem fica para depois). Card e janela Compartilhar só com "Copiar link"; imagem e playlist "em breve" (a janela de imagem e a de playlist saíram do código).
 5. **Prévias:** FEITO (29/11). Não sobrou dado nem componente de prévia; saíram só os comentários "teste do redesign" e dois `[DECIDIR]` já decididos (aba Charts do perfil, chave artista + título). Os dados fictícios do modo simulado ficam.
-6. **Frases do Match:** FEITO (29/11). Faixas baixadas com os dados reais do teste (mediana 5%, máximo 35%): 0–4, 5–9, 10–19, 20–34, 35+ (regras › Match). Não conferido na tela: o modo simulado saiu em `68842b9` e a tela pede login.
+6. **Frases do Match:** FEITO (29/11). Faixas baixadas com os dados reais do teste (mediana 5%, máximo 35%): 0–4, 5–9, 10–19, 20–34, 35+ (regras › Match). Conferido no build com login: grupo em 1440 (4% e pares 0–7% com as frases certas) e perfil em 375 (sem rolagem lateral).
 7. **Lançamento:** `prioridades.md` › Checklist do lançamento do teste (6 a 8 pessoas, nome UNIVER25, sem e-mail, sem planos pagos, idade 18). Lotes L1 segurança → L2 Termos/Privacidade/idade → L3 prontidão → L4 ensaio geral → L5 produção. Antes: o Gabriel faz os passos dele do checklist.
 
 O Gabriel pediu para gastar poucos tokens: respostas curtas, sem capturas desnecessárias.
