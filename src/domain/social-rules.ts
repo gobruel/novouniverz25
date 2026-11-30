@@ -81,12 +81,12 @@ export function friendMatch(a: Record<Category, UserRankingEntry[]>, b: Record<C
   return Math.round((perCategory.reduce((s, v) => s + v, 0) / categories.length) * 100);
 }
 
-/** Frase abaixo do Match com você (faixas decididas em 27/11/2026; conferir com a fórmula de 29/11/2026). */
+/** Frase abaixo do Match com você (faixas revistas em 29/11/2026 com os dados reais do teste). */
 export const MATCH_LABELS: { min: number; label: string }[] = [
-  { min: 70, label: "Quase perfeito!" },
-  { min: 50, label: "Já é amizade sincera!" },
-  { min: 30, label: "Boa sintonia" },
-  { min: 15, label: "Tem coisa em comum" },
+  { min: 35, label: "Quase perfeito!" },
+  { min: 20, label: "Já é amizade sincera!" },
+  { min: 10, label: "Boa sintonia" },
+  { min: 5, label: "Tem coisa em comum" },
   { min: 0, label: "Gostos diferentes" },
 ];
 

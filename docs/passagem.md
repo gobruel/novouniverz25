@@ -19,7 +19,7 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 3. **Conquistas:** FEITO. A aba (grupo e perfil) e o cartão "Últimas conquistas" mostram "Em breve"; prévia apagada.
 4. **Exportar:** FEITO. Link curto `/grupo/<grupo>?semana=5` (número da semana; o ID antigo continua valendo) com título e descrição na prévia ao colar (sem nome do grupo, que é privado; imagem fica para depois). Card e janela Compartilhar só com "Copiar link"; imagem e playlist "em breve" (a janela de imagem e a de playlist saíram do código).
 5. **Prévias:** FEITO (29/11). Não sobrou dado nem componente de prévia; saíram só os comentários "teste do redesign" e dois `[DECIDIR]` já decididos (aba Charts do perfil, chave artista + título). Os dados fictícios do modo simulado ficam.
-6. Rever as faixas das frases do Match; conferir em 1440/375.
+6. **Frases do Match:** FEITO (29/11). Faixas baixadas com os dados reais do teste (mediana 5%, máximo 35%): 0–4, 5–9, 10–19, 20–34, 35+ (regras › Match). Não conferido na tela: o modo simulado saiu em `68842b9` e a tela pede login.
 7. **Lançamento:** `prioridades.md` › Checklist do lançamento do teste (6 a 8 pessoas, nome UNIVER25, sem e-mail, sem planos pagos, idade 18). Lotes L1 segurança → L2 Termos/Privacidade/idade → L3 prontidão → L4 ensaio geral → L5 produção. Antes: o Gabriel faz os passos dele do checklist.
 
 O Gabriel pediu para gastar poucos tokens: respostas curtas, sem capturas desnecessárias.
@@ -43,7 +43,7 @@ npm test           # Vitest
 npx tsc --noEmit
 ```
 
-- `NEXT_PUBLIC_DATA_MODE=simulado npm run build` gera o build para conferir telas (abre `/grupo/teste-lastfm` sem login).
+- O modo simulado saiu em `68842b9` (`NEXT_PUBLIC_DATA_MODE` não faz mais nada): conferir telas pede login.
 - O Next só permite um `next dev` por pasta; outra sessão pode já ter um rodando. Para conferir o visual com certeza, usar build + "prod".
 - Rota dinâmica presa em "Abrindo…": deixar o painel do navegador visível ou navegar por dentro do app. Preso no dev depois de um build: parar o dev e apagar `.next/dev`.
 - Stack: Next.js 16 (App Router), TypeScript, Tailwind 4, Supabase, `lucide-react`. Ler `AGENTS.md`; a documentação do Next fica em `node_modules/next/dist/docs/`.

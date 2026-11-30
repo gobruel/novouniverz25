@@ -117,11 +117,11 @@ describe("Match", () => {
 
   it("frases por faixa", () => {
     expect(matchLabel(100)).toBe("Quase perfeito!");
-    expect(matchLabel(70)).toBe("Quase perfeito!");
-    expect(matchLabel(69)).toBe("Já é amizade sincera!");
-    expect(matchLabel(30)).toBe("Boa sintonia");
-    expect(matchLabel(15)).toBe("Tem coisa em comum");
-    expect(matchLabel(0)).toBe("Gostos diferentes");
+    expect(matchLabel(35)).toBe("Quase perfeito!");
+    expect(matchLabel(34)).toBe("Já é amizade sincera!");
+    expect(matchLabel(10)).toBe("Boa sintonia");
+    expect(matchLabel(5)).toBe("Tem coisa em comum");
+    expect(matchLabel(4)).toBe("Gostos diferentes");
   });
 });
 

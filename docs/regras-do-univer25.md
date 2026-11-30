@@ -220,7 +220,7 @@ Nos documentos anteriores, "Math do grupo" era o Match do grupo. Os dois ficam p
 
 - Match entre amigos (**revisto em 29/11/2026**, substitui "itens em comum no top 25 ÷ 25"): por categoria, (plays da pessoa A nos itens em comum + plays da pessoa B nos itens em comum) ÷ (total de plays de A + total de plays de B) na semana. O resultado é a média das três categorias. Vale também para o Match do grupo, que continua sendo a média dos pares.
 - Match entre amigos, período (Parte A, 26/11/2026): a última semana fechada em que as duas pessoas têm dados.
-- **Frase do Match** (decidido em 27/11/2026): 0–14 "Gostos diferentes", 15–29 "Tem coisa em comum", 30–49 "Boa sintonia", 50–69 "Já é amizade sincera!", 70+ "Quase perfeito!".
+- **Frase do Match** (revisto em 29/11/2026, com a fórmula por plays; mediana real 5%, máximo 35%): 0–4 "Gostos diferentes", 5–9 "Tem coisa em comum", 10–19 "Boa sintonia", 20–34 "Já é amizade sincera!", 35+ "Quase perfeito!".
 - **Match do grupo (decidido em 28/11/2026):** média do Match entre amigos de todos os pares de membros que têm dados na semana mostrada; mesmas frases. "Ver comparação completa" abre uma tabela com o Match de cada par e os itens que todos ouviram.
 
 ## Charts especiais
