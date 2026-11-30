@@ -13,7 +13,7 @@ Enxugado em 29/11/2026: o histórico das sessões (Fases 1 a 3, Testes 1 a 19 do
 
 1. **Completar o especial** (pedido em 29/11). Feito (`cf279dd`): mesmo `ChartRow` sem Chart Run, lateral (gêneros, Match, ouvintes, exportar) somando o período (Match do período: plays de cada membro somados nas semanas, `mergeRankings`). Falta:
 
-   - FEITO: interação e aviso no sino (migração `20261129200000_charts_especiais.sql`, aplicada no `univer25-test` em 29/11; `?especial=<período>` abre o especial). Falta: "Compartilhar" no especial ainda diz "semana #N".
+   - FEITO: interação e aviso no sino (migração `20261129200000_charts_especiais.sql`, aplicada no `univer25-test` em 29/11; `?especial=<período>` abre o especial). Compartilhar e playlist com o nome e o período do especial (MVP; a imagem ainda vai ser redesenhada).
 
 2. **Almanaque com dados reais:** 5 recordes na lateral esquerda, um seletor; All Kill desativa o seletor; sai "Pessoas do grupo".
 3. **Conquistas:** tirar a prévia e mostrar "Em breve".

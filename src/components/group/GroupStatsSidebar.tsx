@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Spinner";
-import { ExportShareCard } from "./ExportShare";
+import { ExportShareCard, type SharePreview } from "./ExportShare";
 import { GENRES_SHOWN, genreLabel } from "@/data/genres";
 import { itemsGenreMix, useWeekRankings, weekGenreMix, weekGroupMatch, weekTopListeners } from "@/data/group-stats";
 import { getUser } from "@/data/repository";
@@ -28,6 +28,7 @@ export function GroupStatsSidebar({
   weekIds,
   category,
   specialItems,
+  sharePreview,
 }: {
   group: Group;
   /** A semana mostrada, ou todas as semanas do chart especial. */
@@ -35,6 +36,8 @@ export function GroupStatsSidebar({
   category: Category;
   /** Chart especial: itens do ranking (para o Mix de gêneros); os números somam as semanas do período. */
   specialItems?: MusicItem[];
+  /** Chart especial: o que Exportar e Compartilhar usam. */
+  sharePreview?: SharePreview | null;
 }) {
   const status = useWeekRankings(group, weekIds);
   if (weekIds.length === 0) return null;
@@ -59,7 +62,7 @@ export function GroupStatsSidebar({
           <ListenersBlock group={group} weekIds={weekIds} when={when} />
         </>
       )}
-      <ExportShareCard group={group} />
+      <ExportShareCard group={group} preview={sharePreview} />
     </aside>
   );
 }

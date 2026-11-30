@@ -20,7 +20,7 @@ import { ChartToolbar } from "./ChartToolbar";
 import { CATEGORY_PARAM, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
 import { WeekPicker } from "./WeekPicker";
-import { ShareImageDialog, groupSharePreview } from "./ExportShare";
+import { ShareImageDialog, groupSharePreview, specialSharePreview } from "./ExportShare";
 import { ChartModeToggle, SpecialChartEmpty, SpecialHeader, type ChartMode } from "./SpecialChart";
 import { groupSpecialEditions, readSpecialChart } from "@/data/special-charts";
 import type { SpecialKind } from "@/domain/special-charts";
@@ -60,6 +60,7 @@ export function ChartTab({
   const special = pick && lists[pick.kind][pick.index] ? pick : { kind: "mensal" as const, index: lists.mensal.length - 1 };
   const specialPeriod = lists[special.kind][special.index];
   const specialResult = mode === "especial" && specialPeriod ? readSpecialChart(group, specialPeriod, category) : null;
+  const specialShare = specialResult?.status === "ok" && specialPeriod ? specialSharePreview(group, specialPeriod) : null;
   const specialRows = specialResult?.status === "ok" ? filterChartEntries(specialResult.rows, filters) : [];
   const [openPanel, setOpenPanel] = useState<{ itemId: string; panel: ChartRowPanel } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -223,13 +224,14 @@ export function ChartTab({
               weekIds={specialResult.status === "ok" ? specialResult.weekIds : []}
               category={category}
               specialItems={specialResult.status === "ok" ? specialResult.rows.map((r) => r.item) : []}
+              sharePreview={specialShare}
             />
           ) : (
             <GroupStatsSidebar group={group} weekIds={week ? [week.id] : []} category={category} />
           )}
         </div>
       </div>
-      <ShareImageDialog preview={groupSharePreview(group)} open={shareOpen} onClose={() => setShareOpen(false)} />
+      <ShareImageDialog preview={specialResult ? specialShare : groupSharePreview(group)} open={shareOpen} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

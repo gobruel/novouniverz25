@@ -16,6 +16,8 @@ import type { Category, Group, MusicItem, User } from "@/domain/types";
 import { profileSummary } from "@/data/personal-chart";
 import { getItem, getUserWeeklyRanking } from "@/data/repository";
 import { cn } from "@/lib/cn";
+import { brDay, periodTitle, readSpecialChart } from "@/data/special-charts";
+import type { SpecialPeriod } from "@/domain/special-charts";
 import { formatNumber, formatWeekRange } from "@/lib/format";
 
 /*
@@ -38,6 +40,32 @@ export interface SharePreview {
   totalPlays: number | null;
   people: User[];
   link: string;
+  /** Chart especial: nome ("Novembro 2026") e período; sem isto, é a semana. */
+  special?: { name: string; range: string };
+}
+
+/** Prévia do chart especial do grupo: o #1 de cada categoria no período. */
+export function specialSharePreview(group: Group, period: SpecialPeriod): SharePreview | null {
+  const results = CATEGORIES.map((c) => [c, readSpecialChart(group, period, c)] as const);
+  const artist = results[0][1];
+  if (artist.status !== "ok") return null;
+  const top = {} as SharePreview["top"];
+  for (const [c, res] of results) {
+    const first = res.status === "ok" ? res.rows[0] : undefined;
+    top[c] = first ? { item: first.item, plays: first.entry.plays } : null;
+  }
+  const { title, highlight } = periodTitle(period);
+  const lastWeek = artist.weekIds.at(-1) ?? "";
+  return {
+    title: group.name,
+    weekNumber: 0,
+    week: { start: lastWeek, end: lastWeek },
+    top,
+    totalPlays: artist.rows.reduce((sum, row) => sum + row.entry.plays, 0),
+    people: listActiveMembers(group),
+    link: `/grupo/${group.slug}?especial=${period.id}`,
+    special: { name: `${title} ${highlight}`, range: `${brDay(period.from)} – ${brDay(period.to)}` },
+  };
 }
 
 /** Prévia do grupo: a última semana fechada. */
@@ -80,8 +108,8 @@ export function personalSharePreview(user: User): SharePreview | null {
 }
 
 /** Card da coluna do grupo (grupo.jpeg › Exportar e Compartilhar), com o fundo roxo. */
-export function ExportShareCard({ group }: { group: Group }) {
-  return <ExportShareBox preview={groupSharePreview(group)} />;
+export function ExportShareCard({ group, preview }: { group: Group; preview?: SharePreview | null }) {
+  return <ExportShareBox preview={preview === undefined ? groupSharePreview(group) : preview} />;
 }
 
 /** O card roxo com os dois botões; serve ao grupo e ao perfil. */
@@ -100,7 +128,7 @@ export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
         Compartilhar em imagem
       </Button>
       <ShareImageDialog preview={preview} open={open === "image"} onClose={() => setOpen(null)} />
-      <PlaylistDialog preview={preview} open={open === "playlist"} onClose={() => setOpen(null)} />
+      <PlaylistDialog key={preview?.link} preview={preview} open={open === "playlist"} onClose={() => setOpen(null)} />
     </section>
   );
 }
@@ -131,7 +159,7 @@ export function ShareImageDialog({ preview: summary, open, onClose }: { preview:
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={summary ? `Compartilhar a semana #${summary.weekNumber}` : "Compartilhar"} className="max-w-4xl! p-0! [&>div:first-child]:border-b [&>div:first-child]:border-white/10 [&>div:first-child]:px-6 [&>div:first-child]:py-5 [&>div:last-child]:mt-0!">
+    <Modal open={open} onClose={onClose} title={summary ? (summary.special ? `Compartilhar ${summary.special.name}` : `Compartilhar a semana #${summary.weekNumber}`) : "Compartilhar"} className="max-w-4xl! p-0! [&>div:first-child]:border-b [&>div:first-child]:border-white/10 [&>div:first-child]:px-6 [&>div:first-child]:py-5 [&>div:last-child]:mt-0!">
       {!summary ? (
         <p className="p-6 text-body3 text-fg-muted">Ainda não há nenhuma semana fechada para compartilhar.</p>
       ) : (
@@ -149,7 +177,9 @@ export function ShareImageDialog({ preview: summary, open, onClose }: { preview:
               </div>
               {show.name ? <p className={cn("font-display leading-none font-extrabold", format === "vertical" ? "mt-3 text-[1.5rem]" : "mt-2 text-lg")}>{summary.title}</p> : null}
               <p className="mt-1 font-mono text-xs text-fg-muted">
-                Semana #{summary.weekNumber} · {formatWeekRange(summary.week.start, summary.week.end)}
+                {summary.special
+                  ? `Chart especial ${summary.special.name} · ${summary.special.range}`
+                  : `Semana #${summary.weekNumber} · ${formatWeekRange(summary.week.start, summary.week.end)}`}
               </p>
               <div className={cn("mt-3 gap-2", format === "vertical" ? "flex flex-col" : "grid grid-cols-3")}>
                 {CATEGORIES.map((c) => {
@@ -214,7 +244,7 @@ export function ShareImageDialog({ preview: summary, open, onClose }: { preview:
                 Baixar imagem
               </Button>
               <Button variant="ghost" onClick={copyLink}>
-                {copied ? "Link copiado" : "Copiar link da semana"}
+                {copied ? "Link copiado" : summary.special ? "Copiar link do especial" : "Copiar link da semana"}
               </Button>
             </div>
           </div>
@@ -243,7 +273,7 @@ const SERVICES = [
 /** "Transformar em playlist": só a parte das escolhas (o funcionamento fica para depois). */
 function PlaylistDialog({ preview: summary, open, onClose }: { preview: SharePreview | null; open: boolean; onClose: () => void }) {
   const [service, setService] = useState<string>("spotify");
-  const [name, setName] = useState(summary ? `${summary.title} · Semana #${summary.weekNumber}` : "Meu chart");
+  const [name, setName] = useState(summary ? `${summary.title} · ${summary.special ? summary.special.name : `Semana #${summary.weekNumber}`}` : "Meu chart");
   const [update, setUpdate] = useState<"once" | "weekly">("once");
   return (
     <Modal open={open} onClose={onClose} title="Transformar em playlist" className="max-w-xl!">
@@ -269,6 +299,9 @@ function PlaylistDialog({ preview: summary, open, onClose }: { preview: SharePre
           </div>
         </fieldset>
         <TextField label="Nome da playlist" value={name} onChange={(e) => setName(e.target.value)} />
+        {summary?.special ? (
+          <p className="text-label2 text-fg-muted">Playlist fixa com o chart especial {summary.special.name}.</p>
+        ) : (
         <div>
           <p className="mb-2 text-label1">Atualização</p>
           <SegmentedControl
@@ -282,6 +315,7 @@ function PlaylistDialog({ preview: summary, open, onClose }: { preview: SharePre
             ]}
           />
         </div>
+        )}
         <Button disabled title="Em teste: a playlist ainda não é criada">
           Criar playlist
         </Button>
