@@ -161,7 +161,7 @@ Valores de memória; os números conferidos entram aqui no L3. Com 6 a 8 pessoas
 4. **Jurídico:** Claude escreve os textos no L2; o Gabriel manda para o advogado.
 5. **Contas inativas continuam** (não apagar, não pausar o grupo). A sincronização continua automática: quem não abre o site mas ouve música continua contando no chart, e é para isso que o grupo existe. Custo: 1 a 3 pedidos ao Last.fm por pessoa por semana e ~1 MB por pessoa no banco, desprezível com 8 pessoas. Conta com o Last.fm revogado ou privado já para de sincronizar sozinha (falha permanente). Sincronização "manual" quebraria o fechamento da semana, que precisa dos dados de todos.
 6. **Redesign:** só um teste, não bloqueia.
-7. **`/api/sync/acordar`:** é o endereço que o app chama quando alguém conecta o Last.fm ou clica em "Tentar novamente", para a fila começar na hora em vez de esperar a rotina do dia seguinte. Hoje qualquer pessoa logada pode chamá-lo sem parar, e cada chamada gasta uma função da Vercel. O limite proposto: uma vez por pessoa a cada 5 minutos, como o "Tentar novamente". Pequeno; fica no L1.
+7. **`/api/sync/acordar`:** é o endereço que o app chama quando alguém conecta o Last.fm ou clica em "Tentar novamente", para a fila começar na hora em vez de esperar a rotina do dia seguinte. Hoje qualquer pessoa logada pode chamá-lo sem parar, e cada chamada gasta uma função da Vercel. **Decidido (29/11/2026):** uma vez por pessoa a cada 60 segundos (feito no L1).
 8. **Backup:** ver a decisão B abaixo.
 9. **Sem contato e sem e-mail:** confirmação de e-mail desligada e "Esqueci a senha" resolvido pelo Gabriel (seção acima).
 10. **Sem planos pagos.**
