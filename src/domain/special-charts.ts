@@ -5,7 +5,7 @@
  * - Ordem: soma dos pontos dos charts semanais do período; desempate pela soma dos plays.
  * - Sai só quando fecha a última semana do período (sem versão parcial).
  */
-import type { ChartListener, GroupChartEntry, Week } from "./types";
+import type { ChartListener, GroupChartEntry, UserRankingEntry, Week } from "./types";
 
 export type SpecialKind = "mensal" | "meio-do-ano" | "fim-de-ano";
 
@@ -129,4 +129,36 @@ export function aggregateSpecial(weeklyEntries: GroupChartEntry[][]): SpecialEnt
       position: i + 1,
       listeners: [...a.listeners].map(([userId, plays]) => ({ userId, plays })).sort((x, y) => y.plays - x.plays),
     }));
+}
+
+export interface PersonalSpecialEntry {
+  itemId: string;
+  position: number;
+  plays: number;
+  /** Semanas do período em que o item esteve no top 25 da pessoa. */
+  weeks: number;
+  /** Melhor posição semanal no período. */
+  peak: number;
+}
+
+/**
+ * Especial do perfil (regras › Charts especiais, decidido em 01/12/2026): o chart
+ * pessoal não tem pontos, então soma os plays das semanas do período, só dos itens
+ * que entraram no top 25 de cada semana. Desempate: mais semanas no chart, depois
+ * a melhor posição; por fim, ordem fixa pelo id do item.
+ */
+export function aggregatePersonalSpecial(weeklyEntries: UserRankingEntry[][]): PersonalSpecialEntry[] {
+  const byItem = new Map<string, Omit<PersonalSpecialEntry, "position">>();
+  for (const entries of weeklyEntries) {
+    for (const e of entries) {
+      let acc = byItem.get(e.itemId);
+      if (!acc) byItem.set(e.itemId, (acc = { itemId: e.itemId, plays: 0, weeks: 0, peak: e.position }));
+      acc.plays += e.plays;
+      acc.weeks += 1;
+      acc.peak = Math.min(acc.peak, e.position);
+    }
+  }
+  return [...byItem.values()]
+    .sort((a, b) => b.plays - a.plays || b.weeks - a.weeks || a.peak - b.peak || a.itemId.localeCompare(b.itemId))
+    .map((a, i) => ({ ...a, position: i + 1 }));
 }

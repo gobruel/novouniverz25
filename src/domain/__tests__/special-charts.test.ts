@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggregatePersonalSpecial,
   aggregateSpecial,
   isPeriodReleased,
   lastThursdayOnOrBefore,
@@ -98,5 +99,21 @@ describe("Charts especiais › ranking do membro no período", () => {
       { itemId: "b", plays: 17, position: 1 },
       { itemId: "a", plays: 10, position: 2 },
     ]);
+  });
+});
+
+describe("Charts especiais › perfil", () => {
+  const r = (itemId: string, position: number, plays: number) => ({ itemId, position, plays });
+  it("soma os plays do top 25 de cada semana", () => {
+    const out = aggregatePersonalSpecial([[r("a", 1, 10), r("b", 2, 8)], [r("b", 1, 9), r("c", 2, 5)]]);
+    expect(out.map((e) => [e.itemId, e.plays, e.weeks, e.peak, e.position])).toEqual([
+      ["b", 17, 2, 1, 1],
+      ["a", 10, 1, 1, 2],
+      ["c", 5, 1, 2, 3],
+    ]);
+  });
+  it("desempata por semanas no chart e depois pela melhor posição", () => {
+    const out = aggregatePersonalSpecial([[r("x", 3, 5), r("y", 1, 10), r("z", 2, 10)], [r("x", 5, 5)]]);
+    expect(out.map((e) => e.itemId)).toEqual(["x", "y", "z"]);
   });
 });

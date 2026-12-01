@@ -18,7 +18,7 @@ export function ProfileCoverBand({ look }: { look?: ProfileLook }) {
     // Esmaece de cima para baixo até sumir no fundo roxo (sem borda embaixo).
     <div
       aria-hidden
-      className="mt-6 h-32 rounded-t-card sm:h-48"
+      className="pointer-events-none absolute inset-x-0 top-0 h-40 sm:h-56"
       style={{
         background: cover.css,
         maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.85) 35%, transparent 100%)",

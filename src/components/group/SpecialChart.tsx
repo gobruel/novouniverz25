@@ -98,7 +98,27 @@ export function SpecialHeader({
           disabled={index === 0}
           onClick={() => onSelect(kind, index - 1)}
         />
-        <span className="font-mono text-label2 text-fg/90">
+        {/* Seletor de período (mês e ano, ou só o ano), para pular direto com muitas edições. */}
+        <label className="relative inline-flex items-center">
+          <span className="sr-only">{monthly ? "Escolher mês e ano" : "Escolher ano"}</span>
+          <select
+            value={index}
+            onChange={(e) => onSelect(kind, Number(e.target.value))}
+            title={`${brDay(period.from)} – ${brDay(period.to)}`}
+            className="h-9 appearance-none rounded-full border border-fg-muted/40 bg-[#10002a] pr-8 pl-3 font-mono text-label2 text-fg/90 hover:border-fg"
+          >
+            {list.map((p, i) => {
+              const t = periodTitle(p);
+              return (
+                <option key={p.id} value={i}>
+                  {monthly ? `${t.title} ${t.highlight}` : t.highlight}
+                </option>
+              );
+            })}
+          </select>
+          <ChevronDown aria-hidden size={14} className="pointer-events-none absolute right-3 text-fg-muted" />
+        </label>
+        <span className="font-mono text-label2 text-fg-muted">
           {brDay(period.from)} – {brDay(period.to)}
         </span>
         <IconButton
@@ -156,14 +176,20 @@ const KIND_HINT: Record<SpecialKind, string> = {
 };
 
 /** Antes do fim do período: o aviso de quando o especial sai. Depois, sem itens: estado vazio. */
-export function SpecialChartEmpty({ result }: { result: SpecialResult }) {
+export function SpecialChartEmpty({
+  result,
+  pendingText = "O especial soma os pontos dos charts semanais do período (desempate pelos plays). Ele sai quando fecha a última semana do período.",
+}: {
+  result: Pick<SpecialResult, "status" | "period">;
+  pendingText?: string;
+}) {
   const { title, highlight } = periodTitle(result.period);
   if (result.status === "pending") {
     return (
       <EmptyState
         icon={<Sparkles size={36} />}
         title={`${title} ${highlight} sai em ${brDay(result.period.releaseDay)}`}
-        description="O especial soma os pontos dos charts semanais do período (desempate pelos plays). Ele sai quando fecha a última semana do período."
+        description={pendingText}
       />
     );
   }

@@ -48,14 +48,15 @@ export function ChartToolbar({
   const activeCount = filters.movements.length + filters.hiddenStats.length + filters.listeners.length;
 
   return (
-    <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap">
+    // Celular: o wrapper some (contents) e os ícones ficam na linha do seletor; a busca desce para a linha de baixo.
+    <div className="contents sm:relative sm:flex sm:min-w-0 sm:flex-1 sm:flex-nowrap sm:items-center sm:gap-2">
       <SearchField
         label={searchLabel}
         placeholder="Buscar item ou artista"
         value={filters.query}
         onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
         disabled={disabled}
-        className="w-full min-w-0 sm:flex-1"
+        className="order-last w-full min-w-0 sm:order-none sm:flex-1"
       />
       <Popover
         open={filterOpen}

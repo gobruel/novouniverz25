@@ -22,7 +22,7 @@ export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: 
       aria-labelledby="perfil-titulo"
       className={cn(
         "flex flex-wrap items-end justify-between gap-x-10 gap-y-8",
-        cover ? "relative -mt-10 px-2 sm:-mt-16 sm:px-6" : "mt-8 lg:mt-12",
+        cover ? "relative mt-20 px-2 sm:mt-32 sm:px-6" : "mt-8 lg:mt-12",
       )}
     >
       <ProfileIdentity user={user} titleId="perfil-titulo" ringStyle={accentRing(user.look)} />

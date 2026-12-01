@@ -7,6 +7,7 @@
  * Sem tempo real: o Feed relê ao abrir a aba.
  */
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import type { AlmanacRecordId } from "@/domain/almanac";
 import { FEED_LIMITS } from "@/domain/constants";
 import type { ReactionCount } from "@/domain/feed-rules";
 import type { Category, Group, GroupChartEntry } from "@/domain/types";
@@ -33,6 +34,8 @@ export interface FeedItemRef {
 
 export type FeedAttachment =
   | { kind: "item"; week: string; category: Category; item: FeedItemRef }
+  /** Item do Almanaque (01/12/2026): o recorde é recalculado na tela. */
+  | { kind: "almanac"; record: AlmanacRecordId; category: Category; item: FeedItemRef }
   | { kind: "spotify"; url: string; title: string | null; imageUrl: string | null };
 
 export interface FeedPost {

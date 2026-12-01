@@ -125,7 +125,7 @@ export function ChartTab({
         <div className="min-w-0">
           <div className="mt-8 flex flex-col gap-4">
             {/* Desktop: categoria e busca, filtro, compartilhar e ajuda na mesma linha. */}
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+            <div className="relative flex flex-wrap items-center gap-2 sm:flex-col sm:flex-nowrap sm:items-stretch sm:gap-4 lg:flex-row lg:items-center">
               <SegmentedControl label="Categoria do chart" options={CATEGORY_OPTIONS} value={category} onChange={selectCategory} size="sm" />
               <ChartToolbar filters={filters} onFiltersChange={setFilters} members={listActiveMembers(group)} disabled={!week} onShare={() => setShareOpen(true)} />
             </div>

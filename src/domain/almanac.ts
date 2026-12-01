@@ -129,26 +129,41 @@ export interface AlmanacWeekAll {
   album: GroupChartEntry[];
 }
 
+/** Uma semana de All Kill: o artista, a música e o álbum que ficaram em #1. */
+export interface AllKillWeek {
+  weekId: string;
+  artistId: string;
+  trackId: string;
+  albumId: string;
+}
+
 /**
- * All Kill: semanas em que o mesmo artista é #1 em Artistas e tem a música #1 e o álbum #1.
- * `artistKeyOf` dá a chave do artista de um item (o próprio nome no artista; o artista
- * principal na música e no álbum). Devolve o ID do item de artista.
+ * Semanas de All Kill, da mais antiga para a mais recente: o mesmo artista é #1 em
+ * Artistas e tem a música #1 e o álbum #1. `artistKeyOf` dá a chave do artista de um item
+ * (o próprio nome no artista; o artista principal na música e no álbum).
  */
+export function allKillWeeks(weeks: AlmanacWeekAll[], artistKeyOf: (itemId: string) => string | undefined): AllKillWeek[] {
+  return weeks.flatMap((w) => {
+    const artistId = w.artist.find((e) => e.position === 1)?.itemId;
+    const trackId = w.track.find((e) => e.position === 1)?.itemId;
+    const albumId = w.album.find((e) => e.position === 1)?.itemId;
+    if (!artistId || !trackId || !albumId) return [];
+    const key = artistKeyOf(artistId);
+    if (!key || artistKeyOf(trackId) !== key || artistKeyOf(albumId) !== key) return [];
+    return [{ weekId: w.weekId, artistId, trackId, albumId }];
+  });
+}
+
+/** All Kill por artista: quantas semanas cada artista fez All Kill. Devolve o ID do item de artista. */
 export function allKills(weeks: AlmanacWeekAll[], artistKeyOf: (itemId: string) => string | undefined): AlmanacRow[] {
   const rows = new Map<string, AlmanacRow>();
   const reached = new Map<string, number>();
-  weeks.forEach((w, i) => {
-    const a = w.artist.find((e) => e.position === 1)?.itemId;
-    const t = w.track.find((e) => e.position === 1)?.itemId;
-    const b = w.album.find((e) => e.position === 1)?.itemId;
-    if (!a || !t || !b) return;
-    const key = artistKeyOf(a);
-    if (!key || artistKeyOf(t) !== key || artistKeyOf(b) !== key) return;
-    const row = rows.get(a) ?? { itemId: a, value: 0, weekIds: [] };
+  allKillWeeks(weeks, artistKeyOf).forEach((k, i) => {
+    const row = rows.get(k.artistId) ?? { itemId: k.artistId, value: 0, weekIds: [] };
     row.value += 1;
-    row.weekIds.push(w.weekId);
-    rows.set(a, row);
-    reached.set(a, i);
+    row.weekIds.push(k.weekId);
+    rows.set(k.artistId, row);
+    reached.set(k.artistId, i);
   });
   return rank([...rows.values()], reached);
 }

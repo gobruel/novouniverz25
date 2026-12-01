@@ -112,6 +112,7 @@ Decidido:
 ### Decidido
 
 - Semana de **sexta-feira às 00h até quinta-feira às 23h59**, usando o fuso horário de Brasília.
+- `[DECIDIR]` (anotado em 01/12/2026) **Virada na quinta às 21h?** No Brasil, lançamentos costumam sair na quinta às 21h (sexta 00h nos EUA, como a Billboard Hot 100). Mudar a virada para quinta 21h mexe na janela do Last.fm, na rotina semanal, nas datas exibidas e nas semanas já gravadas. Por ora fica sexta 00h.
 - A semana atual aparece só depois de fechada.
 - **Sem plays atrasados.** O fechamento acontece depois da quinta 23h59, após a sincronização, e então congela. Plays fora do intervalo ou processados depois do fechamento não entram. O horário exato do fechamento é um parâmetro de configuração.
 - A janela de 24 ou 48 horas só entra no futuro se o teste com o Last.fm mostrar que faz falta.
@@ -231,7 +232,7 @@ No chart do grupo, o seletor Semanal/Especial fica no lugar do "Atual".
 - **Decidido (29/11/2026) › Semana entre dois períodos:** a semana conta só no período em que ela fecha. Ex.: a que fecha depois de 31/12 não entra no Fim de ano daquele ano (vai para o ano seguinte); o mesmo vale para o mês e o Meio do ano.
 - **Decidido (29/11/2026) › Tipos:** Mensal, Meio do ano e Fim de ano. Sem "Desde sempre" (sai do visual; o Almanaque já cobre os recordes de todo o período).
 - **Decidido (29/11/2026) › Quando sai:** só quando fecha a última semana do período, sem versão parcial. Gera notificação no sino. Enquanto o período não terminou, a tela mostra o aviso de quando sai (estado vazio).
-- **Adiado (29/11/2026) › Chart pessoal:** no lançamento os especiais são só do grupo.
+- **Decidido (01/12/2026) › Chart pessoal:** o perfil também tem especiais (mesmos períodos e datas de saída). Sem pontos no chart pessoal, a ordem é a soma dos plays das semanas do período, só dos itens que entraram no top 25 de cada semana; desempate por mais semanas no chart e depois pela melhor posição. Mostra 25 itens. Feito em `aggregatePersonalSpecial` e `readPersonalSpecial`.
 - **Feito (29/11/2026):** regra em `domain/special-charts.ts` (testes em `domain/__tests__/special-charts.test.ts`), tela em `SpecialChart.tsx`. Soma só os itens que apareceram no chart semanal exibido (top do tamanho do grupo); o especial mostra o mesmo tamanho. O especial sai na última quinta-feira do período (ex.: Fim de ano 2027 sai em 30/12/2027). Empate em pontos e plays: ordem fixa pelo id do item (`[DECIDIR]` se precisar de outro critério). Notificação no sino: pendente (precisa de migração no banco).
 - **A fazer (29/11/2026):** mesmo visual do chart semanal (sem Chart Run), botão de interação e coluna da direita (ouvintes, Match, gêneros, exportar, compartilhar) acompanhando o período.
 
@@ -394,11 +395,12 @@ Ninguém grava direto nas tabelas: toda alteração passa por funções do banco
 
 ### Feed do grupo
 
-- **Posts** (como tópicos de fórum, **sem respostas**): texto até 500 caracteres, com anexo opcional de **um** dos dois: card de um item de uma semana do chart (como no Figma) ou link do Spotify. Reações nos posts. Mais novo primeiro. Só membros ativos. Editar, apagar e @menção como nos comentários.
+- **Posts** (como tópicos de fórum, **sem respostas**): texto até 500 caracteres, com anexo opcional de **um** só: card de um item de uma semana do chart (como no Figma), item do Almanaque ou link do Spotify. Reações nos posts. Mais novo primeiro. Só membros ativos. Editar, apagar e @menção como nos comentários.
 - **Link do Spotify:** aceita só `open.spotify.com` (faixa, álbum, artista, playlist). O servidor busca título e capa no oEmbed público do Spotify uma vez e guarda no post; se falhar, aparece só o botão "Ouvir no Spotify". O Spotify não é fonte de dados do chart.
+- **Item do Almanaque** (decidido em 01/12/2026; migração `20261201120000_anexo_almanaque.sql`, aplicada no teste): terceiro tipo de anexo. Cada linha do Almanaque tem "Compartilhar no Feed"; o post guarda só o recorde, a categoria e o item, e o card mostra a posição e o número do recorde recalculados (sempre atuais) e leva ao Almanaque. No All Kill, o item é o artista.
 - **Atividade** (coluna ao lado, automática): entrou e saiu membro, chart da semana fechado, comentário em item. Conquistas entram quando existirem.
 - **Os 8 emojis (decidido em 28/11/2026, com liberdade dada pelo Gabriel, equilibrando emoções):** positivas 🔥 Hit, 🏆 Merecido, 💋 Amei, 🪩 Dançante; neutras 😂 Rindo, 🤔 Hmm; negativas 😭 Chorei, 🥱 Cansei. Lista em `src/data/reactions.ts` (o banco tem a mesma; um teste confere).
-- Implementado no lote B (28/11/2026; migração `20261128150000_feed.sql`). **Detalhes de implementação:** comentário e post só por funções do banco (nada é lido direto das tabelas); a @menção avisa só membros ativos citados (não quem escreveu nem com bloqueio) e só ao criar, não ao editar; apagar o post ou o comentário apaga o aviso da menção e o evento da atividade; o anexo não muda na edição; a denúncia de comentário e post usa os mesmos motivos e limites da denúncia de pessoa; com bloqueio, as reações continuam contando (só comentários e posts somem); "entrou" não conta a criação do grupo; "saiu" diferencia quem saiu de quem foi removido; "chart fechado" entra na atividade só para semanas recentes (o mesmo prazo do aviso); a atividade mostra os 30 mais recentes e o Feed carrega 20 posts por vez ("Carregar mais"); o texto da caixa de post segue o Figma ("Escrever um comentário"). Sem limite diário de posts e comentários.
+- Implementado no lote B (28/11/2026; migração `20261128150000_feed.sql`). **Detalhes de implementação:** comentário e post só por funções do banco (nada é lido direto das tabelas); a @menção avisa só membros ativos citados (não quem escreveu nem com bloqueio) e só ao criar, não ao editar; apagar o post ou o comentário apaga o aviso da menção e o evento da atividade; o anexo não muda na edição; a denúncia de comentário e post usa os mesmos motivos e limites da denúncia de pessoa; com bloqueio, as reações continuam contando (só comentários e posts somem); "entrou" não conta a criação do grupo; "saiu" diferencia quem saiu de quem foi removido; "chart fechado" entra na atividade só para semanas recentes (o mesmo prazo do aviso); a atividade mostra os 30 mais recentes e o Feed carrega 10 posts por vez ("Carregar mais"; eram 20 até 01/12/2026); o texto da caixa de post segue o Figma ("Escrever um comentário"). Sem limite diário de posts e comentários.
 
 ### Estatísticas do grupo
 
@@ -446,7 +448,7 @@ A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assun
 
 ## Personalização, perfis, exportar e Almanaque (29/11/2026)
 
-**Decidido e no banco de teste (`20261129120000_personalizacao_perfil.sql`):** a pessoa escolhe capa (11 degradês ou nenhuma), cor de destaque (6) e música do perfil (uma do próprio chart). Só quem vê o perfil completo enxerga; a exportação dos dados leva as escolhas.
+**Decidido e no banco de teste (`20261129120000_personalizacao_perfil.sql`):** a pessoa escolhe capa (11 degradês ou nenhuma), cor de destaque (6) e música do perfil (qualquer música, pela busca do Last.fm `track.search` em `/api/lastfm/buscar-musica`, com sugestões do próprio chart; decidido em 01/12/2026). Só quem vê o perfil completo enxerga; a exportação dos dados leva as escolhas.
 
 Decisões de 29/11:
 
@@ -456,9 +458,10 @@ Decisões de 29/11:
   - **Semanas no topo:** total de semanas em #1.
   - **Reinado mais longo:** mais semanas seguidas em #1; só conta a partir de 2 semanas.
   - **Maiores estreias:** todas as estreias, ou só uma posição pelo seletor ("Estreou em": Todas, #1, #2…), ordenado pelos plays da semana de estreia, com a coluna Posição.
-  - **All Kill:** semanas em que o mesmo artista é #1 em Artistas e tem a música #1 e o álbum #1. Com este recorde, o seletor fica desativado.
+  - **All Kill:** semanas em que o mesmo artista é #1 em Artistas e tem a música #1 e o álbum #1. Desde 01/12/2026 o padrão é **Por semana** (da primeira à última: semana, artista, música e álbum em #1); **Por artista** mostra o ranking de semanas de All Kill.
   - **Mais semanas no chart:** total de semanas no chart.
-  - **Tabela (29/11/2026):** colunas # / item / detalhe / número; 25 por página. As semanas do recorde aparecem como "S3" (semana 3 do grupo; até 3 e depois "+N") e (Semanas no topo, Reinado de … a …, Estreia, All Kill) abrem o chart daquela semana; Mais semanas no chart mostra o pico (e "na semana atual" se está no chart da última semana). Empate: fica na frente quem chegou antes ao valor.
+  - `[DECIDIR]` (01/12/2026) **Recorde novo: artista com mais itens no chart ao mesmo tempo.** O Gabriel gostou; falta decidir: o nome (ex.: "Dominação", "Mais faixas no chart"); se conta músicas, álbuns ou os dois (seletor Músicas/Álbuns); se o ranking mostra a melhor semana de cada artista (o número e a semana) ou quantas vezes o artista passou de um limite (ex.: 3+ itens em várias semanas); como desempatar.
+  - **Tabela (atualizado em 01/12/2026):** 20 por página; o seletor (categoria ou Por semana/Por artista) fica em cima da tabela. Semanas no topo mostra só o total. As semanas aparecem como "#3" (sem o "S"; a data ao passar o mouse) e abrem o chart daquela semana; Mais semanas no chart mostra só o pico. Empate: fica na frente quem chegou antes ao valor.
 - **Adiado (29/11/2026) › Exportar:** fica para depois do lançamento. No lançamento: só "Copiar link" (card e janela Compartilhar), com "Imagem e playlist: em breve" (decidido em 29/11/2026). Já decidido: uma janela só de Exportar (no grupo e no perfil): primeiro escolhe Pessoal ou um grupo, depois o modelo e o formato. Continuam em aberto: modelos, formatos, geração (servidor ou navegador), foto do Deezer e nomes dos membros na imagem.
 - **Adiado (29/11/2026) › Playlist:** depois do lançamento. Direção: uma playlist por grupo na conta de quem conectar, atualizada toda semana (troca as músicas pelo Top 20), começando pelo Spotify. Antes, o Claude confere os limites da API (modo de desenvolvimento do Spotify, apps novos no Deezer) e a busca das músicas.
 - **Decidido (29/11/2026) › Comparar:** no perfil e no grupo aparece só o Match em %. "Comparar" abre o detalhe: gráfico do Match nas últimas 5 semanas e os itens em comum, com cores por categoria (Artistas, Músicas, Álbuns) na informação, nunca no número. No Match do grupo, a lista mostra os 3 pares mais parecidos e os 3 menos parecidos, com "Ver todos".

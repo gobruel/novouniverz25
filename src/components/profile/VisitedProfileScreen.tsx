@@ -78,8 +78,8 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
         }
         avatar={viewer ? <UserMenu user={viewer} /> : null}
       />
-      <main key={viewerId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-20 sm:px-8 lg:px-16 lg:pt-12">
-        <button type="button" onClick={() => router.back()} aria-label="Voltar" className={cn(buttonClasses("ghost", "sm"), "w-12")}>
+      <main key={viewerId} className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-20 sm:px-8 lg:px-16 lg:pt-6">
+        <button type="button" onClick={() => router.back()} aria-label="Voltar" className={cn(buttonClasses("ghost", "sm"), "relative w-12")}>
           <ArrowLeft aria-hidden size={14} />
         </button>
 
@@ -212,7 +212,7 @@ function VisitedHeader({
       aria-labelledby="visitado-titulo"
       className={cn(
         "flex flex-wrap items-end justify-between gap-x-10 gap-y-8",
-        cover ? "relative -mt-10 px-2 sm:-mt-16 sm:px-6" : "mt-8 lg:mt-12",
+        cover ? "relative mt-20 px-2 sm:mt-32 sm:px-6" : "mt-8 lg:mt-12",
       )}
     >
       <ProfileIdentity user={user} titleId="visitado-titulo" showMemberSince={groupCount !== null} ringStyle={groupCount !== null ? accentRing(user.look) : undefined} />

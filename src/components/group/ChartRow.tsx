@@ -123,7 +123,7 @@ export function ChartRow({
           {panel === "details" ? <Minus aria-hidden size={16} strokeWidth={2.5} /> : <Plus aria-hidden size={16} strokeWidth={2.5} />}
         </button>}
         <div className="flex w-10 shrink-0 flex-col items-center gap-1 sm:w-12">
-          <span className="text-[1.75rem] leading-none font-black tabular-nums sm:text-[2.25rem]">
+          <span className="text-[1.5rem] leading-none font-black tabular-nums sm:text-[2.25rem]">
             {entry.position}
             <span className="sr-only">º lugar</span>
           </span>
@@ -133,22 +133,25 @@ export function ChartRow({
           src={item.imageUrl}
           alt={item.name}
           category={category}
-          className={cn("w-16 rounded-md sm:w-24", isFirst && "sm:w-40 lg:w-44")}
+          className={cn("w-14 rounded-md sm:w-24", isFirst && "sm:w-40 lg:w-44")}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="min-w-0">
-            <h3 title={item.name} className={cn("line-clamp-2 font-black break-words", isFirst ? "text-h4" : "text-body1 sm:text-[1.25rem]")}>
+            <h3 title={item.name} className={cn("line-clamp-2 font-black break-words", isFirst ? "text-[1.125rem] sm:text-h4" : "text-base sm:text-[1.25rem]")}>
               {item.name}
             </h3>
-            {item.artistName ? <p title={item.artistName} className="truncate text-body3 text-fg/80">{item.artistName}</p> : null}
+            {item.artistName ? <p title={item.artistName} className="truncate text-[0.8125rem] text-fg/80 sm:text-body3">{item.artistName}</p> : null}
           </div>
+          {/* Ouvintes só a partir do tablet (celular mais limpo, pedido em 01/12/2026). */}
           {row.listeners.length > 0 ? (
-            <AvatarStack
-              people={row.listeners.map((l) => l.user)}
-              size="xs"
-              max={7}
-              label={`${row.listeners.length} ${row.listeners.length === 1 ? "ouvinte" : "ouvintes"}`}
-            />
+            <div className="hidden sm:block">
+              <AvatarStack
+                people={row.listeners.map((l) => l.user)}
+                size="xs"
+                max={7}
+                label={`${row.listeners.length} ${row.listeners.length === 1 ? "ouvinte" : "ouvintes"}`}
+              />
+            </div>
           ) : null}
           {isFirst && stats ? <div className="hidden md:block">{stats}</div> : null}
         </div>

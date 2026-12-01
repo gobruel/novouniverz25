@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { ALMANAC_RECORDS, readAlmanac } from "@/data/almanac";
 import { useState, type FormEvent } from "react";
-import { ChevronRight, MoreHorizontal } from "lucide-react";
+import { BookOpen, ChevronRight, MoreHorizontal } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
@@ -211,6 +212,7 @@ const CARD = "flex max-w-xl items-center gap-3 rounded-card bg-surface p-3 trans
 
 /** Anexo: card do item na semana (posição, movimento e números) ou link do Spotify com o ícone. */
 function Attachment({ attachment, group }: { attachment: FeedAttachment; group: Group }) {
+  if (attachment.kind === "almanac") return <AlmanacAttachment attachment={attachment} group={group} />;
   if (attachment.kind === "spotify") {
     const kind = parseSpotifyUrl(attachment.url)?.kind;
     return (
@@ -268,6 +270,35 @@ function Attachment({ attachment, group }: { attachment: FeedAttachment; group: 
       <ChevronRight aria-hidden size={18} className="shrink-0 text-fg-muted" />
       {/* Rodapé em largura inteira: categoria, semana e datas não disputam espaço com o nome. */}
       <span className="basis-full border-t border-white/10 pt-2 font-mono text-xs text-fg-muted">{meta}</span>
+    </Link>
+  );
+}
+
+/** Anexo do Almanaque: o recorde, a posição no ranking e o número de agora (recalculado). */
+function AlmanacAttachment({ attachment, group }: { attachment: Extract<FeedAttachment, { kind: "almanac" }>; group: Group }) {
+  const record = ALMANAC_RECORDS.find((r) => r.id === attachment.record);
+  const result = readAlmanac(group, attachment.record, attachment.category);
+  const row = result.status === "ok" ? result.rows.find((r) => r.item.id === attachment.item.id) : undefined;
+  const title = record?.title ?? "Almanaque";
+  const meta = [title, record?.allCategories ? null : CATEGORY_LABEL[attachment.category]].filter(Boolean).join(" · ");
+  return (
+    <Link href={`/grupo/${group.slug}?aba=almanaque`} className={CARD} aria-label={`${attachment.item.name}: ${meta}${row ? `, #${row.rank} com ${row.value}` : ""}. Ver no Almanaque.`}>
+      {row ? <span className="w-10 shrink-0 text-center text-h4 leading-none">#{row.rank}</span> : null}
+      <CoverImage src={attachment.item.imageUrl} alt="" category={attachment.category} className="size-14 shrink-0 rounded-md" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-label1 font-extrabold text-primary-200 uppercase">{attachment.item.name}</span>
+        {attachment.item.artistName ? <span className="block truncate text-label2 text-fg/85">{attachment.item.artistName}</span> : null}
+        <span className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-fg-muted">
+          <BookOpen aria-hidden size={12} /> {meta}
+        </span>
+      </span>
+      {row && record ? (
+        <span className="flex shrink-0 flex-col items-center">
+          <span className="font-mono text-body3 font-bold text-move-new tabular-nums">{formatNumber(row.value)}</span>
+          <span className="text-xs font-bold tracking-wide text-fg-muted uppercase">{record.valueLabel}</span>
+        </span>
+      ) : null}
+      <ChevronRight aria-hidden size={18} className="shrink-0 text-fg-muted" />
     </Link>
   );
 }

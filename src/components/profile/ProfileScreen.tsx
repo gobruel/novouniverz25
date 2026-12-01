@@ -72,8 +72,8 @@ export function ProfileScreen() {
         }
         avatar={<UserMenu user={user} />}
       />
-      <main key={userId} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-20 sm:px-8 lg:px-16 lg:pt-12">
-        <Link href="/dashboard" aria-label="Voltar para grupos" className={cn(buttonClasses("ghost", "sm"), "w-12")}>
+      <main key={userId} className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-20 sm:px-8 lg:px-16 lg:pt-6">
+        <Link href="/dashboard" aria-label="Voltar para grupos" className={cn(buttonClasses("ghost", "sm"), "relative w-12")}>
           <ArrowLeft aria-hidden size={14} />
         </Link>
 

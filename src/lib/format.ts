@@ -27,6 +27,18 @@ export function formatShortDay(iso: string) {
   return shortDay.format(new Date(iso));
 }
 
+const numericDay = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: WEEK_TIMEZONE,
+  day: "2-digit",
+  month: "2-digit",
+  year: "2-digit",
+});
+
+/** "03/07/26" */
+export function formatNumericDay(iso: string) {
+  return numericDay.format(new Date(iso));
+}
+
 /** "07 de março de 2025" */
 export function formatLongDate(iso: string) {
   return longDate.format(new Date(iso));

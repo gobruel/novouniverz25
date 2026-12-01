@@ -6,9 +6,9 @@ import { getDbVersion, getDb, subscribeDb } from "@/data/store";
 import { startRemoteSync } from "@/data/remote-store";
 import { useSyncPolling } from "@/data/use-sync-polling";
 
-/** Telas que pedem login. O perfil visitado (/perfil/@x) abre para visitantes. */
+/** Telas que pedem login. O perfil visitado (/perfil/@x) e o convite (/convite/X, com Entrar e Criar conta) abrem para visitantes. */
 function needsLogin(path: string) {
-  return path === "/dashboard" || path === "/perfil" || path.startsWith("/grupo/") || path.startsWith("/convite/");
+  return path === "/dashboard" || path === "/perfil" || path.startsWith("/grupo/");
 }
 
 /**

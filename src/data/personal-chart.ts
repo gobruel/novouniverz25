@@ -4,6 +4,7 @@
  */
 import { LIMITS } from "@/domain/constants";
 import { buildPersonalWeekChart } from "@/domain/personal-chart";
+import { aggregatePersonalSpecial, isPeriodReleased, specialPeriods, weekInPeriod, type SpecialKind, type SpecialPeriod } from "@/domain/special-charts";
 import type { Category, ChartEntry, MusicItem, User, Week, WeekStats } from "@/domain/types";
 import type { ChartRow } from "./group-chart";
 import { memberWeekPlays } from "./group-chart";
@@ -88,4 +89,36 @@ export function profileSummary(user: User): ProfileSummary {
     weekPlays: week ? memberWeekPlays(user.id, week.id) : null,
     groupCount: listGroupsForUser(user.id).length,
   };
+}
+
+const todayBr = (now: Date) => new Date(now.getTime() - 3 * 3600_000).toISOString().slice(0, 10);
+
+/** Edições do especial do perfil por tipo, da mais antiga para a mais recente. */
+export function personalSpecialEditions(userId: string, now: Date): Record<SpecialKind, SpecialPeriod[]> {
+  const weeks = personalWeeks(userId);
+  const periods = weeks.length > 0 ? specialPeriods(weeks, weeks[0].start.slice(0, 10), todayBr(now)).reverse() : [];
+  return {
+    "fim-de-ano": periods.filter((p) => p.kind === "fim-de-ano"),
+    "meio-do-ano": periods.filter((p) => p.kind === "meio-do-ano"),
+    mensal: periods.filter((p) => p.kind === "mensal"),
+  };
+}
+
+export type PersonalSpecialResult =
+  | { status: "pending"; period: SpecialPeriod }
+  | { status: "ok"; period: SpecialPeriod; rows: ChartRow<ChartEntry>[] };
+
+/** Especial do perfil: soma os plays do top 25 de cada semana do período (domain/special-charts). */
+export function readPersonalSpecial(userId: string, period: SpecialPeriod, category: Category): PersonalSpecialResult {
+  const weeks = personalWeeks(userId).filter((w) => weekInPeriod(w, period));
+  if (!isPeriodReleased(period, weeks)) return { status: "pending", period };
+  const entries = aggregatePersonalSpecial(weeks.map((w) => getUserWeeklyRanking(userId, w.id, category)?.entries ?? []));
+  const rows: ChartRow<ChartEntry>[] = [];
+  for (const e of entries.slice(0, PERSONAL_CHART_SIZE)) {
+    const item = getItem(e.itemId);
+    if (!item) continue;
+    const entry: ChartEntry = { itemId: e.itemId, position: e.position, plays: e.plays, movement: "same", peak: e.peak, weeksOnChart: e.weeks, chartRun: [] };
+    rows.push({ entry, item, name: item.name, artistName: item.artistName, listeners: [] });
+  }
+  return { status: "ok", period, rows };
 }

@@ -160,3 +160,16 @@ export const profileService = {
 export function signOut() {
   void supabase().auth.signOut().then(() => refreshRemote());
 }
+
+export interface TrackSearchHit {
+  name: string;
+  artist: string;
+  imageUrl: string | null;
+}
+
+/** Música do perfil: busca no Last.fm pelo servidor. null = falhou. */
+export async function searchLastfmTracks(query: string): Promise<TrackSearchHit[] | null> {
+  const res = await authorizedFetch(`/api/lastfm/buscar-musica?q=${encodeURIComponent(query)}`, { method: "GET" });
+  if (!res?.ok) return null;
+  return ((await res.json()) as { tracks: TrackSearchHit[] }).tracks;
+}

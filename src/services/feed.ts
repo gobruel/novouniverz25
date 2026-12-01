@@ -3,6 +3,7 @@
  * banco. Depois de cada uma, relê o que a tela mostra.
  */
 import type { ReportReason } from "@/data/report-reasons";
+import type { AlmanacRecordId } from "@/domain/almanac";
 import { REACTIONS } from "@/data/reactions";
 import {
   activityKey,
@@ -49,7 +50,11 @@ async function afterItem(r: ItemRef) {
   await Promise.all([reload(interactionKey(r.groupId, r.weekId, r.category, r.itemId, r.period)), reload(countsKey(r.groupId, r.weekId, r.category, r.period))]);
 }
 
-export type NewAttachment = null | { kind: "item"; weekId: string; category: Category; itemId: string } | { kind: "spotify"; url: string };
+export type NewAttachment =
+  | null
+  | { kind: "item"; weekId: string; category: Category; itemId: string }
+  | { kind: "almanac"; record: AlmanacRecordId; category: Category; itemId: string }
+  | { kind: "spotify"; url: string };
 
 export const feedService = {
   // ---------- Item do chart ----------

@@ -54,6 +54,8 @@ As regras decididas estão em `regras-do-univer25.md`. Este arquivo trata de ord
   5. **Links de outros serviços:** Deezer, YouTube, Apple Music, com o mesmo cuidado do Spotify (só o domínio oficial, título e capa pelo servidor).
 - Recomendação de prioridade: Bolão do #1 e Pódio da semana.
 - **Chart Run** (anotado em 28/11/2026): revisar cores, tamanho e disposição; no produto está estranho. Analisar junto antes de mexer.
+- **Almanaque por período** (anotado em 01/12/2026): ver os recordes de um ano ou período só (ex.: "Semanas no topo em 2026"), reaproveitando o seletor de período dos especiais.
+- **Responder no Feed** (anotado em 01/12/2026): dá para fazer sem quebrar o que existe, mas pede migração (coluna de resposta no post ou no comentário, funções `create_post`/`group_feed`, aviso no sino para quem recebeu a resposta, apagar em cascata, bloqueio e denúncia). Sugestão: um nível só (resposta não tem resposta), as respostas recolhidas embaixo do post ("ver 3 respostas").
 - **Abrir o perfil pela foto** (anotado em 28/11/2026): conferir se toda foto de perfil (avatar) leva ao perfil da pessoa (chart, membros, Feed, atividade, notificações, comparação do Match) e corrigir onde não levar.
 
 ## Até o lançamento e depois (plano de 28/11/2026, decisões do Gabriel no mesmo dia)

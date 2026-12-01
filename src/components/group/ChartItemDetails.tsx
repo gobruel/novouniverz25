@@ -3,7 +3,7 @@ import type { ChartRow } from "@/data/group-chart";
 import { chartRunCells, debutOf, topThresholds, weeksInTop, type ChartRunCellKind } from "@/domain/chart-view";
 import type { Week } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { formatShortDay } from "@/lib/format";
+import { formatNumericDay, formatShortDay } from "@/lib/format";
 
 /*
  * Chart Run: esta semana pintada de roxo, pico com contorno
@@ -94,27 +94,23 @@ export function ChartItemDetails({
               Fechar <X aria-hidden size={14} />
             </button>
           </div>
-          <ol aria-label={`Posições de ${item.name}, semana a semana`} className="mt-5 flex flex-wrap gap-2">
+          <ol aria-label={`Posições de ${item.name}, semana a semana`} className="mt-5 flex flex-wrap gap-1">
             {cells.map((cell) => {
               const out = cell.position === null;
-              const range =
-                cell.lastWeekIndex > cell.weekIndex ? `#${cell.weekIndex + 1}–${cell.lastWeekIndex + 1}` : `#${cell.weekIndex + 1}`;
               const week = weeks[cell.weekIndex];
-              const when = out
-                ? `${cell.outWeeks === 1 ? "Semana" : "Semanas"} ${range}`
-                : `Semana ${range}${week ? ` (${formatShortDay(week.start)})` : ""}`;
-              const what = out
-                ? cell.outWeeks === 1
-                  ? "fora do chart"
-                  : `fora do chart por ${cell.outWeeks} semanas`
-                : `${cell.position}º${cell.isPeak ? ", pico" : ""}`;
+              // Dentro: "Semana #X: 03/07/26". Fora: "Semana #X – Semana #Y".
+              const label = out
+                ? cell.lastWeekIndex > cell.weekIndex
+                  ? `Semana #${cell.weekIndex + 1} – Semana #${cell.lastWeekIndex + 1}`
+                  : `Semana #${cell.weekIndex + 1}`
+                : `Semana #${cell.weekIndex + 1}${week ? `: ${formatNumericDay(week.start)}` : ""}`;
+              const what = out ? "fora do chart" : `${cell.position}º lugar`;
               return (
                 <li key={cell.weekIndex}>
                   <span
-                    title={`${when}: ${what}`}
+                    title={label}
                     className={cn(
-                      "inline-flex size-8 items-center justify-center rounded-[3px] font-extrabold tabular-nums sm:size-9",
-                      out ? "text-label1" : "text-body2 sm:text-[1.25rem]",
+                      "inline-flex size-6 items-center justify-center rounded-[3px] text-[0.75rem] font-extrabold tabular-nums",
                       // Esta semana no #1 fica em ouro; no pico (fora do #1), ganha o contorno grosso.
                       cell.kind === "current" && cell.position === 1 ? CELL_STYLE["peak-one"] : CELL_STYLE[cell.kind],
                       cell.kind === "current" && cell.position === 1 && "ring-2 ring-primary-500 ring-offset-2 ring-offset-surface",
@@ -123,7 +119,7 @@ export function ChartItemDetails({
                   >
                     <span aria-hidden>{out ? (cell.outWeeks === 1 ? "–" : `${cell.outWeeks}x`) : cell.position}</span>
                     <span className="sr-only">
-                      {when}: {what}
+                      {label}: {what}
                     </span>
                   </span>
                 </li>

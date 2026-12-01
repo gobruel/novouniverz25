@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allKills, biggestDebuts, longestReign, weeksAtTop, weeksOnChart, type AlmanacWeek } from "../almanac";
+import { allKillWeeks, allKills, biggestDebuts, longestReign, weeksAtTop, weeksOnChart, type AlmanacWeek } from "../almanac";
 import type { GroupChartEntry } from "../types";
 
 const e = (itemId: string, position: number, plays = 0): GroupChartEntry => ({
@@ -69,6 +69,15 @@ describe("Almanaque", () => {
       (id) => key[id],
     );
     expect(kills).toEqual([{ itemId: "ar1", value: 2, weekIds: ["w0", "w3"] }]);
+    expect(
+      allKillWeeks(
+        [
+          { weekId: "w0", artist: [e("ar1", 1)], track: [e("tr1", 1)], album: [e("al1", 1)] },
+          { weekId: "w1", artist: [e("ar2", 1)], track: [e("tr2", 1)], album: [e("al2", 1)] },
+        ],
+        (id) => key[id],
+      ),
+    ).toEqual([{ weekId: "w0", artistId: "ar1", trackId: "tr1", albumId: "al1" }]);
   });
 
   it("sem semanas, os rankings ficam vazios", () => {

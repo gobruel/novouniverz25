@@ -72,8 +72,8 @@ export const FEED_LIMITS = {
   postMax: 500,
   /** Itens da coluna de atividade. */
   activityShown: 30,
-  /** Posts por página ("Carregar mais"). */
-  pageSize: 20,
+  /** Posts por página ("Carregar mais"); 10 desde 01/12/2026. */
+  pageSize: 10,
 } as const;
 
 /** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */
