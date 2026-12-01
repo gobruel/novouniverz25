@@ -83,7 +83,6 @@ export function SpecialHeader({
   const period = list[index];
   const { title, highlight } = periodTitle(period);
   const monthly = kind === "mensal";
-  const kinds = (["fim-de-ano", "meio-do-ano", "mensal"] as const).filter((k) => lists[k].length > 0);
   return (
     <div className="min-w-0">
       <div className="h-6">{toggle}</div>
@@ -98,27 +97,7 @@ export function SpecialHeader({
           disabled={index === 0}
           onClick={() => onSelect(kind, index - 1)}
         />
-        {/* Seletor de período (mês e ano, ou só o ano), para pular direto com muitas edições. */}
-        <label className="relative inline-flex items-center">
-          <span className="sr-only">{monthly ? "Escolher mês e ano" : "Escolher ano"}</span>
-          <select
-            value={index}
-            onChange={(e) => onSelect(kind, Number(e.target.value))}
-            title={`${brDay(period.from)} – ${brDay(period.to)}`}
-            className="h-9 appearance-none rounded-full border border-fg-muted/40 bg-[#10002a] pr-8 pl-3 font-mono text-label2 text-fg/90 hover:border-fg"
-          >
-            {list.map((p, i) => {
-              const t = periodTitle(p);
-              return (
-                <option key={p.id} value={i}>
-                  {monthly ? `${t.title} ${t.highlight}` : t.highlight}
-                </option>
-              );
-            })}
-          </select>
-          <ChevronDown aria-hidden size={14} className="pointer-events-none absolute right-3 text-fg-muted" />
-        </label>
-        <span className="font-mono text-label2 text-fg-muted">
+        <span className="font-mono text-label2 text-fg/90">
           {brDay(period.from)} – {brDay(period.to)}
         </span>
         <IconButton
@@ -134,7 +113,7 @@ export function SpecialHeader({
           label="Edições especiais"
           align="start"
           width="w-80"
-          className="p-2!"
+          className="p-4!"
           trigger={(props) => (
             <button
               type="button"
@@ -145,35 +124,104 @@ export function SpecialHeader({
             </button>
           )}
         >
-          <ul className="flex flex-col">
-            {kinds.map((k) => (
-              <li key={k}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelect(k, lists[k].length - 1);
-                    setOpen(false);
-                  }}
-                  aria-current={k === kind || undefined}
-                  className={cn("flex w-full flex-col rounded-lg px-3 py-2 text-left hover:bg-white/5", k === kind && "bg-white/10")}
-                >
-                  <span className="text-body3 font-bold">{SPECIAL_KIND_LABEL[k]}</span>
-                  <span className="font-mono text-xs text-fg-muted">{KIND_HINT[k]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <EditionsCalendar
+            lists={lists}
+            kind={kind}
+            period={period}
+            onSelect={(k, i) => {
+              onSelect(k, i);
+              setOpen(false);
+            }}
+          />
         </Popover>
       </div>
     </div>
   );
 }
 
-const KIND_HINT: Record<SpecialKind, string> = {
-  "fim-de-ano": "1/1 a 31/12, um por ano",
-  "meio-do-ano": "1/1 a 30/6, um por ano",
-  mensal: "Um chart por mês",
-};
+const MONTH_SHORT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+/**
+ * "Edições" (decidido em 01/12/2026): Meio do ano e Fim de ano em cima (sem o ano),
+ * os meses no meio e os anos embaixo. O ano escolhido vale para os três; mês ou
+ * especial que o grupo ainda não tem fica apagado.
+ */
+function EditionsCalendar({
+  lists,
+  kind,
+  period,
+  onSelect,
+}: {
+  lists: Record<SpecialKind, SpecialPeriod[]>;
+  kind: SpecialKind;
+  period: SpecialPeriod;
+  onSelect: (kind: SpecialKind, index: number) => void;
+}) {
+  const years = [...new Set((Object.values(lists) as SpecialPeriod[][]).flat().map((p) => p.year))].sort((a, b) => a - b);
+  const [year, setYear] = useState(period.year);
+  const find = (k: SpecialKind, y: number, month?: number) => lists[k].findIndex((p) => p.year === y && (month === undefined || p.month === month));
+  const chip = (on: boolean) =>
+    cn(
+      "rounded-full border px-3 py-1.5 text-label2 transition-colors disabled:cursor-not-allowed disabled:opacity-35",
+      on ? "border-transparent bg-move-new font-bold text-neutral-950" : "border-white/20 hover:border-fg",
+    );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2">
+        {(["meio-do-ano", "fim-de-ano"] as const).map((k) => {
+          const i = find(k, year);
+          return (
+            <button key={k} type="button" disabled={i < 0} onClick={() => onSelect(k, i)} aria-pressed={kind === k && period.year === year} className={chip(kind === k && period.year === year)}>
+              {SPECIAL_KIND_LABEL[k]}
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={`Meses de ${year}`}>
+        {MONTH_SHORT.map((m, n) => {
+          const i = find("mensal", year, n + 1);
+          const on = kind === "mensal" && period.year === year && period.month === n + 1;
+          return (
+            <button
+              key={m}
+              type="button"
+              disabled={i < 0}
+              onClick={() => onSelect("mensal", i)}
+              aria-pressed={on}
+              className={cn(
+                "rounded-lg py-1.5 text-label2 transition-colors disabled:cursor-not-allowed disabled:opacity-35",
+                on ? "bg-move-new font-bold text-neutral-950" : "bg-white/5 hover:bg-white/10",
+              )}
+            >
+              {m}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3" role="group" aria-label="Ano">
+        {years.map((y) => (
+          <button
+            key={y}
+            type="button"
+            aria-pressed={y === year}
+            onClick={() => {
+              setYear(y);
+              // Num especial do ano (Meio ou Fim de ano), trocar o ano já abre o mesmo especial daquele ano.
+              if (kind !== "mensal") {
+                const i = find(kind, y);
+                if (i >= 0) onSelect(kind, i);
+              }
+            }}
+            className={cn("rounded-full border px-3 py-1 font-mono text-label2", y === year ? "border-secondary-500 text-secondary-500" : "border-white/20 hover:border-fg")}
+          >
+            {y}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** Antes do fim do período: o aviso de quando o especial sai. Depois, sem itens: estado vazio. */
 export function SpecialChartEmpty({

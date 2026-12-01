@@ -12,7 +12,7 @@ O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 - **Sincronização:** rodadas de até 5 min encadeadas; `/api/sync/rotina` responde 202 e trabalha em `after()` (`src/server/sync/routine-round.ts`); trabalho parado há 6 min volta à fila; o `useSyncPolling` (no `SessionGate`) acorda a fila a cada 2 min enquanto sincroniza. Conferido na produção em 30/11 com a conta do Gabriel.
 - **Ajustes de 01/12** (Chart Run menor, banner do perfil, especiais e música do Last.fm no perfil, convite sem login, Almanaque refeito, celular, seletor de período, Feed com 10 posts, anexo do Almanaque): enviados em 01/12; build ok.
 - **Migração `20261201120000_anexo_almanaque.sql`:** aplicada no teste e no prod em 01/12 (backup dos dois antes). 25 migrações no prod.
-- **Testes:** `npm test` = 391; tsc e lint ok.
+- **Testes:** `npm test` = 389; tsc e lint ok.
 
 ## Próximo passo
 

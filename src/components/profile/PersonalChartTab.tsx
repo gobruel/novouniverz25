@@ -146,7 +146,7 @@ export function PersonalChartTab({
           <ActiveFilters filters={filters} onChange={setFilters} />
         </div>
 
-        <SyncLine lastSyncAt={lastSyncAt} syncingNames={user.lastfm.status === "syncing" ? [user.displayName] : []} />
+        <SyncLine lastSyncAt={null} syncingNames={user.lastfm.status === "syncing" ? [user.displayName] : []} />
 
         <div className="mt-6" aria-live="polite" aria-busy={loading}>
           {loading ? (
@@ -238,6 +238,8 @@ export function PersonalChartTab({
             </>
           ) : null}
         </div>
+        {/* Última sincronização no fim do chart (decidido em 01/12/2026). */}
+        <SyncLine lastSyncAt={lastSyncAt} syncingNames={[]} />
       </div>
       <div className="mt-2">
         {/* Últimas conquistas ("Em breve") e Exportar no roxo. */}

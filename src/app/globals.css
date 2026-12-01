@@ -156,6 +156,8 @@ html {
 }
 
 body {
+  /* O degradê do perfil vai de borda a borda (50vw inclui a barra de rolagem). */
+  overflow-x: clip;
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);

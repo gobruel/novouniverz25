@@ -7,7 +7,7 @@ import { ProfileIdentity } from "./ProfileIdentity";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { coverOf } from "@/data/profile-look";
-import { ProfileCoverBand, ProfileTrack, accentRing } from "./ProfileLookParts";
+import { ProfileCoverBand, accentRing } from "./ProfileLookParts";
 
 /**
  * Topo do perfil (perfil de usuário.jpeg): membro desde, nome, @usuário,
@@ -48,7 +48,6 @@ export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: 
       </div>
     </section>
     {/* A música do perfil faz parte do topo, acima das abas. */}
-    <ProfileTrack look={user.look} className={cn("mt-6", cover && "sm:ml-6")} />
     </>
   );
 }

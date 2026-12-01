@@ -132,7 +132,7 @@ export function ChartTab({
             <ActiveFilters filters={filters} onChange={setFilters} />
           </div>
 
-          <SyncLine lastSyncAt={sync.lastSyncAt} syncingNames={sync.syncing.map((u) => u.displayName)} />
+          <SyncLine lastSyncAt={null} syncingNames={sync.syncing.map((u) => u.displayName)} />
 
           {view?.chart.status === "closing" ? (
             <Alert tone="info" className="mt-6">
@@ -216,6 +216,8 @@ export function ChartTab({
               </>
             ) : null}
           </div>
+          {/* Última sincronização no fim do chart (decidido em 01/12/2026). */}
+          <SyncLine lastSyncAt={sync.lastSyncAt} syncingNames={[]} />
         </div>
         <div className="mt-8">
           {specialResult ? (

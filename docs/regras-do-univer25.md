@@ -448,7 +448,7 @@ A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assun
 
 ## Personalização, perfis, exportar e Almanaque (29/11/2026)
 
-**Decidido e no banco de teste (`20261129120000_personalizacao_perfil.sql`):** a pessoa escolhe capa (11 degradês ou nenhuma), cor de destaque (6) e música do perfil (qualquer música, pela busca do Last.fm `track.search` em `/api/lastfm/buscar-musica`, com sugestões do próprio chart; decidido em 01/12/2026). Só quem vê o perfil completo enxerga; a exportação dos dados leva as escolhas.
+**Decidido e no banco de teste (`20261129120000_personalizacao_perfil.sql`):** a pessoa escolhe capa (11 degradês ou nenhuma), cor de destaque (6) e música do perfil (saiu da tela em 01/12/2026; as colunas continuam no banco, sem uso). Só quem vê o perfil completo enxerga; a exportação dos dados leva as escolhas.
 
 Decisões de 29/11:
 

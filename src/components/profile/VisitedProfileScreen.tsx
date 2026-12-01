@@ -28,7 +28,7 @@ import { ProfileIdentity } from "./ProfileIdentity";
 import { InviteToGroup } from "./InviteToGroup";
 import { CompareDialog } from "./CompareDialog";
 import { PreviewTopRow } from "./PreviewTopRow";
-import { ProfileCoverBand, ProfileTrack, accentRing } from "./ProfileLookParts";
+import { ProfileCoverBand, accentRing } from "./ProfileLookParts";
 import { LatestAchievements } from "@/components/group/Achievements";
 import { ComingSoonTab } from "@/components/group/ComingSoonTab";
 import { Tabs } from "@/components/ui/Tabs";
@@ -228,7 +228,6 @@ function VisitedHeader({
         ) : null}
       </div>
     </section>
-    {groupCount !== null ? <ProfileTrack look={user.look} className={cn("mt-6", cover && "sm:ml-6")} /> : null}
     </>
   );
 }
