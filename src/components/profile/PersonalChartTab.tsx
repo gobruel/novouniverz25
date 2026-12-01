@@ -5,7 +5,7 @@ import { CalendarX2, Music2, Radio } from "lucide-react";
 import { ActiveFilters } from "@/components/group/ActiveFilters";
 import { ChartRow, type ChartRowPanel } from "@/components/group/ChartRow";
 import { LatestAchievements } from "@/components/group/Achievements";
-import { ExportShareBox, personalSharePreview } from "@/components/group/ExportShare";
+import { ExportShareBox, ShareImageDialog, personalSharePreview } from "@/components/group/ExportShare";
 import { ChartError, ChartListSkeleton, ChartNoResults } from "@/components/group/ChartStates";
 import { SyncLine, WeekStats } from "@/components/group/ChartTab";
 import { ChartToolbar } from "@/components/group/ChartToolbar";
@@ -50,6 +50,7 @@ export function PersonalChartTab({
   const week = weekIndex >= 0 ? weeks[weekIndex] : null;
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
+  const [shareOpen, setShareOpen] = useState(false);
   // Especial do perfil: soma dos plays do top 25 de cada semana do período (regras › Charts especiais).
   const [mode, setMode] = useState<ChartMode>("semanal");
   const lists = personalSpecialEditions(user.id, new Date());
@@ -139,6 +140,7 @@ export function PersonalChartTab({
               statKeys={PERSONAL_STATS}
               searchLabel="Buscar no seu chart"
               help={<PersonalChartHelp />}
+              onShare={() => setShareOpen(true)}
             />
           </div>
           <ActiveFilters filters={filters} onChange={setFilters} />
@@ -244,6 +246,7 @@ export function PersonalChartTab({
           <ExportShareBox preview={personalSharePreview(user)} />
         </aside>
       </div>
+      <ShareImageDialog preview={personalSharePreview(user)} open={shareOpen} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

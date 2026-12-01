@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Disc3, Link2, X } from "lucide-react";
+import { BookOpen, Disc3, Link2, X } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
@@ -11,13 +11,17 @@ import { TextField } from "@/components/ui/TextField";
 import { CATEGORY_LABEL, CATEGORY_OPTIONS } from "@/data/categories";
 import { FEED_ERROR_TEXT, POST_HINT } from "@/data/feed-texts";
 import { groupWeeks, readGroupWeek } from "@/data/group-chart";
+import { ALMANAC_RECORDS, readAlmanac } from "@/data/almanac";
+import type { AlmanacRecordId } from "@/domain/almanac";
 import { FEED_LIMITS } from "@/domain/constants";
 import { parseSpotifyUrl, validateText } from "@/domain/feed-rules";
 import type { Category, Group, User } from "@/domain/types";
 import { formatWeekRange } from "@/lib/format";
 import { feedService, type NewAttachment } from "@/services/feed";
 
-type Picked = { kind: "item"; weekId: string; weekLabel: string; category: Category; itemId: string; name: string; artistName?: string; imageUrl?: string | null };
+type Picked =
+  | { kind: "item"; weekId: string; weekLabel: string; category: Category; itemId: string; name: string; artistName?: string; imageUrl?: string | null }
+  | { kind: "almanac"; record: AlmanacRecordId; weekLabel: string; category: Category; itemId: string; name: string; artistName?: string; imageUrl?: string | null };
 
 /**
  * "Escrever um comentário" no topo do Feed (grupo - feed.jpeg): texto até 500
@@ -28,6 +32,7 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
   const [item, setItem] = useState<Picked | null>(null);
   const [spotify, setSpotify] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [pickingAlmanac, setPickingAlmanac] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +41,8 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
     const invalid = validateText(body, FEED_LIMITS.postMax);
     if (invalid) return setError(FEED_ERROR_TEXT[invalid]);
     let attachment: NewAttachment = null;
-    if (item) attachment = { kind: "item", weekId: item.weekId, category: item.category, itemId: item.itemId };
+    if (item?.kind === "almanac") attachment = { kind: "almanac", record: item.record, category: item.category, itemId: item.itemId };
+    else if (item) attachment = { kind: "item", weekId: item.weekId, category: item.category, itemId: item.itemId };
     else if (spotify !== null) {
       const parsed = parseSpotifyUrl(spotify);
       if (!parsed) return setError(FEED_ERROR_TEXT["invalid-spotify"]);
@@ -81,7 +87,7 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
             <div className="min-w-0 flex-1">
               <p className="truncate text-body3 font-extrabold text-primary-200 uppercase">{item.name}</p>
               <p className="truncate text-label2 text-fg-muted">
-                {CATEGORY_LABEL[item.category]} · {item.weekLabel}
+                {item.kind === "almanac" ? item.weekLabel : `${CATEGORY_LABEL[item.category]} · ${item.weekLabel}`}
               </p>
             </div>
             <button type="button" aria-label="Tirar o anexo" onClick={() => setItem(null)} className="rounded-full p-2 text-fg-muted hover:text-fg">
@@ -116,6 +122,9 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
             <Button type="button" size="sm" variant="ghost" icon={<Disc3 size={16} />} disabled={Boolean(item) || spotify !== null} onClick={() => setPicking(true)}>
               Item do chart
             </Button>
+            <Button type="button" size="sm" variant="ghost" icon={<BookOpen size={16} />} disabled={Boolean(item) || spotify !== null} onClick={() => setPickingAlmanac(true)}>
+              Almanaque
+            </Button>
             <Button type="button" size="sm" variant="ghost" icon={<Link2 size={16} />} disabled={Boolean(item) || spotify !== null} onClick={() => setSpotify("")}>
               Link do Spotify
             </Button>
@@ -140,6 +149,15 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
           </p>
         ) : null}
       </div>
+      <AlmanacPicker
+        open={pickingAlmanac}
+        group={group}
+        onClose={() => setPickingAlmanac(false)}
+        onPick={(p) => {
+          setItem(p);
+          setPickingAlmanac(false);
+        }}
+      />
       <ItemPicker
         open={picking}
         group={group}
@@ -220,6 +238,73 @@ function ItemPicker({ open, group, onClose, onPick }: { open: boolean; group: Gr
           )}
         </div>
       )}
+    </Modal>
+  );
+}
+
+/** Escolher um item do Almanaque: o recorde, a categoria e o item (os 20 primeiros do ranking). */
+function AlmanacPicker({ open, group, onClose, onPick }: { open: boolean; group: Group; onClose: () => void; onPick: (p: Picked) => void }) {
+  const [recordId, setRecordId] = useState<AlmanacRecordId>(ALMANAC_RECORDS[0].id);
+  const [category, setCategory] = useState<Category>("artist");
+  const record = ALMANAC_RECORDS.find((r) => r.id === recordId) ?? ALMANAC_RECORDS[0];
+  const cat: Category = record.allCategories ? "artist" : category;
+  const result = open ? readAlmanac(group, record.id, cat) : null;
+
+  return (
+    <Modal open={open} onClose={onClose} title="Anexar um item do Almanaque">
+      <div className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1.5 text-label1">
+          Recorde
+          <select
+            value={recordId}
+            onChange={(e) => setRecordId(e.target.value as AlmanacRecordId)}
+            className="h-12 rounded-xl border border-neutral-700 bg-field px-4 text-body3 text-fg focus:border-secondary-500"
+          >
+            {ALMANAC_RECORDS.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        {record.allCategories ? null : <SegmentedControl label="Categoria" size="sm" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />}
+        {result?.status === "ok" && result.rows.length > 0 ? (
+          <ul className="flex max-h-80 flex-col overflow-y-auto">
+            {result.rows.slice(0, 20).map((row) => (
+              <li key={row.item.id}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onPick({
+                      kind: "almanac",
+                      record: record.id,
+                      weekLabel: record.title,
+                      category: cat,
+                      itemId: row.item.id,
+                      name: row.item.name,
+                      artistName: row.item.artistName,
+                      imageUrl: row.item.imageUrl,
+                    })
+                  }
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-white/5"
+                >
+                  <span className="w-8 shrink-0 text-body3 font-extrabold">#{row.rank}</span>
+                  <CoverImage src={row.item.imageUrl} alt="" category={cat} className="size-10 shrink-0 rounded" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-label1 font-bold">{row.item.name}</span>
+                    {row.item.artistName ? <span className="block truncate text-xs text-fg-muted">{row.item.artistName}</span> : null}
+                  </span>
+                  <span className="shrink-0 font-mono text-label2 text-move-new">
+                    {row.value} <span className="text-fg-muted">{record.valueLabel.toLowerCase()}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-body3 text-fg-muted">{result?.status === "no-history" ? "O grupo ainda não tem nenhuma semana fechada." : "Ninguém tem este recorde ainda."}</p>
+        )}
+      </div>
     </Modal>
   );
 }

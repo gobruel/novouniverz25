@@ -79,7 +79,7 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
         avatar={viewer ? <UserMenu user={viewer} /> : null}
       />
       <main key={viewerId} className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-20 sm:px-8 lg:px-16 lg:pt-6">
-        <button type="button" onClick={() => router.back()} aria-label="Voltar" className={cn(buttonClasses("ghost", "sm"), "relative w-12")}>
+        <button type="button" onClick={() => router.back()} aria-label="Voltar" className={cn(buttonClasses("ghost", "sm"), "relative w-12 bg-bg/70 backdrop-blur-sm")}>
           <ArrowLeft aria-hidden size={14} />
         </button>
 

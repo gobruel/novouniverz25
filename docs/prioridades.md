@@ -55,6 +55,7 @@ As regras decididas estão em `regras-do-univer25.md`. Este arquivo trata de ord
 - Recomendação de prioridade: Bolão do #1 e Pódio da semana.
 - **Chart Run** (anotado em 28/11/2026): revisar cores, tamanho e disposição; no produto está estranho. Analisar junto antes de mexer.
 - **Almanaque por período** (anotado em 01/12/2026): ver os recordes de um ano ou período só (ex.: "Semanas no topo em 2026"), reaproveitando o seletor de período dos especiais.
+- **Mais semanas no chart com mínimo?** (anotado em 01/12/2026): decidir se o recorde só conta a partir de 2 semanas (como o Reinado) ou fica sem mínimo.
 - **Responder no Feed** (anotado em 01/12/2026): dá para fazer sem quebrar o que existe, mas pede migração (coluna de resposta no post ou no comentário, funções `create_post`/`group_feed`, aviso no sino para quem recebeu a resposta, apagar em cascata, bloqueio e denúncia). Sugestão: um nível só (resposta não tem resposta), as respostas recolhidas embaixo do post ("ver 3 respostas").
 - **Abrir o perfil pela foto** (anotado em 28/11/2026): conferir se toda foto de perfil (avatar) leva ao perfil da pessoa (chart, membros, Feed, atividade, notificações, comparação do Match) e corrigir onde não levar.
 

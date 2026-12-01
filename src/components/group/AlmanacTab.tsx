@@ -2,8 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronLeft, ChevronRight, Share2 } from "lucide-react";
-import { AlmanacShareDialog, type AlmanacShareTarget } from "./AlmanacShareDialog";
+import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
@@ -34,19 +33,11 @@ export function AlmanacTab({ group }: { group: Group }) {
   const [page, setPage] = useState(0);
   // All Kill: por semana (padrão, da primeira à última) ou por artista (ranking).
   const [killView, setKillView] = useState<"semana" | "artista">("semana");
-  const [sharing, setSharing] = useState<AlmanacShareTarget | null>(null);
-  const shareButton = (item: MusicItem) => (
-    <IconButton
-      size="sm"
-      label={`Compartilhar ${item.name} no Feed`}
-      icon={<Share2 size={15} />}
-      onClick={() => setSharing({ record: record.id, category: record.allCategories ? "artist" : category, item })}
-    />
-  );
+  const [killSort, setKillSort] = useState<KillSort>("antigas");
   const record = ALMANAC_RECORDS.find((r) => r.id === recordId) ?? ALMANAC_RECORDS[0];
   const byWeek = record.id === "all-kill" && killView === "semana";
   const result = readAlmanac(group, record.id, category, debutPosition);
-  const kills = byWeek ? readAllKillWeeks(group) : null;
+  const kills = byWeek ? sortKills(readAllKillWeeks(group), killSort) : null;
   const killPages = kills?.status === "ok" ? Math.max(1, Math.ceil(kills.rows.length / PAGE_SIZE)) : 1;
   const killPage = Math.min(page, killPages - 1);
   const q = query.trim().toLowerCase();
@@ -157,7 +148,24 @@ export function AlmanacTab({ group }: { group: Group }) {
                 value={killView}
                 onChange={reset(setKillView)}
               />
-            ) : (
+            ) : null}
+            {byWeek ? (
+              <label className="flex items-center gap-2 text-label2">
+                Ordenar
+                <select
+                  value={killSort}
+                  onChange={(e) => reset(setKillSort)(e.target.value as KillSort)}
+                  className="rounded-full border border-fg-muted/40 bg-[#10002a] px-3 py-1.5"
+                >
+                  {(Object.keys(KILL_SORT_LABEL) as KillSort[]).map((k) => (
+                    <option key={k} value={k}>
+                      {KILL_SORT_LABEL[k]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {record.id === "all-kill" ? null : (
               <SegmentedControl label="Categoria" size="sm" options={CATEGORY_OPTIONS} value={category} onChange={reset(setCategory)} />
             )}
             {record.id === "estreias" ? (
@@ -193,7 +201,7 @@ export function AlmanacTab({ group }: { group: Group }) {
               />
             ) : (
               <>
-                <AllKillTable rows={kills.rows.slice(killPage * PAGE_SIZE, (killPage + 1) * PAGE_SIZE)} weekLink={(w) => weekLink(w, "artist")} share={shareButton} />
+                <AllKillTable rows={kills.rows.slice(killPage * PAGE_SIZE, (killPage + 1) * PAGE_SIZE)} weekLink={(w) => weekLink(w, "artist")} />
                 <Pager page={killPage} pages={killPages} onPage={setPage} />
               </>
             )
@@ -238,15 +246,13 @@ export function AlmanacTab({ group }: { group: Group }) {
                     <th scope="col" className="w-20 py-2 text-right">
                       {record.valueLabel}
                     </th>
-                    <th scope="col" className="w-12 py-2">
-                      <span className="sr-only">Compartilhar</span>
-                    </th>
+
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.item.id} className="border-b border-white/10 last:border-b-0">
-                      <td className="py-2.5 text-center text-body1 font-extrabold">{row.rank}</td>
+                      <td className={cn("py-2.5 text-center font-extrabold tabular-nums", row.rank < 100 ? "text-body1" : row.rank < 1000 ? "text-label1" : "text-xs")}>{row.rank}</td>
                       <td className="py-2.5 pl-3">
                         <div className="flex min-w-0 items-center gap-3">
                           <CoverImage src={row.item.imageUrl} alt="" category={row.item.category} className="size-10 shrink-0 rounded-lg" />
@@ -260,7 +266,6 @@ export function AlmanacTab({ group }: { group: Group }) {
                       {record.id === "estreias" ? <td className="py-2.5 text-center font-mono text-label1 font-bold">#{row.position}</td> : null}
                       {record.detailLabel ? <td className="hidden py-2.5 text-label2 text-fg-muted sm:table-cell">{weekLinks(row)}</td> : null}
                       <td className="py-2.5 text-right font-mono text-h4 font-bold text-move-new">{row.value}</td>
-                      <td className="py-2.5 pl-2 text-right">{shareButton(row.item)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -271,7 +276,6 @@ export function AlmanacTab({ group }: { group: Group }) {
           )}
         </div>
       </div>
-      <AlmanacShareDialog group={group} target={sharing} onClose={() => setSharing(null)} />
     </section>
   );
 }
@@ -281,9 +285,29 @@ function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (
   return (
     <div className="mt-4 flex items-center justify-end gap-2 text-label2">
       <IconButton label="Página anterior" icon={<ChevronLeft size={18} />} disabled={page === 0} onClick={() => onPage(page - 1)} />
-      <span className="font-mono">
-        Página {page + 1} de {pages}
-      </span>
+      <label className="flex items-center gap-1.5 font-mono">
+        <span>Página</span>
+        {/* Digitar a página e Enter (ou sair do campo) vai direto para ela. */}
+        <input
+          key={page}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={pages}
+          defaultValue={page + 1}
+          aria-label={`Ir para a página (1 a ${pages})`}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+          onBlur={(e) => {
+            const n = Math.round(Number(e.currentTarget.value));
+            if (Number.isFinite(n) && n >= 1 && n <= pages && n - 1 !== page) onPage(n - 1);
+            else e.currentTarget.value = String(page + 1);
+          }}
+          className="w-14 rounded-lg border border-fg-muted/40 bg-[#10002a] px-2 py-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        />
+        <span>de {pages}</span>
+      </label>
       <IconButton label="Próxima página" icon={<ChevronRight size={18} />} disabled={page >= pages - 1} onClick={() => onPage(page + 1)} />
     </div>
   );
@@ -302,7 +326,7 @@ function ItemCell({ item }: { item: MusicItem }) {
 }
 
 /** All Kill por semana: a semana e o artista, a música e o álbum que ficaram em #1. */
-function AllKillTable({ rows, weekLink, share }: { rows: AllKillWeekRow[]; weekLink: (w: AlmanacWeekLink) => ReactNode; share: (item: MusicItem) => ReactNode }) {
+function AllKillTable({ rows, weekLink }: { rows: AllKillWeekRow[]; weekLink: (w: AlmanacWeekLink) => ReactNode }) {
   return (
     <table className="mt-3 w-full table-fixed border-collapse text-left">
       <thead className="text-xs font-bold tracking-wide text-fg-muted uppercase">
@@ -318,9 +342,6 @@ function AllKillTable({ rows, weekLink, share }: { rows: AllKillWeekRow[]; weekL
           </th>
           <th scope="col" className="hidden py-2 pl-3 md:table-cell">
             Álbum
-          </th>
-          <th scope="col" className="w-12 py-2">
-            <span className="sr-only">Compartilhar</span>
           </th>
         </tr>
       </thead>
@@ -340,10 +361,21 @@ function AllKillTable({ rows, weekLink, share }: { rows: AllKillWeekRow[]; weekL
             <td className="hidden py-2.5 pl-3 md:table-cell">
               <ItemCell item={r.album} />
             </td>
-            <td className="py-2.5 pl-2 text-right">{share(r.artist)}</td>
           </tr>
         ))}
       </tbody>
     </table>
   );
+}
+
+type KillSort = "antigas" | "recentes" | "artista";
+const KILL_SORT_LABEL: Record<KillSort, string> = { antigas: "Primeira semana", recentes: "Semana mais recente", artista: "Artista (A–Z)" };
+
+/** All Kill por semana: da primeira semana (padrão), da mais recente ou pelo nome do artista. */
+function sortKills<T extends ReturnType<typeof readAllKillWeeks>>(result: T, sort: KillSort): T {
+  if (result.status !== "ok" || sort === "antigas") return result;
+  const rows = [...result.rows];
+  if (sort === "recentes") rows.reverse();
+  else rows.sort((a, b) => a.artist.name.localeCompare(b.artist.name, "pt-BR") || a.week.number - b.week.number);
+  return { ...result, rows };
 }
