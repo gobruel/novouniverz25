@@ -10,7 +10,7 @@ O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 - **Produto pronto e no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque, Match por plays, Comparar, Exportar por link. Conquistas, imagem de exportar e playlist mostram "Em breve".
 - **Lançamento do teste fechado** (6 a 8 pessoas; `prioridades.md` › Checklist): L1 segurança, L2 Termos/Privacidade/idade 18, L3 prontidão (backup, gêneros em lotes, custos) e L4 ensaio geral feitos. L5 produção quase pronto: 24 migrações no `univer25-prod`, variáveis na Vercel, push feito.
 - **Sincronização:** rodadas de até 5 min encadeadas; `/api/sync/rotina` responde 202 e trabalha em `after()` (`src/server/sync/routine-round.ts`); trabalho parado há 6 min volta à fila; o `useSyncPolling` (no `SessionGate`) acorda a fila a cada 2 min enquanto sincroniza. Conferido na produção em 30/11 com a conta do Gabriel.
-- **Ajustes de 01/12** (Chart Run menor, banner do perfil, especiais e música do Last.fm no perfil, convite sem login, Almanaque refeito, celular, seletor de período, Feed com 10 posts, anexo do Almanaque): só no Git local; build ok.
+- **Ajustes de 01/12** (Chart Run menor, banner do perfil, especiais e música do Last.fm no perfil, convite sem login, Almanaque refeito, celular, seletor de período, Feed com 10 posts, anexo do Almanaque): enviados em 01/12; build ok.
 - **Migração `20261201120000_anexo_almanaque.sql`:** aplicada no teste e no prod em 01/12 (backup dos dois antes). 25 migrações no prod.
 - **Testes:** `npm test` = 391; tsc e lint ok.
 
@@ -18,7 +18,7 @@ O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 
 Fase de ajustes: o Gabriel testa a plataforma e traz bugs e melhorias, um por vez.
 Pendências do L5: conferir o perfil do Gabriel depois que o histórico e os gêneros terminarem; confirmação de e-mail voltando para o cadastro (Redirect URLs do prod com `https://novouniverz25.vercel.app/**`). Depois, marcar o L5 em `prioridades.md`.
-Não enviados: `28fd6ee`, `0c1bca0`, o enxugamento e os ajustes de 01/12.
+Tudo enviado em 01/12 (push até `63173ab`).
 Em aberto (`[DECIDIR]` nas regras): recorde "mais itens no chart ao mesmo tempo"; virada da semana na quinta 21h.
 
 ## Ambientes
