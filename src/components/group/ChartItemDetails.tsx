@@ -12,7 +12,7 @@ import { formatNumericDay, formatShortDay } from "@/lib/format";
  */
 const CELL_STYLE: Record<ChartRunCellKind, string> = {
   history: "border border-fg-muted/50 text-fg",
-  current: "bg-primary-500 text-fg",
+  current: "bg-primary-500 text-neutral-50",
   peak: "border-2 border-fg text-fg",
   "peak-one": "bg-move-new text-neutral-950",
   out: "bg-neutral-700 text-fg-muted",

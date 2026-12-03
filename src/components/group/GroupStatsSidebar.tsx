@@ -107,7 +107,7 @@ function MatchBlock({ group, weekIds }: { group: Group; weekIds: string[] }) {
   const match = weekGroupMatch(group, weekIds);
   const [open, setOpen] = useState(false);
   return (
-    <section aria-labelledby="match-grupo-titulo" className="rounded-card bg-primary-950/80 p-5 text-center">
+    <section aria-labelledby="match-grupo-titulo" className="tema-escuro rounded-card bg-primary-950/80 p-5 text-center">
       <h3 id="match-grupo-titulo" className="text-left text-body3 font-bold">
         Match do grupo
       </h3>

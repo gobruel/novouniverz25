@@ -17,7 +17,7 @@ export function NextChartCountdown() {
   return (
     <span
       title="A semana fecha sexta 00h (Brasília). O chart sai quando a sincronização de todos terminar."
-      className="inline-flex h-7 items-center rounded-full bg-primary-500 px-3 font-mono text-label1 font-bold whitespace-nowrap text-fg tabular-nums"
+      className="inline-flex h-7 items-center rounded-full bg-primary-500 px-3 font-mono text-label1 font-bold whitespace-nowrap text-neutral-50 tabular-nums"
     >
       <span aria-hidden>{text}</span>
       {t ? (

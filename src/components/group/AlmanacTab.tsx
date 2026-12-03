@@ -142,7 +142,7 @@ export function AlmanacTab({ group }: { group: Group }) {
                 <select
                   value={killSort}
                   onChange={(e) => reset(setKillSort)(e.target.value as KillSort)}
-                  className="rounded-full border border-fg-muted/40 bg-[#10002a] px-3 py-1.5"
+                  className="rounded-full border border-fg-muted/40 bg-segment px-3 py-1.5"
                 >
                   {(Object.keys(KILL_SORT_LABEL) as KillSort[]).map((k) => (
                     <option key={k} value={k}>
@@ -161,7 +161,7 @@ export function AlmanacTab({ group }: { group: Group }) {
                 <select
                   value={debutPosition}
                   onChange={(e) => reset(setDebutPosition)(Number(e.target.value))}
-                  className="rounded-full border border-fg-muted/40 bg-[#10002a] px-3 py-1.5 font-mono"
+                  className="rounded-full border border-fg-muted/40 bg-segment px-3 py-1.5 font-mono"
                 >
                   <option value={0}>Todas</option>
                   {Array.from({ length: group.chartSize }, (_, i) => i + 1).map((p) => (
@@ -291,7 +291,7 @@ function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (
             if (Number.isFinite(n) && n >= 1 && n <= pages && n - 1 !== page) onPage(n - 1);
             else e.currentTarget.value = String(page + 1);
           }}
-          className="w-14 rounded-lg border border-fg-muted/40 bg-[#10002a] px-2 py-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          className="w-14 rounded-lg border border-fg-muted/40 bg-segment px-2 py-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         />
         <span>de {pages}</span>
       </label>

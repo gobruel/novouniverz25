@@ -1,18 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Sun } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { buttonClasses } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
 import { LASTFM_SERVICE_NOTICE } from "@/data/lastfm-messages";
 import { NotificationsBell } from "./NotificationsBell";
+import { ThemeToggle } from "./ThemeToggle";
 
 /**
  * Cabeçalho (cabeçalho.jpeg / home.jpeg).
  * - "app": telas logadas; recebe o seletor de grupo em `actions` e o avatar em `avatar`.
  * - "public": Landing; tema + botão Login.
- * Tema claro ainda não existe: aparece desabilitado. O sino só aparece com sessão (avatar presente).
+ * O botão de tema alterna o escuro e o Névoa (claro). O sino só aparece com sessão (avatar presente).
  */
 export function Header({
   actions,
@@ -34,10 +33,7 @@ export function Header({
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
           {actions}
-          {/* Wrapper: o display do IconButton venceria o "hidden" na mesma lista de classes. */}
-          <span className="hidden sm:contents">
-            <IconButton label="Tema claro (em breve)" icon={<Sun size={18} />} disabled />
-          </span>
+          <ThemeToggle />
           {variant === "app" ? (
             avatar ? <NotificationsBell /> : null
           ) : (

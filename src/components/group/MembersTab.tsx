@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Check, Copy, RefreshCw, Send } from "lucide-react";
 import { TextField } from "@/components/ui/TextField";
 import { INVITE_ERROR_TEXT } from "@/data/privacy-texts";
@@ -35,7 +35,7 @@ function memberPlays(m: Membership, latest: Week | null) {
 /**
  * Aba Membros (grupo - avatares.jpeg + mapa-de-telas › Membros), reorganizada em 02/12/2026:
  * administração no topo, depois os membros por plays da semana (quem mais ouviu primeiro),
- * e o convite numa coluna ao lado (embaixo no celular).
+ * no mesmo formato da aba Amigos; o convite fica no fim.
  */
 export function MembersTab({ group, userId }: { group: Group; userId: string }) {
   const members = activeMembers(group);
@@ -85,61 +85,63 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
   );
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <div className="flex min-w-0 flex-col gap-8">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-h3">
-              {members.length} {members.length === 1 ? "membro" : "membros"}
-              <span className="ml-2 font-mono text-body3 font-normal text-fg-muted">de {LIMITS.maxMembersPerGroup}</span>
-            </h2>
-            {latest ? (
-              <p className="font-mono text-label2 text-fg-muted">
-                Plays da semana #{weeks.length} · {formatWeekRange(latest.start, latest.end)}
-              </p>
-            ) : null}
-          </div>
-          <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-secondary-500" style={{ width: `${fill}%` }} />
-          </div>
+    <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-h3">
+            {members.length} {members.length === 1 ? "membro" : "membros"}
+            <span className="ml-2 font-mono text-body3 font-normal text-fg-muted">de {LIMITS.maxMembersPerGroup}</span>
+          </h2>
+          {latest ? (
+            <p className="font-mono text-label2 text-fg-muted">
+              Plays da semana #{weeks.length} · {formatWeekRange(latest.start, latest.end)}
+            </p>
+          ) : null}
         </div>
-
-        {feedback ? <Alert tone="success">{feedback}</Alert> : null}
-
-        <section aria-labelledby="membros-admin">
-          <h3 id="membros-admin" className="mb-3 font-mono text-label2 uppercase tracking-wider text-fg-muted">
-            {admins.length === 1 ? "Administração" : `Administração · ${admins.length}`}
-          </h3>
-          <ul className="flex flex-col gap-2">{admins.map((m) => row(m))}</ul>
-        </section>
-
-        {others.length ? (
-          <section aria-labelledby="membros-lista">
-            <h3 id="membros-lista" className="mb-3 font-mono text-label2 uppercase tracking-wider text-fg-muted">
-              Membros · por plays da semana
-            </h3>
-            <ul className="flex flex-col gap-2">{others.map((m, i) => row(m, i + 1))}</ul>
-          </section>
-        ) : (
-          <p className="text-body3 text-fg-muted">Ainda não há outros membros. Mande o convite ao lado.</p>
-        )}
-
-        <ConfirmDialog
-          open={removing !== null}
-          title={removing ? `Remover ${removing.name} do grupo?` : undefined}
-          description="Funciona como uma saída: as semanas fechadas ficam como estão e a pessoa deixa de aparecer nas próximas. Ela pode voltar com um convite."
-          confirmLabel="Remover"
-          cancelLabel="Cancelar"
-          loading={busy}
-          onConfirm={confirmRemove}
-          onCancel={() => setRemoving(null)}
-        />
+        <div aria-hidden className="h-1.5 max-w-md overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full bg-secondary-500" style={{ width: `${fill}%` }} />
+        </div>
       </div>
 
-      <aside className="lg:sticky lg:top-6">
-        <InviteCard group={group} viewerIsAdmin={viewerIsAdmin} />
-      </aside>
+      {feedback ? <Alert tone="success">{feedback}</Alert> : null}
+
+      <MemberSection title="Administração" count={admins.length}>
+        {admins.map((m) => row(m))}
+      </MemberSection>
+
+      <MemberSection title="Membros" hint="por plays da semana" count={others.length}>
+        {others.length ? (
+          others.map((m, i) => row(m, i + 1))
+        ) : (
+          <li className="col-span-full text-body3 text-fg-muted">Ainda não há outros membros. Mande o convite abaixo.</li>
+        )}
+      </MemberSection>
+
+      <ConfirmDialog
+        open={removing !== null}
+        title={removing ? `Remover ${removing.name} do grupo?` : undefined}
+        description="Funciona como uma saída: as semanas fechadas ficam como estão e a pessoa deixa de aparecer nas próximas. Ela pode voltar com um convite."
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        loading={busy}
+        onConfirm={confirmRemove}
+        onCancel={() => setRemoving(null)}
+      />
+
+      <InviteCard group={group} viewerIsAdmin={viewerIsAdmin} />
     </div>
+  );
+}
+
+/** Seção no formato da aba Amigos: título, contagem e grade de pessoas. */
+function MemberSection({ title, hint, count, children }: { title: string; hint?: string; count: number; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h3 className="text-body1 font-extrabold">
+        {title} <span className="font-mono text-label2 font-normal text-fg-muted">({count}){hint ? ` · ${hint}` : ""}</span>
+      </h3>
+      <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</ul>
+    </section>
   );
 }
 
@@ -171,41 +173,45 @@ function MemberRow({
   else if (plays === null) playsNote = "Sem dados";
   const bar = plays && topPlays ? Math.max(4, Math.round((plays / topPlays) * 100)) : 0;
 
+  const href = isYou ? "/perfil" : profileHref(user);
   return (
-    <li
-      className={cn(
-        "flex items-center gap-4 rounded-card border px-4 py-3 sm:px-5",
-        admin ? "border-secondary-500/40 bg-secondary-500/5" : "border-white/5 bg-surface",
-        isYou && !admin ? "border-white/20" : "",
-      )}
-    >
-      {rank ? <span className="hidden w-6 shrink-0 text-right font-mono text-label2 text-fg-muted sm:block">{rank}</span> : null}
-      {user.removed ? (
-        <Avatar person={user} size="lg" className="size-14 shrink-0 text-lg ring-0" />
-      ) : (
-        <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="group flex shrink-0 rounded-full">
-          <Avatar person={user} size="lg" className={cn("size-14 text-lg ring-0", admin ? "ring-2 ring-secondary-500" : "", AVATAR_HOVER)} />
-        </Link>
-      )}
+    <li className="relative flex items-center gap-4">
+      <div className="relative shrink-0">
+        {user.removed ? (
+          <Avatar person={user} size="lg" className="size-20 text-xl ring-0" />
+        ) : (
+          <Link href={href} tabIndex={-1} aria-hidden className="group flex rounded-full">
+            <Avatar person={user} size="lg" className={cn("size-20 text-xl", admin ? "ring-2 ring-secondary-500" : "ring-0", AVATAR_HOVER)} />
+          </Link>
+        )}
+        {rank ? (
+          <span aria-label={`${rank}º em plays`} className="absolute -bottom-1 -left-1 flex size-7 items-center justify-center rounded-full border-2 border-bg bg-surface font-mono text-xs font-bold">
+            {rank}
+          </span>
+        ) : null}
+      </div>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          {user.removed ? (
-            <p className="truncate text-body2 font-extrabold">Usuário removido</p>
-          ) : (
-            <Link
-              href={isYou ? "/perfil" : profileHref(user)}
-              title={`Ver o perfil de ${user.displayName}`}
-              className="truncate text-body2 font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline"
-            >
-              {user.displayName}
-            </Link>
-          )}
-          {admin ? <Tag tone="secondary" className="px-2 py-0.5">Admin</Tag> : null}
-          {isYou ? <Tag tone="neutral" className="px-2 py-0.5">Você</Tag> : null}
-        </div>
-        <p className="truncate text-label2 text-fg-muted">
-          {user.handle ? `@${user.handle} · ` : ""}desde {formatLongDate(membership.joinedAt)}
+        {user.removed ? (
+          <p className="truncate text-body3 font-extrabold">Usuário removido</p>
+        ) : (
+          <Link href={href} title={user.displayName} className="block truncate text-body3 font-extrabold hover:text-secondary-500 hover:underline">
+            {user.displayName}
+          </Link>
+        )}
+        {user.handle ? (
+          <p title={`@${user.handle}`} className="truncate text-label2 text-fg/90">
+            @{user.handle}
+          </p>
+        ) : null}
+        <p className="mt-1.5 text-label2 font-bold">
+          {playsNote ?? <><span className="font-mono">{formatNumber(plays ?? 0)}</span> plays</>}
         </p>
+        {bar ? (
+          <span aria-hidden className="mt-1 block h-1 w-full max-w-32 overflow-hidden rounded-full bg-white/10">
+            <span className="block h-full rounded-full bg-primary-200" style={{ width: `${bar}%` }} />
+          </span>
+        ) : null}
+        <p className="mt-1.5 font-mono text-xs leading-snug text-fg-muted">Desde: {formatLongDate(membership.joinedAt)}</p>
         {countsFrom ? (
           <p className="mt-0.5 text-xs text-primary-200">
             {countsLater ? "Passa a contar" : "Conta"} a partir de {formatDayShort(countsFrom)}
@@ -217,19 +223,6 @@ function MemberRow({
             Ressincronizar na Configuração
           </Link>
         ) : null}
-      </div>
-      <div className="flex w-24 shrink-0 flex-col items-end gap-1 sm:w-32">
-        {playsNote ? (
-          <span className="text-right text-xs text-fg-muted">{playsNote}</span>
-        ) : (
-          <>
-            <span className="font-mono text-body2 font-bold">{formatNumber(plays ?? 0)}</span>
-            <span className="text-xs text-fg-muted">plays</span>
-            <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-white/10">
-              <span className="block h-full rounded-full bg-primary-200" style={{ width: `${bar}%` }} />
-            </span>
-          </>
-        )}
         {onRemove ? (
           <button
             type="button"
@@ -237,10 +230,16 @@ function MemberRow({
             aria-label={`Remover ${user.displayName} do grupo`}
             className="mt-1 rounded-full text-xs font-semibold text-error-200 underline-offset-2 hover:underline"
           >
-            Remover
+            Remover do grupo
           </button>
         ) : null}
       </div>
+      {admin || isYou ? (
+        <div className="absolute -top-2 right-0 flex gap-1">
+          {admin ? <Tag tone="secondary" className="px-2 py-0.5">Admin</Tag> : null}
+          {isYou ? <Tag tone="neutral" className="px-2 py-0.5">Você</Tag> : null}
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -272,7 +271,7 @@ function InviteCard({ group, viewerIsAdmin }: { group: Group; viewerIsAdmin: boo
   }
 
   return (
-    <Card className="p-6">
+    <Card className="p-6 sm:p-8">
       <h2 className="text-h4">Convidar</h2>
       {!group.entriesOpen ? (
         <Alert tone="warning" className="mt-4">
@@ -289,7 +288,7 @@ function InviteCard({ group, viewerIsAdmin }: { group: Group; viewerIsAdmin: boo
               ? "Quem entrar agora fica de fora do passado e passa a contar a partir da próxima semana inteira."
               : "Cada entrada recalcula o chart de rascunho até o grupo ser iniciado."}
           </p>
-          <div className="mt-5 flex flex-col gap-4">
+          <div className="mt-5 grid gap-4 sm:grid-cols-[auto_1fr_auto] sm:items-end">
             <div>
               <p className="text-label2 text-fg-muted">Código</p>
               <p className="mt-1 font-mono text-h4 font-bold tracking-wider">{group.inviteCode}</p>
@@ -298,7 +297,7 @@ function InviteCard({ group, viewerIsAdmin }: { group: Group; viewerIsAdmin: boo
               <p className="text-label2 text-fg-muted">Link</p>
               <p className="mt-1 truncate rounded-lg bg-field px-3 py-2 font-mono text-label1">{link}</p>
             </div>
-            <Button variant="outline" className="w-full" onClick={copy} icon={copied === "ok" ? <Check size={18} /> : <Copy size={18} />}>
+            <Button variant="outline" onClick={copy} icon={copied === "ok" ? <Check size={18} /> : <Copy size={18} />}>
               Copiar link
             </Button>
           </div>

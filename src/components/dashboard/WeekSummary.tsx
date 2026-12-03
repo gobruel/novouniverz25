@@ -128,7 +128,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
 
       {summary ? (
         <aside aria-label="Números da semana" className="flex flex-col gap-10 lg:pt-24">
-          <p className="rounded-xl border border-primary-500/70 bg-primary-950/60 px-5 py-4 text-center text-body3">
+          <p className="tema-escuro rounded-xl border border-primary-500/70 bg-primary-950/60 px-5 py-4 text-center text-body3">
             {shift ? (
               <>
                 Vocês ouviram{" "}

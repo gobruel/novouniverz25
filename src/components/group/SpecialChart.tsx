@@ -29,7 +29,7 @@ export function ChartModeToggle({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <div role="radiogroup" aria-label="Tipo de chart" className="inline-flex rounded-full border border-fg-muted/40 bg-[#10002a] p-0.5">
+      <div role="radiogroup" aria-label="Tipo de chart" className="inline-flex rounded-full border border-fg-muted/40 bg-segment p-0.5">
         {(["semanal", "especial"] as const).map((m) => {
           const on = mode === m;
           return (
@@ -41,7 +41,7 @@ export function ChartModeToggle({
               onClick={() => onChange(m)}
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-bold transition-colors",
-                on ? (m === "semanal" ? "bg-primary-500 text-fg" : "bg-move-new text-neutral-950") : "text-fg-muted hover:text-fg",
+                on ? (m === "semanal" ? "bg-primary-500 text-neutral-50" : "bg-move-new text-neutral-950") : "text-fg-muted hover:text-fg",
               )}
             >
               {m === "semanal" ? "Semanal" : "Especial"}
@@ -54,7 +54,7 @@ export function ChartModeToggle({
         <button
           type="button"
           onClick={onGoLatest}
-          className="inline-flex items-center gap-1 rounded-full border border-primary-300 px-3 py-0.5 text-xs font-bold text-primary-200 transition-colors hover:bg-primary-500 hover:text-fg"
+          className="inline-flex items-center gap-1 rounded-full border border-primary-300 px-3 py-0.5 text-xs font-bold text-primary-200 transition-colors hover:bg-primary-500 hover:text-neutral-50"
         >
           Ir para atual <ArrowRight aria-hidden size={13} />
         </button>

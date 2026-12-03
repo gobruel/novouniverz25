@@ -59,7 +59,7 @@ export function SupportScreen() {
                     <ol className="mt-4 flex flex-col gap-3">
                       {t.steps.map((step, i) => (
                         <li key={step} className="flex gap-3 text-body3 text-fg/90">
-                          <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-500 text-xs font-bold text-fg">
+                          <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-500 text-xs font-bold text-neutral-50">
                             {i + 1}
                           </span>
                           <span className="pt-0.5">{step}</span>

@@ -155,11 +155,12 @@ export function ChartRow({
           ) : null}
           {isFirst && stats ? <div className="hidden md:block">{stats}</div> : null}
         </div>
-        {!isFirst && stats ? <div className="hidden shrink-0 md:block">{stats}</div> : null}
-        {chatButton ? <div className="hidden md:block">{chatButton}</div> : null}
+        {/* Fora do #1, os números ao lado do nome só com largura de sobra (no tablet espremiam o nome). */}
+        {!isFirst && stats ? <div className="hidden shrink-0 xl:block">{stats}</div> : null}
+        {chatButton ? <div className={cn("hidden", isFirst ? "md:block" : "xl:block")}>{chatButton}</div> : null}
       </div>
       {stats || chatButton ? (
-        <div className="mt-4 flex items-center justify-between gap-3 pl-10 md:hidden">
+        <div className={cn("mt-4 flex items-center justify-between gap-3 pl-10", isFirst ? "md:hidden" : "xl:hidden")}>
           {stats}
           {chatButton}
         </div>

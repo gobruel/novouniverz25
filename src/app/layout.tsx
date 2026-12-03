@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Open_Sans } from "next/font/google";
 import { PageLoadingBar } from "@/components/layout/PageLoadingBar";
 import { SessionGate } from "@/components/layout/SessionGate";
+import { THEME_BOOT } from "@/components/layout/theme";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -24,7 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} ${openSans.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Aplica o tema salvo antes de pintar (sem piscar o escuro). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {/* usePathname precisa de Suspense para não bloquear rotas dinâmicas (/convite/[codigo]). */}
         <Suspense fallback={null}>

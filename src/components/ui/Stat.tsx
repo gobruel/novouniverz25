@@ -38,7 +38,7 @@ export function Stat({
 
 /** Quadrado colorido com número (Estreias / Subiram / Saíram). */
 export function CountTile({ value, label, tone }: { value: number; label: string; tone: "new" | "up" | "out" }) {
-  const bg = tone === "new" ? "bg-move-new text-neutral-950" : tone === "up" ? "bg-secondary-500 text-neutral-950" : "bg-[#3f1a22] text-fg";
+  const bg = tone === "new" ? "bg-move-new text-neutral-950" : tone === "up" ? "bg-secondary-500 text-neutral-950" : "bg-[#3f1a22] text-neutral-50";
   return (
     <div className="flex flex-col items-center gap-1.5">
       <span className={cn("inline-flex size-7 items-center justify-center rounded-sm font-mono text-label1 font-bold", bg)}>{value}</span>

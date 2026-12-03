@@ -36,7 +36,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
       role="radiogroup"
       aria-label={label}
       aria-disabled={disabled || undefined}
-      className={cn("inline-flex w-fit max-w-full rounded-full border border-fg-muted/40 bg-[#10002a] p-1", disabled && "opacity-50", className)}
+      className={cn("inline-flex w-fit max-w-full rounded-full border border-fg-muted/40 bg-segment p-1", disabled && "opacity-50", className)}
     >
       {options.map((opt, i) => {
         const selected = opt.value === value;
