@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CalendarCheck2, Check, CheckCircle2, Copy } from "lucide-react";
+import { CalendarCheck2, Check, CheckCircle2, Copy, Info } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -192,20 +192,18 @@ export function CreateGroupForm({
           ) : null}
         </fieldset>
 
-        <fieldset>
-          <legend className="text-label1">Política de entrada</legend>
-          <label className="mt-3 flex items-start gap-3 rounded-2xl border-2 border-primary-500 p-4">
-            <input type="radio" checked readOnly name="policy" className="mt-1 accent-primary-500" />
-            <span>
-              <span className="block text-body3 font-bold">Próxima semana inteira</span>
-              <span className="mt-1 block text-label2 text-fg-muted">
-                Antes do início, cada entrada recalcula o chart de rascunho. Depois do início, quem entrar passa a
-                contar a partir da primeira semana que começar depois da entrada, sem mudar o passado. A política não
-                pode ser alterada depois que o grupo começa.
-              </span>
-            </span>
-          </label>
-        </fieldset>
+        {/* Instrução, não escolha: só existe uma política na v1 (03/12/2026). */}
+        <section aria-labelledby="politica-entrada">
+          <h3 id="politica-entrada" className="text-label1">Como as entradas funcionam</h3>
+          <div className="mt-3 flex items-start gap-3 rounded-2xl bg-white/5 p-4">
+            <Info aria-hidden size={18} className="mt-0.5 shrink-0 text-primary-200" />
+            <p className="text-label2 text-fg/90">
+              <b className="text-fg">Quem entra conta a partir da próxima semana inteira.</b> Antes do início, cada entrada
+              recalcula o chart de rascunho. Depois do início, a pessoa passa a contar na primeira semana que começar depois
+              da entrada, sem mudar o passado.
+            </p>
+          </div>
+        </section>
 
         <div className="flex justify-end">
           <Button type="submit">Continuar</Button>

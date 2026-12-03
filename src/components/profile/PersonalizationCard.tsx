@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Upload } from "lucide-react";
+import { Check } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -39,28 +39,6 @@ export function PersonalizationCard({ user }: { user: User }) {
     <SettingsSection title="Personalização" description="Como os outros veem o seu perfil. O chart não muda.">
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
-          <fieldset>
-            <legend className="mb-2.5 text-xs font-semibold tracking-wide text-fg-muted uppercase">Avatar</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <div className="flex items-center gap-3 rounded-xl border-2 border-secondary-500 p-3">
-                <Avatar person={user} size="md" className="ring-0" />
-                <span className="text-body3">
-                  <b className="block">Foto do Last.fm</b>
-                  <span className="text-label2 text-fg-muted">Troca no card do Last.fm</span>
-                </span>
-              </div>
-              <div className="flex items-center gap-3 rounded-xl border border-dashed border-fg-muted/40 p-3 opacity-60" title="Em breve">
-                <span className="inline-flex size-11 items-center justify-center rounded-full border border-dashed border-fg-muted">
-                  <Upload aria-hidden size={16} />
-                </span>
-                <span className="text-body3">
-                  <b className="block">Enviar imagem</b>
-                  <span className="text-label2 text-fg-muted">Em breve</span>
-                </span>
-              </div>
-            </div>
-          </fieldset>
-
           <fieldset>
             <legend className="mb-2.5 text-xs font-semibold tracking-wide text-fg-muted uppercase">Cor de destaque</legend>
             <div className="flex flex-wrap gap-2.5">

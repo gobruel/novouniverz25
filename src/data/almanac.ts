@@ -71,7 +71,7 @@ function artistKeyOf(itemId: string): string | undefined {
 
 /** Semana do grupo com número e data, para os links do Almanaque. */
 function weekLinker(group: Group) {
-  const index = new Map(listWeeksForGroup(group).map((w, i) => [w.id, { weekId: w.id, number: i + 1, date: formatNumericDay(w.start) }]));
+  const index = new Map(listWeeksForGroup(group).map((w, i) => [w.id, { weekId: w.id, number: i + 1, date: `${formatNumericDay(w.start)} – ${formatNumericDay(w.end)}` }]));
   return (id: string): AlmanacWeekLink[] => {
     const w = index.get(id);
     return w ? [w] : [];

@@ -58,13 +58,13 @@ export function AlmanacTab({ group }: { group: Group }) {
       setPage(0);
     };
 
-  // Sem o "S": o cabeçalho já diz que é semana. A data aparece ao passar o mouse.
+  // Sem o "S": o cabeçalho já diz que é semana. Ao passar o mouse, só o intervalo (03/12/2026).
   const weekLink = (w: AlmanacWeekLink, cat: Category = weekCategory) => (
     <Link
       key={w.weekId}
       href={`/grupo/${group.slug}?categoria=${CATEGORY_PARAM[cat]}&semana=${w.weekId}`}
       className="font-mono text-secondary-500 underline-offset-2 hover:underline"
-      title={`Semana #${w.number}: ${w.date}. Abrir o chart`}
+      title={w.date}
     >
       #{w.number}
     </Link>

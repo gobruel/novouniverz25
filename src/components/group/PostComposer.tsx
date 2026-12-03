@@ -128,9 +128,10 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
             </Button>
           </div>
           <div className="flex items-center gap-3">
-            {body.length > FEED_LIMITS.postMax - 60 ? (
-              <span className="font-mono text-xs text-fg-muted">
-                {body.length}/{FEED_LIMITS.postMax}
+            {/* Só avisa ao chegar no limite (pedido em 03/12/2026). */}
+            {body.length >= FEED_LIMITS.postMax ? (
+              <span role="status" className="text-xs text-warning-500">
+                Limite de {FEED_LIMITS.postMax} caracteres
               </span>
             ) : null}
             <Button type="submit" size="sm" loading={busy}>

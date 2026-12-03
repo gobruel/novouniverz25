@@ -106,7 +106,13 @@ export function ChartRow({
         open ? "border-transparent bg-surface" : "border-white/5",
       )}
     >
-      <div className="flex items-center gap-3 sm:gap-5">
+      {/* Com o Chart Run ou a interação aberta, clicar no card (fora de botões e links) fecha o painel. */}
+      <div
+        className={cn("flex items-center gap-3 sm:gap-5", panel && "cursor-pointer")}
+        onClick={(e) => {
+          if (panel && !(e.target as HTMLElement).closest("button, a, input, textarea")) onPanelChange(null);
+        }}
+      >
         {special ? null : <button
           type="button"
           onClick={() => toggle("details")}

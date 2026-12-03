@@ -257,6 +257,14 @@ function PhotoField({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
     onFeedback(r.ok ? { tone: "success", text: "Foto removida." } : { tone: "error", text: r.message });
   }
 
+  /** Copia a foto atual do Last.fm (uma vez; não acompanha mudanças de lá). */
+  async function useLastfm() {
+    setBusy(true);
+    const r = await profileService.useLastfmPhoto(true);
+    setBusy(false);
+    onFeedback(r.ok ? { tone: "success", text: "Foto do Last.fm aplicada ao seu perfil." } : { tone: "error", text: r.message });
+  }
+
   async function pick(file: File | undefined) {
     if (!file) return;
     setBusy(true);
@@ -278,7 +286,11 @@ function PhotoField({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
             <IconButton size="sm" label="Remover foto" title="Remover foto" icon={<Trash2 size={16} />} disabled={busy} onClick={() => setConfirmRemove(true)} />
           ) : null}
         </div>
-        <span className="text-xs text-fg-muted">JPG, PNG ou WebP. Usamos o centro da imagem.</span>
+        {user.lastfm.status !== "disconnected" ? (
+          <button type="button" onClick={useLastfm} disabled={busy} className="text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline disabled:opacity-60">
+            Usar a foto do Last.fm
+          </button>
+        ) : null}
       </div>
       <ConfirmDialog
         open={confirmRemove}
@@ -327,14 +339,6 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
     if (!r.ok) onFeedback({ tone: "error", text: r.message });
   }
 
-  /** Copia a foto atual do Last.fm (uma vez; não acompanha mudanças de lá). */
-  async function usePhoto() {
-    setBusy(true);
-    const r = await profileService.useLastfmPhoto(true);
-    setBusy(false);
-    onFeedback(r.ok ? { tone: "success", text: "Foto do Last.fm aplicada ao seu perfil." } : { tone: "error", text: r.message });
-  }
-
   return (
     <SettingsSection title="Last.fm" description="A conexão é feita por autorização no próprio Last.fm.">
       {lastfm.status === "disconnected" ? (
@@ -357,9 +361,6 @@ function LastfmCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
                 Reconectar
               </Button>
             ) : null}
-            <Button variant="outline" size="sm" onClick={usePhoto} disabled={busy}>
-              Usar a foto do Last.fm
-            </Button>
             <Button variant="outline" size="sm" onClick={() => setConfirmOpen(true)} disabled={busy}>
               Desconectar
             </Button>

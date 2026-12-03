@@ -125,9 +125,9 @@ function CommentForm({ id, itemRef }: { id: string; itemRef: ItemRef }) {
         <p id={`${id}-erro`} role="alert" className="mt-2 text-label2 text-error-200">
           {error}
         </p>
-      ) : body.length > FEED_LIMITS.commentMax - 40 ? (
-        <p className="mt-2 text-right font-mono text-xs text-fg-muted">
-          {body.length}/{FEED_LIMITS.commentMax}
+      ) : body.length >= FEED_LIMITS.commentMax ? (
+        <p role="status" className="mt-2 text-right text-xs text-warning-500">
+          Limite de {FEED_LIMITS.commentMax} caracteres
         </p>
       ) : null}
     </form>
