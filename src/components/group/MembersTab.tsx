@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Check, Copy, RefreshCw, Send } from "lucide-react";
 import { TextField } from "@/components/ui/TextField";
 import { INVITE_ERROR_TEXT } from "@/data/privacy-texts";
@@ -22,7 +22,7 @@ import { profileHref } from "@/data/social";
 import { GROUP_INVITATIONS, LIMITS } from "@/domain/constants";
 import { activeMembers, isAdmin, isGroupFull } from "@/domain/group-rules";
 import type { Group, Membership, Week } from "@/domain/types";
-import { formatDayShort, formatLongDate, formatNumber, formatWeekRange } from "@/lib/format";
+import { formatDayShort, formatLongDate } from "@/lib/format";
 import { groupService } from "@/services/groups";
 
 /** Plays de um membro na última semana fechada (null = não conta ou sem dados). */
@@ -55,24 +55,18 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
     setRemoving(null);
   }
 
-  const admins = members.filter((m) => m.role === "admin");
-  // Membros por plays da semana (sem dados por último); empate pelo nome.
-  const others = members
-    .filter((m) => m.role !== "admin")
-    .map((m) => ({ m, plays: memberPlays(m, latest).plays }))
-    .sort((x, y) => (y.plays ?? -1) - (x.plays ?? -1) || (getUser(x.m.userId)?.displayName ?? "").localeCompare(getUser(y.m.userId)?.displayName ?? ""))
-    .map((x) => x.m);
-  const topPlays = Math.max(0, ...members.map((m) => memberPlays(m, latest).plays ?? 0));
+  // Administrador primeiro; os outros na ordem em que entraram (pedido em 02/12/2026).
+  const ordered = [...members].sort(
+    (x, y) => Number(y.role === "admin") - Number(x.role === "admin") || x.joinedAt.localeCompare(y.joinedAt),
+  );
   const fill = Math.min(100, Math.round((members.length / LIMITS.maxMembersPerGroup) * 100));
 
-  const row = (m: Membership, rank?: number) => (
+  const row = (m: Membership) => (
     <MemberRow
       key={m.userId}
       membership={m}
-      rank={rank}
       isYou={m.userId === userId}
       latest={latest}
-      topPlays={topPlays}
       onRemove={
         viewerIsAdmin && m.userId !== userId
           ? () => {
@@ -92,11 +86,6 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
             {members.length} {members.length === 1 ? "membro" : "membros"}
             <span className="ml-2 font-mono text-body3 font-normal text-fg-muted">de {LIMITS.maxMembersPerGroup}</span>
           </h2>
-          {latest ? (
-            <p className="font-mono text-label2 text-fg-muted">
-              Plays da semana #{weeks.length} · {formatWeekRange(latest.start, latest.end)}
-            </p>
-          ) : null}
         </div>
         <div aria-hidden className="h-1.5 max-w-md overflow-hidden rounded-full bg-white/10">
           <div className="h-full rounded-full bg-secondary-500" style={{ width: `${fill}%` }} />
@@ -105,17 +94,7 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
 
       {feedback ? <Alert tone="success">{feedback}</Alert> : null}
 
-      <MemberSection title="Administração" count={admins.length}>
-        {admins.map((m) => row(m))}
-      </MemberSection>
-
-      <MemberSection title="Membros" hint="por plays da semana" count={others.length}>
-        {others.length ? (
-          others.map((m, i) => row(m, i + 1))
-        ) : (
-          <li className="col-span-full text-body3 text-fg-muted">Ainda não há outros membros. Mande o convite abaixo.</li>
-        )}
-      </MemberSection>
+      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{ordered.map(row)}</ul>
 
       <ConfirmDialog
         open={removing !== null}
@@ -133,45 +112,23 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
   );
 }
 
-/** Seção no formato da aba Amigos: título, contagem e grade de pessoas. */
-function MemberSection({ title, hint, count, children }: { title: string; hint?: string; count: number; children: ReactNode }) {
-  return (
-    <section aria-label={title}>
-      <h3 className="text-body1 font-extrabold">
-        {title} <span className="font-mono text-label2 font-normal text-fg-muted">({count}){hint ? ` · ${hint}` : ""}</span>
-      </h3>
-      <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</ul>
-    </section>
-  );
-}
-
 function MemberRow({
   membership,
-  rank,
   isYou,
   latest,
-  topPlays,
   onRemove,
 }: {
   membership: Membership;
-  /** Posição por plays (só na lista de membros). */
-  rank?: number;
   isYou: boolean;
   latest: Week | null;
-  topPlays: number;
   /** Só para o administrador, nos outros membros. */
   onRemove?: () => void;
 }) {
   const user = getUser(membership.userId);
   if (!user) return null;
-  const { countsFrom, countsLater, plays } = memberPlays(membership, latest);
+  const { countsFrom, countsLater } = memberPlays(membership, latest);
   const admin = membership.role === "admin";
 
-  let playsNote: string | null = null;
-  if (!latest) playsNote = "Nenhuma semana fechada";
-  else if (countsLater) playsNote = "Ainda não conta";
-  else if (plays === null) playsNote = "Sem dados";
-  const bar = plays && topPlays ? Math.max(4, Math.round((plays / topPlays) * 100)) : 0;
 
   const href = isYou ? "/perfil" : profileHref(user);
   return (
@@ -184,11 +141,6 @@ function MemberRow({
             <Avatar person={user} size="lg" className={cn("size-20 text-xl", admin ? "ring-2 ring-secondary-500" : "ring-0", AVATAR_HOVER)} />
           </Link>
         )}
-        {rank ? (
-          <span aria-label={`${rank}º em plays`} className="absolute -bottom-1 -left-1 flex size-7 items-center justify-center rounded-full border-2 border-bg bg-surface font-mono text-xs font-bold">
-            {rank}
-          </span>
-        ) : null}
       </div>
       <div className="min-w-0 flex-1">
         {user.removed ? (
@@ -202,14 +154,6 @@ function MemberRow({
           <p title={`@${user.handle}`} className="truncate text-label2 text-fg/90">
             @{user.handle}
           </p>
-        ) : null}
-        <p className="mt-1.5 text-label2 font-bold">
-          {playsNote ?? <><span className="font-mono">{formatNumber(plays ?? 0)}</span> plays</>}
-        </p>
-        {bar ? (
-          <span aria-hidden className="mt-1 block h-1 w-full max-w-32 overflow-hidden rounded-full bg-white/10">
-            <span className="block h-full rounded-full bg-primary-200" style={{ width: `${bar}%` }} />
-          </span>
         ) : null}
         <p className="mt-1.5 font-mono text-xs leading-snug text-fg-muted">Desde: {formatLongDate(membership.joinedAt)}</p>
         {countsFrom ? (

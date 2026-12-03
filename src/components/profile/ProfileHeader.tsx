@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import { Share2 } from "lucide-react";
+import { ShareImageDialog, personalSharePreview } from "@/components/group/ExportShare";
 import { Button } from "@/components/ui/Button";
 import { Stat } from "@/components/ui/Stat";
 import type { ProfileSummary } from "@/data/personal-chart";
@@ -11,10 +15,11 @@ import { ProfileCoverBand, accentRing } from "./ProfileLookParts";
 
 /**
  * Topo do perfil (perfil de usuário.jpeg): membro desde, nome, @usuário,
- * Plays/Semana, Grupos, Editar perfil e Compartilhar (em breve).
+ * Plays/Semana, Grupos, Editar perfil e Compartilhar (link e imagem do chart pessoal).
  */
 export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: ProfileSummary; onEdit: () => void }) {
   const cover = Boolean(coverOf(user.look?.cover));
+  const [shareOpen, setShareOpen] = useState(false);
   return (
     <>
     <ProfileCoverBand look={user.look} />
@@ -41,13 +46,13 @@ export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: 
           <Button variant="outline" size="sm" onClick={onEdit}>
             Editar perfil
           </Button>
-          <Button size="sm" disabled title="Compartilhar perfil (em breve)">
+          <Button size="sm" onClick={() => setShareOpen(true)}>
             <Share2 aria-hidden size={14} /> Compartilhar
           </Button>
         </div>
       </div>
     </section>
-    {/* A música do perfil faz parte do topo, acima das abas. */}
+    <ShareImageDialog preview={shareOpen ? personalSharePreview(user) : null} open={shareOpen} onClose={() => setShareOpen(false)} />
     </>
   );
 }
