@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
-import { Radio } from "lucide-react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Camera, Radio } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
+import { AVATAR_UPLOAD, uploadAvatar } from "@/services/avatar-upload";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog, Modal } from "@/components/ui/Modal";
@@ -186,6 +188,7 @@ function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing
 
   return (
     <SettingsSection title="Informações">
+      <PhotoField user={user} onFeedback={onFeedback} />
       <ul className="flex flex-col">
         {FIELDS.map((field) => (
           <li key={field}>
@@ -236,6 +239,34 @@ function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing
         ))}
       </ul>
     </SettingsSection>
+  );
+}
+
+/** Foto: enviar uma imagem (recortada no centro e reduzida no navegador). */
+function PhotoField({ user, onFeedback }: { user: User; onFeedback: (f: Feedback) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    const r = await uploadAvatar(file);
+    setBusy(false);
+    if (input.current) input.current.value = "";
+    onFeedback(r.ok ? { tone: "success", text: "Foto atualizada." } : { tone: "error", text: r.message });
+  }
+
+  return (
+    <div className="mb-4 flex items-center gap-4">
+      <Avatar person={user} size="lg" className="size-16 shrink-0 text-lg ring-0" />
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <Button variant="outline" size="sm" loading={busy} icon={<Camera aria-hidden size={14} />} onClick={() => input.current?.click()}>
+          {user.avatarUrl ? "Trocar foto" : "Enviar foto"}
+        </Button>
+        <span className="text-xs text-fg-muted">JPG, PNG ou WebP. Usamos o centro da imagem.</span>
+      </div>
+      <input ref={input} type="file" accept={AVATAR_UPLOAD.accept} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => pick(e.target.files?.[0])} />
+    </div>
   );
 }
 

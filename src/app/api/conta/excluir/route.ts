@@ -17,6 +17,10 @@ export async function POST(request: Request) {
   const { data: profile } = await admin.from("profiles").select("removed_at").eq("id", userId).maybeSingle();
   if (!profile?.removed_at) return Response.json({ error: "not-removed" }, { status: 409 });
 
+  // Fotos enviadas (bucket "avatares", pasta da pessoa): saem junto. Falha aqui não impede apagar a conta.
+  const { data: files } = await admin.storage.from("avatares").list(userId);
+  if (files?.length) await admin.storage.from("avatares").remove(files.map((f) => `${userId}/${f.name}`));
+
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) return Response.json({ error: "failed" }, { status: 500 });
   return Response.json({ ok: true });
