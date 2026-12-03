@@ -57,8 +57,8 @@ export function ProfileScreen() {
   const summary = profileSummary(user);
   const tab = parseProfileTab(params.get("aba"));
 
-  function openSettings(editing = false) {
-    setParams({ aba: "configuracao", editar: editing ? "1" : null, categoria: null, semana: null });
+  function openSettings() {
+    setParams({ aba: "configuracao", editar: null, categoria: null, semana: null });
   }
 
   return (
@@ -77,7 +77,7 @@ export function ProfileScreen() {
           <ArrowLeft aria-hidden size={14} />
         </Link>
 
-        <ProfileHeader user={user} summary={summary} onEdit={() => openSettings(true)} />
+        <ProfileHeader user={user} summary={summary} onEdit={() => openSettings()} />
 
         <div className="mt-10 lg:mt-12">
           <Tabs
@@ -104,7 +104,6 @@ export function ProfileScreen() {
             <ProfileSettingsTab
               key={`${user.id}-${params.get("editar") ?? ""}`}
               user={user}
-              startEditing={params.get("editar") === "1"}
               onDeleted={() => {
                 startPageLoading();
                 router.push("/");

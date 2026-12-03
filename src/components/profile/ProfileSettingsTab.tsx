@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Camera, Radio } from "lucide-react";
+import { Camera, Radio, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
-import { AVATAR_UPLOAD, uploadAvatar } from "@/services/avatar-upload";
+import { IconButton } from "@/components/ui/IconButton";
+import { AVATAR_UPLOAD, removeAvatar, uploadAvatar } from "@/services/avatar-upload";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog, Modal } from "@/components/ui/Modal";
@@ -32,14 +33,14 @@ type Feedback = { tone: "success" | "error"; text: string } | null;
  * Configuração do perfil (perfil - configuração no Figma): Informações com "Editar"
  * por campo, Privacidade, Last.fm, Personalização e Zona de perigo.
  */
-export function ProfileSettingsTab({ user, startEditing, onDeleted }: { user: User; startEditing: boolean; onDeleted: () => void }) {
+export function ProfileSettingsTab({ user, onDeleted }: { user: User; onDeleted: () => void }) {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const lastfmReturn = useLastfmReturn();
   return (
     <div className="flex flex-col gap-6">
       {feedback ? <Alert tone={feedback.tone}>{feedback.text}</Alert> : <LastfmReturnNotice result={lastfmReturn} />}
       <div className="grid gap-6 lg:grid-cols-2">
-        <InfoCard user={user} startEditing={startEditing} onFeedback={setFeedback} />
+        <InfoCard user={user} onFeedback={setFeedback} />
         <PrivacyCard user={user} />
       </div>
       <LastfmCard user={user} onFeedback={setFeedback} />
@@ -140,9 +141,9 @@ const FIELD_LABEL: Record<InfoField, string> = { name: "Nome", handle: "Arroba",
 const FIELDS: InfoField[] = ["name", "handle", "email"];
 
 /** Informações: cada campo tem o próprio "Editar". O e-mail troca depois do link de confirmação. */
-function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing: boolean; onFeedback: (f: Feedback) => void }) {
+function InfoCard({ user, onFeedback }: { user: User; onFeedback: (f: Feedback) => void }) {
   const current: Record<InfoField, string> = { name: user.displayName, handle: user.handle, email: user.email ?? "" };
-  const [editing, setEditing] = useState<InfoField | null>(startEditing ? "name" : null);
+  const [editing, setEditing] = useState<InfoField | null>(null);
   const [value, setValue] = useState(current.name);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -246,6 +247,15 @@ function InfoCard({ user, startEditing, onFeedback }: { user: User; startEditing
 function PhotoField({ user, onFeedback }: { user: User; onFeedback: (f: Feedback) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+
+  async function remove() {
+    setBusy(true);
+    const r = await removeAvatar();
+    setBusy(false);
+    setConfirmRemove(false);
+    onFeedback(r.ok ? { tone: "success", text: "Foto removida." } : { tone: "error", text: r.message });
+  }
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -260,11 +270,26 @@ function PhotoField({ user, onFeedback }: { user: User; onFeedback: (f: Feedback
     <div className="mb-4 flex items-center gap-4">
       <Avatar person={user} size="lg" className="size-16 shrink-0 text-lg ring-0" />
       <div className="flex min-w-0 flex-col items-start gap-1">
-        <Button variant="outline" size="sm" loading={busy} icon={<Camera aria-hidden size={14} />} onClick={() => input.current?.click()}>
-          {user.avatarUrl ? "Trocar foto" : "Enviar foto"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" loading={busy} icon={<Camera aria-hidden size={14} />} onClick={() => input.current?.click()}>
+            {user.avatarUrl ? "Trocar foto" : "Enviar foto"}
+          </Button>
+          {user.avatarUrl ? (
+            <IconButton size="sm" label="Remover foto" title="Remover foto" icon={<Trash2 size={16} />} disabled={busy} onClick={() => setConfirmRemove(true)} />
+          ) : null}
+        </div>
         <span className="text-xs text-fg-muted">JPG, PNG ou WebP. Usamos o centro da imagem.</span>
       </div>
+      <ConfirmDialog
+        open={confirmRemove}
+        title="Remover a foto?"
+        description="O perfil volta a mostrar a inicial do seu nome. Você pode enviar outra quando quiser."
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        loading={busy}
+        onConfirm={remove}
+        onCancel={() => setConfirmRemove(false)}
+      />
       <input ref={input} type="file" accept={AVATAR_UPLOAD.accept} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => pick(e.target.files?.[0])} />
     </div>
   );

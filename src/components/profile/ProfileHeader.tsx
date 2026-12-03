@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Share2 } from "lucide-react";
-import { ShareImageDialog, personalSharePreview } from "@/components/group/ExportShare";
+import { Check, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Stat } from "@/components/ui/Stat";
 import type { ProfileSummary } from "@/data/personal-chart";
@@ -15,11 +14,20 @@ import { ProfileCoverBand, accentRing } from "./ProfileLookParts";
 
 /**
  * Topo do perfil (perfil de usuário.jpeg): membro desde, nome, @usuário,
- * Plays/Semana, Grupos, Editar perfil e Compartilhar (link e imagem do chart pessoal).
+ * Plays/Semana, Grupos, Editar perfil e Compartilhar (copia o link do perfil).
  */
 export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: ProfileSummary; onEdit: () => void }) {
   const cover = Boolean(coverOf(user.look?.cover));
-  const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/perfil/${user.handle}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
   return (
     <>
     <ProfileCoverBand look={user.look} />
@@ -46,13 +54,12 @@ export function ProfileHeader({ user, summary, onEdit }: { user: User; summary: 
           <Button variant="outline" size="sm" onClick={onEdit}>
             Editar perfil
           </Button>
-          <Button size="sm" onClick={() => setShareOpen(true)}>
-            <Share2 aria-hidden size={14} /> Compartilhar
+          <Button size="sm" onClick={copyLink} aria-live="polite">
+            {copied ? <Check aria-hidden size={14} /> : <Share2 aria-hidden size={14} />} {copied ? "Link copiado" : "Compartilhar"}
           </Button>
         </div>
       </div>
     </section>
-    <ShareImageDialog preview={shareOpen ? personalSharePreview(user) : null} open={shareOpen} onClose={() => setShareOpen(false)} />
     </>
   );
 }

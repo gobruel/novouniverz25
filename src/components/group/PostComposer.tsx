@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { BookOpen, Disc3, Link2, X } from "lucide-react";
+import { Disc3, Link2, X } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { CoverImage } from "@/components/ui/CoverImage";
@@ -122,9 +122,7 @@ export function PostComposer({ group, viewer }: { group: Group; viewer: User }) 
             <Button type="button" size="sm" variant="ghost" icon={<Disc3 size={16} />} disabled={Boolean(item) || spotify !== null} onClick={() => setPicking(true)}>
               Item do chart
             </Button>
-            <Button type="button" size="sm" variant="ghost" icon={<BookOpen size={16} />} disabled={Boolean(item) || spotify !== null} onClick={() => setPickingAlmanac(true)}>
-              Almanaque
-            </Button>
+            {/* Anexo do Almanaque fora por enquanto ([pensar depois], 02/12/2026); posts antigos com ele continuam aparecendo. */}
             <Button type="button" size="sm" variant="ghost" icon={<Link2 size={16} />} disabled={Boolean(item) || spotify !== null} onClick={() => setSpotify("")}>
               Link do Spotify
             </Button>

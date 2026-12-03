@@ -46,6 +46,7 @@ As regras decididas estão em `regras-do-univer25.md`. Este arquivo trata de ord
 
 - **Comentários do item mais limpos:** sem data e hora em cada linha; só o texto, um abaixo do outro; a hora aparece ao passar o mouse (e para leitor de tela); "editado" discreto; Editar e Apagar (e Denunciar) num menu "⋯" no canto.
 - **Feed, detalhes:** trocar o texto da caixa "Escrever um comentário" por algo como "Escreva algo para o grupo" (é um post); post sem reações mostra um "+ Reagir" discreto só ao passar o mouse.
+- **[pensar depois] Anexo do Almanaque no Feed:** feito em 01/12 e tirado da tela em 02/12; o código e o banco continuam prontos. Decidir se volta e como.
 - **Novos anexos no Feed** (além do item do chart e do Spotify):
   1. **Bolão do #1:** post-enquete "Quem vai ser o #1 da semana que vem?" com 2 a 4 itens; quando o chart fecha, mostra quem acertou. Precisa de regras (prazo para votar, empate, item que sai do top).
   2. **Pódio da semana:** card com o top 3 de uma categoria.
@@ -205,4 +206,3 @@ Uma fatia só deve ser considerada pronta quando:
 - está publicada no ambiente de teste;
 - foi comparada ao Figma;
 - possui documentação de passagem atualizada.
-
