@@ -39,7 +39,7 @@ export function SignUpFlow() {
   const [password, setPassword] = useState("");
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState<"network" | null>(null);
+  const [formError, setFormError] = useState<"network" | "rate-limit" | null>(null);
   const [loading, setLoading] = useState(false);
   // Volta da autorização real no Last.fm (/cadastro?etapa=lastfm&lastfm=…).
   const lastfmReturn = useLastfmReturn();
@@ -64,7 +64,8 @@ export function SignUpFlow() {
     // Com a confirmação desligada no projeto, a conta já entra direto.
     if (result.ok) setStep(result.needsConfirmation ? "confirm-email" : "lastfm");
     else if (result.error === "email-taken") setErrors({ email: "Este e-mail já está cadastrado. Tente entrar." });
-    else setFormError("network");
+    else if (result.error === "weak") setErrors({ password: "Senha fraca. Use uma senha mais longa, misturando letras e números." });
+    else setFormError(result.error === "rate-limit" ? "rate-limit" : "network");
   }
 
   async function connectLastfm() {
@@ -167,6 +168,8 @@ export function SignUpFlow() {
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-busy={loading}>
         {formError === "network" ? (
           <Alert tone="error">Ops. Não conseguimos nos conectar. Verifique sua internet e tente novamente.</Alert>
+        ) : formError === "rate-limit" ? (
+          <Alert tone="warning">Muitas tentativas seguidas. Espere alguns minutos e tente de novo.</Alert>
         ) : null}
         <TextField
           label="Cadastrar com e-mail"

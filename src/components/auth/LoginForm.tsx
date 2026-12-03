@@ -14,12 +14,13 @@ import { profileService } from "@/services/profile";
 import { AuthHeading, authLinkClass } from "./AuthShell";
 
 type Errors = Partial<Record<"email" | "password", string>>;
-type FormError = "wrong-password" | "not-found" | "email-not-confirmed" | "network" | null;
+type FormError = "wrong-password" | "not-found" | "email-not-confirmed" | "rate-limit" | "network" | null;
 
 const formErrorText: Record<Exclude<FormError, null>, string> = {
   "wrong-password": "E-mail ou senha incorretos.",
   "not-found": "Não encontramos uma conta com este e-mail.",
   "email-not-confirmed": "Falta confirmar o e-mail. Abra o link que enviamos no cadastro e tente de novo.",
+  "rate-limit": "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
   network: "Ops. Não conseguimos nos conectar. Verifique sua internet e tente novamente.",
 };
 
@@ -30,6 +31,7 @@ export function LoginForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<FormError>(null);
   const [loading, setLoading] = useState(false);
+  const [resend, setResend] = useState<"idle" | "loading" | "sent" | "rate-limit" | "network">("idle");
   const [signedInUserId, setSignedInUserId] = useState<string | null>(null);
   // Saiu do cadastro antes de "Seu perfil": vai terminar o perfil (decidido em 27/11/2026).
   const [finishProfile, setFinishProfile] = useState(false);
@@ -45,6 +47,7 @@ export function LoginForm() {
     };
     setErrors(next);
     setFormError(null);
+    setResend("idle");
     if (next.email || next.password) return;
 
     setLoading(true);
@@ -88,6 +91,28 @@ export function LoginForm() {
         {formError ? (
           <Alert tone={formError === "network" ? "error" : "warning"}>
             {formErrorText[formError]}
+            {formError === "email-not-confirmed" ? (
+              <>
+                {" "}
+                {resend === "sent" ? (
+                  "Enviamos o link de novo."
+                ) : (
+                  <button
+                    type="button"
+                    className="underline disabled:opacity-60"
+                    disabled={resend === "loading"}
+                    onClick={async () => {
+                      setResend("loading");
+                      const r = await authService.resendConfirmation(email);
+                      setResend(r.ok ? "sent" : r.error);
+                    }}
+                  >
+                    {resend === "loading" ? "Reenviando…" : "Reenviar o e-mail"}
+                  </button>
+                )}
+                {resend === "rate-limit" ? " Espere alguns minutos para pedir de novo." : resend === "network" ? " Não deu para reenviar agora." : null}
+              </>
+            ) : null}
             {formError === "not-found" ? (
               <>
                 {" "}

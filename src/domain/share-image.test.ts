@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { allowedImage, clip, movementLabel, parseShareData, parseShareOptions, postSentence, type ShareImageData } from "./share-image";
+
+const data = (over: Partial<ShareImageData> = {}): ShareImageData => ({
+  kind: "group",
+  title: "Teste",
+  heading: "Semana #5",
+  range: "20–26 nov",
+  totalPlays: 317,
+  rows: { artist: [{ name: "Charli xcx", plays: 24, movement: "up", delta: 1, weeksOnChart: 4 }], track: [], album: [] },
+  ...over,
+});
+
+describe("exportar como imagem", () => {
+  it("rótulo do movimento", () => {
+    expect(movementLabel({ movement: "up", delta: 2 })).toBe("▲2");
+    expect(movementLabel({ movement: "down", delta: 3 })).toBe("▼3");
+    expect(movementLabel({ movement: "new" })).toBe("NEW");
+    expect(movementLabel({ movement: "re-entry" })).toBe("RE");
+    expect(movementLabel({ movement: "same" })).toBe("=");
+    expect(movementLabel({})).toBe("");
+  });
+
+  it("corta nomes longos com reticências", () => {
+    expect(clip("WOR$T GIRL IN AMERICA", 10)).toBe("WOR$T GIR…");
+    expect(clip("IZA", 10)).toBe("IZA");
+  });
+
+  it("frase do post", () => {
+    expect(postSentence(data(), "artist")).toBe("Charli xcx é o novo #1 de artistas do grupo, com 24 plays. É a 4ª semana no chart.");
+    expect(postSentence(data(), "track")).toBe("Ainda não há músicas nesta semana.");
+  });
+
+  it("só aceita imagens https de endereços permitidos", () => {
+    expect(allowedImage("https://cdn-images.dzcdn.net/images/artist/x/500x500.jpg")).toContain("dzcdn.net");
+    expect(allowedImage("https://lastfm.freetls.fastly.net/i/u/300x300/a.png")).toContain("fastly");
+    expect(allowedImage("http://cdn-images.dzcdn.net/a.jpg")).toBeNull();
+    expect(allowedImage("https://169.254.169.254/latest")).toBeNull();
+    expect(allowedImage("https://evil.com/dzcdn.net")).toBeNull();
+  });
+
+  it("confere opções e dados vindos da janela", () => {
+    expect(parseShareOptions({ template: "top10", format: "paisagem", accent: "lima", category: "track" })).toMatchObject({ showPlays: true });
+    expect(parseShareOptions({ template: "x", format: "story", accent: "lima", category: "artist" })).toBeNull();
+    const parsed = parseShareData({ ...data(), rows: { artist: Array.from({ length: 30 }, () => ({ name: "a", plays: -3, imageUrl: "https://x.com/a.png" })) } });
+    expect(parsed?.rows.artist).toHaveLength(10);
+    expect(parsed?.rows.artist[0]).toMatchObject({ plays: 0, imageUrl: null });
+    expect(parsed?.rows.track).toEqual([]);
+  });
+});

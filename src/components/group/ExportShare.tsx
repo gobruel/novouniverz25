@@ -1,19 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Link2 } from "lucide-react";
+import { Check, ImageIcon, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { ImageExporter } from "@/components/share/ImageExporter";
 import { CATEGORIES, getLatestGroupSummary } from "@/data/group-summary";
 import { listActiveMembers } from "@/data/repository";
 import type { Category, Group, MusicItem, User } from "@/domain/types";
 import { profileSummary } from "@/data/personal-chart";
-import { getItem, getUserWeeklyRanking } from "@/data/repository";
+import { getGroupWeekChart, getItem, getUserWeeklyRanking } from "@/data/repository";
+import type { ShareImageData, ShareRow } from "@/domain/share-image";
+import { formatWeekRange } from "@/lib/format";
 import { brDay, periodTitle, readSpecialChart } from "@/data/special-charts";
 import type { SpecialPeriod } from "@/domain/special-charts";
 
 /*
- * Exportar e compartilhar: no lançamento só "Copiar link" (decidido em 29/11/2026).
+ * Exportar e compartilhar: "Copiar link" e a imagem (6 modelos, 02/12/2026). Playlist: depois.
  */
 
 /**
@@ -30,7 +33,18 @@ export interface SharePreview {
   link: string;
   /** Chart especial: nome ("Novembro 2026") e período; sem isto, é a semana. */
   special?: { name: string; range: string };
+  /** Dados da imagem de exportar (top 10 de cada categoria). */
+  image: ShareImageData;
 }
+
+const TOP = 10;
+const rowOf = (item: MusicItem, plays: number, extra: Partial<ShareRow> = {}): ShareRow => ({
+  name: item.name,
+  artist: item.artistName,
+  imageUrl: item.imageUrl ?? null,
+  plays,
+  ...extra,
+});
 
 /** Prévia do chart especial do grupo: o #1 de cada categoria no período. */
 export function specialSharePreview(group: Group, period: SpecialPeriod): SharePreview | null {
@@ -43,6 +57,9 @@ export function specialSharePreview(group: Group, period: SpecialPeriod): ShareP
     top[c] = first ? { item: first.item, plays: first.entry.plays } : null;
   }
   const { title, highlight } = periodTitle(period);
+  const rows = {} as ShareImageData["rows"];
+  for (const [c, res] of results) rows[c] = res.status === "ok" ? res.rows.slice(0, TOP).map((r) => rowOf(r.item, r.entry.plays, { weeksOnChart: r.entry.weeksOnChart })) : [];
+  const members = listActiveMembers(group);
   const lastWeek = artist.weekIds.at(-1) ?? "";
   return {
     title: group.name,
@@ -50,9 +67,18 @@ export function specialSharePreview(group: Group, period: SpecialPeriod): ShareP
     week: { start: lastWeek, end: lastWeek },
     top,
     totalPlays: artist.rows.reduce((sum, row) => sum + row.entry.plays, 0),
-    people: listActiveMembers(group),
+    people: members,
     link: `/grupo/${group.slug}?especial=${period.id}`,
     special: { name: `${title} ${highlight}`, range: `${brDay(period.from)} – ${brDay(period.to)}` },
+    image: {
+      kind: "group",
+      title: group.name,
+      heading: `${title} ${highlight}`,
+      range: `${brDay(period.from)} – ${brDay(period.to)}`,
+      totalPlays: artist.rows.reduce((sum, row) => sum + row.entry.plays, 0),
+      memberCount: members.length,
+      rows,
+    },
   };
 }
 
@@ -62,14 +88,32 @@ export function groupSharePreview(group: Group): SharePreview | null {
   if (!s) return null;
   const top = {} as SharePreview["top"];
   for (const c of CATEGORIES) top[c] = s.top[c] ? { item: s.top[c]!.item, plays: s.top[c]!.entry.plays } : null;
+  const rows = {} as ShareImageData["rows"];
+  for (const c of CATEGORIES) {
+    rows[c] = (getGroupWeekChart(group.id, s.week.id, c)?.entries ?? []).slice(0, TOP).flatMap((e) => {
+      const item = getItem(e.itemId);
+      return item ? [rowOf(item, e.plays, { movement: e.movement, delta: e.delta, weeksOnChart: e.weeksOnChart })] : [];
+    });
+  }
+  const members = listActiveMembers(group);
   return {
     title: group.name,
     weekNumber: s.weekNumber,
     week: s.week,
     top,
     totalPlays: s.totalPlays,
-    people: listActiveMembers(group),
+    people: members,
     link: `/grupo/${group.slug}?semana=${s.weekNumber}`,
+    image: {
+      kind: "group",
+      title: group.name,
+      handle: group.slug,
+      heading: `Semana #${s.weekNumber}`,
+      range: formatWeekRange(s.week.start, s.week.end).replaceAll(" de ", " "),
+      totalPlays: s.totalPlays,
+      memberCount: members.length,
+      rows,
+    },
   };
 }
 
@@ -79,7 +123,16 @@ export function personalSharePreview(user: User): SharePreview | null {
   if (!s.week) return null;
   const week = s.week;
   const top = {} as SharePreview["top"];
+  const rows = {} as ShareImageData["rows"];
   for (const c of CATEGORIES) {
+    rows[c] = (getUserWeeklyRanking(user.id, week.id, c)?.entries ?? [])
+      .slice()
+      .sort((a, b) => a.position - b.position)
+      .slice(0, TOP)
+      .flatMap((e) => {
+        const item = getItem(e.itemId);
+        return item ? [rowOf(item, e.plays)] : [];
+      });
     const first = getUserWeeklyRanking(user.id, week.id, c)?.entries.find((e) => e.position === 1);
     const item = first ? getItem(first.itemId) : undefined;
     top[c] = first && item ? { item, plays: first.plays } : null;
@@ -92,6 +145,16 @@ export function personalSharePreview(user: User): SharePreview | null {
     totalPlays: s.weekPlays,
     people: [user],
     link: `/perfil/${user.handle}`,
+    image: {
+      kind: "personal",
+      title: user.displayName,
+      handle: user.handle,
+      avatarUrl: user.avatarUrl ?? null,
+      heading: `Semana #${s.weekIndex + 1}`,
+      range: formatWeekRange(week.start, week.end).replaceAll(" de ", " "),
+      totalPlays: s.weekPlays,
+      rows,
+    },
   };
 }
 
@@ -128,6 +191,7 @@ function copyLabel(preview: SharePreview, copied: boolean) {
  */
 export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
   const { copied, copy } = useCopyLink(preview);
+  const [imageOpen, setImageOpen] = useState(false);
   return (
     <section aria-labelledby="exportar-titulo" className="rounded-card bg-surface p-5 text-center">
       <h3 id="exportar-titulo" className="text-body3 font-bold">
@@ -141,7 +205,13 @@ export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
       ) : (
         <p className="mt-4 text-label2 text-fg-muted">Ainda não há semana fechada para compartilhar.</p>
       )}
-      <p className="mt-2 text-xs text-fg-muted">Imagem e playlist: em breve.</p>
+      {preview ? (
+        <Button size="sm" variant="ghost" className="mt-2 w-full" icon={<ImageIcon aria-hidden size={16} />} onClick={() => setImageOpen(true)}>
+          Exportar imagem
+        </Button>
+      ) : null}
+      <p className="mt-2 text-xs text-fg-muted">Playlist: em breve.</p>
+      <ShareImageDialog preview={preview} open={imageOpen} onClose={() => setImageOpen(false)} />
       <span aria-live="polite" className="sr-only">
         {copied ? "Link copiado" : ""}
       </span>
@@ -149,22 +219,24 @@ export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
   );
 }
 
-/** Janela "Compartilhar" do chart: por enquanto, só o link. */
+/** Janela "Compartilhar" do chart: o link e a imagem. */
 export function ShareImageDialog({ preview, open, onClose }: { preview: SharePreview | null; open: boolean; onClose: () => void }) {
   const { copied, copy } = useCopyLink(preview);
   // Título curto (cabia em duas linhas); a semana ou o especial vai no texto.
   const what = preview ? (preview.special ? preview.special.name : `a semana #${preview.weekNumber}`) : null;
   return (
-    <Modal open={open} onClose={onClose} title="Compartilhar" className="max-w-md!">
+    <Modal open={open} onClose={onClose} title="Compartilhar" className="max-w-4xl!">
       {!preview ? (
         <p className="text-body3 text-fg-muted">Ainda não há nenhuma semana fechada para compartilhar.</p>
       ) : (
         <div className="flex flex-col gap-3 text-left">
-          <p className="text-body3 text-fg/90">Copie o link de {what} e mande para quem quiser ver o chart.</p>
-          <Button icon={copied ? <Check aria-hidden size={16} /> : <Link2 aria-hidden size={16} />} onClick={copy}>
-            {copyLabel(preview, copied)}
-          </Button>
-          <p className="text-center text-label2 text-fg-muted">Imagem e playlist: em breve.</p>
+          <div className="flex flex-col gap-3 rounded-lg border border-white/10 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-body3 text-fg/90">Copie o link de {what} ou exporte uma imagem.</p>
+            <Button size="sm" className="shrink-0" icon={copied ? <Check aria-hidden size={16} /> : <Link2 aria-hidden size={16} />} onClick={copy}>
+              {copyLabel(preview, copied)}
+            </Button>
+          </div>
+          {open ? <ImageExporter data={preview.image} /> : null}
           <span aria-live="polite" className="sr-only">
             {copied ? "Link copiado" : ""}
           </span>

@@ -72,6 +72,18 @@ describe("cliente do Last.fm", () => {
     expect(await pauseOf()).toBe(1);
   });
 
+  it("erro 33 (Pro Required): pausa de 6 h e nenhuma chamada sai nesse tempo", async () => {
+    const f = fakeClient(() => ({ body: { error: 33, message: "Pro Required" } }));
+    const t = f.now();
+    const r = await f.client.call("user.getInfo");
+    if (r.ok) throw new Error("devia falhar");
+    expect(r.error).toMatchObject({ kind: "temporary", code: "33" });
+    expect(Math.round((r.error.retryAfter!.getTime() - t) / 60_000)).toBe(360);
+    const before = f.calls.length;
+    expect((await f.client.call("user.getInfo")).ok).toBe(false);
+    expect(f.calls.length).toBe(before);
+  });
+
   it("URL de autorização leva a chave e o retorno", () => {
     const { client } = fakeClient(() => ({ body: {} }));
     const url = new URL(client.authorizeUrl("http://localhost:3000/api/lastfm/retorno"));

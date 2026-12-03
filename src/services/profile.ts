@@ -61,6 +61,7 @@ const PHOTO_ERRORS: Record<string, string> = {
   "no-photo": "Seu perfil do Last.fm não tem foto.",
   "not-connected": "Conecte o Last.fm para usar a foto de lá.",
   "not-authenticated": "Sua sessão terminou. Entre de novo para continuar.",
+  "lastfm-pro": "O Last.fm está bloqueando a leitura de perfis desde 01/12. Tente de novo quando liberarem.",
 };
 
 const HANDLE_ERRORS: Record<string, string> = {

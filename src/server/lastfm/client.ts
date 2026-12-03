@@ -111,6 +111,11 @@ export class LastfmClient {
 
     if (data && typeof data.error === "number") {
       const code = String(data.error);
+      if (code === "33") {
+        // Last.fm passou a exigir assinatura Pro para leitura: pausa longa em vez de tentar sem parar.
+        this.pausedUntil = this.now() + LASTFM_QUEUE.proRequiredPauseMinutes * 60_000;
+        return { ok: false, error: { kind: "temporary", code, message: data.message ?? "Pro Required", retryAfter: new Date(this.pausedUntil) } };
+      }
       if (code === "29") return { ok: false, error: { ...this.pause(), message: data.message ?? "Limite do Last.fm." } };
       return { ok: false, error: { kind: PERMANENT.has(code) ? "permanent" : "temporary", code, message: data.message ?? "" } };
     }

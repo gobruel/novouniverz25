@@ -4,11 +4,11 @@ import { supabase } from "@/lib/supabase";
 
 export type SignUpResult =
   | { ok: true; email: string; /** O Supabase pede a confirmação por e-mail antes de entrar. */ needsConfirmation: boolean }
-  | { ok: false; error: "email-taken" | "network" };
+  | { ok: false; error: "email-taken" | "weak" | "rate-limit" | "network" };
 export type SignInResult =
   | { ok: true; userId: string }
-  | { ok: false; error: "wrong-password" | "not-found" | "email-not-confirmed" | "network" };
-export type RecoveryResult = { ok: true } | { ok: false; error: "network" };
+  | { ok: false; error: "wrong-password" | "not-found" | "email-not-confirmed" | "rate-limit" | "network" };
+export type RecoveryResult = { ok: true } | { ok: false; error: "rate-limit" | "network" };
 export type LastfmConnectResult = { ok: true; username: string } | { ok: false; error: "network" };
 export type NewPasswordResult = { ok: true } | { ok: false; error: "expired" | "same-password" | "weak" | "network" };
 
@@ -18,6 +18,8 @@ export interface AuthService {
   requestPasswordReset(email: string): Promise<RecoveryResult>;
   /** Nova senha, depois do link do e-mail de recuperação. */
   setNewPassword(password: string): Promise<NewPasswordResult>;
+  /** Reenvia o e-mail de confirmação do cadastro (login com e-mail ainda não confirmado). */
+  resendConfirmation(email: string): Promise<RecoveryResult>;
   /**
    * Autorização no próprio Last.fm: leva a pessoa para o Last.fm (a promessa não termina) e ela volta para a mesma
    * tela com "?lastfm=" (conectado, em-uso, negado, expirado ou erro), ou
@@ -38,6 +40,11 @@ function isNetworkError(error: { name?: string; status?: number } | null) {
   return Boolean(error && (error.name === "AuthRetryableFetchError" || error.status === 0 || error.status === undefined));
 }
 
+/** Limite de envios/tentativas do Supabase Auth (HTTP 429 ou código *_rate_limit). */
+function isRateLimit(error: { status?: number; code?: string } | null) {
+  return Boolean(error && (error.status === 429 || /rate_limit/.test(error.code ?? "")));
+}
+
 export const authService: AuthService = {
   async signUp({ email, password }) {
     const { data, error } = await supabase().auth.signUp({
@@ -48,6 +55,8 @@ export const authService: AuthService = {
     });
     if (error) {
       if (error.code === "user_already_exists" || /already registered/i.test(error.message)) return { ok: false, error: "email-taken" };
+      if (error.code === "weak_password") return { ok: false, error: "weak" };
+      if (isRateLimit(error)) return { ok: false, error: "rate-limit" };
       return { ok: false, error: "network" };
     }
     // Com a confirmação ligada, o Supabase responde igual para e-mail já cadastrado, mas sem identidades.
@@ -60,6 +69,7 @@ export const authService: AuthService = {
     const { data, error } = await supabase().auth.signInWithPassword({ email: norm(email), password });
     if (error) {
       if (error.code === "email_not_confirmed") return { ok: false, error: "email-not-confirmed" };
+      if (isRateLimit(error)) return { ok: false, error: "rate-limit" };
       if (isNetworkError(error)) return { ok: false, error: "network" };
       // O Supabase não diz se a conta existe (bom: não revela quem tem cadastro).
       return { ok: false, error: "wrong-password" };
@@ -70,7 +80,18 @@ export const authService: AuthService = {
 
   async requestPasswordReset(email) {
     const { error } = await supabase().auth.resetPasswordForEmail(norm(email), { redirectTo: returnUrl("/redefinir-senha") });
-    // Sempre "enviado" (inclusive se a conta não existe); só a falha de rede aparece.
+    // Sempre "enviado" (inclusive se a conta não existe); só o limite de envios e a falha de rede aparecem.
+    if (isRateLimit(error)) return { ok: false, error: "rate-limit" };
+    return isNetworkError(error) ? { ok: false, error: "network" } : { ok: true };
+  },
+
+  async resendConfirmation(email) {
+    const { error } = await supabase().auth.resend({
+      type: "signup",
+      email: norm(email),
+      options: { emailRedirectTo: returnUrl("/cadastro?etapa=lastfm") },
+    });
+    if (isRateLimit(error)) return { ok: false, error: "rate-limit" };
     return isNetworkError(error) ? { ok: false, error: "network" } : { ok: true };
   },
 

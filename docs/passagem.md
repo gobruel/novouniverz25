@@ -5,20 +5,23 @@ Histórico detalhado no Git: até 29/11 em `git show 5c9df28:docs/passagem.md`; 
 
 O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 
-## Estado atual (01/12/2026)
+## Estado atual (02/12/2026)
 
-- **Produto pronto e no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque, Match por plays, Comparar, Exportar por link. Conquistas, imagem de exportar e playlist mostram "Em breve".
+- **Produto pronto e no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque, Match por plays, Comparar, Exportar por link e por imagem (6 modelos, 02/12). Conquistas e playlist mostram "Em breve".
 - **Lançamento do teste fechado** (6 a 8 pessoas; `prioridades.md` › Checklist): L1 segurança, L2 Termos/Privacidade/idade 18, L3 prontidão (backup, gêneros em lotes, custos) e L4 ensaio geral feitos. L5 produção quase pronto: 24 migrações no `univer25-prod`, variáveis na Vercel, push feito.
 - **Sincronização:** rodadas de até 5 min encadeadas; `/api/sync/rotina` responde 202 e trabalha em `after()` (`src/server/sync/routine-round.ts`); trabalho parado há 6 min volta à fila; o `useSyncPolling` (no `SessionGate`) acorda a fila a cada 2 min enquanto sincroniza. Conferido na produção em 30/11 com a conta do Gabriel.
 - **Ajustes de 01/12** (Chart Run menor, banner do perfil, especiais e música do Last.fm no perfil, convite sem login, Almanaque refeito, celular, seletor de período, Feed com 10 posts, anexo do Almanaque): enviados em 01/12; build ok.
+- **Last.fm bloqueado (01/12):** erro 33 "Pro Required" em toda leitura com chave gratuita; a sincronização está parada. Fila pausa 6 h por erro 33 e há uma faixa de aviso (`LASTFM_SERVICE_NOTICE`). Aguardando resposta do partners@last.fm.
+- **Ajustes de 02/12** (erro 33, login com limite de tentativas/senha fraca/reenvio da confirmação, exportar imagem, aba Membros reorganizada): commitados, sem push.
 - **Migração `20261201120000_anexo_almanaque.sql`:** aplicada no teste e no prod em 01/12 (backup dos dois antes). 25 migrações no prod.
-- **Testes:** `npm test` = 389; tsc e lint ok.
+- **Testes:** `npm test` = 395; tsc e lint ok.
 
 ## Próximo passo
 
 Fase de ajustes: o Gabriel testa a plataforma e traz bugs e melhorias, um por vez.
 Pendências do L5: conferir o perfil do Gabriel depois que o histórico e os gêneros terminarem; confirmação de e-mail voltando para o cadastro (Redirect URLs do prod com `https://novouniverz25.vercel.app/**`). Depois, marcar o L5 em `prioridades.md`.
-Tudo enviado em 01/12 (push até `63173ab`).
+Enviado até `29fffad`; os commits seguintes (01–02/12) esperam o ok do Gabriel para o push.
+A conversar: modo claro "Névoa" e envio de foto de perfil (precisa de migração).
 Em aberto (`[DECIDIR]` nas regras): recorde "mais itens no chart ao mesmo tempo"; virada da semana na quinta 21h.
 
 ## Ambientes

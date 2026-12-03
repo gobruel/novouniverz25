@@ -36,7 +36,8 @@ export async function GET(request: Request) {
 
   const session = await getLastfmSession(lastfmClient(), token);
   if (!session.ok) {
-    const result = session.error.code === "14" || session.error.code === "15" ? "negado" : "erro";
+    const code = session.error.code;
+    const result = code === "14" || code === "15" ? "negado" : code === "33" ? "pro" : "erro";
     return back(request, state.back, result, `auth.getSession ${session.error.code}`);
   }
 

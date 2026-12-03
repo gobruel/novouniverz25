@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { buttonClasses } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "@/lib/cn";
+import { LASTFM_SERVICE_NOTICE } from "@/data/lastfm-messages";
 import { NotificationsBell } from "./NotificationsBell";
 
 /**
@@ -47,6 +48,11 @@ export function Header({
           {avatar}
         </div>
       </div>
+      {LASTFM_SERVICE_NOTICE.active && variant === "app" ? (
+        <p role="status" className="border-t border-warning-500/30 bg-warning-500/10 px-4 py-2 text-center text-label2 text-fg/90 sm:px-8">
+          {LASTFM_SERVICE_NOTICE.text}
+        </p>
+      ) : null}
     </header>
   );
 }

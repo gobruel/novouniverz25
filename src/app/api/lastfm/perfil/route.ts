@@ -20,7 +20,7 @@ async function context(request: Request) {
   const info = await getLastfmUserInfo(lastfmClient(), conn.username as string);
   if (!info.ok) {
     console.warn(`[lastfm/perfil] user.getInfo ${info.error.code}`);
-    return { error: Response.json({ error: "lastfm" }, { status: 502 }) };
+    return { error: Response.json({ error: info.error.code === "33" ? "lastfm-pro" : "lastfm" }, { status: 502 }) };
   }
   return { admin, userId, info: info.data };
 }

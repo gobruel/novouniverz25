@@ -13,7 +13,7 @@ import { AuthHeading, authLinkClass } from "./AuthShell";
 export function RecoveryFlow() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [network, setNetwork] = useState(false);
+  const [network, setNetwork] = useState<false | "network" | "rate-limit">(false);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -23,7 +23,7 @@ export function RecoveryFlow() {
     const result = await authService.requestPasswordReset(email);
     setLoading(false);
     if (result.ok) setSent(true);
-    else setNetwork(true);
+    else setNetwork(result.error);
   }
 
   async function onSubmit(e: FormEvent) {
@@ -48,7 +48,11 @@ export function RecoveryFlow() {
           <Button size="sm" loading={loading} onClick={send}>
             Tentar novamente
           </Button>
-          {network ? <Alert tone="error">Não conseguimos reenviar. Tente de novo em instantes.</Alert> : null}
+          {network === "rate-limit" ? (
+            <Alert tone="warning">Muitas tentativas seguidas. Espere alguns minutos e tente de novo.</Alert>
+          ) : network ? (
+            <Alert tone="error">Não conseguimos reenviar. Tente de novo em instantes.</Alert>
+          ) : null}
           <Link href="/entrar" className={`${authLinkClass} underline`}>
             Voltar para o login
           </Link>
@@ -63,7 +67,9 @@ export function RecoveryFlow() {
         Insira seu endereço de e-mail e enviaremos um link para redefinir sua senha.
       </AuthHeading>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5" aria-busy={loading}>
-        {network ? (
+        {network === "rate-limit" ? (
+          <Alert tone="warning">Muitas tentativas seguidas. Espere alguns minutos e tente de novo.</Alert>
+        ) : network ? (
           <Alert tone="error">Ops. Não conseguimos nos conectar. Verifique sua internet e tente novamente.</Alert>
         ) : null}
         <TextField

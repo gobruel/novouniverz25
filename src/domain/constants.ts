@@ -95,6 +95,8 @@ export const ARTIST_BRACKET_MARKERS = [...ARTIST_FEATURE_MARKERS, "remix"] as co
 export const LASTFM_QUEUE = {
   requestsPerSecond: 2,
   rateLimitBackoffMinutes: [1, 2, 4, 8],
+  /** Erro 33 ("Pro Required", desde 01/12/2026): a fila pausa e só tenta de novo depois disto. */
+  proRequiredPauseMinutes: 360,
   /** Itens por página do histórico de scrobbles (máximo da API). */
   pageSize: 200,
 } as const;
