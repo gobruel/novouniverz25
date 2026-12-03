@@ -5,6 +5,7 @@ import { listActiveMembers, listWeeksForGroup } from "@/data/repository";
 import type { Group } from "@/domain/types";
 import { formatLongDate } from "@/lib/format";
 import { NextChartCountdown } from "./NextChartCountdown";
+import { CopyInviteButton } from "./CopyInviteButton";
 
 /**
  * Topo do grupo (grupo.jpeg): nome, tagline, criação, semanas e membros.
@@ -22,6 +23,7 @@ export function GroupHeader({ group }: { group: Group }) {
         {group.status === "draft" ? <Tag tone="warning">Rascunho</Tag> : null}
         {!group.entriesOpen ? <Tag tone="neutral">Entradas fechadas</Tag> : null}
         <span className="font-mono text-label2 text-fg/90">Criado em {formatLongDate(group.createdAt)}</span>
+        <CopyInviteButton group={group} />
       </div>
       <div className="mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div className="min-w-0 basis-full lg:basis-0 lg:flex-1">

@@ -48,7 +48,7 @@ export function ChartToolbar({
   const activeCount = filters.movements.length + filters.hiddenStats.length + filters.listeners.length;
 
   return (
-    // Celular: o wrapper some (contents) e os ícones ficam na linha do seletor; a busca desce para a linha de baixo.
+    // Celular: o wrapper some (contents); o seletor ocupa a linha de cima e a busca divide a de baixo com os ícones (cabe em qualquer largura).
     <div className="contents sm:relative sm:flex sm:min-w-0 sm:flex-1 sm:flex-nowrap sm:items-center sm:gap-2">
       <SearchField
         label={searchLabel}
@@ -56,7 +56,7 @@ export function ChartToolbar({
         value={filters.query}
         onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
         disabled={disabled}
-        className="order-last w-full min-w-0 sm:order-none sm:flex-1"
+        className="min-w-0 flex-1 basis-40 sm:basis-auto"
       />
       <Popover
         open={filterOpen}

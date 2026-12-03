@@ -24,7 +24,13 @@ export function SessionGate() {
     startRemoteSync();
     const check = () => {
       // Só decide depois da primeira leitura (versão -1 = ainda carregando).
-      if (getDbVersion() < 0 || getDb().session.userId || !needsLogin(path)) return;
+      if (getDbVersion() < 0) return;
+      // Logado na landing: vai direto para o Dashboard (a landing é para quem não tem conta).
+      if (getDb().session.userId) {
+        if (path === "/") router.replace("/dashboard");
+        return;
+      }
+      if (!needsLogin(path)) return;
       const back = window.location.pathname + window.location.search;
       router.replace(`/entrar?voltar=${encodeURIComponent(back)}`);
     };

@@ -152,14 +152,15 @@ export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
 /** Janela "Compartilhar" do chart: por enquanto, só o link. */
 export function ShareImageDialog({ preview, open, onClose }: { preview: SharePreview | null; open: boolean; onClose: () => void }) {
   const { copied, copy } = useCopyLink(preview);
-  const title = preview ? (preview.special ? `Compartilhar ${preview.special.name}` : `Compartilhar a semana #${preview.weekNumber}`) : "Compartilhar";
+  // Título curto (cabia em duas linhas); a semana ou o especial vai no texto.
+  const what = preview ? (preview.special ? preview.special.name : `a semana #${preview.weekNumber}`) : null;
   return (
-    <Modal open={open} onClose={onClose} title={title} className="max-w-md!">
+    <Modal open={open} onClose={onClose} title="Compartilhar" className="max-w-md!">
       {!preview ? (
         <p className="text-body3 text-fg-muted">Ainda não há nenhuma semana fechada para compartilhar.</p>
       ) : (
         <div className="flex flex-col gap-3 text-left">
-          <p className="text-body3 text-fg/90">Copie o link e mande para quem quiser ver o chart.</p>
+          <p className="text-body3 text-fg/90">Copie o link de {what} e mande para quem quiser ver o chart.</p>
           <Button icon={copied ? <Check aria-hidden size={16} /> : <Link2 aria-hidden size={16} />} onClick={copy}>
             {copyLabel(preview, copied)}
           </Button>

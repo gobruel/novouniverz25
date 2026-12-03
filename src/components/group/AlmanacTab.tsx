@@ -31,11 +31,10 @@ export function AlmanacTab({ group }: { group: Group }) {
   const [debutPosition, setDebutPosition] = useState(0);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
-  // All Kill: por semana (padrão, da primeira à última) ou por artista (ranking).
-  const [killView, setKillView] = useState<"semana" | "artista">("semana");
   const [killSort, setKillSort] = useState<KillSort>("antigas");
   const record = ALMANAC_RECORDS.find((r) => r.id === recordId) ?? ALMANAC_RECORDS[0];
-  const byWeek = record.id === "all-kill" && killView === "semana";
+  // All Kill: lista por semana com "Ordenar" (o ranking por artista saiu em 01/12/2026).
+  const byWeek = record.id === "all-kill";
   const result = readAlmanac(group, record.id, category, debutPosition);
   const kills = byWeek ? sortKills(readAllKillWeeks(group), killSort) : null;
   const killPages = kills?.status === "ok" ? Math.max(1, Math.ceil(kills.rows.length / PAGE_SIZE)) : 1;
@@ -137,18 +136,6 @@ export function AlmanacTab({ group }: { group: Group }) {
 
           {/* Seletores em cima da tabela (pedido em 01/12/2026). */}
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {record.id === "all-kill" ? (
-              <SegmentedControl
-                label="Ver o All Kill"
-                size="sm"
-                options={[
-                  { value: "semana" as const, label: "Por semana" },
-                  { value: "artista" as const, label: "Por artista" },
-                ]}
-                value={killView}
-                onChange={reset(setKillView)}
-              />
-            ) : null}
             {byWeek ? (
               <label className="flex items-center gap-2 text-label2">
                 Ordenar
@@ -313,13 +300,13 @@ function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (
   );
 }
 
-function ItemCell({ item }: { item: MusicItem }) {
+function ItemCell({ item, hideArtist = false }: { item: MusicItem; hideArtist?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <CoverImage src={item.imageUrl} alt="" category={item.category} className="size-10 shrink-0 rounded-lg" />
       <span className="min-w-0">
         <span className="block truncate text-label1 font-bold">{item.name}</span>
-        {item.artistName ? <span className="block truncate text-xs text-fg-muted">{item.artistName}</span> : null}
+        {item.artistName && !hideArtist ? <span className="block truncate text-xs text-fg-muted">{item.artistName}</span> : null}
       </span>
     </div>
   );
@@ -356,10 +343,10 @@ function AllKillTable({ rows, weekLink }: { rows: AllKillWeekRow[]; weekLink: (w
               </p>
             </td>
             <td className="hidden py-2.5 pl-3 md:table-cell">
-              <ItemCell item={r.track} />
+              <ItemCell item={r.track} hideArtist />
             </td>
             <td className="hidden py-2.5 pl-3 md:table-cell">
-              <ItemCell item={r.album} />
+              <ItemCell item={r.album} hideArtist />
             </td>
           </tr>
         ))}

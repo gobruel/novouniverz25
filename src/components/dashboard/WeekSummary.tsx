@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ShareImageDialog, groupSharePreview } from "@/components/group/ExportShare";
 import { BarChart3, CalendarClock, Disc3, Hourglass, Mic2, Music, Share2 } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { AvatarStack } from "@/components/ui/Avatar";
@@ -33,8 +34,11 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
   const adminName = getUser(activeMembers(group).find((m) => m.role === "admin")?.userId ?? "")?.displayName;
   // Frase de gênero (decidido em 28/11/2026): o gênero #1 dos artistas e quanto a fatia dele mudou desde a semana anterior.
   const shift = summary ? weekGenreShift(group, summary.week) : null;
+  const [shareOpen, setShareOpen] = useState(false);
 
   return (
+    <>
+    <ShareImageDialog preview={groupSharePreview(group)} open={shareOpen} onClose={() => setShareOpen(false)} />
     <section aria-labelledby="resumo-titulo" className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-12">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -47,10 +51,10 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
           ) : null}
           <button
             type="button"
-            disabled
-            title="Compartilhamento fica para a Fase 3"
-            aria-label="Compartilhar resumo (em breve)"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-secondary-500 text-secondary-500 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => setShareOpen(true)}
+            title="Compartilhar"
+            aria-label="Compartilhar o chart da semana"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-secondary-500 text-secondary-500 hover:bg-secondary-500/15"
           >
             <Share2 aria-hidden size={16} />
           </button>
@@ -64,10 +68,13 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
             </h1>
             {group.tagline ? <p className="mt-1 text-base text-fg-muted sm:text-lg">{group.tagline}</p> : null}
           </div>
-          <Link href={groupHref(group.slug)} className={buttonClasses("primary", "lg")}>
-            <BarChart3 aria-hidden size={20} />
-            Ver chart completo
-          </Link>
+          {/* No celular, "Ver chart completo" desce para depois dos itens (pedido em 02/12/2026). */}
+          <div className="hidden sm:block">
+            <Link href={groupHref(group.slug)} className={buttonClasses("primary", "lg")}>
+              <BarChart3 aria-hidden size={20} />
+              Ver chart completo
+            </Link>
+          </div>
         </div>
 
         {justStarted ? (
@@ -106,6 +113,12 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         ) : (
           <NoChartYet group={group} />
         )}
+        <div className="mt-6 sm:hidden">
+          <Link href={groupHref(group.slug)} className={`${buttonClasses("primary", "lg")} w-full`}>
+            <BarChart3 aria-hidden size={20} />
+            Ver chart completo
+          </Link>
+        </div>
         {summary?.provisional ? (
           <p className="mt-4 text-label2 text-fg-muted">
             Semana #{summary.weekNumber} · chart provisório, a partir de dados fictícios.
@@ -161,6 +174,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         }}
       />
     </section>
+    </>
   );
 }
 

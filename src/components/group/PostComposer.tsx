@@ -278,7 +278,7 @@ function AlmanacPicker({ open, group, onClose, onPick }: { open: boolean; group:
                     onPick({
                       kind: "almanac",
                       record: record.id,
-                      weekLabel: record.title,
+                      weekLabel: `${record.title} · #${row.rank} · ${row.value} ${record.valueLabel.toLowerCase()}`,
                       category: cat,
                       itemId: row.item.id,
                       name: row.item.name,
