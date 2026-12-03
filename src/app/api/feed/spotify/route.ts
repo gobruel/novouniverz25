@@ -47,7 +47,23 @@ export async function POST(request: Request) {
   } catch {
     // oEmbed fora do ar: fica só o botão "Ouvir no Spotify".
   }
+  // Artista: oEmbed não traz; a descrição da página pública começa por ele
+  // ("Artista · Álbum · 2025"). Só faixa e álbum; se falhar, fica sem.
+  let artist: string | null = null;
+  if (title && /\/(track|album)\//.test(post.spotify_url)) {
+    try {
+      const page = await fetch(post.spotify_url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "Accept-Language": "pt-BR" } });
+      if (page.ok) {
+        const html = (await page.text()).slice(0, 200_000);
+        const desc = /<meta[^>]+property="og:description"[^>]+content="([^"]*)"/i.exec(html)?.[1] ?? "";
+        const first = desc.split(" · ")[0]?.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').trim();
+        artist = first && first.length <= 200 && desc.includes(" · ") ? first : null;
+      }
+    } catch {
+      // Página fora do ar: fica sem artista.
+    }
+  }
   if (!title) return Response.json({ ok: false });
-  const { error } = await admin.rpc("set_post_spotify_meta", { p_post: postId, p_title: title, p_image: image });
+  const { error } = await admin.rpc("set_post_spotify_meta", { p_post: postId, p_title: title, p_image: image, p_artist: artist });
   return Response.json({ ok: !error });
 }

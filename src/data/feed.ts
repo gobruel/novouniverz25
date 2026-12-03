@@ -36,7 +36,7 @@ export type FeedAttachment =
   | { kind: "item"; week: string; category: Category; item: FeedItemRef }
   /** Item do Almanaque (01/12/2026): o recorde é recalculado na tela. */
   | { kind: "almanac"; record: AlmanacRecordId; category: Category; item: FeedItemRef }
-  | { kind: "spotify"; url: string; title: string | null; imageUrl: string | null };
+  | { kind: "spotify"; url: string; title: string | null; imageUrl: string | null; artist?: string | null };
 
 export interface FeedPost {
   id: string;

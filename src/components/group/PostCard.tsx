@@ -224,6 +224,7 @@ function Attachment({ attachment, group }: { attachment: FeedAttachment; group: 
         )}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-label1 font-extrabold text-primary-200 uppercase">{attachment.title ?? "Spotify"}</span>
+          {attachment.artist ? <span className="block truncate text-label2 text-fg/85">{attachment.artist}</span> : null}
           {kind ? <span className="mt-1 inline-block rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold">{SPOTIFY_KIND_LABEL[kind]}</span> : null}
         </span>
         <SpotifyIcon className="size-7 shrink-0 text-[#1ed760]" />

@@ -187,7 +187,7 @@ describe("posts do Feed", () => {
 
   it("anexo: só links do open.spotify.com (faixa, álbum, artista, playlist), guardados sem a query", async () => {
     await rpc(beto, "create_post", [grupo, "ouve", { kind: "spotify", url: "https://open.spotify.com/intl-pt/track/4uLU6hMCjMI75M1A2tKUQC?si=abc" }]);
-    expect((await feed(ana))[0].attachment).toEqual({ kind: "spotify", url: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC", title: null, imageUrl: null });
+    expect((await feed(ana))[0].attachment).toEqual({ kind: "spotify", url: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC", title: null, imageUrl: null, artist: null });
     for (const url of [
       "http://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
       "https://open.spotify.com.evil.com/track/4uLU6hMCjMI75M1A2tKUQC",
