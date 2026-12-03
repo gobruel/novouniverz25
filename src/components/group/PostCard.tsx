@@ -216,19 +216,15 @@ function Attachment({ attachment, group }: { attachment: FeedAttachment; group: 
   if (attachment.kind === "spotify") {
     const kind = parseSpotifyUrl(attachment.url)?.kind;
     return (
-      <a href={attachment.url} target="_blank" rel="noopener noreferrer" className={CARD}>
+      <a href={attachment.url} target="_blank" rel="noopener noreferrer" aria-label={`${attachment.title ?? "Link"} no Spotify`} className={CARD}>
         {attachment.imageUrl ? (
           <CoverImage src={attachment.imageUrl} alt="" category="album" className="size-14 shrink-0 rounded-md" />
         ) : (
-          <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-md bg-black/30">
-            <SpotifyIcon className="size-7 text-[#1ed760]" />
-          </span>
+          <span aria-hidden className="size-14 shrink-0 rounded-md bg-black/30" />
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-label1 font-extrabold text-primary-200">{attachment.title ?? "Ouvir no Spotify"}</span>
-          <span className="mt-0.5 block font-mono text-xs text-fg-muted">
-            {kind ? `${SPOTIFY_KIND_LABEL[kind]} · ` : ""}Ouvir no Spotify
-          </span>
+          <span className="block truncate text-label1 font-extrabold text-primary-200 uppercase">{attachment.title ?? "Spotify"}</span>
+          {kind ? <span className="mt-1 inline-block rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold">{SPOTIFY_KIND_LABEL[kind]}</span> : null}
         </span>
         <SpotifyIcon className="size-7 shrink-0 text-[#1ed760]" />
       </a>
@@ -237,39 +233,47 @@ function Attachment({ attachment, group }: { attachment: FeedAttachment; group: 
 
   const { weekNumber, entry } = attachedItemView(group, attachment);
   const week = weekFromFriday(attachment.week);
-  const href = `/grupo/${group.slug}?semana=${week.id}${attachment.category !== "artist" ? `&categoria=${CATEGORY_PARAM[attachment.category]}` : ""}`;
-  const meta = [CATEGORY_LABEL[attachment.category], weekNumber ? `Semana #${weekNumber}` : null, formatWeekRange(week.start, week.end)].filter(Boolean).join(" · ");
+  const href = `/grupo/${group.slug}?semana=${week.id}${attachment.category !== "artist" ? `&categoria=${CATEGORY_PARAM[attachment.category]}` : ""}&item=${encodeURIComponent(attachment.item.id)}`;
   const stats = entry
     ? ATTACHMENT_STATS.map((s) => ({ label: s.label, value: s.key === "peak" ? `#${entry.peak}` : formatNumber(entry[s.key]) }))
     : [];
 
   return (
-    <Link href={href} className={`${CARD} flex-wrap`} aria-label={`${attachment.item.name}${entry ? `, #${entry.position}` : ""} no chart (${meta}). Ver no chart.`}>
-      {entry ? (
-        <span className="flex w-10 shrink-0 flex-col items-center gap-1">
-          <span className="text-h4 leading-none">#{entry.position}</span>
-          <MovementBadge movement={entry.movement} delta={entry.delta} />
+    <Link href={href} className={`${CARD} flex-col !items-stretch`} aria-label={`${attachment.item.name}${entry ? `, #${entry.position}` : ""} na semana ${weekNumber ?? ""}. Ver no chart.`}>
+      {/* Topo: semana no estilo do chart, datas embaixo; categoria no canto oposto. */}
+      <span className="flex items-start justify-between gap-3">
+        <span>
+          <span className="block text-body3 leading-none font-extrabold italic">
+            Semana <span className="text-primary-300">#{weekNumber ?? "–"}</span>
+          </span>
+          <span className="mt-1 block font-mono text-xs text-fg-muted">{formatWeekRange(week.start, week.end)}</span>
         </span>
-      ) : null}
-      <CoverImage src={attachment.item.imageUrl} alt="" category={attachment.category} className="size-14 shrink-0 rounded-md" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-label1 font-extrabold text-primary-200 uppercase">{attachment.item.name}</span>
-        {attachment.item.artistName ? <span className="block truncate text-label2 text-fg/85">{attachment.item.artistName}</span> : null}
-        {entry ? <span className="block font-mono text-xs text-fg-muted sm:hidden">{formatNumber(entry.plays)} plays</span> : null}
+        <span className="rounded-full border border-white/20 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase">{CATEGORY_LABEL[attachment.category]}</span>
       </span>
-      {stats.length > 0 ? (
-        <span className="hidden shrink-0 gap-4 sm:flex">
-          {stats.map((s) => (
-            <span key={s.label} className="flex flex-col items-center">
-              <span className="font-mono text-body3 font-bold tabular-nums">{s.value}</span>
-              <span className="text-xs font-bold tracking-wide text-fg-muted uppercase">{s.label}</span>
-            </span>
-          ))}
+      <span className="flex items-center gap-3 sm:gap-4">
+        {entry ? (
+          <span className="flex w-10 shrink-0 flex-col items-center gap-1.5">
+            <span className="text-h4 leading-none">{entry.position}</span>
+            <MovementBadge movement={entry.movement} delta={entry.delta} />
+          </span>
+        ) : null}
+        <CoverImage src={attachment.item.imageUrl} alt="" category={attachment.category} className="size-14 shrink-0 rounded-md" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-label1 font-extrabold text-primary-200 uppercase">{attachment.item.name}</span>
+          {attachment.item.artistName ? <span className="block truncate text-label2 text-fg/85">{attachment.item.artistName}</span> : null}
+          {entry ? <span className="block font-mono text-xs text-fg-muted sm:hidden">{formatNumber(entry.plays)} plays</span> : null}
         </span>
-      ) : null}
-      <ChevronRight aria-hidden size={18} className="shrink-0 text-fg-muted" />
-      {/* Rodapé em largura inteira: categoria, semana e datas não disputam espaço com o nome. */}
-      <span className="basis-full border-t border-white/10 pt-2 font-mono text-xs text-fg-muted">{meta}</span>
+        {stats.length > 0 ? (
+          <span className="hidden shrink-0 gap-4 sm:flex">
+            {stats.map((s) => (
+              <span key={s.label} className="flex flex-col items-center">
+                <span className="font-mono text-body3 font-bold tabular-nums">{s.value}</span>
+                <span className="text-xs font-bold tracking-wide text-fg-muted uppercase">{s.label}</span>
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </span>
     </Link>
   );
 }

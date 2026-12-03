@@ -44,6 +44,17 @@ export function ChartTab({
   const week = weekIndex >= 0 ? weeks[weekIndex] : null;
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
+  // ?item=<id> (card do Feed): rola até o item e destaca por um instante.
+  const targetItem = params.get("item");
+  useEffect(() => {
+    if (!targetItem) return;
+    const el = document.getElementById(`item-${targetItem}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.add("ring-2", "ring-secondary-500");
+    const t = window.setTimeout(() => el.classList.remove("ring-2", "ring-secondary-500"), 2200);
+    return () => window.clearTimeout(t);
+  }, [targetItem, weekIndex, category]);
   const [shareOpen, setShareOpen] = useState(false);
   // ?especial=<período> (aviso do sino) abre direto o chart especial.
   const requestedSpecial = params.get("especial");

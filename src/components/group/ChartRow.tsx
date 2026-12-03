@@ -101,8 +101,9 @@ export function ChartRow({
 
   return (
     <li
+      id={`item-${row.item.id}`}
       className={cn(
-        "-mx-3 rounded-card border-b px-3 py-5 transition-colors last:border-b-0 sm:-mx-6 sm:px-6",
+        "-mx-3 scroll-mt-28 rounded-card border-b px-3 py-5 transition-colors last:border-b-0 sm:-mx-6 sm:px-6",
         open ? "border-transparent bg-surface" : "border-white/5",
       )}
     >

@@ -16,13 +16,13 @@ import { Card } from "@/components/ui/Card";
 import { SyncStatus } from "@/components/ui/SyncStatus";
 import { Tag } from "@/components/ui/Tag";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { groupWeeks, memberWeekPlays } from "@/data/group-chart";
+import { groupWeeks } from "@/data/group-chart";
 import { getUser } from "@/data/repository";
 import { profileHref } from "@/data/social";
 import { GROUP_INVITATIONS, LIMITS } from "@/domain/constants";
 import { activeMembers, isAdmin, isGroupFull } from "@/domain/group-rules";
 import type { Group, Membership, Week } from "@/domain/types";
-import { formatDayShort, formatLongDate, formatNumber, formatWeekRange } from "@/lib/format";
+import { formatDayShort, formatLongDate } from "@/lib/format";
 import { groupService } from "@/services/groups";
 
 /** Aba Membros (grupo - avatares.jpeg + mapa-de-telas › Membros). */
@@ -51,16 +51,11 @@ export function MembersTab({ group, userId }: { group: Group; userId: string }) 
           {members.length} {members.length === 1 ? "membro" : "membros"}
           <span className="ml-2 font-mono text-body3 font-normal text-fg-muted">de {LIMITS.maxMembersPerGroup}</span>
         </h2>
-        {latest ? (
-          <p className="font-mono text-label2 text-fg-muted">
-            Plays da semana #{weeks.length} · {formatWeekRange(latest.start, latest.end)}
-          </p>
-        ) : null}
       </div>
 
       {feedback ? <Alert tone="success">{feedback}</Alert> : null}
 
-      <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {members.map((m) => (
           <MemberCard
             key={m.userId}
@@ -111,68 +106,51 @@ function MemberCard({
   if (!user) return null;
   const countsFrom = membership.countsFromWeekId?.replace(/^w-/, "");
   const countsLater = Boolean(countsFrom && latest && countsFrom > latest.start.slice(0, 10));
-  const plays = latest && !countsLater ? memberWeekPlays(user.id, latest.id) : null;
+  const href = isYou ? "/perfil" : profileHref(user);
 
-  let playsText: string;
-  if (!latest) playsText = "Nenhuma semana fechada ainda";
-  else if (countsLater) playsText = "Ainda não conta nesta semana";
-  else if (plays === null) playsText = "Sem dados nesta semana";
-  else playsText = `${formatNumber(plays)} plays`;
-
+  // Hierarquia (03/12): sincronização › foto › nome › @ › Admin › membro desde.
   return (
-    <li className="flex gap-4">
+    <li className="flex flex-col items-center gap-3 rounded-2xl bg-surface p-5 text-center">
+      <SyncStatus connection={user.lastfm} />
       {user.removed ? (
-        <Avatar person={user} size="lg" className="size-20 shrink-0 text-xl ring-0" />
+        <Avatar person={user} size="lg" className="size-22 text-2xl ring-0" />
       ) : (
-        <Link href={isYou ? "/perfil" : profileHref(user)} tabIndex={-1} aria-hidden className="group flex shrink-0 self-start rounded-full">
-          <Avatar person={user} size="lg" className={cn("size-20 text-xl ring-0", AVATAR_HOVER)} />
+        <Link href={href} tabIndex={-1} aria-hidden className="group flex rounded-full">
+          <Avatar person={user} size="lg" className={cn("size-22 text-2xl ring-0", AVATAR_HOVER)} />
         </Link>
       )}
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          {user.removed ? (
-            <p className="truncate text-body1 font-extrabold">Usuário removido</p>
-          ) : (
-            <Link
-              href={isYou ? "/perfil" : profileHref(user)}
-              title={`Ver o perfil de ${user.displayName}`}
-              className="truncate text-body1 font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline"
-            >
-              {user.displayName}
-            </Link>
-          )}
+      <div className="min-w-0 max-w-full">
+        {user.removed ? (
+          <p className="truncate text-body1 font-extrabold">Usuário removido</p>
+        ) : (
+          <Link href={href} title={`Ver o perfil de ${user.displayName}`} className="block truncate text-body1 font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline">
+            {user.displayName}
+          </Link>
+        )}
+        {user.handle ? <p title={`@${user.handle}`} className="truncate text-body3 text-fg-muted">@{user.handle}</p> : null}
+      </div>
+      {membership.role === "admin" || isYou ? (
+        <div className="flex gap-2">
           {membership.role === "admin" ? <Tag tone="secondary" className="px-2 py-0.5">Admin</Tag> : null}
           {isYou ? <Tag tone="neutral" className="px-2 py-0.5">Você</Tag> : null}
         </div>
-        {user.handle ? <p title={`@${user.handle}`} className="truncate text-body3 text-fg/90">@{user.handle}</p> : null}
-        <p className="mt-1 font-mono text-xs text-fg-muted">
-          Membro desde:
-          <br />
-          {formatLongDate(membership.joinedAt)}
+      ) : null}
+      <p className="font-mono text-xs text-fg-muted">Membro desde {formatLongDate(membership.joinedAt)}</p>
+      {countsFrom ? (
+        <p className="text-label2 text-primary-200">
+          {countsLater ? "Passa a contar" : "Conta"} a partir de {formatDayShort(countsFrom)}
         </p>
-        {countsFrom ? (
-          <p className="mt-2 text-label2 text-primary-200">
-            Entrou depois do início: {countsLater ? "passa a contar" : "conta"} a partir de {formatDayShort(countsFrom)}
-          </p>
-        ) : null}
-        <p className="mt-2 text-label2 font-semibold">{playsText}</p>
-        <SyncStatus connection={user.lastfm} className="mt-1" />
-        {isYou && user.lastfm.status === "error" ? (
-          <Link href="/perfil?aba=configuracao" className="mt-1 inline-block text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
-            Ressincronizar na Configuração
-          </Link>
-        ) : null}
-        {onRemove ? (
-          <button
-            type="button"
-            onClick={onRemove}
-            aria-label={`Remover ${user.displayName} do grupo`}
-            className="mt-2 rounded-full text-label2 font-semibold text-error-200 underline-offset-2 hover:underline"
-          >
-            Remover do grupo
-          </button>
-        ) : null}
-      </div>
+      ) : null}
+      {isYou && user.lastfm.status === "error" ? (
+        <Link href="/perfil?aba=configuracao" className="text-label2 font-semibold text-secondary-500 underline-offset-2 hover:underline">
+          Ressincronizar na Configuração
+        </Link>
+      ) : null}
+      {onRemove ? (
+        <button type="button" onClick={onRemove} aria-label={`Remover ${user.displayName} do grupo`} className="rounded-full text-label2 font-semibold text-error-200 underline-offset-2 hover:underline">
+          Remover do grupo
+        </button>
+      ) : null}
     </li>
   );
 }
