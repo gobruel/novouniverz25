@@ -20,7 +20,7 @@ O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 
 Fase de ajustes: o Gabriel testa a plataforma e traz bugs e melhorias, um por vez.
 Pendências do L5: conferir o perfil do Gabriel depois que o histórico e os gêneros terminarem; confirmação de e-mail voltando para o cadastro (Redirect URLs do prod com `https://novouniverz25.vercel.app/**`). Depois, marcar o L5 em `prioridades.md`.
-Enviado até `c161624`.
+Enviado até `11d34c3` (03/12: Membros em cartões, cards do Feed, banner dos especiais, artista do Spotify com migração em teste e prod, landing redireciona logado na hora). Próximo: Chart Run v2 (revisao-visual/ajustes-0312/proposta-2.html), aguardando A ou B.
 Foto de perfil enviada pela pessoa: feita em 02/12 (migração `20261202120000_foto_de_perfil.sql` no teste e no prod, backup antes). 26 migrações no prod.
 Em aberto (`[DECIDIR]` nas regras): recorde "mais itens no chart ao mesmo tempo"; virada da semana na quinta 21h.
 
