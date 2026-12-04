@@ -86,10 +86,7 @@ export function SpecialHeader({
   return (
     <div className="min-w-0">
       <div className="h-6">{toggle}</div>
-      {/* Banner do chart especial (03/12): gradiente fixo, escuro também no modo claro. */}
-      <div className="tema-escuro mt-3 rounded-card bg-[radial-gradient(120%_140%_at_0%_0%,#ff5fae55,transparent_55%),linear-gradient(120deg,#5a0aa0,#1d0438)] px-5 py-5 text-neutral-50 sm:px-7">
-        <p className="font-mono text-xs font-bold tracking-widest text-secondary-500 uppercase">Chart especial</p>
-        <h2 className="mt-1 font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
+      <h2 className="mt-2 font-display text-[2.25rem] leading-tight font-extrabold sm:text-[2.75rem]">
         {title} <span className="text-move-new">{highlight}</span>
       </h2>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -137,7 +134,6 @@ export function SpecialHeader({
             }}
           />
         </Popover>
-        </div>
       </div>
     </div>
   );
