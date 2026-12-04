@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowUpRight, CalendarRange, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, CalendarRange, X } from "lucide-react";
 import type { ChartRow } from "@/data/group-chart";
 import { chartRunCells, debutOf, topThresholds, weeksInTop, type ChartRunCellKind } from "@/domain/chart-view";
 import type { Week } from "@/domain/types";
@@ -76,12 +76,11 @@ export function ChartItemDetails({
       <section aria-label="Estreia e semanas no chart" className="md:border-r md:border-white/10 md:pr-6">
         <p className="flex flex-col items-center text-center">
           <span className="inline-flex items-center gap-1.5 text-body3 leading-none">
-            <Sparkles aria-hidden size={16} className="shrink-0 text-move-new" />
             Estreia <b className="font-extrabold text-primary-300">#{debut.position}</b>
           </span>
           {debutWeek ? (
             <span className="group/debut relative mt-1.5 inline-block cursor-default font-mono text-xs text-fg/70">
-              Semana #{debut.weekIndex + 1}
+              Semana {debut.weekIndex + 1}
               <span className="sr-only"> ({rangeOf(debut.weekIndex, debut.weekIndex)})</span>
               <span aria-hidden className={TOOLTIP + " group-hover/debut:block"}>
                 {rangeOf(debut.weekIndex, debut.weekIndex)}
@@ -89,7 +88,7 @@ export function ChartItemDetails({
             </span>
           ) : null}
         </p>
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-label2 leading-none font-extrabold">
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-body3 leading-none">
           <CalendarRange aria-hidden size={16} className="shrink-0" />
           Semanas no chart
         </p>
@@ -130,7 +129,8 @@ export function ChartItemDetails({
             {cells.map((cell) => {
               const out = cell.position === null;
               // Hover: só o intervalo de datas (fora: do começo ao fim do período fora).
-              const label = rangeOf(cell.weekIndex, cell.lastWeekIndex);
+              const range = rangeOf(cell.weekIndex, cell.lastWeekIndex);
+              const label = out ? `Fora · ${range}` : `Semana #${cell.weekIndex + 1} · ${range}`;
               const what = out ? "fora do chart" : `${cell.position}º lugar`;
               return (
                 <li key={cell.weekIndex} className="group/cell relative">
@@ -159,13 +159,13 @@ export function ChartItemDetails({
           </ol>
           {pickedCell ? (
             <div role="status" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/[0.05] px-4 py-2.5 text-label2">
-              <b className="font-extrabold">
-                {pickedCell.position === null
-                  ? pickedCell.outWeeks > 1
-                    ? `Fora por ${pickedCell.outWeeks} semanas`
-                    : "Fora do chart"
-                  : `Semana #${pickedCell.weekIndex + 1}`}
-              </b>
+              {pickedCell.position === null ? (
+                <b className="font-extrabold">{pickedCell.outWeeks > 1 ? `Fora por ${pickedCell.outWeeks} semanas` : "Fora do chart"}</b>
+              ) : (
+                <Link href={weekHref(pickedCell.weekIndex)} className="font-extrabold underline-offset-4 hover:text-secondary-500 hover:underline">
+                  Semana #{pickedCell.weekIndex + 1}
+                </Link>
+              )}
               <span className="font-mono text-xs text-fg/70">{rangeOf(pickedCell.weekIndex, pickedCell.lastWeekIndex)}</span>
               {pickedCell.position !== null ? <span className="font-extrabold text-primary-300">#{pickedCell.position}</span> : null}
               {pickedCell.position !== null && weeks[pickedCell.weekIndex] ? (
