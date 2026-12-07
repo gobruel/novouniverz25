@@ -107,6 +107,18 @@ Decidido:
 - **Termos de uso da API (decidido em 27/11/2026):** o UNIVER25 é **sem fins comerciais** (sem anúncio, assinatura ou venda), como pedem os termos do Last.fm. Ter receita no futuro exige antes um contrato de uso comercial com o Last.fm. O crédito ao Last.fm onde os dados aparecem é obrigatório; onde ele fica é detalhe do design (Fase 2).
 - **Perfil oculto e autorização (a testar):** como a conexão é feita por autorização, uma chamada assinada com a sessão da própria pessoa talvez leia o histórico mesmo com "ocultar histórico" ligado no Last.fm. Conferir no teste do fluxo de autorização antes de decidir o aviso.
 
+### API paga desde 01/12/2026 (investigado em 07/12/2026)
+
+- **Medido em 07/12/2026 com a chave do `.env`:** todos os métodos de leitura respondem erro 33 ("The owner of this API key must have an active Pro subscription"), inclusive `user.getRecentTracks`, `user.getInfo`, `artist.getTopTags`, os charts semanais, `user.getTopTracks`, `track.getInfo` e até `chart.getTopArtists`. Uma chave falsa dá erro 10, então a chave segue válida; só falta o Pro. Relatos públicos indicam que scrobble e autorização (`auth.getSession`) continuam livres.
+- **O Pro é do dono da chave**, não de quem conecta. Cada pessoa usar a própria chave ou sessão não resolve, a não ser que cada uma tenha Pro.
+- **Páginas públicas do Last.fm:** os termos proíbem reproduzir conteúdo do site sem permissão (ver Foto de artista). Scraping está descartado.
+- **ListenBrainz:** API pública gratuita, sem chave para ler (`/1/user/{nome}/listens` respondeu em 07/12/2026), com janela por tempo e MBIDs. Cada pessoa precisa scrobblar também para lá (Pano Scrobbler, Web Scrobbler etc.) ou importar o histórico.
+- **Spotify (recently played):** devolve só as 50 últimas faixas; exige buscar várias vezes por dia, e o modo de desenvolvimento do Spotify limita o número de usuários. Fraco como fonte principal.
+- **Importação por arquivo** (export de dados do Spotify, ou export de ferramentas do Last.fm): serve para o histórico, não para a semana corrente.
+- `[DECIDIR]` **Fonte dos plays enquanto não houver resposta do Last.fm.** Opções: (1) assinar o Pro só na conta dona da chave (uma assinatura cobre o app todo); (2) aceitar ListenBrainz como segunda fonte, por pessoa; (3) esperar partners@last.fm com a sincronização pausada. Recomendado: esperar por prazo curto e, em paralelo, preparar o ListenBrainz como fonte opcional. Isso muda a regra "o sistema utiliza exclusivamente o Last.fm" e precisa de ok.
+- `[DECIDIR]` **Importar histórico por arquivo** (Spotify ou ListenBrainz) para as semanas sem dados desde 01/12/2026.
+- `[DECIDIR]` **Erro 33:** hoje pausa por `LASTFM_QUEUE.proRequiredPauseMinutes` e tenta de novo. Manter, ou parar até alguém religar.
+
 ## Semana
 
 ### Decidido
