@@ -12,6 +12,7 @@
  */
 import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
+import { LASTFM_SYNC_PAUSED } from "@/domain/constants";
 import { routineConfigured, runRoutineRound } from "@/server/sync/routine-round";
 import { cronSecret, wakeSync } from "@/server/sync/trigger";
 
@@ -38,6 +39,7 @@ async function round() {
 async function handle(request: Request) {
   if (!authorized(request)) return Response.json({ error: "not-authorized" }, { status: 401 });
   if (!routineConfigured()) return Response.json({ error: "not-configured" }, { status: 503 });
+  if (LASTFM_SYNC_PAUSED) return Response.json({ paused: true }, { status: 200, headers: { "Cache-Control": "no-store" } });
   after(round);
   return Response.json({ accepted: true }, { status: 202, headers: { "Cache-Control": "no-store" } });
 }

@@ -110,17 +110,18 @@ export function ChartItemDetails({
             <h4 id={`${id}-run`} className="text-body3 tracking-wide uppercase">
               Chart-Run
             </h4>
-            <ul aria-label="Legenda do Chart Run" className="order-3 flex basis-full flex-wrap gap-x-3 gap-y-1 lg:order-2 lg:basis-auto">
+            <ul aria-label="Legenda do Chart Run" className="order-3 flex basis-full flex-wrap gap-x-3 gap-y-1 md:order-2 md:basis-auto md:flex-1">
               {LEGEND.map((l) => (
-                <li key={l.kind} className="inline-flex items-center gap-1 text-xs text-fg/90">
-                  <span aria-hidden className={cn("inline-block size-3 rounded-[2px]", CELL_STYLE[l.kind])} />= {l.label}
+                <li key={l.kind} className="inline-flex items-center gap-1.5 text-xs text-fg/55">
+                  <span aria-hidden className={cn("inline-block size-2.5 rounded-[2px] opacity-80", CELL_STYLE[l.kind])} />
+                  {l.label}
                 </li>
               ))}
             </ul>
             <button
               type="button"
               onClick={onClose}
-              className="order-2 -my-1 ml-auto inline-flex items-center gap-2 rounded-full px-2 py-1 text-label2 tracking-wide uppercase text-fg/90 hover:text-fg lg:order-3"
+              className="order-2 -my-1 ml-auto inline-flex items-center gap-2 rounded-full px-2 py-1 text-label2 tracking-wide uppercase text-fg/90 hover:text-fg md:order-3"
             >
               Fechar <X aria-hidden size={14} />
             </button>
@@ -140,7 +141,8 @@ export function ChartItemDetails({
                     onClick={() => setPicked((p) => (p === cell.weekIndex ? null : cell.weekIndex))}
                     className={cn(
                       picked === cell.weekIndex && "ring-2 ring-fg ring-offset-2 ring-offset-surface",
-                      "inline-flex size-8 items-center justify-center rounded-md text-[0.8125rem] font-extrabold tabular-nums transition-transform group-hover/cell:-translate-y-0.5",
+                      "inline-flex size-8 items-center justify-center rounded-md text-[0.8125rem] tabular-nums transition-transform group-hover/cell:-translate-y-0.5",
+                      cell.position === 1 ? "font-extrabold" : "font-normal",
                       // Esta semana no #1 fica em ouro.
                       cell.kind === "current" && cell.position === 1 ? CELL_STYLE["peak-one"] : CELL_STYLE[cell.kind],
                     )}

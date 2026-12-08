@@ -21,8 +21,8 @@ export function parseLastfmReturn(value: string | null): LastfmReturn | null {
 
 /**
  * Aviso fixo do serviço (faixa abaixo do cabeçalho). Desde 01/12/2026 o Last.fm
- * responde "Pro Required" (erro 33) às leituras com chave gratuita; a fila pausa
- * e tenta de novo a cada 6 h. Desligar (active: false) quando voltar.
+ * responde "Pro Required" (erro 33) às leituras com chave gratuita; a sincronização
+ * está parada (LASTFM_SYNC_PAUSED). Desligar (active: false) quando voltar.
  */
 export const LASTFM_SERVICE_NOTICE = {
   active: true,

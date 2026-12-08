@@ -68,6 +68,7 @@ A data inicial é sempre ajustada para uma **sexta-feira**, a mais próxima da d
 Semanas fechadas **nunca são recalculadas** na v1. O único recálculo é o do rascunho, antes de o grupo ser iniciado. Se no futuro um recálculo for necessário, ele deve criar uma nova versão auditável (quem autorizou, quando, resultado anterior), sem sobrescrever o passado.
 
 `[DECIDIR]` **Editar chart.** Uma ferramenta para corrigir um chart (por exemplo, juntar itens que o Last.fm separou ou tirar um item errado). Fica para mais adiante. Em aberto: quem pode editar, quais edições são permitidas, se vale para semanas fechadas (e, nesse caso, como entra a versão auditável descrita acima) e como os membros ficam sabendo.
+  - Ideias do Gabriel (08/12/2026): não deixar o administrador editar à mão. Em vez disso, talvez um botão "Atualizar" para recalcular se algo bugar, e um desempate a mais por semanas no chart (o item com mais semanas fica na frente). Os dois mexem em regra e esperam decisão.
 
 ## Last.fm
 
@@ -116,16 +117,17 @@ Decidido:
 - **ListenBrainz:** API pública gratuita, sem chave para ler (`/1/user/{nome}/listens` respondeu em 07/12/2026), com janela por tempo e MBIDs. Cada pessoa precisa scrobblar também para lá (Pano Scrobbler, Web Scrobbler etc.) ou importar o histórico.
 - **Spotify (recently played):** devolve só as 50 últimas faixas; exige buscar várias vezes por dia, e o modo de desenvolvimento do Spotify limita o número de usuários. Fraco como fonte principal.
 - **Importação por arquivo** (export de dados do Spotify, ou export de ferramentas do Last.fm): serve para o histórico, não para a semana corrente.
-- `[DECIDIR]` **Fonte dos plays enquanto não houver resposta do Last.fm.** Opções: (1) assinar o Pro só na conta dona da chave (uma assinatura cobre o app todo); (2) aceitar ListenBrainz como segunda fonte, por pessoa; (3) esperar partners@last.fm com a sincronização pausada. Recomendado: esperar por prazo curto e, em paralelo, preparar o ListenBrainz como fonte opcional. Isso muda a regra "o sistema utiliza exclusivamente o Last.fm" e precisa de ok.
-- `[DECIDIR]` **Importar histórico por arquivo** (Spotify ou ListenBrainz) para as semanas sem dados desde 01/12/2026.
-- `[DECIDIR]` **Erro 33:** hoje pausa por `LASTFM_QUEUE.proRequiredPauseMinutes` e tenta de novo. Manter, ou parar até alguém religar.
+- **Fonte dos plays (decidido em 08/12/2026):** continua **só o Last.fm**, que é o que as pessoas já usam. ListenBrainz e Spotify não entram. Aguardando a resposta do partners@last.fm ou uma chave com Pro.
+- **Importar histórico por arquivo (decidido em 08/12/2026): não.** Só num caso crítico, se o Last.fm não tiver jeito; aí se revê a forma de obter os dados.
+- **Erro 33 (decidido em 08/12/2026):** a sincronização fica **parada** até voltar com uma chave que leia (`LASTFM_SYNC_PAUSED` em `src/domain/constants.ts`): a rotina não abre nem fecha semanas e não chama o Last.fm, para as semanas não fecharem vazias. A faixa de aviso continua (`LASTFM_SERVICE_NOTICE`).
+- `[DECIDIR]` **Semana de 27/11 na produção:** fechou antes da pausa com os 3 membros sem dados (conferido em 08/12/2026). Quando o Last.fm voltar, decidir se ela é refeita (exceção à regra de que semana fechada não muda) ou fica vazia.
 
 ## Semana
 
 ### Decidido
 
 - Semana de **sexta-feira às 00h até quinta-feira às 23h59**, usando o fuso horário de Brasília.
-- `[DECIDIR]` (anotado em 01/12/2026) **Virada na quinta às 21h?** No Brasil, lançamentos costumam sair na quinta às 21h (sexta 00h nos EUA, como a Billboard Hot 100). Mudar a virada para quinta 21h mexe na janela do Last.fm, na rotina semanal, nas datas exibidas e nas semanas já gravadas. Por ora fica sexta 00h.
+- **Adiado (08/12/2026): virada na quinta às 21h.** Vai mudar (no Brasil, lançamentos saem na quinta às 21h), mas só depois que o Last.fm voltar, para ter dados das semanas e comparar. Mexe na janela do Last.fm, na rotina semanal, nas datas exibidas e nas semanas já gravadas. Até lá fica sexta 00h.
 - A semana atual aparece só depois de fechada.
 - **Sem plays atrasados.** O fechamento acontece depois da quinta 23h59, após a sincronização, e então congela. Plays fora do intervalo ou processados depois do fechamento não entram. O horário exato do fechamento é um parâmetro de configuração.
 - A janela de 24 ou 48 horas só entra no futuro se o teste com o Last.fm mostrar que faz falta.
@@ -477,7 +479,6 @@ Decisões de 29/11:
   - **Maiores estreias:** todas as estreias, ou só uma posição pelo seletor ("Estreou em": Todas, #1, #2…), ordenado pelos plays da semana de estreia, com a coluna Posição.
   - **All Kill:** semanas em que o mesmo artista é #1 em Artistas e tem a música #1 e o álbum #1. Desde 01/12/2026 o padrão é **Por semana** (da primeira à última: semana, artista, música e álbum em #1); **Por artista** mostra o ranking de semanas de All Kill.
   - **Mais semanas no chart:** total de semanas no chart.
-  - `[DECIDIR]` (01/12/2026) **Recorde novo: artista com mais itens no chart ao mesmo tempo.** O Gabriel gostou; falta decidir: o nome (ex.: "Dominação", "Mais faixas no chart"); se conta músicas, álbuns ou os dois (seletor Músicas/Álbuns); se o ranking mostra a melhor semana de cada artista (o número e a semana) ou quantas vezes o artista passou de um limite (ex.: 3+ itens em várias semanas); como desempatar.
   - **Tabela (atualizado em 01/12/2026):** 20 por página; o seletor (categoria ou Por semana/Por artista) fica em cima da tabela. Semanas no topo mostra só o total. As semanas aparecem como "#3" (sem o "S"; a data ao passar o mouse) e abrem o chart daquela semana; Mais semanas no chart mostra só o pico. Empate: fica na frente quem chegou antes ao valor.
 - **Decidido (02/12/2026) › Exportar como imagem:** pedido do Gabriel com os 6 modelos de `design/exportar como imagem.png`. A janela Compartilhar (grupo, resumo do Dashboard, especiais e perfil) tem "Copiar link" e a imagem: modelos Perfil, Neon, Resumo, Faixas, Top 10 e Post; formatos Story 9:16, Feed 4:5, Quadrado e Paisagem 16:9; cor de destaque (roxo, lima, rosa, laranja); categoria no Top 10 e no Post; mostrar ou não os plays. Baixa o PNG ou compartilha pelo celular. Gerada no servidor (`/api/exportar`, next/og), com capas e fotos do Deezer/Last.fm (só desses endereços). Nomes dos membros não entram; o chart pessoal não tem movimento. A antiga ideia de escolher "Pessoal ou um grupo" na mesma janela ficou de fora: cada tela exporta o que mostra.
 - **Last.fm "Pro Required" (02/12/2026):** desde 01/12 a chave gratuita recebe o erro 33 em toda leitura (só `auth.getSession` funciona). A fila pausa 6 h a cada erro 33 em vez de tentar sem parar (`LASTFM_QUEUE.proRequiredPauseMinutes`), a conexão do Last.fm mostra um aviso próprio e há uma faixa fixa abaixo do cabeçalho (`LASTFM_SERVICE_NOTICE` em `src/data/lastfm-messages.ts`; desligar quando o Last.fm liberar). O Gabriel escreveu para partners@last.fm.
