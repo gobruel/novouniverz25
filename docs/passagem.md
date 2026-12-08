@@ -20,8 +20,9 @@ O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 
 Fase de ajustes: o Gabriel testa a plataforma e traz bugs e melhorias, um por vez.
 Pendências do L5: conferir o perfil do Gabriel depois que o histórico e os gêneros terminarem; confirmação de e-mail voltando para o cadastro (Redirect URLs do prod com `https://novouniverz25.vercel.app/**`). Depois, marcar o L5 em `prioridades.md`.
-Enviado até `11d34c3` (03/12: Membros em cartões, cards do Feed, banner dos especiais, artista do Spotify com migração em teste e prod, landing redireciona logado na hora). Próximo: Chart Run v2 (revisao-visual/ajustes-0312/proposta-2.html), aguardando A ou B.
-Foto de perfil enviada pela pessoa: feita em 02/12 (migração `20261202120000_foto_de_perfil.sql` no teste e no prod, backup antes). 26 migrações no prod.
+Enviado até `6959117` (03 a 08/12: Membros em cartões; cards do Feed com semana no topo e abrindo o chart no item; artista no card do Spotify, migração `20261203120000_artista_spotify.sql` em teste e prod; landing redireciona logado na hora; Chart Run opção A com clique e faixa da semana; banner dos especiais testado e retirado).
+Last.fm: erro 33 em todos os métodos de leitura desde 01/12. A investigação está no ramo `claude/ecstatic-goodall-7f70dc` (commit `ff181b8`, regras com 3 `[DECIDIR]`), ainda fora do main. Próximo: decidir a fonte dos plays (esperar o Last.fm ou preparar o ListenBrainz).
+Foto de perfil enviada pela pessoa: feita em 02/12 (migração `20261202120000_foto_de_perfil.sql` no teste e no prod, backup antes). 27 migrações no prod.
 Em aberto (`[DECIDIR]` nas regras): recorde "mais itens no chart ao mesmo tempo"; virada da semana na quinta 21h.
 
 ## Ambientes

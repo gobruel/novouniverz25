@@ -191,6 +191,10 @@ Exemplo:
 
 Exibição (decidido em 26/11/2026): semanas fora **seguidas** viram uma célula só, com a quantidade (`2x`, `100x`), para o histórico não encher de `-`. Uma semana fora sozinha continua `-`. O exemplo acima aparece como `5, 2, 2x, 1, -, 25, 24`.
 
+Visual (decidido em 03/12/2026, opção A): sem contornos. Semanas no chart em roxo, #1 em ouro, pico de quem nunca foi #1 em lilás claro, esta semana em lima, fora em cinza. Fora sozinha também mostra a quantidade (`1x`). Quadrados maiores (menos por linha). Hover: "Semana #X · intervalo". Clicar num quadrado não sai da página: abre uma faixa com a semana, o intervalo e a posição; "Semana #X" e a setinha da faixa abrem o chart daquela semana já no item. À esquerda: Estreia #N, "Semana X" (intervalo no hover) e "Semanas no chart" (com ícone de calendário) acima de TOP 1/5/10/25.
+
+Banner nos charts especiais: testado em 03/12/2026 e retirado (não aprovado).
+
 ## Ouvintes
 
 Ordena os ouvintes pela quantidade de reproduções individuais na semana, do maior para o menor. Só aparecem os membros que têm o item no top 25.
