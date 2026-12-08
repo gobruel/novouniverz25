@@ -209,31 +209,22 @@ function copyLabel(preview: SharePreview, copied: boolean) {
  * O card roxo; serve ao grupo e ao perfil: Copiar link, Exportar imagem e Criar playlist.
  */
 export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
-  const { copied, copy } = useCopyLink(preview);
   const [imageOpen, setImageOpen] = useState(false);
+  // 08/12/2026: "Criar playlist" no lugar do "Copiar link" (o link continua na janela de Exportar imagem).
   return (
     <section aria-labelledby="exportar-titulo" className="rounded-card bg-surface p-5 text-center">
       <h3 id="exportar-titulo" className="text-body3 font-bold">
         Exportar e Compartilhar
       </h3>
       <p className="mt-0.5 text-xs text-fg/90">Deixe o mundo conhecer o seu chart!</p>
-      {preview ? (
-        <Button size="sm" className="mt-4 w-full" icon={copied ? <Check aria-hidden size={16} /> : <Link2 aria-hidden size={16} />} onClick={copy}>
-          {copyLabel(preview, copied)}
-        </Button>
-      ) : (
-        <p className="mt-4 text-label2 text-fg-muted">Ainda não há semana fechada para compartilhar.</p>
-      )}
+      {!preview ? <p className="mt-4 text-label2 text-fg-muted">Ainda não há semana fechada para compartilhar.</p> : null}
+      {preview && preview.playlist.length > 0 ? <PlaylistButton lines={preview.playlist} /> : null}
       {preview ? (
         <Button size="sm" variant="ghost" className="mt-2 w-full" icon={<ImageIcon aria-hidden size={16} />} onClick={() => setImageOpen(true)}>
           Exportar imagem
         </Button>
       ) : null}
-      {preview && preview.playlist.length > 0 ? <PlaylistButton lines={preview.playlist} /> : null}
       <ShareImageDialog preview={preview} open={imageOpen} onClose={() => setImageOpen(false)} />
-      <span aria-live="polite" className="sr-only">
-        {copied ? "Link copiado" : ""}
-      </span>
     </section>
   );
 }
@@ -282,15 +273,21 @@ function PlaylistButton({ lines }: { lines: string[] }) {
   }
   return (
     <>
-      <Button size="sm" variant="ghost" className="mt-2 w-full" icon={<ListMusic aria-hidden size={16} />} onClick={create}>
+      <Button
+        size="sm"
+        className="mt-4 w-full"
+        icon={state === "copied" ? <Check aria-hidden size={16} /> : <ListMusic aria-hidden size={16} />}
+        onClick={create}
+        title={`Copia as músicas do chart e abre o ${PLAYLIST_SITE.name}`}
+      >
         Criar playlist
       </Button>
-      <p aria-live="polite" className="mt-2 text-xs text-fg-muted">
+      <p aria-live="polite" className="text-xs text-fg-muted empty:hidden mt-2">
         {state === "copied"
           ? `${lines.length} músicas copiadas. ${PLAYLIST_SITE.howTo}`
           : state === "failed"
             ? "Não deu para copiar a lista. Tente de novo."
-            : `Abre o ${PLAYLIST_SITE.name} com as músicas do chart.`}
+            : ""}
       </p>
     </>
   );
