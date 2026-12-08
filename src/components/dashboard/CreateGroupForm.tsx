@@ -216,7 +216,7 @@ export function CreateGroupForm({
 function AdjustedDate({ chosen, adjusted }: { chosen: string; adjusted: ReturnType<typeof adjustStartDate> }) {
   const future = adjusted.date > localDay(new Date());
   return (
-    <div role="status" className="tema-escuro flex items-start gap-2 rounded-xl bg-primary-950/70 px-4 py-3 text-label1 text-primary-50">
+    <div role="status" className="flex items-start gap-2 rounded-xl bg-primary-950/70 px-4 py-3 text-label1 text-primary-50">
       <CalendarCheck2 aria-hidden size={18} className="mt-0.5 shrink-0 text-primary-200" />
       <p>
         {adjusted.clampedToMin ? (

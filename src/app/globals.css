@@ -3,9 +3,7 @@
 /*
  * Tokens do UNIVER25.
  * Paleta amostrada de design/paleta de cores.jpeg; cores de superfície e de
- * movimento amostradas de design/grupo.jpeg. Tema escuro é o padrão do Figma.
- * Tema claro "Névoa" (02/12/2026): paleta da proposta 5 (revisao-visual/redesign),
- * trocando só as variáveis abaixo em html[data-theme="nevoa"].
+ * movimento amostradas de design/grupo.jpeg. Só tema escuro (o claro "Névoa" saiu em 08/12/2026).
  */
 @theme static {
   /* Microinteração: entrada curta de avisos e etapas (desligada com movimento reduzido). */
@@ -158,62 +156,6 @@ html {
   color-scheme: dark;
 }
 
-/*
- * Névoa: lilás claro. As cores pensadas para o fundo escuro (branco translúcido,
- * lima e roxo de texto, os "200" usados como texto) viram tons escuros legíveis.
- * "white" vira a tinta: bordas e véus white/5…/20 continuam funcionando.
- */
-html[data-theme="nevoa"] {
-  color-scheme: light;
-  --color-bg: #d9cfe7;
-  --color-surface: #e9e2f3;
-  --color-surface-strong: #c9bddb;
-  --color-field: #f4effa;
-  --color-fg: #1a0b2e;
-  --color-fg-muted: #4e3d69;
-  --color-border: #b3a3cb;
-  --color-segment: #c9bddb;
-  --color-white: #1a0b2e;
-  --color-black: #f4effa;
-
-  --color-primary-200: #5e0aae;
-  --color-primary-300: #5e0aae;
-  --color-secondary-200: #5fc000;
-  --color-secondary-500: #4fa800;
-  --color-error-200: #b3141b;
-  --color-success-200: #3f7a00;
-  --color-info-200: #0b5fb0;
-  --color-warning-200: #8a5a00;
-
-  --color-move-up: #138a40;
-  --color-move-down: #d0102e;
-  --color-move-re: #b84100;
-  --color-move-same: #4e5758;
-  --color-move-new: #9a6b00;
-}
-
-/* Ilhas escuras no Névoa: cartões de fundo roxo-escuro mantêm as cores do tema escuro. */
-html[data-theme="nevoa"] .tema-escuro {
-  --color-bg: #0f0023;
-  --color-surface: #20013c;
-  --color-surface-strong: #2a0548;
-  --color-field: #0d0d0d;
-  --color-fg: #ffffff;
-  --color-fg-muted: #9389a2;
-  --color-border: #3b2a52;
-  --color-segment: #10002a;
-  --color-white: #ffffff;
-  --color-black: #000000;
-  --color-primary-200: #d3b8ff;
-  --color-primary-300: #a66bff;
-  --color-secondary-200: #ccff9b;
-  --color-secondary-500: #a0ff3f;
-  --color-error-200: #f7a5a7;
-  --color-success-200: #abf44f;
-  --color-info-200: #b9cfff;
-  --color-warning-200: #ffe0c4;
-  color: var(--color-fg);
-}
 
 body {
   /* O degradê do perfil vai de borda a borda (50vw inclui a barra de rolagem). */

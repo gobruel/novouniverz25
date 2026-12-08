@@ -140,7 +140,7 @@ O redesign é um teste em branch separado e **não bloqueia** o lançamento.
 | Limpeza de contas inativas | No teste, contas inativas ficam (decisão 5). Rever ao abrir ao público. |
 | Compartilhar e exportar a imagem do chart | Adiado; importa quando o produto abrir. |
 | Conquistas, Comparar com amigo, tema claro, login com Google | Adiados. |
-| `[DECIDIR]` Editar chart e aliases manuais | Só se os convidados pedirem muito. |
+| Aliases manuais (Editar chart cancelado em 08/12/2026) | Só se os convidados pedirem muito. |
 | Fase 4 (PWA, resumo por e-mail, retrospectiva, ligas, charts especiais, recálculo auditável, grupos públicos) | Evolução do produto. |
 | Ritmo da fila entre instâncias | Só com escala. |
 | Monetização | Exige contrato comercial com o Last.fm e sair do plano Hobby da Vercel. |

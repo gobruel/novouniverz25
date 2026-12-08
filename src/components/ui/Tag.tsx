@@ -39,7 +39,7 @@ export function Tag({
 /** Etiqueta de filtro ativo, removível. */
 export function FilterChip({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
   return (
-    <span className="tema-escuro inline-flex items-center gap-1 rounded-full border border-primary-200/50 bg-primary-950 py-1 pr-1 pl-3 text-label2 font-semibold text-primary-50">
+    <span className="inline-flex items-center gap-1 rounded-full border border-primary-200/50 bg-primary-950 py-1 pr-1 pl-3 text-label2 font-semibold text-primary-50">
       {children}
       <button
         type="button"

@@ -5,7 +5,6 @@ import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { LASTFM_SERVICE_NOTICE } from "@/data/lastfm-messages";
 import { NotificationsBell } from "./NotificationsBell";
-import { ThemeToggle } from "./ThemeToggle";
 
 /**
  * Cabeçalho (cabeçalho.jpeg / home.jpeg).
@@ -33,7 +32,6 @@ export function Header({
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
           {actions}
-          <ThemeToggle />
           {variant === "app" ? (
             avatar ? <NotificationsBell /> : null
           ) : (

@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, Clock, Link2Off, RefreshCw } from "lucide-react";
 import type { LastfmConnection } from "@/domain/types";
+import { LASTFM_SYNC_PAUSED } from "@/domain/constants";
 import { canRetryNow, retryAvailableAt, syncProgress } from "@/domain/sync-status";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -73,13 +74,14 @@ export function SyncStatus({
             <span className="inline-flex items-center gap-1.5 text-warning-500">
               <AlertTriangle size={14} aria-hidden />
               {connection.message}
-              {connection.failure === "temporary"
+              {/* Com o Last.fm parado (erro 33), ninguém tenta de novo: não promete nova tentativa. */}
+              {connection.failure === "temporary" && !LASTFM_SYNC_PAUSED
                 ? " Não precisa fazer nada: a gente tenta de novo sozinho" +
                   (connection.nextRetryAt ? ` (${formatDateTime(connection.nextRetryAt)}).` : ".")
                 : null}
             </span>
             {last ? <span className="text-fg-muted">{last}</span> : null}
-            {onRetry ? <RetryButton connection={connection} onRetry={onRetry} busy={retryDisabled} now={reference} /> : null}
+            {onRetry && !LASTFM_SYNC_PAUSED ? <RetryButton connection={connection} onRetry={onRetry} busy={retryDisabled} now={reference} /> : null}
           </>
         )}
       </div>

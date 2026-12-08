@@ -67,7 +67,7 @@ A data inicial é sempre ajustada para uma **sexta-feira**, a mais próxima da d
 
 Semanas fechadas **nunca são recalculadas** na v1. O único recálculo é o do rascunho, antes de o grupo ser iniciado. Se no futuro um recálculo for necessário, ele deve criar uma nova versão auditável (quem autorizou, quando, resultado anterior), sem sobrescrever o passado.
 
-`[DECIDIR]` **Editar chart.** Uma ferramenta para corrigir um chart (por exemplo, juntar itens que o Last.fm separou ou tirar um item errado). Fica para mais adiante. Em aberto: quem pode editar, quais edições são permitidas, se vale para semanas fechadas (e, nesse caso, como entra a versão auditável descrita acima) e como os membros ficam sabendo.
+**Cancelado (08/12/2026): Editar chart.** Ninguém edita chart à mão. O botão "Atualizar" (recalcular se algo bugar) fica para o futuro, só se aparecer um bug real. Ideia original: Uma ferramenta para corrigir um chart (por exemplo, juntar itens que o Last.fm separou ou tirar um item errado). Fica para mais adiante. Em aberto: quem pode editar, quais edições são permitidas, se vale para semanas fechadas (e, nesse caso, como entra a versão auditável descrita acima) e como os membros ficam sabendo.
   - Ideias do Gabriel (08/12/2026): não deixar o administrador editar à mão. Em vez disso, talvez um botão "Atualizar" para recalcular se algo bugar, e um desempate a mais por semanas no chart (o item com mais semanas fica na frente). Os dois mexem em regra e esperam decisão.
 
 ## Last.fm
@@ -458,7 +458,7 @@ Implementado no lote A (28/11/2026; migração `20261128140000_convite_privacida
 - **Compartilhar e exportar:** a imagem foi feita em 02/12 (ver "Exportar" abaixo); a playlist continua para depois.
 - **Conquistas:** depois da Fase 3 (continuam com as perguntas de Conquistas).
 - **Tema claro:** feito em 02/12 (Névoa, ver abaixo).
-- **Editar chart:** depois da Fase 3 (continua `[DECIDIR]`).
+- **Editar chart:** cancelado em 08/12/2026 (ver Pontuação).
 
 A parte de exclusão de dados e LGPD deve ser revisada por quem entenda do assunto antes do lançamento.
 

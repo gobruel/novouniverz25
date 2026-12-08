@@ -54,7 +54,7 @@ export function LastfmCard({ user }: { user: User }) {
   }
 
   return (
-    <div className="tema-escuro flex flex-col gap-4 rounded-2xl border border-primary-500/70 bg-primary-950/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4 rounded-2xl border border-primary-500/70 bg-primary-950/60 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
         <Radio aria-hidden size={22} className="mt-0.5 shrink-0 text-primary-200" />
         <div>
