@@ -330,6 +330,43 @@ A solução planejada deve:
   - Recorde que pode ser quebrado ou conquista para sempre.
   - Aviso no sino ao ganhar uma conquista.
 
+### Proposta de sistema (08/12/2026) — `[DECIDIR]` cada ponto
+
+**Decidido em 08/12/2026:**
+- A conquista é de uma **pessoa dentro de um grupo**, calculada sobre o chart do grupo. Aparece na aba Conquistas do grupo e no perfil (com "Grupo: …" ao passar o mouse).
+- "Item seu" = item em que a pessoa aparece entre os ouvintes naquela semana (estava no top 25 dela). Vários membros podem ganhar a mesma conquista com o mesmo item.
+- Competição saudável, com ranking de conquistas e barra de progresso.
+
+**Proposta (falta aprovar):**
+- **Níveis:** Bronze → Prata → Ouro, com metas crescentes. A conquista sobe de nível, não se repete. Algumas são de nível único (marco). Ouro tem a borda e o nome dourados; bloqueada fica em cinza, com o progresso até o próximo nível.
+- **Para sempre:** conquista ganha não se perde (diferente dos recordes do Almanaque, que podem ser quebrados).
+- **Retroativa:** calculada a partir dos charts já fechados. Na estreia, quem já tem histórico ganha as conquistas com a data da semana em que teria ganho.
+- **Data:** a da semana em que a meta foi atingida (o fechamento do chart).
+- **Pontos do ranking:** marco 1, Bronze 1, Prata 2, Ouro 3. Ranking do grupo pela soma; empate: quem chegou primeiro.
+- **Raridade:** cada card mostra quantos membros do grupo têm a conquista ("3 de 8").
+- **Aviso no sino:** ao ganhar ou subir de nível.
+- **Sem banco novo no começo:** o cálculo é puro, no navegador, como o Almanaque (regra em `domain/`, com testes). Gravar só se pesar.
+
+**Lista proposta** (B / P / O = Bronze / Prata / Ouro):
+
+| Conquista | Como ganha | B / P / O |
+|---|---|---|
+| Debutou! | Um item seu estreia no chart do grupo. | marco |
+| Primeiro #1 | Um item seu chega ao #1. | marco |
+| Hitmaker | Itens seus diferentes que chegaram ao #1. | 3 / 10 / 25 |
+| #1 Lock | O mesmo item seu em #1 por semanas seguidas. | 2 / 4 / 8 |
+| Perfect All Kill | Artista, música e álbum do mesmo artista em #1 na mesma semana, os três seus. | 1 / 3 / 10 semanas |
+| Top 10 de carteirinha | Entradas suas no top 10 (cada item, cada semana). | 25 / 100 / 300 |
+| Voz solo | Item no top 10 em que você é o único ouvinte. | 1 / 5 / 20 |
+| Lançador de tendência | Você era o único ouvinte na estreia de um item e, depois, outros membros passaram a ouvi-lo. | 1 / 5 / 15 |
+| Eclético | Gêneros diferentes entre os seus artistas do top 25 numa semana. | 10 / 15 / 25 |
+| Maratona | Plays seus no top 25 de uma semana. | 500 / 1.000 / 2.000 |
+| Presença | Semanas seguidas com seus dados no chart do grupo. | 4 / 12 / 26 |
+| Veterano | Semanas no grupo com dados. | 10 / 26 / 52 |
+
+- Fica de fora por ora: conquistas do Feed (posts, comentários), que medem participação e não música. Podem entrar depois.
+- Em aberto: os nomes, os números, se "Eclético" usa gêneros do Last.fm (os mesmos do Mix de gêneros) e se o perfil mostra o melhor nível entre os grupos ou cada grupo separado.
+
 ## Privacidade e exclusão
 
 ### Decidido
