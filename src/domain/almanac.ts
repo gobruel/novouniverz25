@@ -5,6 +5,7 @@
  * Empate: fica na frente quem chegou antes ao valor.
  */
 import type { GroupChartEntry } from "./types";
+import { ALMANAC_DEBUT_MIN_PLAYS } from "./constants";
 
 export type AlmanacRecordId = "semanas-no-topo" | "reinado" | "estreias" | "all-kill" | "semanas-no-chart";
 
@@ -12,9 +13,12 @@ export type AlmanacRecordId = "semanas-no-topo" | "reinado" | "estreias" | "all-
 export const MIN_REIGN_WEEKS = 2;
 
 /** Um chart semanal fechado de uma categoria. */
+/** O que o Almanaque usa de cada entrada (chart do grupo ou ranking pessoal). */
+export type AlmanacEntry = Pick<GroupChartEntry, "itemId" | "position" | "plays">;
+
 export interface AlmanacWeek {
   weekId: string;
-  entries: GroupChartEntry[];
+  entries: AlmanacEntry[];
 }
 
 export interface AlmanacRow {
@@ -104,6 +108,7 @@ export interface DebutRow extends AlmanacRow {
 
 /**
  * Maiores estreias: itens que estrearam na posição escolhida (0 = todas), ordenados pelos plays
+ * (só com mais de ALMANAC_DEBUT_MIN_PLAYS plays na estreia),
  * da semana de estreia (value = plays; weekIds = [semana da estreia]).
  */
 export function biggestDebuts(weeks: AlmanacWeek[], position = 1): DebutRow[] {
@@ -113,6 +118,7 @@ export function biggestDebuts(weeks: AlmanacWeek[], position = 1): DebutRow[] {
     w.entries.forEach((e) => {
       if (seen.has(e.itemId)) return;
       seen.add(e.itemId);
+      if (e.plays <= ALMANAC_DEBUT_MIN_PLAYS) return;
       if (position === 0 || e.position === position) rows.push({ itemId: e.itemId, value: e.plays, weekIds: [w.weekId], position: e.position, week: i });
     }),
   );
@@ -124,9 +130,9 @@ export function biggestDebuts(weeks: AlmanacWeek[], position = 1): DebutRow[] {
 /** Os três charts de uma semana, para o All Kill. */
 export interface AlmanacWeekAll {
   weekId: string;
-  artist: GroupChartEntry[];
-  track: GroupChartEntry[];
-  album: GroupChartEntry[];
+  artist: AlmanacEntry[];
+  track: AlmanacEntry[];
+  album: AlmanacEntry[];
 }
 
 /** Uma semana de All Kill: o artista, a música e o álbum que ficaram em #1. */

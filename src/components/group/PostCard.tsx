@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ALMANAC_RECORDS, readAlmanac } from "@/data/almanac";
+import { ALMANAC_RECORDS, groupAlmanacSource, readAlmanac } from "@/data/almanac";
 import { useState, type FormEvent } from "react";
 import { BookOpen, ChevronRight, MoreHorizontal } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -282,7 +282,7 @@ function Attachment({ attachment, group }: { attachment: FeedAttachment; group: 
 /** Anexo do Almanaque: o recorde, a posição no ranking e o número de agora (recalculado). */
 function AlmanacAttachment({ attachment, group }: { attachment: Extract<FeedAttachment, { kind: "almanac" }>; group: Group }) {
   const record = ALMANAC_RECORDS.find((r) => r.id === attachment.record);
-  const result = readAlmanac(group, attachment.record, attachment.category);
+  const result = readAlmanac(groupAlmanacSource(group), attachment.record, attachment.category);
   const row = result.status === "ok" ? result.rows.find((r) => r.item.id === attachment.item.id) : undefined;
   const title = record?.title ?? "Almanaque";
   const meta = [title, record?.allCategories ? null : CATEGORY_LABEL[attachment.category]].filter(Boolean).join(" · ");

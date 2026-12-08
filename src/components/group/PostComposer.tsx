@@ -11,7 +11,7 @@ import { TextField } from "@/components/ui/TextField";
 import { CATEGORY_LABEL, CATEGORY_OPTIONS } from "@/data/categories";
 import { FEED_ERROR_TEXT, POST_HINT } from "@/data/feed-texts";
 import { groupWeeks, readGroupWeek } from "@/data/group-chart";
-import { ALMANAC_RECORDS, readAlmanac } from "@/data/almanac";
+import { ALMANAC_RECORDS, groupAlmanacSource, readAlmanac } from "@/data/almanac";
 import type { AlmanacRecordId } from "@/domain/almanac";
 import { FEED_LIMITS } from "@/domain/constants";
 import { parseSpotifyUrl, validateText } from "@/domain/feed-rules";
@@ -247,7 +247,7 @@ function AlmanacPicker({ open, group, onClose, onPick }: { open: boolean; group:
   const [category, setCategory] = useState<Category>("artist");
   const record = ALMANAC_RECORDS.find((r) => r.id === recordId) ?? ALMANAC_RECORDS[0];
   const cat: Category = record.allCategories ? "artist" : category;
-  const result = open ? readAlmanac(group, record.id, cat) : null;
+  const result = open ? readAlmanac(groupAlmanacSource(group), record.id, cat) : null;
 
   return (
     <Modal open={open} onClose={onClose} title="Anexar um item do Almanaque">

@@ -3,6 +3,7 @@
 import { AlertTriangle, CheckCircle2, Clock, Link2Off, RefreshCw } from "lucide-react";
 import type { LastfmConnection } from "@/domain/types";
 import { LASTFM_SYNC_PAUSED } from "@/domain/constants";
+import { LASTFM_PAUSED_STATUS } from "@/data/lastfm-messages";
 import { canRetryNow, retryAvailableAt, syncProgress } from "@/domain/sync-status";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -73,8 +74,8 @@ export function SyncStatus({
           <>
             <span className="inline-flex items-center gap-1.5 text-warning-500">
               <AlertTriangle size={14} aria-hidden />
-              {connection.message}
-              {/* Com o Last.fm parado (erro 33), ninguém tenta de novo: não promete nova tentativa. */}
+              {/* Com o Last.fm parado (erro 33), ninguém tenta de novo: troca a mensagem gravada e não promete nova tentativa. */}
+              {LASTFM_SYNC_PAUSED && connection.failure === "temporary" ? LASTFM_PAUSED_STATUS : connection.message}
               {connection.failure === "temporary" && !LASTFM_SYNC_PAUSED
                 ? " Não precisa fazer nada: a gente tenta de novo sozinho" +
                   (connection.nextRetryAt ? ` (${formatDateTime(connection.nextRetryAt)}).` : ".")

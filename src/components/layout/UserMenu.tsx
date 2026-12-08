@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Headphones, LogOut, Settings, UserRound } from "lucide-react";
+import { Headphones, LogOut, Settings, UserRound, UsersRound } from "lucide-react";
 import { AVATAR_HOVER, Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/cn";
 import { Popover } from "@/components/ui/Popover";
@@ -13,11 +13,12 @@ import { startPageLoading } from "./PageLoadingBar";
 
 const LINKS = [
   { href: "/perfil", label: "Exibir perfil", icon: UserRound },
+  { href: "/dashboard#grupos", label: "Meus grupos", icon: UsersRound },
   { href: "/perfil?aba=configuracao", label: "Configurações", icon: Settings },
   { href: "/suporte", label: "Suporte", icon: Headphones },
 ];
 
-/** Avatar do cabeçalho (menu do Figma): Exibir perfil, Configurações, Suporte e Sair. */
+/** Avatar do cabeçalho (menu do Figma): Exibir perfil, Meus grupos, Configurações, Suporte e Sair. */
 export function UserMenu({ user }: { user: User }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();

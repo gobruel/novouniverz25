@@ -5,6 +5,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
 import { ComingSoonTab } from "@/components/group/ComingSoonTab";
+import { AlmanacTab } from "@/components/group/AlmanacTab";
+import { CATEGORY_PARAM } from "@/components/group/group-url";
+import { personalAlmanacSource } from "@/data/almanac";
+import { PERSONAL_CHART_SIZE } from "@/data/personal-chart";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { startPageLoading } from "@/components/layout/PageLoadingBar";
@@ -25,6 +29,7 @@ import { PROFILE_TABS, parseProfileTab, type ProfileTab } from "./profile-url";
 
 const TAB_LABEL: Record<ProfileTab, string> = {
   chart: "Charts",
+  almanaque: "Almanaque",
   conquistas: "Conquistas",
   amigos: "Amigos",
   configuracao: "Configuração",
@@ -96,6 +101,13 @@ export function ProfileScreen() {
               params={params}
               onParamsChange={setParams}
               onOpenSettings={() => openSettings()}
+            />
+          )}
+          {tab === "almanaque" && (
+            <AlmanacTab
+              source={personalAlmanacSource(user.id, PERSONAL_CHART_SIZE)}
+              subtitle="Os seus recordes, no seu top 25 de cada semana fechada."
+              weekHref={(weekId, cat) => `/perfil?categoria=${CATEGORY_PARAM[cat]}&semana=${weekId}`}
             />
           )}
           {tab === "conquistas" && <ComingSoonTab kind="conquistas-perfil" />}

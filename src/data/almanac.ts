@@ -1,13 +1,46 @@
 /**
- * Almanaque do grupo a partir dos charts semanais fechados já carregados
+ * Almanaque do grupo e do perfil a partir dos charts semanais fechados já carregados
  * (regra pura em domain/almanac). Aqui só se junta e se formata.
  */
-import { allKillWeeks, allKills, biggestDebuts, longestReign, weeksAtTop, weeksOnChart, type AlmanacRecordId, type AlmanacRow, type AlmanacWeek } from "@/domain/almanac";
+import { allKillWeeks, allKills, biggestDebuts, longestReign, weeksAtTop, weeksOnChart, type AlmanacRecordId, type AlmanacRow, type AlmanacEntry, type AlmanacWeek } from "@/domain/almanac";
 import { visibleEntries } from "@/domain/chart-view";
 import { mainArtistName, nameKey } from "@/domain/item-identity";
-import type { Category, Group, MusicItem } from "@/domain/types";
+import type { Category, Group, MusicItem, Week } from "@/domain/types";
 import { formatNumericDay } from "@/lib/format";
-import { getGroupWeekChart, getItem, listWeeksForGroup } from "./repository";
+import { personalWeeks } from "./personal-chart";
+import { getGroupWeekChart, getItem, getUserWeeklyRanking, listWeeksForGroup } from "./repository";
+
+/** De onde vêm as semanas: o chart do grupo ou o ranking pessoal (top 25). */
+export interface AlmanacSource {
+  weeks: Week[];
+  /** Entradas exibidas de uma semana fechada; null se não houver. */
+  entries: (weekId: string, category: Category) => AlmanacEntry[] | null;
+  /** Tamanho do chart (posições do filtro de estreia). */
+  chartSize: number;
+}
+
+export function groupAlmanacSource(group: Group): AlmanacSource {
+  return {
+    weeks: listWeeksForGroup(group),
+    chartSize: group.chartSize,
+    entries: (weekId, category) => {
+      const chart = getGroupWeekChart(group.id, weekId, category);
+      return chart?.status === "closed" ? visibleEntries(chart.entries, group.chartSize) : null;
+    },
+  };
+}
+
+/** Almanaque do perfil (decidido em 08/12/2026): os mesmos recordes, sobre o top 25 semanal da pessoa. */
+export function personalAlmanacSource(userId: string, chartSize: number): AlmanacSource {
+  return {
+    weeks: personalWeeks(userId),
+    chartSize,
+    entries: (weekId, category) => {
+      const list = getUserWeeklyRanking(userId, weekId, category)?.entries;
+      return list && list.length > 0 ? list : null;
+    },
+  };
+}
 
 export interface AlmanacRecordInfo {
   id: AlmanacRecordId;
@@ -54,10 +87,10 @@ export interface AlmanacViewRow {
 
 export type AlmanacResult = { status: "no-history" } | { status: "ok"; rows: AlmanacViewRow[] };
 
-function closedWeeks(group: Group, category: Category): AlmanacWeek[] {
-  return listWeeksForGroup(group).flatMap((w) => {
-    const chart = getGroupWeekChart(group.id, w.id, category);
-    return chart?.status === "closed" ? [{ weekId: w.id, entries: visibleEntries(chart.entries, group.chartSize) }] : [];
+function closedWeeks(source: AlmanacSource, category: Category): AlmanacWeek[] {
+  return source.weeks.flatMap((w) => {
+    const entries = source.entries(w.id, category);
+    return entries ? [{ weekId: w.id, entries }] : [];
   });
 }
 
@@ -67,31 +100,29 @@ function artistKeyOf(itemId: string): string | undefined {
   return nameKey(mainArtistName(item.category === "artist" ? item.name : (item.artistName ?? "")));
 }
 
-/** Número da semana no grupo (1 = primeira). */
-
 /** Semana do grupo com número e data, para os links do Almanaque. */
-function weekLinker(group: Group) {
-  const index = new Map(listWeeksForGroup(group).map((w, i) => [w.id, { weekId: w.id, number: i + 1, date: `${formatNumericDay(w.start)} – ${formatNumericDay(w.end)}` }]));
+function weekLinker(source: AlmanacSource) {
+  const index = new Map(source.weeks.map((w, i) => [w.id, { weekId: w.id, number: i + 1, date: `${formatNumericDay(w.start)} – ${formatNumericDay(w.end)}` }]));
   return (id: string): AlmanacWeekLink[] => {
     const w = index.get(id);
     return w ? [w] : [];
   };
 }
 
-export function readAlmanac(group: Group, record: AlmanacRecordId, category: Category, debutPosition = 0): AlmanacResult {
-  const link = weekLinker(group);
+export function readAlmanac(source: AlmanacSource, record: AlmanacRecordId, category: Category, debutPosition = 0): AlmanacResult {
+  const link = weekLinker(source);
   let ranked: (AlmanacRow & { detail?: string; position?: number })[];
   if (record === "all-kill") {
-    const artist = closedWeeks(group, "artist");
+    const artist = closedWeeks(source, "artist");
     if (artist.length === 0) return { status: "no-history" };
-    const track = new Map(closedWeeks(group, "track").map((w) => [w.weekId, w.entries]));
-    const album = new Map(closedWeeks(group, "album").map((w) => [w.weekId, w.entries]));
+    const track = new Map(closedWeeks(source, "track").map((w) => [w.weekId, w.entries]));
+    const album = new Map(closedWeeks(source, "album").map((w) => [w.weekId, w.entries]));
     ranked = allKills(
       artist.map((w) => ({ weekId: w.weekId, artist: w.entries, track: track.get(w.weekId) ?? [], album: album.get(w.weekId) ?? [] })),
       artistKeyOf,
     );
   } else {
-    const weeks = closedWeeks(group, category);
+    const weeks = closedWeeks(source, category);
     if (weeks.length === 0) return { status: "no-history" };
     if (record === "semanas-no-topo") ranked = weeksAtTop(weeks);
     else if (record === "reinado") ranked = longestReign(weeks);
@@ -123,12 +154,12 @@ export interface AllKillWeekRow {
 export type AllKillWeeksResult = { status: "no-history" } | { status: "ok"; rows: AllKillWeekRow[] };
 
 /** All Kill por semana, da primeira para a última: o artista, a música e o álbum em #1. */
-export function readAllKillWeeks(group: Group): AllKillWeeksResult {
-  const artist = closedWeeks(group, "artist");
+export function readAllKillWeeks(source: AlmanacSource): AllKillWeeksResult {
+  const artist = closedWeeks(source, "artist");
   if (artist.length === 0) return { status: "no-history" };
-  const track = new Map(closedWeeks(group, "track").map((w) => [w.weekId, w.entries]));
-  const album = new Map(closedWeeks(group, "album").map((w) => [w.weekId, w.entries]));
-  const link = weekLinker(group);
+  const track = new Map(closedWeeks(source, "track").map((w) => [w.weekId, w.entries]));
+  const album = new Map(closedWeeks(source, "album").map((w) => [w.weekId, w.entries]));
+  const link = weekLinker(source);
   const kills = allKillWeeks(
     artist.map((w) => ({ weekId: w.weekId, artist: w.entries, track: track.get(w.weekId) ?? [], album: album.get(w.weekId) ?? [] })),
     artistKeyOf,

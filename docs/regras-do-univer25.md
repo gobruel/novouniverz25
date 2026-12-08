@@ -476,7 +476,7 @@ Decisões de 29/11:
 - **Decidido (29/11/2026) › Almanaque:** só no grupo. Um seletor (Artistas, Músicas, Álbuns); sai o segundo seletor e o painel "Pessoas do grupo" (o cartão "Quem mais levou artistas ao chart" também saiu). Os recordes ficam numa lista na lateral esquerda (como o menu da v3) e o ranking do recorde escolhido à direita, só com o número (sem Chart Run). Recordes:
   - **Semanas no topo:** total de semanas em #1.
   - **Reinado mais longo:** mais semanas seguidas em #1; só conta a partir de 2 semanas.
-  - **Maiores estreias:** todas as estreias, ou só uma posição pelo seletor ("Estreou em": Todas, #1, #2…), ordenado pelos plays da semana de estreia, com a coluna Posição.
+  - **Maiores estreias:** todas as estreias, ou só uma posição pelo seletor ("Estreou em": Todas, #1, #2…), ordenado pelos plays da semana de estreia, com a coluna Posição. **Corte (decidido em 08/12/2026):** só entram estreias com mais de 10 plays (`ALMANAC_DEBUT_MIN_PLAYS`). **Almanaque do perfil (decidido em 08/12/2026):** os mesmos recordes, sobre o top 25 semanal da pessoa, numa aba do perfil.
   - **All Kill:** semanas em que o mesmo artista é #1 em Artistas e tem a música #1 e o álbum #1. Desde 01/12/2026 o padrão é **Por semana** (da primeira à última: semana, artista, música e álbum em #1); **Por artista** mostra o ranking de semanas de All Kill.
   - **Mais semanas no chart:** total de semanas no chart.
   - **Tabela (atualizado em 01/12/2026):** 20 por página; o seletor (categoria ou Por semana/Por artista) fica em cima da tabela. Semanas no topo mostra só o total. As semanas aparecem como "#3" (sem o "S"; a data ao passar o mouse) e abrem o chart daquela semana; Mais semanas no chart mostra só o pico. Empate: fica na frente quem chegou antes ao valor.

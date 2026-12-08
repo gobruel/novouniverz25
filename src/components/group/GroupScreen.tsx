@@ -26,7 +26,8 @@ import { FeedTab } from "./FeedTab";
 import { GroupHeader } from "./GroupHeader";
 import { MembersTab } from "./MembersTab";
 import { SettingsTab } from "./SettingsTab";
-import { groupHref, parseTab, type GroupTab } from "./group-url";
+import { CATEGORY_PARAM, groupHref, parseTab, type GroupTab } from "./group-url";
+import { groupAlmanacSource } from "@/data/almanac";
 
 const TAB_LABEL: Record<GroupTab, string> = {
   chart: "Charts",
@@ -133,7 +134,12 @@ export function GroupScreen({ slug }: { slug: string }) {
               )}
               {tab === "feed" && <FeedTab key={group.id} group={group} userId={userId} />}
               {tab === "conquistas" && <ComingSoonTab kind="conquistas" />}
-              {tab === "almanaque" && <AlmanacTab group={group} />}
+              {tab === "almanaque" && (
+                <AlmanacTab
+                  source={groupAlmanacSource(group)}
+                  weekHref={(weekId, cat) => `/grupo/${group.slug}?categoria=${CATEGORY_PARAM[cat]}&semana=${weekId}`}
+                />
+              )}
               {tab === "membros" && <MembersTab group={group} userId={userId} />}
               {tab === "configuracao" && (
                 <SettingsTab

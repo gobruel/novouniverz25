@@ -122,3 +122,6 @@ export const SYNC_RETRY = {
   /** Trabalho parado há mais que isso volta para a fila (mesmo valor em claim_sync_job). */
   staleJobMinutes: 15,
 } as const;
+
+/** Almanaque › Maiores estreias: só entram estreias com mais plays que isto (decidido em 08/12/2026). */
+export const ALMANAC_DEBUT_MIN_PLAYS = 10;

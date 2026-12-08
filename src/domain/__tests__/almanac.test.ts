@@ -43,7 +43,7 @@ describe("Almanaque", () => {
     ]);
   });
 
-  it("maiores estreias: só quem estreou na posição escolhida, pelos plays da semana", () => {
+  it("maiores estreias: só quem estreou na posição escolhida com mais de 10 plays, pelos plays da semana", () => {
     const list: AlmanacWeek[] = [
       { weekId: "w0", entries: [e("a", 1, 50), e("b", 2, 40)] },
       { weekId: "w1", entries: [e("c", 1, 80), e("a", 2, 70), e("d", 2, 10)] },
@@ -53,8 +53,8 @@ describe("Almanaque", () => {
       { itemId: "c", value: 80, weekIds: ["w1"], position: 1 },
       { itemId: "a", value: 50, weekIds: ["w0"], position: 1 },
     ]);
-    expect(biggestDebuts(list, 2).map((r) => r.itemId)).toEqual(["b", "d"]);
-    expect(biggestDebuts(list, 0).map((r) => r.itemId)).toEqual(["c", "a", "b", "d"]);
+    expect(biggestDebuts(list, 2).map((r) => r.itemId)).toEqual(["b"]); // "d" estreou com 10 plays: fica de fora
+    expect(biggestDebuts(list, 0).map((r) => r.itemId)).toEqual(["c", "a", "b"]);
   });
 
   it("All Kill exige o mesmo artista em #1 nas três categorias", () => {

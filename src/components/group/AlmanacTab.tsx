@@ -9,11 +9,10 @@ import { IconButton } from "@/components/ui/IconButton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SearchField } from "@/components/ui/TextField";
 import { CATEGORY_OPTIONS } from "@/data/categories";
-import { ALMANAC_RECORDS, readAlmanac, readAllKillWeeks, type AllKillWeekRow, type AlmanacViewRow, type AlmanacWeekLink } from "@/data/almanac";
+import { ALMANAC_RECORDS, readAlmanac, type AlmanacSource, readAllKillWeeks, type AllKillWeekRow, type AlmanacViewRow, type AlmanacWeekLink } from "@/data/almanac";
 import type { AlmanacRecordId } from "@/domain/almanac";
-import type { Category, Group, MusicItem } from "@/domain/types";
+import type { Category, MusicItem } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { CATEGORY_PARAM } from "./group-url";
 
 /** Linhas por página (20, pedido em 01/12/2026). */
 const PAGE_SIZE = 20;
@@ -25,7 +24,15 @@ const MAX_WEEK_LINKS = 3;
  * direita, 20 por página. Um seletor de categoria (desativado no All Kill); nas estreias,
  * também a posição de estreia. As semanas do recorde abrem o chart daquela semana.
  */
-export function AlmanacTab({ group }: { group: Group }) {
+export function AlmanacTab({
+  source,
+  weekHref,
+  subtitle = "Os recordes do grupo em todas as semanas fechadas.",
+}: {
+  source: AlmanacSource;
+  weekHref: (weekId: string, category: Category) => string;
+  subtitle?: string;
+}) {
   const [category, setCategory] = useState<Category>("artist");
   const [recordId, setRecordId] = useState<AlmanacRecordId>(ALMANAC_RECORDS[0].id);
   const [debutPosition, setDebutPosition] = useState(0);
@@ -35,8 +42,8 @@ export function AlmanacTab({ group }: { group: Group }) {
   const record = ALMANAC_RECORDS.find((r) => r.id === recordId) ?? ALMANAC_RECORDS[0];
   // All Kill: lista por semana com "Ordenar" (o ranking por artista saiu em 01/12/2026).
   const byWeek = record.id === "all-kill";
-  const result = readAlmanac(group, record.id, category, debutPosition);
-  const kills = byWeek ? sortKills(readAllKillWeeks(group), killSort) : null;
+  const result = readAlmanac(source, record.id, category, debutPosition);
+  const kills = byWeek ? sortKills(readAllKillWeeks(source), killSort) : null;
   const killPages = kills?.status === "ok" ? Math.max(1, Math.ceil(kills.rows.length / PAGE_SIZE)) : 1;
   const killPage = Math.min(page, killPages - 1);
   const q = query.trim().toLowerCase();
@@ -62,7 +69,7 @@ export function AlmanacTab({ group }: { group: Group }) {
   const weekLink = (w: AlmanacWeekLink, cat: Category = weekCategory) => (
     <Link
       key={w.weekId}
-      href={`/grupo/${group.slug}?categoria=${CATEGORY_PARAM[cat]}&semana=${w.weekId}`}
+      href={weekHref(w.weekId, cat)}
       className="font-mono text-secondary-500 underline-offset-2 hover:underline"
       title={w.date}
     >
@@ -97,7 +104,7 @@ export function AlmanacTab({ group }: { group: Group }) {
           Almanaque
         </h2>
       </div>
-      <p className="mt-2 text-body3 text-fg/90">Os recordes do grupo em todas as semanas fechadas.</p>
+      <p className="mt-2 text-body3 text-fg/90">{subtitle}</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <nav aria-label="Recordes" className="min-w-0">
@@ -164,7 +171,7 @@ export function AlmanacTab({ group }: { group: Group }) {
                   className="rounded-full border border-fg-muted/40 bg-segment px-3 py-1.5 font-mono"
                 >
                   <option value={0}>Todas</option>
-                  {Array.from({ length: group.chartSize }, (_, i) => i + 1).map((p) => (
+                  {Array.from({ length: source.chartSize }, (_, i) => i + 1).map((p) => (
                     <option key={p} value={p}>
                       #{p}
                     </option>
