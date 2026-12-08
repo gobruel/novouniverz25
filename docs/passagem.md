@@ -5,25 +5,33 @@ Histórico detalhado no Git: até 29/11 em `git show 5c9df28:docs/passagem.md`; 
 
 O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 
-## Estado atual (02/12/2026)
+## Para quem chega agora (08/12/2026)
 
-- **Produto pronto e no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque, Match por plays, Comparar, Exportar por link e por imagem (6 modelos, 02/12). Conquistas e playlist mostram "Em breve".
-- **Lançamento do teste fechado** (6 a 8 pessoas; `prioridades.md` › Checklist): L1 segurança, L2 Termos/Privacidade/idade 18, L3 prontidão (backup, gêneros em lotes, custos) e L4 ensaio geral feitos. L5 produção quase pronto: 24 migrações no `univer25-prod`, variáveis na Vercel, push feito.
-- **Sincronização:** rodadas de até 5 min encadeadas; `/api/sync/rotina` responde 202 e trabalha em `after()` (`src/server/sync/routine-round.ts`); trabalho parado há 6 min volta à fila; o `useSyncPolling` (no `SessionGate`) acorda a fila a cada 2 min enquanto sincroniza. Conferido na produção em 30/11 com a conta do Gabriel.
-- **Ajustes de 01/12** (Chart Run menor, banner do perfil, especiais e música do Last.fm no perfil, convite sem login, Almanaque refeito, celular, seletor de período, Feed com 10 posts, anexo do Almanaque): enviados em 01/12; build ok.
-- **Last.fm bloqueado (01/12):** erro 33 "Pro Required" em toda leitura com chave gratuita; a sincronização está parada. Fila pausa 6 h por erro 33 e há uma faixa de aviso (`LASTFM_SERVICE_NOTICE`). Aguardando resposta do partners@last.fm.
-- **Ajustes de 02/12** (erro 33, login com limite de tentativas/senha fraca/reenvio da confirmação, exportar imagem, aba Membros no formato de Amigos (admin primeiro, depois por entrada, sem plays), Compartilhar do perfil, modo claro Névoa): enviados em 02/12.
-- **Migração `20261201120000_anexo_almanaque.sql`:** aplicada no teste e no prod em 01/12 (backup dos dois antes). 25 migrações no prod.
-- **Testes:** `npm test` = 395; tsc e lint ok.
+Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.md`, as seções **Last.fm › API paga desde 01/12/2026** e **Conquistas › Proposta de sistema**; `docs/prioridades.md` só se for mexer em escopo. Histórico das decisões de 07 e 08/12 no Git (`git log --since=2026-12-07`).
 
-## Próximo passo
+## Estado atual (08/12/2026)
 
-Fase de ajustes: o Gabriel testa a plataforma e traz bugs e melhorias, um por vez.
-Pendências do L5: conferir o perfil do Gabriel depois que o histórico e os gêneros terminarem; confirmação de e-mail voltando para o cadastro (Redirect URLs do prod com `https://novouniverz25.vercel.app/**`). Depois, marcar o L5 em `prioridades.md`.
-Enviado até `6959117` (03 a 08/12: Membros em cartões; cards do Feed com semana no topo e abrindo o chart no item; artista no card do Spotify, migração `20261203120000_artista_spotify.sql` em teste e prod; landing redireciona logado na hora; Chart Run opção A com clique e faixa da semana; banner dos especiais testado e retirado).
-Last.fm: erro 33 em todos os métodos de leitura desde 01/12 (investigado em 07/12, ver regras › Last.fm › API paga).
-Foto de perfil enviada pela pessoa: feita em 02/12 (migração `20261202120000_foto_de_perfil.sql` no teste e no prod, backup antes). 27 migrações no prod.
-Decisões de 08/12: só Last.fm (sem ListenBrainz nem importação); sincronização parada por `LASTFM_SYNC_PAUSED` (rotina responde `paused`), aviso mantido; virada na quinta 21h adiada até o Last.fm voltar; recorde "mais itens no chart" retirado. Em aberto: Editar chart (botão Atualizar e desempate por semanas) e refazer ou não a semana de 27/11 do prod, que fechou vazia. Cron Jobs da Vercel obsoleto: migrar para Schedules (pendente).
+- **Produto no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque (grupo **e perfil**), Match, Comparar, Exportar imagem (6 modelos) e **Criar playlist** (copia as músicas e abre o Tune My Music; sem API do Spotify). Modo claro retirado. "Meus grupos" no menu do avatar.
+- **Last.fm parado desde 01/12:** toda leitura dá erro 33 (precisa de Pro na conta dona da chave). `LASTFM_SYNC_PAUSED = true` em `src/domain/constants.ts`: a rotina não abre nem fecha semanas e não chama o Last.fm; a faixa de aviso fica; a tela não promete nova tentativa. Decidido: continuar só com o Last.fm (sem ListenBrainz, Spotify ou importação). Aguardando partners@last.fm ou uma chave com Pro (um mês só já serve para recuperar as semanas).
+- **Testes:** `npm test` = 395; tsc e lint ok. 27 migrações no prod.
+
+## O que falta
+
+**Esperando o Last.fm voltar (não fazer antes):**
+1. Trocar `LASTFM_SYNC_PAUSED` para `false` e conferir a fila (`npm run sync:rotina` no teste primeiro).
+2. `[DECIDIR]` A semana de 27/11 do prod fechou com os 3 membros sem dados: refazer (exceção à regra de semana fechada) ou deixar vazia.
+3. Mudar a virada da semana para quinta às 21h (decidido; adiado para ter dados e comparar).
+4. Conferir o perfil do Gabriel com o histórico e os gêneros completos; depois marcar o L5 em `prioridades.md`.
+
+**Pode fazer agora:**
+1. **Conquistas** (próximo passo): implementar a lista de `regras › Conquistas › Proposta de sistema` (15 conquistas, Bronze/Prata/Ouro, pontos, ranking do grupo, raridade, progresso; perfil mostra as últimas ganhas com "Grupo: …"). Cálculo puro em `domain/` com testes, sem migração, como o Almanaque. O visual segue o print que o Gabriel mandou (cards com ícone, nome, texto, "Adquirida em" e barra de progresso). Hoje as abas mostram "Em breve" (`ComingSoonTab`). Números e nomes são revistos depois.
+2. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
+3. **Agendador:** o Cron Jobs da Vercel está obsoleto; migrar para Vercel Schedules (`/api/sync/rotina`, ~00h05 de Brasília).
+4. **Revisão geral** (deixada para depois pelo Gabriel): bugs, código, desempenho e visual em 1440 e 375 px; inclui rever nomes e números das conquistas. Entregar lista priorizada antes de mexer.
+
+**Mais tarde:** textos e Termos/Privacidade (o Gabriel revisa todos), domínio e e-mail próprio, rotina do rascunho parado, Pódio da semana e Bolão do #1 (ver `prioridades.md`).
+
+**Pequenos achados:** o card "Exportar e Compartilhar" do perfil some em telas estreitas (já era assim); a imagem exportada sai sem músicas quando a semana não tem dados.
 
 ## Ambientes
 

@@ -364,8 +364,13 @@ A solução planejada deve:
 | Presença | Semanas seguidas com seus dados no chart do grupo. | 4 / 12 / 26 |
 | Veterano | Semanas no grupo com dados. | 10 / 26 / 52 |
 
-- Fica de fora por ora: conquistas do Feed (posts, comentários), que medem participação e não música. Podem entrar depois.
-- Em aberto: os nomes, os números, se "Eclético" usa gêneros do Last.fm (os mesmos do Mix de gêneros) e se o perfil mostra o melhor nível entre os grupos ou cada grupo separado.
+| Puxa-conversa | Posts seus no Feed do grupo. | 5 / 25 / 75 |
+| Comentarista | Comentários seus no Feed e nos itens. | 10 / 50 / 150 |
+| Querido do grupo | Reações recebidas nos seus posts e comentários. | 10 / 50 / 200 |
+
+- **Feed entra também (decidido em 08/12/2026).** Os números e nomes de todas são revistos na revisão geral.
+- **Perfil (decidido em 08/12/2026):** mostra as **últimas conquistas ganhas** (de todos os grupos), com "Grupo: …" ao passar o mouse.
+- **Para implementar já com esta lista (decidido em 08/12/2026);** ajustes na revisão. Em aberto: se "Eclético" usa os gêneros do Mix de gêneros (Last.fm) e se o perfil também tem a grade completa.
 
 ## Privacidade e exclusão
 
