@@ -58,7 +58,7 @@ export interface AlmanacRecordInfo {
 export const ALMANAC_RECORDS: AlmanacRecordInfo[] = [
   { id: "semanas-no-topo", title: "Semanas no topo", measures: "Total de semanas em #1.", valueLabel: "Semanas" },
   { id: "reinado", title: "Reinado mais longo", measures: "Mais semanas seguidas em #1 (a partir de 2).", valueLabel: "Seguidas", detailLabel: "Reinado" },
-  { id: "estreias", title: "Maiores estreias", measures: "Estreias pelos plays da semana de estreia (todas ou só uma posição).", valueLabel: "Plays", detailLabel: "Estreia" },
+  { id: "estreias", title: "Maiores estreias", measures: "Estreias com mais de 10 plays, pelos plays da semana de estreia (todas ou só uma posição).", valueLabel: "Plays", detailLabel: "Estreia" },
   { id: "all-kill", title: "All Kill", measures: "Semanas com artista, música e álbum do mesmo artista em #1.", valueLabel: "Semanas", detailLabel: "Semanas", allCategories: true },
   { id: "semanas-no-chart", title: "Mais semanas no chart", measures: "Total de semanas no chart.", valueLabel: "Semanas", detailLabel: "Pico" },
 ];
