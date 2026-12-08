@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ImageIcon, Link2 } from "lucide-react";
+import { Check, ImageIcon, Link2, ListMusic } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ImageExporter } from "@/components/share/ImageExporter";
@@ -12,11 +12,13 @@ import { profileSummary } from "@/data/personal-chart";
 import { getGroupWeekChart, getItem, getUserWeeklyRanking } from "@/data/repository";
 import type { ShareImageData, ShareRow } from "@/domain/share-image";
 import { formatWeekRange } from "@/lib/format";
+import { PLAYLIST_SITE } from "@/data/playlist";
 import { brDay, periodTitle, readSpecialChart } from "@/data/special-charts";
 import type { SpecialPeriod } from "@/domain/special-charts";
 
 /*
- * Exportar e compartilhar: "Copiar link" e a imagem (6 modelos, 02/12/2026). Playlist: depois.
+ * Exportar e compartilhar: "Copiar link", a imagem (6 modelos, 02/12/2026) e "Criar playlist"
+ * (08/12/2026: copia a lista de músicas e abre o Tune My Music; a API do Spotify só aceita 5 pessoas).
  */
 
 /**
@@ -35,9 +37,16 @@ export interface SharePreview {
   special?: { name: string; range: string };
   /** Dados da imagem de exportar (top 10 de cada categoria). */
   image: ShareImageData;
+  /** Músicas do chart, em ordem, como "Artista - Música" (Criar playlist). */
+  playlist: string[];
 }
 
 const TOP = 10;
+const playlistLine = (item: MusicItem) => (item.artistName ? `${item.artistName} - ${item.name}` : item.name);
+const playlistOf = (itemIds: string[]) => itemIds.flatMap((id) => {
+  const item = getItem(id);
+  return item ? [playlistLine(item)] : [];
+});
 const rowOf = (item: MusicItem, plays: number, extra: Partial<ShareRow> = {}): ShareRow => ({
   name: item.name,
   artist: item.artistName,
@@ -69,6 +78,10 @@ export function specialSharePreview(group: Group, period: SpecialPeriod): ShareP
     totalPlays: artist.rows.reduce((sum, row) => sum + row.entry.plays, 0),
     people: members,
     link: `/grupo/${group.slug}?especial=${period.id}`,
+    playlist: (() => {
+      const tracks = results.find(([c]) => c === "track")?.[1];
+      return tracks?.status === "ok" ? tracks.rows.map((r) => playlistLine(r.item)) : [];
+    })(),
     special: { name: `${title} ${highlight}`, range: `${brDay(period.from)} – ${brDay(period.to)}` },
     image: {
       kind: "group",
@@ -104,6 +117,7 @@ export function groupSharePreview(group: Group): SharePreview | null {
     totalPlays: s.totalPlays,
     people: members,
     link: `/grupo/${group.slug}?semana=${s.weekNumber}`,
+    playlist: playlistOf((getGroupWeekChart(group.id, s.week.id, "track")?.entries ?? []).slice(0, group.chartSize).map((e) => e.itemId)),
     image: {
       kind: "group",
       title: group.name,
@@ -145,6 +159,12 @@ export function personalSharePreview(user: User): SharePreview | null {
     totalPlays: s.weekPlays,
     people: [user],
     link: `/perfil/${user.handle}`,
+    playlist: playlistOf(
+      (getUserWeeklyRanking(user.id, week.id, "track")?.entries ?? [])
+        .slice()
+        .sort((a, b) => a.position - b.position)
+        .map((e) => e.itemId),
+    ),
     image: {
       kind: "personal",
       title: user.displayName,
@@ -186,8 +206,7 @@ function copyLabel(preview: SharePreview, copied: boolean) {
 }
 
 /**
- * O card roxo; serve ao grupo e ao perfil. No lançamento só "Copiar link" funciona;
- * imagem e playlist ficam "Em breve" (regras › Exportar e Playlist, adiados em 29/11/2026).
+ * O card roxo; serve ao grupo e ao perfil: Copiar link, Exportar imagem e Criar playlist.
  */
 export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
   const { copied, copy } = useCopyLink(preview);
@@ -210,7 +229,7 @@ export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
           Exportar imagem
         </Button>
       ) : null}
-      <p className="mt-2 text-xs text-fg-muted">Playlist: em breve.</p>
+      {preview && preview.playlist.length > 0 ? <PlaylistButton lines={preview.playlist} /> : null}
       <ShareImageDialog preview={preview} open={imageOpen} onClose={() => setImageOpen(false)} />
       <span aria-live="polite" className="sr-only">
         {copied ? "Link copiado" : ""}
@@ -243,5 +262,36 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
         </div>
       )}
     </Modal>
+  );
+}
+
+/**
+ * Criar playlist (decidido em 08/12/2026): copia as músicas, uma por linha ("Artista - Música"),
+ * e abre o Tune My Music, onde a pessoa cola o texto e escolhe o serviço (Spotify, Deezer, Apple Music…).
+ */
+function PlaylistButton({ lines }: { lines: string[] }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  async function create() {
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    window.open(PLAYLIST_SITE.url, "_blank", "noopener,noreferrer");
+  }
+  return (
+    <>
+      <Button size="sm" variant="ghost" className="mt-2 w-full" icon={<ListMusic aria-hidden size={16} />} onClick={create}>
+        Criar playlist
+      </Button>
+      <p aria-live="polite" className="mt-2 text-xs text-fg-muted">
+        {state === "copied"
+          ? `${lines.length} músicas copiadas. ${PLAYLIST_SITE.howTo}`
+          : state === "failed"
+            ? "Não deu para copiar a lista. Tente de novo."
+            : `Abre o ${PLAYLIST_SITE.name} com as músicas do chart.`}
+      </p>
+    </>
   );
 }
