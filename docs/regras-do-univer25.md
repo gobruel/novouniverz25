@@ -372,7 +372,11 @@ A solução planejada deve:
 
 - **Feed entra também (decidido em 08/12/2026).** Os números e nomes de todas são revistos na revisão geral.
 - **Perfil (decidido em 08/12/2026):** mostra as **últimas conquistas ganhas** (de todos os grupos), com "Grupo: …" ao passar o mouse.
-- **Para implementar já com esta lista (decidido em 08/12/2026);** ajustes na revisão. Em aberto: se "Eclético" usa os gêneros do Mix de gêneros (Last.fm) e se o perfil também tem a grade completa.
+- **Para implementar já com esta lista (decidido em 08/12/2026);** ajustes na revisão.
+- **Eclético (decidido em 08/12/2026):** usa os gêneros do Mix de gêneros. Atenção: a lista tem 16 gêneros, então Ouro (25) é inalcançável e Prata (15) quase; rever na revisão.
+- **Perfil (decidido em 08/12/2026):** só as últimas ganhas (8), sem a grade completa. No perfil visitado, só entram os grupos que quem visita consegue ler.
+- **Como foi implementado (08/12/2026), a confirmar:** Maratona = soma dos plays do top 25 de **artistas** da semana (o maior valor). Pontos pelo nível atual (Ouro vale 3, não 1 + 2 + 3). #1 Lock por categoria. Ranking só com os membros ativos.
+- `[DECIDIR]` **Conquistas do Feed** (Puxa-conversa, Comentarista, Querido do grupo): as tabelas do Feed só são lidas por funções, então contar posts, comentários e reações pede **uma função nova no banco (migração)**. Até lá aparecem com "Em breve" e não somam pontos.
 
 ## Privacidade e exclusão
 

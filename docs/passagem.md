@@ -24,7 +24,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 4. Conferir o perfil do Gabriel com o histórico e os gêneros completos; depois marcar o L5 em `prioridades.md`.
 
 **Pode fazer agora:**
-1. **Conquistas** (próximo passo): implementar a lista de `regras › Conquistas › Proposta de sistema` (15 conquistas, Bronze/Prata/Ouro, pontos, ranking do grupo, raridade, progresso; perfil mostra as últimas ganhas com "Grupo: …"). Cálculo puro em `domain/` com testes, sem migração, como o Almanaque. O visual segue o print que o Gabriel mandou (cards com ícone, nome, texto, "Adquirida em" e barra de progresso). Hoje as abas mostram "Em breve" (`ComingSoonTab`). Números e nomes são revistos depois.
+1. **Conquistas:** feitas em 08/12 (`domain/achievements.ts` com testes, `data/achievements.ts`, `components/group/Achievements.tsx` com o vinil do redesign; abas do grupo e do perfil e "Últimas conquistas" nas colunas). Falta: `[DECIDIR]` função no banco para as 3 do Feed (hoje "Em breve"); conferir na tela com dados (não conferido); confirmar Maratona e pontos (ver regras).
 2. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
 3. **Agendador:** o Cron Jobs da Vercel está obsoleto; migrar para Vercel Schedules (`/api/sync/rotina`, ~00h05 de Brasília).
 4. **Revisão geral** (deixada para depois pelo Gabriel): bugs, código, desempenho e visual em 1440 e 375 px; inclui rever nomes e números das conquistas. Entregar lista priorizada antes de mexer.
