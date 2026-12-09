@@ -95,9 +95,9 @@ export function specialSharePreview(group: Group, period: SpecialPeriod): ShareP
   };
 }
 
-/** Prévia do grupo: a última semana fechada. */
-export function groupSharePreview(group: Group): SharePreview | null {
-  const s = getLatestGroupSummary(group);
+/** Prévia do grupo: a semana aberta (weekId) ou, sem ela, a última semana fechada. */
+export function groupSharePreview(group: Group, weekId?: string): SharePreview | null {
+  const s = (weekId ? getLatestGroupSummary(group, weekId) : null) ?? getLatestGroupSummary(group);
   if (!s) return null;
   const top = {} as SharePreview["top"];
   for (const c of CATEGORIES) top[c] = s.top[c] ? { item: s.top[c]!.item, plays: s.top[c]!.entry.plays } : null;

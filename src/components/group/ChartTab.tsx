@@ -240,11 +240,11 @@ export function ChartTab({
               sharePreview={specialShare}
             />
           ) : (
-            <GroupStatsSidebar group={group} weekIds={week ? [week.id] : []} category={category} />
+            <GroupStatsSidebar group={group} weekIds={week ? [week.id] : []} category={category} sharePreview={groupSharePreview(group, week?.id)} />
           )}
         </div>
       </div>
-      <ShareImageDialog preview={specialResult ? specialShare : groupSharePreview(group)} open={shareOpen} onClose={() => setShareOpen(false)} />
+      <ShareImageDialog preview={specialResult ? specialShare : groupSharePreview(group, week?.id)} open={shareOpen} onClose={() => setShareOpen(false)} />
     </div>
   );
 }

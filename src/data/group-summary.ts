@@ -24,11 +24,12 @@ export interface GroupWeekSummary {
   provisional: boolean;
 }
 
-/** Resumo da última semana fechada do grupo; null se ainda não há chart. */
-export function getLatestGroupSummary(group: Group): GroupWeekSummary | null {
+/** Resumo da última semana fechada do grupo (ou da semana pedida, se fechada); null se ainda não há chart. */
+export function getLatestGroupSummary(group: Group, weekId?: string): GroupWeekSummary | null {
   const weeks = listWeeksForGroup(group);
   for (let i = weeks.length - 1; i >= 0; i--) {
     const week = weeks[i];
+    if (weekId && week.id !== weekId) continue;
     const charts = Object.fromEntries(CATEGORIES.map((c) => [c, getGroupWeekChart(group.id, week.id, c)])) as Record<
       Category,
       ReturnType<typeof getGroupWeekChart>
