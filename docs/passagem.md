@@ -24,18 +24,20 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 4. Conferir o perfil do Gabriel com o histórico e os gêneros completos; depois marcar o L5 em `prioridades.md`.
 5. Convidar as pessoas: quem entra agora não traz histórico.
 
-**Feito em 09/12 (enviado):** desempate único nos especiais e no chart semanal do grupo (pico e semanas até a semana anterior); sino em tempo real (migração `20261209222802_sino_tempo_real` aplicada no teste e no prod, com backup antes) e Feed relido a cada 20 s; "Criar playlist" também na janela de Exportar imagem (abaixo de 1024 px); lateral do chart acompanha a rolagem (grupo: só o card Exportar; perfil: a coluna toda); nome do grupo clicável no dashboard (`WeekSummary`, `GroupCard`); `vercel.json` trocou `crons` por `schedules` (alvo `path`, GET, mesmo horário UTC). Depois do push: conferir em Vercel › Schedules dos dois projetos e rodar uma vez.
+**Feito em 09/12 (enviado):** desempate único nos especiais e no chart semanal do grupo (pico e semanas até a semana anterior); sino em tempo real (migração `20261209222802_sino_tempo_real` aplicada no teste e no prod, com backup antes) e Feed relido a cada 20 s; "Criar playlist" também na janela de Exportar imagem (abaixo de 1024 px); lateral do chart acompanha a rolagem (grupo: só o card Exportar; perfil: a coluna toda); nome do grupo clicável no dashboard (`WeekSummary`, `GroupCard`); `vercel.json` trocou `crons` por `schedules` (alvo `path`, GET, mesmo horário UTC). Enviado em `06e4bf5`; backup do prod antes da migração em `backups/wxbgpcjhgzktysahhurx/2026-12-09T22-35-56-898Z.json`. O backup continua antes de toda migração no prod (o Gabriel perguntou se valia a pena; mantido em 09/12) (arquivo local, não ocupa o Supabase; o plano grátis não tem cópia automática).
 
 **Pode fazer agora:**
 0. **Playlist do Spotify** (grupo, perfil e especial; no ar desde 09/12; migração `playlist_spotify` no teste e no prod): conferir no site. **Lembrete [REVISAR]:** o Gabriel revê títulos e descrições das playlists e o botão da semana antiga (`[DECIDIR]`) com o site funcionando. Apagar as playlists "TESTE –" da conta do Gabriel no Spotify.
-1. **Conquistas:** já estão no ar (outra sessão, 08/12: `domain/achievements.ts`, `data/achievements.ts`, `components/group/Achievements.tsx`; Feed pela função `achievement_feed_totals`). Em 09/12 o Gabriel disse que vai pensar num sistema próprio e que tudo será revisto. `[DECIDIR]` manter publicadas até a revisão ou voltar para "Em breve". Na revisão: nomes e números (Eclético com 16 gêneros não chega a 15/25), Maratona, pontos pelo nível atual, conquistas novas, desempenho da primeira carga.
+1. **Conquistas:** já estão no ar (outra sessão, 08/12: `domain/achievements.ts`, `data/achievements.ts`, `components/group/Achievements.tsx`; Feed pela função `achievement_feed_totals`). **Decidido em 09/12: ficam como estão, sem mexer e sem voltar para "Em breve"; só serão revistas mais tarde** (o Gabriel vai pensar num sistema próprio). Na revisão: nomes e números (Eclético com 16 gêneros não chega a 15/25), Maratona, pontos pelo nível atual, conquistas novas, desempenho da primeira carga.
 2. **Em aberto (09/12):** ranking individual com pico (`[DECIDIR]`, proposta: manter).
 3. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
 4. **Revisão geral** (depois): bugs, código, desempenho e visual em 1440 e 375 px. Entregar lista priorizada antes de mexer.
 
 **Mais tarde:** textos e Termos/Privacidade (o Gabriel revisa todos), domínio e e-mail próprio, rotina do rascunho parado, Pódio da semana e Bolão do #1 (ver `prioridades.md`).
 
-**Pequenos achados:** o card "Exportar e Compartilhar" do perfil some em telas estreitas (já era assim); a imagem exportada sai sem músicas quando a semana não tem dados.
+**Pequenos achados:** a imagem exportada sai sem músicas quando a semana não tem dados. (O card Exportar continua só a partir de 1024 px, de propósito; no celular a playlist e a imagem ficam na janela de Compartilhar, desde 09/12.)
+
+**Não conferido na tela (09/12, o login no teste foi bloqueado na sessão):** sino chegando na hora; Feed se relendo; card Exportar acompanhando a rolagem no grupo e coluna do perfil presa; playlist na janela de Compartilhar no celular; nome do grupo clicável no dashboard. Conferir em 1440 e 375 px.
 
 ## Para analisar depois (indeciso ou sem funcionar por completo)
 
@@ -50,9 +52,10 @@ Lista única para a próxima rodada; o detalhe de cada regra fica em `regras-do-
   - Dois cliques ao mesmo tempo, na primeira vez, podem criar playlist em dobro (raro).
   - A lista de músicas vem da tela; o servidor confere membro, semana e catálogo. Num grupo iniciado daria para ler o chart do banco.
   - Apagar as playlists "TESTE –" da conta do Gabriel.
-- **Conquistas:** ver item "[Revisar] Conquistas" acima.
+- **Conquistas:** ficam como estão até a revisão (ver item 1 acima e `regras › Conquistas`).
 - **Last.fm:** tudo em "Esperando o Last.fm voltar".
-- **Proposta de conquistas** (`regras › Conquistas › Proposta de sistema`): cada ponto `[DECIDIR]`.
+- **Ranking individual com pico:** `[DECIDIR]` (`regras › Cálculo do ranking`; proposta: manter plays e nome).
+- **Migração solta:** o banco de teste tem `playlist_spotify_chaves` aplicada, sem arquivo no repositório (sessão das playlists). Conferir se o prod precisa dela e guardar o arquivo em `supabase/migrations/`.
 
 ## Ambientes
 
@@ -107,5 +110,5 @@ supabase/       migrations/ e tests/ (testes do banco)
 
 - Assets do Figma não exportados: logo (em texto), avatares ilustrados, ícones (Lucide).
 - Termos e Privacidade provisórios até a revisão jurídica (LGPD).
-- Não conferidos: agendador diário na Vercel (Settings › Cron Jobs › Run) e e-mails do Supabase com o endereço novo.
+- Não conferidos: agendador diário na Vercel (desde 09/12 é Vercel Schedules: projeto › Schedules › "sync-rotina" › Run, nos dois projetos; no plano grátis o horário varia até 15 min) e e-mails do Supabase com o endereço novo.
 - Técnicas, se pesar: leitura das posições da própria pessoa (~2,4 s com 99 semanas); ritmo da fila entre instâncias.

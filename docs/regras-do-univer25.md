@@ -334,7 +334,7 @@ A solução planejada deve:
   - Recorde que pode ser quebrado ou conquista para sempre.
   - Aviso no sino ao ganhar uma conquista.
 
-- **Atualizado em 09/12/2026:** o Gabriel vai pensar num sistema próprio e as conquistas serão **revistas por completo** (nomes, níveis, pontos, lista e sino); tudo abaixo vira `[DECIDIR]`, exceto o perfil (só as últimas ganhas). Na mesma data, outra sessão já tinha implementado e publicado a proposta abaixo (commit `99f3f8a`). `[DECIDIR]` **manter a versão publicada até a revisão ou voltar a aba para "Em breve".**
+- **Atualizado em 09/12/2026:** o Gabriel vai pensar num sistema próprio e as conquistas serão **revistas por completo** (nomes, níveis, pontos, lista e sino); tudo abaixo fica para essa revisão, exceto o perfil (só as últimas ganhas). A proposta abaixo já está implementada e no ar (commit `99f3f8a`, 08/12). **Decidido em 09/12/2026: fica como está — não mexer e não voltar para "Em breve" — até a revisão.**
 
 ### Proposta de sistema (08/12/2026) — `[DECIDIR]` cada ponto, revisão completa pendente
 
