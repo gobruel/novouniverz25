@@ -55,7 +55,7 @@ export const NOTIFICATIONS = {
   shown: 30,
   retentionDays: 90,
   chartClosedNotifyDays: 7,
-  /** O navegador relê a cada 60 s (sem tempo real). */
+  /** Reserva do tempo real (09/12/2026): o navegador também relê a cada 60 s. */
   pollSeconds: 60,
 } as const;
 
@@ -74,6 +74,8 @@ export const FEED_LIMITS = {
   activityShown: 30,
   /** Posts por página ("Carregar mais"); 10 desde 01/12/2026. */
   pageSize: 10,
+  /** Feed, atividade, comentários e reações abertos se releem sozinhos (09/12/2026), só com a aba visível. */
+  refreshSeconds: 20,
 } as const;
 
 /** Conta apagada: dados pessoais removidos em até 30 dias (regras › Privacidade e exclusão). */

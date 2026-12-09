@@ -2,9 +2,11 @@
  * Charts especiais do grupo (regras › Charts especiais, decidido em 29/11/2026).
  * - Tipos: Mensal, Meio do ano (1/1 a 30/6) e Fim de ano (1/1 a 31/12).
  * - A semana conta só no período em que fecha (a quinta-feira do fim da semana).
- * - Ordem: soma dos pontos dos charts semanais do período; desempate pela soma dos plays.
+ * - Ordem: soma dos pontos dos charts semanais do período; desempate único (pontos, plays,
+ *   pico, semanas, nome; regras › Cálculo do ranking, 09/12/2026).
  * - Sai só quando fecha a última semana do período (sem versão parcial).
  */
+import { compareItemsByName, type ItemNames } from "./item-identity";
 import type { ChartListener, GroupChartEntry, UserRankingEntry, Week } from "./types";
 
 export type SpecialKind = "mensal" | "meio-do-ano" | "fim-de-ano";
@@ -105,10 +107,11 @@ export interface SpecialEntry {
 
 /**
  * Soma os charts semanais (só as entradas exibidas no chart de cada semana)
- * e ordena por pontos; desempate pelos plays. Empate nos dois: ordem estável
- * pelo id do item (sem regra definida; ver regras › Charts especiais).
+ * e ordena pelo desempate único: pontos, plays, pico, semanas e nome
+ * (nome normalizado, artista, ID interno).
  */
-export function aggregateSpecial(weeklyEntries: GroupChartEntry[][]): SpecialEntry[] {
+export function aggregateSpecial(weeklyEntries: GroupChartEntry[][], names: ItemNames = () => undefined): SpecialEntry[] {
+  const byName = compareItemsByName(names);
   const byItem = new Map<string, Omit<SpecialEntry, "position" | "listeners"> & { listeners: Map<string, number> }>();
   for (const entries of weeklyEntries) {
     for (const e of entries) {
@@ -122,7 +125,7 @@ export function aggregateSpecial(weeklyEntries: GroupChartEntry[][]): SpecialEnt
     }
   }
   return [...byItem.values()]
-    .sort((a, b) => b.points - a.points || b.plays - a.plays || a.itemId.localeCompare(b.itemId))
+    .sort((a, b) => b.points - a.points || b.plays - a.plays || a.peak - b.peak || b.weeks - a.weeks || byName(a.itemId, b.itemId))
     .map((a, i) => ({
       ...a,
       points: Math.round(a.points * 100) / 100,
@@ -144,10 +147,11 @@ export interface PersonalSpecialEntry {
 /**
  * Especial do perfil (regras › Charts especiais, decidido em 01/12/2026): o chart
  * pessoal não tem pontos, então soma os plays das semanas do período, só dos itens
- * que entraram no top 25 de cada semana. Desempate: mais semanas no chart, depois
- * a melhor posição; por fim, ordem fixa pelo id do item.
+ * que entraram no top 25 de cada semana. Desempate único sem pontos: plays, pico,
+ * semanas e nome (regras › Cálculo do ranking, 09/12/2026).
  */
-export function aggregatePersonalSpecial(weeklyEntries: UserRankingEntry[][]): PersonalSpecialEntry[] {
+export function aggregatePersonalSpecial(weeklyEntries: UserRankingEntry[][], names: ItemNames = () => undefined): PersonalSpecialEntry[] {
+  const byName = compareItemsByName(names);
   const byItem = new Map<string, Omit<PersonalSpecialEntry, "position">>();
   for (const entries of weeklyEntries) {
     for (const e of entries) {
@@ -159,6 +163,6 @@ export function aggregatePersonalSpecial(weeklyEntries: UserRankingEntry[][]): P
     }
   }
   return [...byItem.values()]
-    .sort((a, b) => b.plays - a.plays || b.weeks - a.weeks || a.peak - b.peak || a.itemId.localeCompare(b.itemId))
+    .sort((a, b) => b.plays - a.plays || a.peak - b.peak || b.weeks - a.weeks || byName(a.itemId, b.itemId))
     .map((a, i) => ({ ...a, position: i + 1 }));
 }

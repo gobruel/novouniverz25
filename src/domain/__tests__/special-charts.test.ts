@@ -83,6 +83,20 @@ describe("Charts especiais › soma", () => {
     expect(result[1].listeners).toEqual([{ userId: "u1", plays: 10 }]);
   });
 
+  it("empate em pontos e plays: pico, depois semanas, depois nome", () => {
+    const label: Record<string, string> = { m: "Mar", n: "Lua", o: "Sol", k: "Céu" };
+    const result = aggregateSpecial(
+      [
+        [entry("m", 2, 10, 10), entry("n", 3, 10, 10)],
+        [entry("o", 2, 5, 5), entry("k", 3, 5, 5)],
+        [entry("o", 2, 5, 5), entry("k", 2, 5, 5)],
+      ],
+      (id) => ({ name: label[id], artistName: "A" }),
+    );
+    // m e n: mesmo total, m tem pico 2. o e k: pico 2 e 2 semanas; o nome decide (Céu antes de Sol).
+    expect(result.map((r) => r.itemId)).toEqual(["k", "o", "m", "n"]);
+  });
+
   it("sem semanas, sem itens", () => {
     expect(aggregateSpecial([])).toEqual([]);
   });
@@ -112,8 +126,14 @@ describe("Charts especiais › perfil", () => {
       ["c", 5, 1, 2, 3],
     ]);
   });
-  it("desempata por semanas no chart e depois pela melhor posição", () => {
+  it("desempate único sem pontos: plays, pico, semanas e nome", () => {
     const out = aggregatePersonalSpecial([[r("x", 3, 5), r("y", 1, 10), r("z", 2, 10)], [r("x", 5, 5)]]);
-    expect(out.map((e) => e.itemId)).toEqual(["x", "y", "z"]);
+    expect(out.map((e) => e.itemId)).toEqual(["y", "z", "x"]);
+    const label: Record<string, string> = { u: "Zeta", v: "Beta", w: "Alfa" };
+    const tied = aggregatePersonalSpecial([[r("w", 2, 4), r("v", 3, 2), r("u", 1, 8)], [r("v", 2, 2)]], (id) => ({ name: label[id], artistName: "A" }));
+    // u: 8 plays; v e w: 4 plays e pico 2; v tem 2 semanas
+    expect(tied.map((e) => e.itemId)).toEqual(["u", "v", "w"]);
+    const byName = aggregatePersonalSpecial([[r("p", 1, 4)], [r("q", 1, 4)]], (id) => ({ name: id === "p" ? "Zebra" : "Abelha", artistName: "A" }));
+    expect(byName.map((e) => e.itemId)).toEqual(["q", "p"]);
   });
 });

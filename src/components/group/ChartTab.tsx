@@ -230,7 +230,7 @@ export function ChartTab({
           {/* Última sincronização no fim do chart (decidido em 01/12/2026). */}
           <SyncLine lastSyncAt={sync.lastSyncAt} syncingNames={[]} />
         </div>
-        <div className="mt-8">
+        <div className="mt-8 lg:flex lg:flex-col">
           {specialResult ? (
             <GroupStatsSidebar
               group={group}

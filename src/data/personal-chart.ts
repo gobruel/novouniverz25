@@ -112,7 +112,7 @@ export type PersonalSpecialResult =
 export function readPersonalSpecial(userId: string, period: SpecialPeriod, category: Category): PersonalSpecialResult {
   const weeks = personalWeeks(userId).filter((w) => weekInPeriod(w, period));
   if (!isPeriodReleased(period, weeks)) return { status: "pending", period };
-  const entries = aggregatePersonalSpecial(weeks.map((w) => getUserWeeklyRanking(userId, w.id, category)?.entries ?? []));
+  const entries = aggregatePersonalSpecial(weeks.map((w) => getUserWeeklyRanking(userId, w.id, category)?.entries ?? []), getItem);
   const rows: ChartRow<ChartEntry>[] = [];
   for (const e of entries.slice(0, PERSONAL_CHART_SIZE)) {
     const item = getItem(e.itemId);

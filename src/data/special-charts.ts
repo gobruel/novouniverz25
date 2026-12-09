@@ -55,7 +55,7 @@ export function readSpecialChart(group: Group, period: SpecialPeriod, category: 
   const charts = weeks.map((w) => getGroupWeekChart(group.id, w.id, category));
   const closed = weeks.filter((_, i) => charts[i]?.status === "closed");
   if (!isPeriodReleased(period, closed)) return { status: "pending", period };
-  const entries = aggregateSpecial(charts.flatMap((c) => (c?.status === "closed" ? [visibleEntries(c.entries, group.chartSize)] : [])));
+  const entries = aggregateSpecial(charts.flatMap((c) => (c?.status === "closed" ? [visibleEntries(c.entries, group.chartSize)] : [])), getItem);
   const rows: SpecialRow[] = [];
   for (const entry of entries.slice(0, group.chartSize)) {
     const item = getItem(entry.itemId);

@@ -44,7 +44,7 @@ export function GroupStatsSidebar({
   const when = specialItems ? "do período" : "da semana";
   const data = specialItems ? itemsGenreMix(specialItems) : weekGenreMix(group, weekIds[0], category);
   return (
-    <aside aria-label={`Estatísticas ${when}`} className="hidden flex-col gap-8 lg:flex">
+    <aside aria-label={`Estatísticas ${when}`} className="hidden flex-col gap-8 lg:flex lg:flex-1">
       <GenreMixBlock data={data} />
       {status === "loading" ? (
         <div aria-busy="true" className="flex flex-col gap-4">
@@ -62,7 +62,10 @@ export function GroupStatsSidebar({
           <ListenersBlock group={group} weekIds={weekIds} when={when} />
         </>
       )}
-      <ExportShareCard group={group} preview={sharePreview} />
+      {/* Acompanha a rolagem (protótipo, 09/12/2026); a coluna toda é mais alta que a tela. */}
+      <div className="sticky top-6">
+        <ExportShareCard group={group} preview={sharePreview} />
+      </div>
     </aside>
   );
 }

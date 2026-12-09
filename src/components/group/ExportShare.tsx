@@ -256,6 +256,13 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
               {copyLabel(preview, copied)}
             </Button>
           </div>
+          {/* 09/12/2026: a playlist também aqui, porque o card roxo só aparece a partir de 1024 px. */}
+          {preview.playlist ? (
+            <div className="rounded-lg border border-white/10 p-3 lg:hidden">
+              <p className="mb-3 text-body3 text-fg/90">Monte uma playlist com as músicas de {what}.</p>
+              <PlaylistButton {...preview.playlist} className="w-full sm:w-auto" />
+            </div>
+          ) : null}
           {open ? <ImageExporter data={preview.image} /> : null}
           <span aria-live="polite" className="sr-only">
             {copied ? "Link copiado" : ""}
@@ -272,7 +279,7 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
  * (por enquanto; [DECIDIR] com o site funcionando). A aba abre já no clique (senão o
  * navegador bloqueia) e recebe o link quando o servidor responde.
  */
-function PlaylistButton({ payload, current }: { payload: PlaylistPayload; current: boolean }) {
+function PlaylistButton({ payload, current, className = "mt-4 w-full" }: { payload: PlaylistPayload; current: boolean; className?: string }) {
   type State = { kind: "idle" | "loading" | "old" } | { kind: "done" | "error"; text: string; url?: string };
   const [state, setState] = useState<State>({ kind: "idle" });
   async function open() {
@@ -304,7 +311,7 @@ function PlaylistButton({ payload, current }: { payload: PlaylistPayload; curren
     <>
       <Button
         size="sm"
-        className={current ? "mt-4 w-full" : "mt-4 w-full cursor-not-allowed opacity-50"}
+        className={current ? className : `${className} cursor-not-allowed opacity-50`}
         icon={state.kind === "done" ? <Check aria-hidden size={16} /> : <ListMusic aria-hidden size={16} />}
         onClick={open}
         aria-disabled={!current || state.kind === "loading" || undefined}

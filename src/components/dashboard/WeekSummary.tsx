@@ -64,7 +64,9 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
             <h1 id="resumo-titulo" title={group.name} className="line-clamp-2 text-h2 break-words sm:text-[3.25rem] sm:leading-tight">
-              {group.name}
+              <Link href={groupHref(group.slug)} className="rounded-sm hover:text-secondary-500 focus-visible:outline-2 focus-visible:outline-secondary-500">
+                {group.name}
+              </Link>
             </h1>
             {group.tagline ? <p className="mt-1 text-base text-fg-muted sm:text-lg">{group.tagline}</p> : null}
           </div>

@@ -85,8 +85,15 @@ export interface GroupRankedItem {
   listeners: ChartListener[];
 }
 
-/** Ranking completo do grupo na semana (todos os itens com pontos), já desempatado. */
-export function rankGroupWeek(members: MemberRanking[], names: ItemNames): GroupRankedItem[] {
+/** Pico e semanas no chart do item até a semana anterior (desempate do chart semanal). */
+export type PriorChartStats = (itemId: string) => { peak: number; weeks: number } | undefined;
+
+/**
+ * Ranking completo do grupo na semana (todos os itens com pontos), já desempatado.
+ * Desempate único (09/12/2026): pontos, plays, pico e semanas até a semana anterior
+ * (estreias empatam nos dois) e nome.
+ */
+export function rankGroupWeek(members: MemberRanking[], names: ItemNames, prior: PriorChartStats = () => undefined): GroupRankedItem[] {
   const byItem = new Map<string, { points: number; plays: number; listeners: ChartListener[] }>();
   for (const member of members) {
     for (const entry of topIndividual(member.entries)) {
@@ -100,7 +107,16 @@ export function rankGroupWeek(members: MemberRanking[], names: ItemNames): Group
 
   const byName = compareItemsByName(names);
   const rows = [...byItem.entries()].map(([itemId, acc]) => ({ itemId, ...acc }));
-  rows.sort((a, b) => b.points - a.points || b.plays - a.plays || byName(a.itemId, b.itemId));
+  const peakOf = (id: string) => prior(id)?.peak ?? Number.POSITIVE_INFINITY;
+  const weeksOf = (id: string) => prior(id)?.weeks ?? 0;
+  rows.sort(
+    (a, b) =>
+      b.points - a.points ||
+      b.plays - a.plays ||
+      (peakOf(a.itemId) === peakOf(b.itemId) ? 0 : peakOf(a.itemId) < peakOf(b.itemId) ? -1 : 1) ||
+      weeksOf(b.itemId) - weeksOf(a.itemId) ||
+      byName(a.itemId, b.itemId),
+  );
   return rows.map((r, i) => ({
     itemId: r.itemId,
     position: i + 1,
@@ -138,7 +154,18 @@ export function buildGroupCharts(input: GroupChartInput): GroupWeekChart[] {
       .filter((id) => !unavailableUserIds.includes(id))
       .map((userId) => ({ userId, entries: input.rankingOf(userId, week.id) ?? [] }));
 
-    const shown = rankGroupWeek(members, input.names).filter((r) => r.position <= group.chartSize);
+    const prior: PriorChartStats = (itemId) => {
+      let peak = Number.POSITIVE_INFINITY;
+      let count = 0;
+      for (const positions of history) {
+        const p = positions?.get(itemId);
+        if (p === undefined) continue;
+        count += 1;
+        peak = Math.min(peak, p);
+      }
+      return count > 0 ? { peak, weeks: count } : undefined;
+    };
+    const shown = rankGroupWeek(members, input.names, prior).filter((r) => r.position <= group.chartSize);
     history.push(positionsOf(shown));
 
     const entries: GroupChartEntry[] = shown.map((r) => ({ ...r, ...itemHistory(history, weekIndex, r.itemId) }));

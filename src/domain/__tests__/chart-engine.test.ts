@@ -106,6 +106,26 @@ describe("empate", () => {
     );
     expect(ids(result)).toEqual(["t-1", "t-4", "t-2"]);
   });
+
+  it("pontos e plays iguais: melhor pico anterior, depois mais semanas, antes do nome (09/12/2026)", () => {
+    const prior = (id: string) => ({ a: { peak: 3, weeks: 5 }, b: { peak: 1, weeks: 1 }, c: { peak: 3, weeks: 2 } })[id];
+    const result = rankGroupWeek(
+      ["a", "b", "c", "d"].map((id, i) => ({ userId: `u${i}`, entries: ranking([[id, 5]]) })),
+      namesFrom(),
+      prior,
+    );
+    // b: pico 1; a e c: pico 3, a tem mais semanas; d estreia (sem pico) por último.
+    expect(ids(result)).toEqual(["b", "a", "c", "d"]);
+  });
+
+  it("no histórico do grupo, o item que já esteve no chart vence a estreia empatada", () => {
+    const g = group({ memberships: [member("a", { role: "admin" }), member("b")], chartSize: 10 });
+    const out = charts(g, W.slice(0, 2), {
+      [W[0].id]: { a: ranking([["zz", 5]]), b: [] },
+      [W[1].id]: { a: ranking([["zz", 5]]), b: ranking([["aa", 5]]) },
+    });
+    expect(ids(out[1].entries)).toEqual(["zz", "aa"]);
+  });
 });
 
 describe("item fora do top 25", () => {

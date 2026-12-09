@@ -116,6 +116,47 @@ export function patch<T>(key: string, fn: (data: T) => T) {
   emit();
 }
 
+// ---------- Releitura automática (09/12/2026) ----------
+
+/** Quantas telas mostram cada chave agora. */
+const watched = new Map<string, number>();
+let refreshTimer: ReturnType<typeof setInterval> | null = null;
+
+/** O Feed com "Carregar mais" aberto não é relido (a releitura traria só a primeira página). */
+function canRefresh(key: string) {
+  if (!key.startsWith("feed:")) return true;
+  const r = cache.get(key) as Resource<{ posts: unknown[] }> | undefined;
+  return r?.status !== "ready" || r.data.posts.length <= FEED_LIMITS.pageSize;
+}
+
+function refreshWatched() {
+  if (document.visibilityState !== "visible") return;
+  for (const key of watched.keys()) if (canRefresh(key)) void reload(key);
+}
+
+function onVisible() {
+  if (document.visibilityState === "visible") refreshWatched();
+}
+
+/** Relê as chaves na tela a cada FEED_LIMITS.refreshSeconds e ao voltar para a aba. */
+function watch(key: string): () => void {
+  watched.set(key, (watched.get(key) ?? 0) + 1);
+  if (!refreshTimer) {
+    refreshTimer = setInterval(refreshWatched, FEED_LIMITS.refreshSeconds * 1000);
+    document.addEventListener("visibilitychange", onVisible);
+  }
+  return () => {
+    const n = (watched.get(key) ?? 1) - 1;
+    if (n > 0) watched.set(key, n);
+    else watched.delete(key);
+    if (watched.size === 0 && refreshTimer) {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+      document.removeEventListener("visibilitychange", onVisible);
+    }
+  };
+}
+
 const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => {
@@ -127,8 +168,9 @@ function useResource<T>(key: string | null, load: () => Promise<T>): Resource<T>
   useEffect(() => {
     if (!key) return;
     loaders.set(key, load);
-    // Sempre relê ao montar (abrir a aba ou o painel).
+    // Sempre relê ao montar (abrir a aba ou o painel) e depois sozinho, enquanto estiver na tela.
     void reload(key);
+    return watch(key);
     // A chave define o que carregar; load muda a cada render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

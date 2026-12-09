@@ -243,7 +243,8 @@ export function PersonalChartTab({
       </div>
       <div className="mt-2">
         {/* Últimas conquistas ("Em breve") e Exportar no roxo. */}
-        <aside aria-label="Conquistas e compartilhar" className="hidden flex-col gap-8 lg:flex">
+        {/* A coluna cabe na tela: acompanha a rolagem inteira (protótipo, 09/12/2026). */}
+        <aside aria-label="Conquistas e compartilhar" className="hidden flex-col gap-8 lg:sticky lg:top-6 lg:flex">
           <LatestAchievements userId={user.id} />
           <ExportShareBox preview={personalSharePreview(user)} />
         </aside>

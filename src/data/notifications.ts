@@ -49,10 +49,36 @@ const subscribe = (l: () => void) => {
 };
 const LOADING: NotificationsState = { status: "loading" };
 
-/** Lê ao montar e relê a cada minuto enquanto a aba está visível. */
+/**
+ * Tempo real (09/12/2026): escuta as notificações novas da pessoa pelo Supabase
+ * Realtime e relê a lista na hora. A releitura periódica fica como reserva.
+ */
+function listenRealtime(): () => void {
+  let channel: ReturnType<ReturnType<typeof supabase>["channel"]> | null = null;
+  let stopped = false;
+  void supabase()
+    .auth.getSession()
+    .then(({ data }) => {
+      const userId = data.session?.user.id;
+      if (stopped || !userId) return;
+      channel = supabase()
+        .channel(`sino:${userId}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => {
+          void fetchNotifications();
+        })
+        .subscribe();
+    });
+  return () => {
+    stopped = true;
+    if (channel) void supabase().removeChannel(channel);
+  };
+}
+
+/** Lê ao montar, ouve em tempo real e relê a cada minuto enquanto a aba está visível. */
 export function useNotifications(): NotificationsState {
   useEffect(() => {
     void fetchNotifications();
+    const stopRealtime = listenRealtime();
     const id = setInterval(() => {
       if (document.visibilityState === "visible") void fetchNotifications();
     }, NOTIFICATIONS.pollSeconds * 1000);
@@ -61,6 +87,7 @@ export function useNotifications(): NotificationsState {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      stopRealtime();
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
     };

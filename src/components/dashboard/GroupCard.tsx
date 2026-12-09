@@ -45,7 +45,9 @@ export function GroupCard({
         {!group.entriesOpen ? <Tag tone="neutral">Entradas fechadas</Tag> : null}
       </div>
       <h3 className="mt-6 line-clamp-2 text-h3 break-words" title={group.name}>
-        {group.name}
+        <Link href={groupHref(group.slug)} className="rounded-sm hover:text-secondary-500 focus-visible:outline-2 focus-visible:outline-secondary-500">
+          {group.name}
+        </Link>
       </h3>
       {group.tagline ? <p title={group.tagline} className="mt-3 line-clamp-2 text-body3 text-fg/90">{group.tagline}</p> : null}
       {/* dashboard.jpeg: "Abrir grupo" à esquerda e "Principal"/"Definir como principal" à direita, na mesma linha. */}

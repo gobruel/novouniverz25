@@ -120,7 +120,8 @@ Decidido:
 - **Fonte dos plays (decidido em 08/12/2026):** continua **só o Last.fm**, que é o que as pessoas já usam. ListenBrainz e Spotify não entram. Aguardando a resposta do partners@last.fm ou uma chave com Pro.
 - **Importar histórico por arquivo (decidido em 08/12/2026): não.** Só num caso crítico, se o Last.fm não tiver jeito; aí se revê a forma de obter os dados.
 - **Erro 33 (decidido em 08/12/2026):** a sincronização fica **parada** até voltar com uma chave que leia (`LASTFM_SYNC_PAUSED` em `src/domain/constants.ts`): a rotina não abre nem fecha semanas e não chama o Last.fm, para as semanas não fecharem vazias. A faixa de aviso continua (`LASTFM_SERVICE_NOTICE`).
-- `[DECIDIR]` **Semana de 27/11 na produção:** fechou antes da pausa com os 3 membros sem dados (conferido em 08/12/2026). Quando o Last.fm voltar, decidir se ela é refeita (exceção à regra de que semana fechada não muda) ou fica vazia.
+- **Semana de 27/11 na produção:** fechou antes da pausa com os 3 membros sem dados (conferido em 08/12/2026).
+- **Adiado (09/12/2026): refazer semana fechada sem dados.** Uma semana que fecha sem dados pode ser bug. Haverá a opção de **refazer** a semana nesses casos (exceção à regra de que semana fechada não muda). Quem aciona, como se avisa o grupo e se a de 27/11 é refeita ficam para quando o Last.fm voltar.
 
 ## Semana
 
@@ -142,6 +143,9 @@ Decidido:
 - Ranking do grupo: cada posição individual gera pontos e a soma de todos os membros define o ranking.
 - O ranking individual é montado antes do ranking do grupo.
 - Desempate: conta o item com mais plays.
+- **Desempate único (decidido em 09/12/2026):** todo empate segue esta ordem: **pontos, plays, pico, semanas, nome em ordem alfabética** (nome normalizado, depois artista normalizado e, por fim, o ID interno, só para o resultado ser sempre o mesmo). Onde um critério não existe (ex.: o chart pessoal não tem pontos), ele é pulado. Aplicado nos charts especiais do grupo e do perfil e no chart semanal do grupo.
+- **Pico e semanas no chart semanal (decidido em 09/12/2026):** usa o pico e as semanas no chart do grupo **até a semana anterior**; estreias empatam nesses dois e vão para o nome. Só vale para semanas fechadas daqui em diante (as já gravadas não mudam); o rascunho é recalculado com a regra nova.
+- `[DECIDIR]` **Ranking individual:** segue plays e nome. Usar o pico pessoal exigiria o histórico da pessoa no momento da coleta, e as semanas antigas são buscadas fora de ordem (o resultado mudaria conforme a ordem da fila). Proposta: manter como está.
 - Quem não ouviu o item (ou o deixou fora do top individual) recebe **0 pontos**. Não há penalidade.
 - O item entra no chart do grupo se pelo menos um membro o colocou no top individual.
 - **Só conta o que está no top 25 individual.** O que está fora não entra de jeito nenhum: nem nos pontos, nem no desempate, nem na lista de ouvintes.
@@ -252,7 +256,7 @@ No chart do grupo, o seletor Semanal/Especial fica no lugar do "Atual".
 - **Decidido (29/11/2026) › Tipos:** Mensal, Meio do ano e Fim de ano. Sem "Desde sempre" (sai do visual; o Almanaque já cobre os recordes de todo o período).
 - **Decidido (29/11/2026) › Quando sai:** só quando fecha a última semana do período, sem versão parcial. Gera notificação no sino. Enquanto o período não terminou, a tela mostra o aviso de quando sai (estado vazio).
 - **Decidido (01/12/2026) › Chart pessoal:** o perfil também tem especiais (mesmos períodos e datas de saída). Sem pontos no chart pessoal, a ordem é a soma dos plays das semanas do período, só dos itens que entraram no top 25 de cada semana; desempate por mais semanas no chart e depois pela melhor posição. Mostra 25 itens. Feito em `aggregatePersonalSpecial` e `readPersonalSpecial`.
-- **Feito (29/11/2026):** regra em `domain/special-charts.ts` (testes em `domain/__tests__/special-charts.test.ts`), tela em `SpecialChart.tsx`. Soma só os itens que apareceram no chart semanal exibido (top do tamanho do grupo); o especial mostra o mesmo tamanho. O especial sai na última quinta-feira do período (ex.: Fim de ano 2027 sai em 30/12/2027). Empate em pontos e plays: ordem fixa pelo id do item (`[DECIDIR]` se precisar de outro critério). Notificação no sino: pendente (precisa de migração no banco).
+- **Feito (29/11/2026):** regra em `domain/special-charts.ts` (testes em `domain/__tests__/special-charts.test.ts`), tela em `SpecialChart.tsx`. Soma só os itens que apareceram no chart semanal exibido (top do tamanho do grupo); o especial mostra o mesmo tamanho. O especial sai na última quinta-feira do período (ex.: Fim de ano 2027 sai em 30/12/2027). Empate: desempate único (pontos, plays, pico, semanas no período, nome; ver Cálculo do ranking, 09/12/2026). Notificação no sino: pendente (precisa de migração no banco).
 - **A fazer (29/11/2026):** mesmo visual do chart semanal (sem Chart Run), botão de interação e coluna da direita (ouvintes, Match, gêneros, exportar, compartilhar) acompanhando o período.
 
 ## Identidade dos itens (nomes que mudam no Last.fm)
@@ -330,7 +334,9 @@ A solução planejada deve:
   - Recorde que pode ser quebrado ou conquista para sempre.
   - Aviso no sino ao ganhar uma conquista.
 
-### Proposta de sistema (08/12/2026) — `[DECIDIR]` cada ponto
+- **Atualizado em 09/12/2026:** o Gabriel vai pensar num sistema próprio e as conquistas serão **revistas por completo** (nomes, níveis, pontos, lista e sino); tudo abaixo vira `[DECIDIR]`, exceto o perfil (só as últimas ganhas). Na mesma data, outra sessão já tinha implementado e publicado a proposta abaixo (commit `99f3f8a`). `[DECIDIR]` **manter a versão publicada até a revisão ou voltar a aba para "Em breve".**
+
+### Proposta de sistema (08/12/2026) — `[DECIDIR]` cada ponto, revisão completa pendente
 
 > **Visual:** os estilos das conquistas já existem — `src/components/group/Achievements.tsx` e a página `/design-system` (Showcase). Reaproveitar esses componentes; não criar um visual novo.
 
@@ -443,7 +449,7 @@ Ninguém grava direto nas tabelas: toda alteração passa por funções do banco
 
 ### Notificações
 
-- Painel no sino com as 30 mais recentes; atualiza ao abrir a página e a cada 60 s (sem tempo real); abrir o painel marca como lidas; apagadas depois de 90 dias. Sem e-mail (Fase 4).
+- Painel no sino com as 30 mais recentes; atualiza ao abrir a página e **em tempo real** (Supabase Realtime na tabela `notifications`, decidido em 09/12/2026), com releitura a cada 60 s como reserva; Feed, atividade, comentários e reações abertos se releem a cada 20 s com a aba visível (as tabelas do Feed não são lidas direto pelo navegador, por isso não usam o Realtime; o Feed com "Carregar mais" aberto não é relido); abrir o painel marca como lidas; apagadas depois de 90 dias. Sem e-mail (Fase 4).
 - Tipos: chart fechado, convite para grupo, pedido de amizade (recebido e aceito), @menção em comentário.
 - Implementado na fatia 2 (28/11/2026): pedido de amizade (recebido; ao aceitar, quem pediu é avisado e o aviso do pedido some; recusar, cancelar e bloquear apagam os avisos entre as duas pessoas) e chart fechado (quando as 3 categorias da semana congelam, para os membros ativos, uma vez). **Detalhe de implementação:** só avisa "chart fechado" de semanas terminadas há até 7 dias (`NOTIFICATIONS.chartClosedNotifyDays`), para o histórico antigo gravado de uma vez não virar uma enxurrada de avisos. O Figma só desenha o sino; o painel segue o menu da conta. No celular o sino passa a aparecer (antes ficava escondido).
 - **Convite pela plataforma:** qualquer membro, com as entradas abertas, convida pelo **@ completo** (como na busca de amigos). Vale 7 dias, respeita os limites, o bloqueio e a privacidade de quem recebe; aceito pela própria notificação.
