@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
+import { authorizedFetch } from "@/services/authorized-fetch";
 import {
   CATEGORY_LABEL,
   DEFAULT_FORMAT,
@@ -44,13 +45,12 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
     const t = setTimeout(async () => {
       setState({ status: "loading" });
       try {
-        const res = await fetch("/api/exportar", {
+        const res = await authorizedFetch("/api/exportar", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ options: opts, data: JSON.parse(dataKey) }),
           signal: ctrl.signal,
         });
-        if (!res.ok) throw new Error(String(res.status));
+        if (!res?.ok) throw new Error(String(res?.status ?? "network"));
         const blob = await res.blob();
         if (urlRef.current) URL.revokeObjectURL(urlRef.current);
         const url = URL.createObjectURL(blob);

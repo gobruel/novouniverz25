@@ -1,5 +1,5 @@
 /** Pede ao servidor a playlist no Spotify (grupo, perfil ou especial); cria ou renova e devolve o link. */
-import { supabase } from "@/lib/supabase";
+import { authorizedFetch } from "@/services/authorized-fetch";
 
 /** O que a tela manda: o chart que a pessoa está vendo (ids das músicas, em ordem). */
 export type PlaylistPayload =
@@ -13,12 +13,8 @@ export type PlaylistResponse =
 
 export async function openPlaylist(payload: PlaylistPayload): Promise<PlaylistResponse> {
   try {
-    const { data } = await supabase().auth.getSession();
-    const res = await fetch("/api/playlist", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    const res = await authorizedFetch("/api/playlist", { method: "POST", body: JSON.stringify(payload) });
+    if (!res) return { ok: false, error: "network" };
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (!res.ok || typeof body?.url !== "string") return { ok: false, error: typeof body?.error === "string" ? body.error : "failed" };
     return {

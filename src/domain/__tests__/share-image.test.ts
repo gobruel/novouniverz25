@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedImage, clip, movementLabel, parseShareData, parseShareOptions, postSentence, type ShareImageData } from "./share-image";
+import { allowedImage, clip, movementLabel, parseShareData, parseShareOptions, postSentence, type ShareImageData } from "../share-image";
 
 const data = (over: Partial<ShareImageData> = {}): ShareImageData => ({
   kind: "group",

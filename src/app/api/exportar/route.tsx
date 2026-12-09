@@ -6,6 +6,7 @@
 import { ImageResponse } from "next/og";
 import { renderShareImage } from "@/components/share/share-templates";
 import { SHARE_FORMATS, parseShareData, parseShareOptions } from "@/domain/share-image";
+import { supabaseAdmin, userIdFromRequest } from "@/server/supabase-admin";
 
 type Font = { name: string; data: ArrayBuffer; weight: 400 | 700 | 800; style: "normal" };
 let fonts: Promise<Font[]> | null = null;
@@ -31,6 +32,11 @@ function getFonts() {
 }
 
 export async function POST(request: Request) {
+  // Só para quem está logado: gerar a imagem custa processamento no servidor.
+  const admin = supabaseAdmin();
+  if (!admin) return Response.json({ error: "not-configured" }, { status: 503 });
+  if (!(await userIdFromRequest(admin, request))) return Response.json({ error: "not-authenticated" }, { status: 401 });
+
   const body = (await request.json().catch(() => null)) as { options?: unknown; data?: unknown } | null;
   const options = parseShareOptions(body?.options);
   const data = parseShareData(body?.data);

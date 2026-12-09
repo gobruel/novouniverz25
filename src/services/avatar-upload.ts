@@ -5,6 +5,7 @@
  */
 import { refreshRemote } from "@/data/remote-store";
 import { supabase } from "@/lib/supabase";
+import { authorizedFetch } from "@/services/authorized-fetch";
 
 export const AVATAR_UPLOAD = {
   /** Lado da imagem enviada. */
@@ -77,11 +78,7 @@ export async function uploadAvatar(file: File): Promise<AvatarUploadResult> {
 
 /** Remove a foto (enviada ou do Last.fm); o avatar volta para a inicial. */
 export async function removeAvatar(): Promise<AvatarUploadResult> {
-  const { data } = await supabase().auth.getSession();
-  const res = await fetch("/api/conta/foto", {
-    method: "DELETE",
-    headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` },
-  }).catch(() => null);
+  const res = await authorizedFetch("/api/conta/foto", { method: "DELETE" });
   if (!res?.ok) return { ok: false, message: "Não conseguimos remover a foto. Tente de novo." };
   await refreshRemote().catch(() => undefined);
   return { ok: true };

@@ -10,6 +10,7 @@ import { groupsBlockingAccountDeletion, validateDisplayName, validateHandle } fr
 import type { Group, User } from "@/domain/types";
 import { refreshRemote } from "@/data/remote-store";
 import { dbErrorCode, supabase } from "@/lib/supabase";
+import { authorizedFetch } from "@/services/authorized-fetch";
 
 export type UpdateProfileResult =
   | { ok: true; user: User }
@@ -41,15 +42,6 @@ export const DELETE_ACCOUNT_WORD = "EXCLUIR";
 
 export function isHandleTaken(handle: string, exceptUserId: string) {
   return getDb().users.some((u) => u.id !== exceptUserId && !u.removed && u.handle.toLowerCase() === handle);
-}
-
-/** Chamada às rotas do servidor com o token da sessão. null = sem resposta (rede). */
-async function authorizedFetch(url: string, init: RequestInit) {
-  const { data } = await supabase().auth.getSession();
-  return fetch(url, {
-    ...init,
-    headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
-  }).catch(() => null);
 }
 
 /** Acorda a fila do Last.fm no servidor (o servidor limita a 1 pedido por minuto). */
@@ -148,8 +140,7 @@ export const profileService = {
     if (code === "admin-must-transfer") return { ok: false, error: "admin-must-transfer", groups: blocking };
     if (code) throw new Error(`delete_account: ${code}`);
     // O login (auth.users) só o servidor apaga.
-    const { data } = await sb.auth.getSession();
-    await fetch("/api/conta/excluir", { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } });
+    await authorizedFetch("/api/conta/excluir", { method: "POST" });
     await sb.auth.signOut({ scope: "local" });
     await refreshRemote();
     return { ok: true };

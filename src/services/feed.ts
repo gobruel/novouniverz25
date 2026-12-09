@@ -5,6 +5,7 @@
 import type { ReportReason } from "@/data/report-reasons";
 import type { AlmanacRecordId } from "@/domain/almanac";
 import { REACTIONS } from "@/data/reactions";
+import { authorizedFetch } from "@/services/authorized-fetch";
 import {
   activityKey,
   countsKey,
@@ -100,12 +101,7 @@ export const feedService = {
     const res = await run("create_post", { p_group: groupId, p_body: body, p_attachment: att });
     if (res.ok && attachment?.kind === "spotify") {
       // Título e capa pelo servidor (oEmbed); se falhar, fica só "Ouvir no Spotify".
-      const { data } = await supabase().auth.getSession();
-      await fetch("/api/feed/spotify", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ postId: res.data }),
-      }).catch(() => null);
+      await authorizedFetch("/api/feed/spotify", { method: "POST", body: JSON.stringify({ postId: res.data }) });
     }
     await reload(feedKey(groupId));
     return res.ok ? { ok: true } : res;
