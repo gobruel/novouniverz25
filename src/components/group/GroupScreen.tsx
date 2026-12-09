@@ -20,7 +20,7 @@ import { cn } from "@/lib/cn";
 import { setPrimaryGroup } from "@/services/session";
 import { isSlugResolved, lookupGroupSlug } from "@/data/remote-store";
 import { ChartTab } from "./ChartTab";
-import { ComingSoonTab } from "./ComingSoonTab";
+import { GroupAchievementsTab } from "./Achievements";
 import { AlmanacTab } from "./AlmanacTab";
 import { FeedTab } from "./FeedTab";
 import { GroupHeader } from "./GroupHeader";
@@ -133,7 +133,7 @@ export function GroupScreen({ slug }: { slug: string }) {
                 />
               )}
               {tab === "feed" && <FeedTab key={group.id} group={group} userId={userId} />}
-              {tab === "conquistas" && <ComingSoonTab kind="conquistas" />}
+              {tab === "conquistas" && <GroupAchievementsTab key={group.id} group={group} userId={userId} />}
               {tab === "almanaque" && (
                 <AlmanacTab
                   source={groupAlmanacSource(group)}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { GroupSwitcher } from "@/components/dashboard/GroupSwitcher";
-import { ComingSoonTab } from "@/components/group/ComingSoonTab";
+import { ProfileAchievementsTab } from "@/components/group/Achievements";
 import { AlmanacTab } from "@/components/group/AlmanacTab";
 import { CATEGORY_PARAM } from "@/components/group/group-url";
 import { personalAlmanacSource } from "@/data/almanac";
@@ -110,7 +110,7 @@ export function ProfileScreen() {
               weekHref={(weekId, cat) => `/perfil?categoria=${CATEGORY_PARAM[cat]}&semana=${weekId}`}
             />
           )}
-          {tab === "conquistas" && <ComingSoonTab kind="conquistas-perfil" />}
+          {tab === "conquistas" && <ProfileAchievementsTab userId={user.id} />}
           {tab === "amigos" && <FriendsTab user={user} />}
           {tab === "configuracao" && (
             <ProfileSettingsTab

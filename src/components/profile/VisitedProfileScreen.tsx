@@ -30,7 +30,7 @@ import { CompareDialog } from "./CompareDialog";
 import { PreviewTopRow } from "./PreviewTopRow";
 import { ProfileCoverBand, accentRing } from "./ProfileLookParts";
 import { LatestAchievements } from "@/components/group/Achievements";
-import { ComingSoonTab } from "@/components/group/ComingSoonTab";
+import { ProfileAchievementsTab } from "@/components/group/Achievements";
 import { Tabs } from "@/components/ui/Tabs";
 import { accentOf, coverOf, type AccentOption } from "@/data/profile-look";
 
@@ -138,7 +138,7 @@ export function VisitedProfileScreen({ handle }: { handle: string }) {
               />
             ) : (
               <div className="mt-12 lg:mt-16 lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
-                <VisitedTabs>
+                <VisitedTabs userId={result.user.id}>
                 <section aria-labelledby="top5-titulo">
                   {result.top.week ? (
                     <div className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -232,8 +232,8 @@ function VisitedHeader({
   );
 }
 
-/** Abas do perfil visitado: Agora e Conquistas (Em breve). Sem aba Charts (regras › decidido em 29/11/2026). */
-function VisitedTabs({ children }: { children: ReactNode }) {
+/** Abas do perfil visitado: Agora e Conquistas. Sem aba Charts (regras › decidido em 29/11/2026). */
+function VisitedTabs({ userId, children }: { userId: string; children: ReactNode }) {
   const [tab, setTab] = useState<"agora" | "conquistas">("agora");
   return (
     <div className="min-w-0">
@@ -248,7 +248,7 @@ function VisitedTabs({ children }: { children: ReactNode }) {
         ]}
       />
       <div id={`visitado-panel-${tab}`} role="tabpanel" aria-labelledby={`visitado-tab-${tab}`} className="pt-6 lg:pt-8">
-        {tab === "agora" ? children : <ComingSoonTab kind="conquistas-perfil" />}
+        {tab === "agora" ? children : <ProfileAchievementsTab userId={userId} />}
       </div>
     </div>
   );
@@ -307,7 +307,7 @@ function VisitedSidebar({
   const [comparing, setComparing] = useState(false);
   return (
     <aside aria-label={`Você e ${name}`} className="mt-12 flex flex-col items-center gap-10 text-center lg:mt-0">
-      <LatestAchievements className="w-full" />
+      <LatestAchievements userId={target.id} className="w-full" />
 
       <section className="w-full">
         <h2 className="text-body3 font-bold">Seus grupos em comum</h2>

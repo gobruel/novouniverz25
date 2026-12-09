@@ -125,3 +125,30 @@ export const SYNC_RETRY = {
 
 /** Almanaque › Maiores estreias: só entram estreias com mais plays que isto (decidido em 08/12/2026). */
 export const ALMANAC_DEBUT_MIN_PLAYS = 10;
+
+/**
+ * Conquistas (regras › Conquistas › Proposta de sistema, 08/12/2026): metas de cada nível
+ * (Bronze, Prata, Ouro; uma meta só = marco). Números revistos na revisão geral.
+ */
+export const ACHIEVEMENT_GOALS = {
+  debutou: [1],
+  "primeiro-1": [1],
+  hitmaker: [3, 10, 25],
+  lock: [2, 4, 8],
+  pak: [1, 3, 10],
+  top10: [25, 100, 300],
+  "voz-solo": [1, 5, 20],
+  tendencia: [1, 5, 15],
+  ecletico: [10, 15, 25],
+  maratona: [500, 1000, 2000],
+  presenca: [4, 12, 26],
+  veterano: [10, 26, 52],
+  "puxa-conversa": [5, 25, 75],
+  comentarista: [10, 50, 150],
+  querido: [10, 50, 200],
+} as const satisfies Record<string, readonly number[]>;
+
+export type AchievementId = keyof typeof ACHIEVEMENT_GOALS;
+
+/** Pontos do ranking: [marco, Bronze, Prata, Ouro]. */
+export const ACHIEVEMENT_POINTS = [1, 1, 2, 3] as const;
