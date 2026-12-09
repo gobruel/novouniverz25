@@ -17,7 +17,7 @@ const variants: Record<ButtonVariant, string> = {
   // Contorno neutro (ex.: "Voltar para grupos", "Não")
   ghost: "border border-fg-muted/60 text-fg hover:border-fg hover:bg-white/5",
   // Ação destrutiva (estados de interface.jpeg)
-  danger: "border-2 border-error-500 text-error-500 hover:bg-error-500/10",
+  danger: "border-2 border-error-400 text-error-400 hover:bg-error-500/10",
 };
 
 /** Figma: texto dos botões em peso Medium (500) em todos os tamanhos. */

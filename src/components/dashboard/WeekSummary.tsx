@@ -130,6 +130,8 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
 
       {summary ? (
         <aside aria-label="Números da semana" className="flex flex-col gap-10 lg:pt-24">
+          {/* Semana sem plays: a frase ficaria "0 artistas novos e 0 plays"; some. */}
+          {summary.totalPlays > 0 ? (
           <p className="rounded-xl border border-primary-500/70 bg-primary-950/60 px-5 py-4 text-center text-body3">
             {shift ? (
               <>
@@ -145,6 +147,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
             </b> e bateram{" "}
             <b className="text-info-500">{formatNumber(summary.totalPlays)} plays</b> no total.
           </p>
+          ) : null}
           <div>
             <h2 className="text-label1 font-bold tracking-wide">Novas entradas</h2>
             <ul className="mt-4 flex flex-wrap gap-6">

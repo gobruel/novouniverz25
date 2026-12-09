@@ -54,6 +54,8 @@
   --color-error-50: #fde7e9;
   --color-error-200: #f7a5a7;
   --color-error-500: #ee1c25;
+  /* Vermelho de texto e de botão sobre o fundo escuro (5,1:1 no cartão; o 500 fica em 4,3:1). Decidido em 10/12/2026. */
+  --color-error-400: #ff454d;
   --color-error-700: #8c0e12;
   --color-error-950: #2e0406;
 
@@ -69,6 +71,8 @@
   --color-surface: #20013c;
   --color-surface-strong: #2a0548;
   --color-field: #0d0d0d;
+  /* Borda dos campos de texto: 3:1 ou mais sobre o campo e o fundo (o neutral-700 ficava em 2,3:1). Decidido em 10/12/2026. */
+  --color-field-border: #6b6b6b;
   --color-fg: #ffffff;
   --color-fg-muted: #9389a2;
   --color-border: #3b2a52;

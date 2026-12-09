@@ -44,7 +44,7 @@ export function Modal({ open, onClose, title, children, tone = "default", hideTi
       <div className="flex items-start justify-between gap-4">
         <h2
           id={titleId}
-          className={cn("text-h4", tone === "danger" && "text-error-500", hideTitle && "sr-only")}
+          className={cn("text-h4", tone === "danger" && "text-error-400", hideTitle && "sr-only")}
         >
           {title}
         </h2>

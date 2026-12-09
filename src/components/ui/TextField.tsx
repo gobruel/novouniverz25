@@ -30,7 +30,7 @@ export function TextField({ label, hideLabel, hint, error, leading, trailing, cl
           "flex h-12 items-center gap-2 rounded-xl border bg-field px-4 transition-colors",
           // Foco na própria borda do campo (verde e mais grossa por dentro), sem contorno por fora.
           "focus-within:border-secondary-500 focus-within:shadow-[inset_0_0_0_1px_var(--color-secondary-500)]",
-          error ? "border-error-500" : "border-neutral-700",
+          error ? "border-error-500" : "border-field-border",
         )}
       >
         {leading}
@@ -86,7 +86,7 @@ export function SearchField({
   return (
     <div
       className={cn(
-        "flex h-10 items-center gap-2 rounded-full border border-fg-muted/40 px-4",
+        "flex h-10 items-center gap-2 rounded-full border border-fg-muted/70 px-4",
         // Foco na própria borda do campo (verde e mais grossa por dentro), sem contorno por fora.
           "focus-within:border-secondary-500 focus-within:shadow-[inset_0_0_0_1px_var(--color-secondary-500)]",
         className,

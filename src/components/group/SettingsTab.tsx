@@ -243,7 +243,7 @@ function AdminCard({ group, userId, onFeedback }: { group: Group; userId: string
             <select
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              className="h-12 rounded-xl border border-neutral-700 bg-field px-3 text-body3"
+              className="h-12 rounded-xl border border-field-border bg-field px-3 text-body3"
             >
               {others.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -300,7 +300,7 @@ function DangerZone({ group, userId, admin, onLeft }: { group: Group; userId: st
     <section aria-label="Zona de perigo" className="rounded-card border-2 border-error-500 bg-bg p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-h4 text-error-500">Zona de perigo</h2>
+          <h2 className="text-h4 text-error-400">Zona de perigo</h2>
           <p className="mt-1 text-body3 text-fg/90">
             {admin
               ? "Apagar não pode ser desfeito. Seu grupo vai virar pó!"

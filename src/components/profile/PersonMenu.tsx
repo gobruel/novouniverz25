@@ -245,7 +245,7 @@ export function ReportDialog({
             <legend className="text-label1">Motivo</legend>
             <div className="mt-3 flex flex-col gap-2">
               {REPORT_REASONS.map((r) => (
-                <label key={r.code} className="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-700 px-4 py-3 text-body3 has-[:checked]:border-secondary-500">
+                <label key={r.code} className="flex cursor-pointer items-center gap-3 rounded-xl border border-field-border px-4 py-3 text-body3 has-[:checked]:border-secondary-500">
                   <input
                     type="radio"
                     name={groupId}
@@ -269,7 +269,7 @@ export function ReportDialog({
               onChange={(e) => setDetails(e.target.value)}
               maxLength={REPORT_LIMITS.detailsMax}
               rows={3}
-              className="rounded-xl border border-neutral-700 bg-field px-4 py-3 text-body3 text-fg placeholder:text-neutral-500 focus:border-secondary-500"
+              className="rounded-xl border border-field-border bg-field px-4 py-3 text-body3 text-fg placeholder:text-neutral-500 focus:border-secondary-500"
             />
             <p className="text-right font-mono text-xs text-fg-muted">
               {details.length}/{REPORT_LIMITS.detailsMax}

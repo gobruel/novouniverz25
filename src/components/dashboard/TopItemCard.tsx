@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { CoverImage } from "@/components/ui/CoverImage";
 import { CATEGORY_LABEL } from "@/data/categories";
 import type { Category, MusicItem } from "@/domain/types";
+import { cn } from "@/lib/cn";
 
 const label = (c: Category) => `Top 1 ${CATEGORY_LABEL[c]}`;
 
@@ -31,7 +32,8 @@ export function TopItemCard({
       )}
       <div className="flex min-w-0 flex-1 items-start justify-between gap-3 sm:mt-3">
         <div className="min-w-0">
-          <h3 className="truncate text-body1 leading-tight font-black lg:text-[1.375rem]" title={item?.name}>
+          {/* Sem item, o "Poxa, nenhum dado" quebra a linha em vez de cortar. */}
+          <h3 className={cn("text-body1 leading-tight font-black lg:text-[1.375rem]", item && "truncate")} title={item?.name}>
             {item?.name ?? "Poxa, nenhum dado"}
           </h3>
           {item?.artistName ? <p title={item.artistName} className="truncate text-body3 text-fg/90">{item.artistName}</p> : null}

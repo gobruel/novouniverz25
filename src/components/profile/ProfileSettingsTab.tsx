@@ -407,7 +407,7 @@ function DangerZone({ user, onDeleted }: { user: User; onDeleted: () => void }) 
     <section aria-label="Zona de perigo" className="rounded-card border-2 border-error-500 bg-bg p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-h4 text-error-500">Zona de perigo</h2>
+          <h2 className="text-h4 text-error-400">Zona de perigo</h2>
           <p className="mt-1 text-body3 text-fg/90">Esta ação não pode ser desfeita. Seu perfil vai virar pó!</p>
         </div>
         <Button

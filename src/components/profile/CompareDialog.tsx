@@ -45,7 +45,7 @@ export function CompareDialog({ open, onClose, viewerId, target }: { open: boole
   return (
     <Modal open={open} onClose={onClose} title={`Você e ${target.displayName}`}>
       {status === "error" ? (
-        <p role="alert" className="text-label2 text-error-500">
+        <p role="alert" className="text-label2 text-error-400">
           Não deu para carregar a comparação. Tente de novo.
         </p>
       ) : !data ? (

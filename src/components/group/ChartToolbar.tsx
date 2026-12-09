@@ -52,7 +52,7 @@ export function ChartToolbar({
     <div className="contents sm:relative sm:flex sm:min-w-0 sm:flex-1 sm:flex-nowrap sm:items-center sm:gap-2">
       <SearchField
         label={searchLabel}
-        placeholder="Buscar item ou artista"
+        placeholder="Buscar"
         value={filters.query}
         onChange={(e) => onFiltersChange({ ...filters, query: e.target.value })}
         disabled={disabled}

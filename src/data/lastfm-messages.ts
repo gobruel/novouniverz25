@@ -28,6 +28,3 @@ export const LASTFM_SERVICE_NOTICE = {
   active: true,
   text: "O Last.fm mudou as regras da API em 01/12 e a sincronização está pausada. Os charts voltam a atualizar assim que o acesso for liberado.",
 } as const;
-
-/** Status da conexão enquanto a sincronização está parada (LASTFM_SYNC_PAUSED). */
-export const LASTFM_PAUSED_STATUS = "Sincronização pausada: o Last.fm passou a cobrar pelo acesso aos dados. Os charts voltam quando o acesso for liberado.";

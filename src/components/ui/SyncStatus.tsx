@@ -3,7 +3,6 @@
 import { AlertTriangle, CheckCircle2, Clock, Link2Off, RefreshCw } from "lucide-react";
 import type { LastfmConnection } from "@/domain/types";
 import { LASTFM_SYNC_PAUSED } from "@/domain/constants";
-import { LASTFM_PAUSED_STATUS } from "@/data/lastfm-messages";
 import { canRetryNow, retryAvailableAt, syncProgress } from "@/domain/sync-status";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -38,6 +37,8 @@ export function SyncStatus({
     "lastSyncAt" in connection && connection.lastSyncAt
       ? `Última sincronização: ${formatDateTime(connection.lastSyncAt)}`
       : null;
+  // Falha temporária com o Last.fm parado (erro 33): ninguém tenta de novo e a faixa do topo explica.
+  const pausedHere = LASTFM_SYNC_PAUSED && connection.status === "error" && connection.failure === "temporary";
   const progress = "progress" in connection && connection.progress ? syncProgress(connection.progress.done, connection.progress.total) : null;
 
   return (
@@ -70,12 +71,13 @@ export function SyncStatus({
             Last.fm não conectado
           </span>
         )}
-        {connection.status === "error" && (
+        {/* Last.fm parado: a faixa do topo já avisa; aqui fica só a última sincronização (10/12/2026). */}
+        {connection.status === "error" && pausedHere && last ? <span className="text-fg-muted">{last}</span> : null}
+        {connection.status === "error" && !pausedHere && (
           <>
             <span className="inline-flex items-center gap-1.5 text-warning-500">
               <AlertTriangle size={14} aria-hidden />
-              {/* Com o Last.fm parado (erro 33), ninguém tenta de novo: troca a mensagem gravada e não promete nova tentativa. */}
-              {LASTFM_SYNC_PAUSED && connection.failure === "temporary" ? LASTFM_PAUSED_STATUS : connection.message}
+              {connection.message}
               {connection.failure === "temporary" && !LASTFM_SYNC_PAUSED
                 ? " Não precisa fazer nada: a gente tenta de novo sozinho" +
                   (connection.nextRetryAt ? ` (${formatDateTime(connection.nextRetryAt)}).` : ".")
@@ -86,7 +88,8 @@ export function SyncStatus({
           </>
         )}
       </div>
-      {progress ? (
+      {/* Com o Last.fm parado a barra ficaria vazia e parada: some até voltar. */}
+      {progress && !LASTFM_SYNC_PAUSED ? (
         <div
           role="progressbar"
           aria-label="Progresso da sincronização"

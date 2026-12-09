@@ -189,7 +189,7 @@ function ItemPicker({ open, group, onClose, onPick }: { open: boolean; group: Gr
             <select
               value={shownWeek ?? ""}
               onChange={(e) => setWeekId(e.target.value)}
-              className="h-12 rounded-xl border border-neutral-700 bg-field px-4 text-body3 text-fg focus:border-secondary-500"
+              className="h-12 rounded-xl border border-field-border bg-field px-4 text-body3 text-fg focus:border-secondary-500"
             >
               {weeks
                 .map((w, i) => ({ w, i }))
@@ -257,7 +257,7 @@ function AlmanacPicker({ open, group, onClose, onPick }: { open: boolean; group:
           <select
             value={recordId}
             onChange={(e) => setRecordId(e.target.value as AlmanacRecordId)}
-            className="h-12 rounded-xl border border-neutral-700 bg-field px-4 text-body3 text-fg focus:border-secondary-500"
+            className="h-12 rounded-xl border border-field-border bg-field px-4 text-body3 text-fg focus:border-secondary-500"
           >
             {ALMANAC_RECORDS.map((r) => (
               <option key={r.id} value={r.id}>
