@@ -5,15 +5,15 @@ Histórico detalhado no Git: até 29/11 em `git show 5c9df28:docs/passagem.md`; 
 
 O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 
-## Para quem chega agora (09/12/2026)
+## Para quem chega agora (10/12/2026)
 
 Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.md`, as seções **Last.fm › API paga desde 01/12/2026** e **Conquistas › Proposta de sistema**; `docs/prioridades.md` só se for mexer em escopo. Histórico das decisões de 07 e 08/12 no Git (`git log --since=2026-12-07`).
 
-## Estado atual (09/12/2026)
+## Estado atual (10/12/2026)
 
 - **Produto no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque (grupo **e perfil**), Match, Comparar, Exportar imagem (6 modelos) e **playlist do grupo no Spotify** (grupo, perfil e especial; 08–09/12; `SPOTIFY_*` no .env e na Vercel; tabelas só no teste). Modo claro retirado. "Meus grupos" no menu do avatar.
 - **Last.fm parado desde 01/12:** toda leitura dá erro 33 (precisa de Pro na conta dona da chave). `LASTFM_SYNC_PAUSED = true` em `src/domain/constants.ts`: a rotina não abre nem fecha semanas e não chama o Last.fm; a faixa de aviso fica; a tela não promete nova tentativa. Decidido: continuar só com o Last.fm (sem ListenBrainz, Spotify ou importação). Aguardando partners@last.fm ou uma chave com Pro (um mês só já serve para recuperar as semanas).
-- **Testes:** `npm test` = 414; tsc ok; lint ok nos arquivos do app (o `npm run lint` geral pega `.claude/worktrees`). Migrações no prod: as do repositório até `20261209222802_sino_tempo_real`.
+- **Testes:** `npm test` = 416; tsc ok; lint ok nos arquivos do app (o `npm run lint` geral pega `.claude/worktrees`). Migrações no prod: as do repositório até `20261210120000_revisao_desempenho_rls` (no banco aparece como `revisao_desempenho_rls`, com outro número de versão, como as anteriores).
 
 ## O que falta
 
@@ -26,13 +26,13 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 
 **Feito em 09/12 (enviado):** desempate único em **todos os charts** (pontos, plays, pico, semanas, nome; chart semanal do grupo e ranking individual usam pico e semanas até a semana anterior; especiais e ranking do membro no período usam os do período); sino em tempo real (migração `20261209222802_sino_tempo_real` aplicada no teste e no prod, com backup antes) e Feed relido a cada 20 s; "Criar playlist" também na janela de Exportar imagem (abaixo de 1024 px); o card Exportar acompanha a rolagem no grupo e no perfil (só ele, não a coluna); nome do grupo clicável no dashboard (`WeekSummary`, `GroupCard`); `vercel.json` trocou `crons` por `schedules` (alvo `path`, GET, mesmo horário UTC). Enviado em `06e4bf5`; backup do prod antes da migração em `backups/wxbgpcjhgzktysahhurx/2026-12-09T22-35-56-898Z.json`. O backup continua antes de toda migração no prod (o Gabriel perguntou se valia a pena; mantido em 09/12) (arquivo local, não ocupa o Supabase; o plano grátis não tem cópia automática).
 
-**Revisão de 10/12 (commits locais, sem envio):** A1 `5bc29d2` (`/api/exportar` exige login; `services/authorized-fetch.ts` único; `ChartSidebar` e `coming-soon` apagados); A2 `46cdca2` (`startsInFuture` em `domain/group-rules`); A3 `e0fc730` (migração `20261210120000_revisao_desempenho_rls`: RLS com `(select auth.uid())` e índices; aplicada no teste e no prod em 09/12 às 23h, backup antes em `backups/wxbgpcjhgzktysahhurx/2026-12-09T23-18-32-164Z.json`). Parte B (visual): conexão do Last.fm sem aviso repetido e sem barra vazia enquanto pausado (ver "Esperando o Last.fm voltar"); "Poxa, nenhum dado" quebra a linha nos cards do Dashboard; frase do resumo some com 0 plays; busca do chart com "Buscar"; tokens `field-border` (bordas dos campos) e `error-400` (texto vermelho) para contraste. Fica: "senha vazada" no Supabase só existe no plano Pro; dividir telas grandes, limite da playlist e o nome do grupo cortado no seletor do celular, depois.
+**Revisão de 10/12 (enviada em `f922115`; não conferida nos sites depois do envio):** A1 `5bc29d2` (`/api/exportar` exige login; `services/authorized-fetch.ts` único; `ChartSidebar` e `coming-soon` apagados); A2 `46cdca2` (`startsInFuture` em `domain/group-rules`); A3 `e0fc730` (migração `20261210120000_revisao_desempenho_rls`: RLS com `(select auth.uid())` e índices; aplicada no teste e no prod em 09/12 às 23h, backup antes em `backups/wxbgpcjhgzktysahhurx/2026-12-09T23-18-32-164Z.json`). Parte B (visual): conexão do Last.fm sem aviso repetido e sem barra vazia enquanto pausado (ver "Esperando o Last.fm voltar"); "Poxa, nenhum dado" quebra a linha nos cards do Dashboard; frase do resumo some com 0 plays; busca do chart com "Buscar"; tokens `field-border` (bordas dos campos) e `error-400` (texto vermelho) para contraste. Fica: "senha vazada" no Supabase só existe no plano Pro; dividir telas grandes, limite da playlist e o nome do grupo cortado no seletor do celular, depois.
 
 **Pode fazer agora:**
 0. **Playlist do Spotify** (grupo, perfil e especial; no ar desde 09/12; migração `playlist_spotify` no teste e no prod): conferir no site. **Lembrete [REVISAR]:** o Gabriel revê títulos e descrições das playlists e o botão da semana antiga (`[DECIDIR]`) com o site funcionando. Apagar as playlists "TESTE –" da conta do Gabriel no Spotify.
 1. **Conquistas:** já estão no ar (outra sessão, 08/12: `domain/achievements.ts`, `data/achievements.ts`, `components/group/Achievements.tsx`; Feed pela função `achievement_feed_totals`). **Decidido em 09/12: ficam como estão, sem mexer e sem voltar para "Em breve"; só serão revistas mais tarde** (o Gabriel vai pensar num sistema próprio). Na revisão: nomes e números (Eclético com 16 gêneros não chega a 15/25), Maratona, pontos pelo nível atual, conquistas novas, desempenho da primeira carga.
 2. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
-3. **Revisão geral** (depois): bugs, código, desempenho e visual em 1440 e 375 px. Entregar lista priorizada antes de mexer.
+3. **Revisão geral:** feita em 10/12 (ver acima), conferida só em 375 px. Falta olhar em 1440 px e as telas de Perfil, Feed, Almanaque e Configurações.
 
 **Mais tarde:** textos e Termos/Privacidade (o Gabriel revisa todos), domínio e e-mail próprio, rotina do rascunho parado, Pódio da semana e Bolão do #1 (ver `prioridades.md`).
 
@@ -100,7 +100,7 @@ supabase/       migrations/ e tests/ (testes do banco)
 
 ## Convenções
 
-- Tokens de cor no `@theme` de `globals.css`; escala `text-display`, `text-h1`…`text-h4`, `text-body1`…`text-body4`, `text-label1`…`text-label3`. Texto mínimo 12 px.
+- Tokens de cor no `@theme` de `globals.css`; escala `text-display`, `text-h1`…`text-h4`, `text-body1`…`text-body4`, `text-label1`…`text-label3`. Texto mínimo 12 px. Bordas de campo em `border-field-border` e texto vermelho em `text-error-400` (contraste; o `error-500` fica para bordas e fundos). Rotas do servidor chamadas com `authorizedFetch` (`services/authorized-fetch.ts`).
 - Open Sans só nos títulos de destaque (`font-display`); o resto em Geist; datas, números e metadados em Geist Mono. Botões em peso 500.
 - Dados fixos em `src/data/`, limites em `src/domain/constants.ts`; regra pura em `domain/`, leitura em `data/`, tela em `components/`.
 - Chart do grupo iniciado = chart gravado e congelado pelo servidor; rascunho = calculado pelo motor.
