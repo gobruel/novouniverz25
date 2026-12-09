@@ -332,6 +332,8 @@ A solução planejada deve:
 
 ### Proposta de sistema (08/12/2026) — `[DECIDIR]` cada ponto
 
+> **Visual:** os estilos das conquistas já existem — `src/components/group/Achievements.tsx` e a página `/design-system` (Showcase). Reaproveitar esses componentes; não criar um visual novo.
+
 **Decidido em 08/12/2026:**
 - A conquista é de uma **pessoa dentro de um grupo**, calculada sobre o chart do grupo. Aparece na aba Conquistas do grupo e no perfil (com "Grupo: …" ao passar o mouse).
 - "Item seu" = item em que a pessoa aparece entre os ouvintes naquela semana (estava no top 25 dela). Vários membros podem ganhar a mesma conquista com o mesmo item.
