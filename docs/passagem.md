@@ -11,7 +11,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 
 ## Estado atual (08/12/2026)
 
-- **Produto no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque (grupo **e perfil**), Match, Comparar, Exportar imagem (6 modelos) e **Criar playlist** (copia as músicas e abre o Tune My Music; sem API do Spotify). Modo claro retirado. "Meus grupos" no menu do avatar.
+- **Produto no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque (grupo **e perfil**), Match, Comparar, Exportar imagem (6 modelos) e **playlist do grupo no Spotify** (grupo, perfil e especial; 08–09/12; `SPOTIFY_*` no .env e na Vercel; tabelas só no teste). Modo claro retirado. "Meus grupos" no menu do avatar.
 - **Last.fm parado desde 01/12:** toda leitura dá erro 33 (precisa de Pro na conta dona da chave). `LASTFM_SYNC_PAUSED = true` em `src/domain/constants.ts`: a rotina não abre nem fecha semanas e não chama o Last.fm; a faixa de aviso fica; a tela não promete nova tentativa. Decidido: continuar só com o Last.fm (sem ListenBrainz, Spotify ou importação). Aguardando partners@last.fm ou uma chave com Pro (um mês só já serve para recuperar as semanas).
 - **Testes:** `npm test` = 395; tsc e lint ok. 28 migrações no prod.
 
@@ -24,6 +24,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 4. Conferir o perfil do Gabriel com o histórico e os gêneros completos; depois marcar o L5 em `prioridades.md`.
 
 **Pode fazer agora:**
+0. **Playlist do Spotify** (grupo, perfil e especial; no ar desde 09/12; migração `playlist_spotify` no teste e no prod): conferir no site. **Lembrete [REVISAR]:** o Gabriel revê títulos e descrições das playlists e o botão da semana antiga (`[DECIDIR]`) com o site funcionando. Apagar as playlists "TESTE –" da conta do Gabriel no Spotify.
 1. **[Revisar] Conquistas** (para depois, pedido do Gabriel em 08/12): já estão no ar (`domain/achievements.ts` com testes, `data/achievements.ts`, `components/group/Achievements.tsx`; Feed pela função `achievement_feed_totals`). Na revisão: conferir na tela com dados; nomes e números (Eclético com 16 gêneros não chega a 15/25); Maratona (hoje top 25 de artistas); pontos pelo nível atual; incluir conquistas novas; desempenho da primeira carga (top 25 de todos os membros em todas as semanas).
 2. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
 3. **Agendador:** o Cron Jobs da Vercel está obsoleto; migrar para Vercel Schedules (`/api/sync/rotina`, ~00h05 de Brasília).

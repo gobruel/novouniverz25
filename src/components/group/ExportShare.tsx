@@ -12,13 +12,16 @@ import { profileSummary } from "@/data/personal-chart";
 import { getGroupWeekChart, getItem, getUserWeeklyRanking } from "@/data/repository";
 import type { ShareImageData, ShareRow } from "@/domain/share-image";
 import { formatWeekRange } from "@/lib/format";
-import { PLAYLIST_SITE } from "@/data/playlist";
+import { PLAYLIST_TEXT } from "@/data/playlist";
+import { openPlaylist, type PlaylistPayload } from "@/services/playlist";
+import { weekDate } from "@/data/feed";
+import { getCurrentUserId } from "@/data/repository";
 import { brDay, periodTitle, readSpecialChart } from "@/data/special-charts";
 import type { SpecialPeriod } from "@/domain/special-charts";
 
 /*
- * Exportar e compartilhar: "Copiar link", a imagem (6 modelos, 02/12/2026) e "Criar playlist"
- * (08/12/2026: copia a lista de músicas e abre o Tune My Music; a API do Spotify só aceita 5 pessoas).
+ * Exportar e compartilhar: "Copiar link", a imagem (6 modelos, 02/12/2026) e a playlist do grupo
+ * no Spotify (08/12/2026: uma por grupo, criada pela conta do app, com a semana mais recente).
  */
 
 /**
@@ -37,16 +40,11 @@ export interface SharePreview {
   special?: { name: string; range: string };
   /** Dados da imagem de exportar (top 10 de cada categoria). */
   image: ShareImageData;
-  /** Músicas do chart, em ordem, como "Artista - Música" (Criar playlist). */
-  playlist: string[];
+  /** Playlist do grupo no Spotify (só no chart semanal do grupo). `current`: é a semana mais recente. */
+  playlist?: { payload: PlaylistPayload; current: boolean };
 }
 
 const TOP = 10;
-const playlistLine = (item: MusicItem) => (item.artistName ? `${item.artistName} - ${item.name}` : item.name);
-const playlistOf = (itemIds: string[]) => itemIds.flatMap((id) => {
-  const item = getItem(id);
-  return item ? [playlistLine(item)] : [];
-});
 const rowOf = (item: MusicItem, plays: number, extra: Partial<ShareRow> = {}): ShareRow => ({
   name: item.name,
   artist: item.artistName,
@@ -70,6 +68,8 @@ export function specialSharePreview(group: Group, period: SpecialPeriod): ShareP
   for (const [c, res] of results) rows[c] = res.status === "ok" ? res.rows.slice(0, TOP).map((r) => rowOf(r.item, r.entry.plays, { weeksOnChart: r.entry.weeksOnChart })) : [];
   const members = listActiveMembers(group);
   const lastWeek = artist.weekIds.at(-1) ?? "";
+  const trackChart = results.find(([c]) => c === "track")?.[1];
+  const specialTracks = trackChart?.status === "ok" ? trackChart.rows.slice(0, group.chartSize).map((r) => r.item.id) : [];
   return {
     title: group.name,
     weekNumber: 0,
@@ -78,11 +78,14 @@ export function specialSharePreview(group: Group, period: SpecialPeriod): ShareP
     totalPlays: artist.rows.reduce((sum, row) => sum + row.entry.plays, 0),
     people: members,
     link: `/grupo/${group.slug}?especial=${period.id}`,
-    playlist: (() => {
-      const tracks = results.find(([c]) => c === "track")?.[1];
-      return tracks?.status === "ok" ? tracks.rows.map((r) => playlistLine(r.item)) : [];
-    })(),
     special: { name: `${title} ${highlight}`, range: `${brDay(period.from)} – ${brDay(period.to)}` },
+    // Especial: criada uma vez; o chart do período não muda.
+    playlist: specialTracks.length
+      ? {
+          payload: { kind: "especial", groupId: group.id, periodId: period.id, name: `${title} ${highlight}`, range: `${brDay(period.from)} – ${brDay(period.to)}`, itemIds: specialTracks },
+          current: true,
+        }
+      : undefined,
     image: {
       kind: "group",
       title: group.name,
@@ -109,6 +112,7 @@ export function groupSharePreview(group: Group, weekId?: string): SharePreview |
     });
   }
   const members = listActiveMembers(group);
+  const trackIds = (getGroupWeekChart(group.id, s.week.id, "track")?.entries ?? []).slice(0, group.chartSize).map((e) => e.itemId);
   return {
     title: group.name,
     weekNumber: s.weekNumber,
@@ -117,7 +121,9 @@ export function groupSharePreview(group: Group, weekId?: string): SharePreview |
     totalPlays: s.totalPlays,
     people: members,
     link: `/grupo/${group.slug}?semana=${s.weekNumber}`,
-    playlist: playlistOf((getGroupWeekChart(group.id, s.week.id, "track")?.entries ?? []).slice(0, group.chartSize).map((e) => e.itemId)),
+    playlist: trackIds.length
+      ? { payload: { kind: "grupo", groupId: group.id, weekId: weekDate(s.week.id), itemIds: trackIds }, current: getLatestGroupSummary(group)?.week.id === s.week.id }
+      : undefined,
     image: {
       kind: "group",
       title: group.name,
@@ -151,6 +157,11 @@ export function personalSharePreview(user: User): SharePreview | null {
     const item = first ? getItem(first.itemId) : undefined;
     top[c] = first && item ? { item, plays: first.plays } : null;
   }
+  const personalTracks = (getUserWeeklyRanking(user.id, week.id, "track")?.entries ?? [])
+    .slice()
+    .sort((a, b) => a.position - b.position)
+    .slice(0, 25)
+    .map((e) => e.itemId);
   return {
     title: user.displayName,
     weekNumber: s.weekIndex + 1,
@@ -159,12 +170,11 @@ export function personalSharePreview(user: User): SharePreview | null {
     totalPlays: s.weekPlays,
     people: [user],
     link: `/perfil/${user.handle}`,
-    playlist: playlistOf(
-      (getUserWeeklyRanking(user.id, week.id, "track")?.entries ?? [])
-        .slice()
-        .sort((a, b) => a.position - b.position)
-        .map((e) => e.itemId),
-    ),
+    // Perfil: só a própria pessoa vê o botão (a playlist é pública no Spotify).
+    playlist:
+      getCurrentUserId() === user.id && personalTracks.length
+        ? { payload: { kind: "perfil", userId: user.id, weekId: weekDate(week.id), itemIds: personalTracks }, current: true }
+        : undefined,
     image: {
       kind: "personal",
       title: user.displayName,
@@ -206,11 +216,11 @@ function copyLabel(preview: SharePreview, copied: boolean) {
 }
 
 /**
- * O card roxo; serve ao grupo e ao perfil: Copiar link, Exportar imagem e Criar playlist.
+ * O card roxo; serve ao grupo, ao especial e ao perfil: playlist no Spotify e Exportar imagem.
  */
 export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
   const [imageOpen, setImageOpen] = useState(false);
-  // 08/12/2026: "Criar playlist" no lugar do "Copiar link" (o link continua na janela de Exportar imagem).
+  // 08/12/2026: a playlist no lugar do "Copiar link" (o link continua na janela de Exportar imagem).
   return (
     <section aria-labelledby="exportar-titulo" className="rounded-card bg-surface p-5 text-center">
       <h3 id="exportar-titulo" className="text-body3 font-bold">
@@ -218,7 +228,7 @@ export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
       </h3>
       <p className="mt-0.5 text-xs text-fg/90">Deixe o mundo conhecer o seu chart!</p>
       {!preview ? <p className="mt-4 text-label2 text-fg-muted">Ainda não há semana fechada para compartilhar.</p> : null}
-      {preview && preview.playlist.length > 0 ? <PlaylistButton lines={preview.playlist} /> : null}
+      {preview?.playlist ? <PlaylistButton key={JSON.stringify(preview.playlist.payload).slice(0, 200)} {...preview.playlist} /> : null}
       {preview ? (
         <Button size="sm" variant="ghost" className="mt-2 w-full" icon={<ImageIcon aria-hidden size={16} />} onClick={() => setImageOpen(true)}>
           Exportar imagem
@@ -257,38 +267,59 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
 }
 
 /**
- * Criar playlist (decidido em 08/12/2026): copia as músicas, uma por linha ("Artista - Música"),
- * e abre o Tune My Music, onde a pessoa cola o texto e escolhe o serviço (Spotify, Deezer, Apple Music…).
+ * Playlist no Spotify (08/12/2026): grupo, perfil e especial. Na semana mais recente: renova se precisar e abre.
+ * Em semana antiga: aparência desativada; passar o mouse ou clicar mostra o aviso
+ * (por enquanto; [DECIDIR] com o site funcionando). A aba abre já no clique (senão o
+ * navegador bloqueia) e recebe o link quando o servidor responde.
  */
-function PlaylistButton({ lines }: { lines: string[] }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  async function create() {
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      setState("copied");
-    } catch {
-      setState("failed");
+function PlaylistButton({ payload, current }: { payload: PlaylistPayload; current: boolean }) {
+  type State = { kind: "idle" | "loading" | "old" } | { kind: "done" | "error"; text: string; url?: string };
+  const [state, setState] = useState<State>({ kind: "idle" });
+  async function open() {
+    if (!current) {
+      setState({ kind: "old" });
+      return;
     }
-    window.open(PLAYLIST_SITE.url, "_blank", "noopener,noreferrer");
+    if (state.kind === "loading") return;
+    const tab = window.open("about:blank", "_blank");
+    setState({ kind: "loading" });
+    const res = await openPlaylist(payload);
+    if (!res.ok) {
+      tab?.close();
+      setState({ kind: "error", text: PLAYLIST_TEXT.errors[res.error] ?? PLAYLIST_TEXT.errors.default });
+      return;
+    }
+    const text = PLAYLIST_TEXT.found(res.foundCount, res.trackCount);
+    if (tab && !tab.closed) {
+      tab.opener = null;
+      tab.location.href = res.url;
+      setState({ kind: "done", text });
+    } else {
+      setState({ kind: "done", text: `${text} ${PLAYLIST_TEXT.popupBlocked}`, url: res.url });
+    }
   }
+  const message =
+    state.kind === "old" ? PLAYLIST_TEXT.oldWeek : state.kind === "loading" ? PLAYLIST_TEXT.loading : state.kind === "done" || state.kind === "error" ? state.text : "";
   return (
     <>
       <Button
         size="sm"
-        className="mt-4 w-full"
-        icon={state === "copied" ? <Check aria-hidden size={16} /> : <ListMusic aria-hidden size={16} />}
-        onClick={create}
-        title={`Copia as músicas do chart e abre o ${PLAYLIST_SITE.name}`}
+        className={current ? "mt-4 w-full" : "mt-4 w-full cursor-not-allowed opacity-50"}
+        icon={state.kind === "done" ? <Check aria-hidden size={16} /> : <ListMusic aria-hidden size={16} />}
+        onClick={open}
+        aria-disabled={!current || state.kind === "loading" || undefined}
+        title={current ? undefined : PLAYLIST_TEXT.oldWeek}
       >
-        Criar playlist
+        {state.kind === "loading" ? PLAYLIST_TEXT.loading : PLAYLIST_TEXT.button}
       </Button>
-      <p aria-live="polite" className="text-xs text-fg-muted empty:hidden mt-2">
-        {state === "copied"
-          ? `${lines.length} músicas copiadas. ${PLAYLIST_SITE.howTo}`
-          : state === "failed"
-            ? "Não deu para copiar a lista. Tente de novo."
-            : ""}
+      <p aria-live="polite" className="mt-2 text-xs text-fg-muted empty:hidden">
+        {state.kind === "loading" ? "" : message}
       </p>
+      {state.kind === "done" && state.url ? (
+        <a href={state.url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-xs underline">
+          {state.url}
+        </a>
+      ) : null}
     </>
   );
 }
