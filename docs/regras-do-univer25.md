@@ -376,7 +376,7 @@ A solução planejada deve:
 - **Eclético (decidido em 08/12/2026):** usa os gêneros do Mix de gêneros. Atenção: a lista tem 16 gêneros, então Ouro (25) é inalcançável e Prata (15) quase; rever na revisão.
 - **Perfil (decidido em 08/12/2026):** só as últimas ganhas (8), sem a grade completa. No perfil visitado, só entram os grupos que quem visita consegue ler.
 - **Como foi implementado (08/12/2026), a confirmar:** Maratona = soma dos plays do top 25 de **artistas** da semana (o maior valor). Pontos pelo nível atual (Ouro vale 3, não 1 + 2 + 3). #1 Lock por categoria. Ranking só com os membros ativos.
-- `[DECIDIR]` **Conquistas do Feed** (Puxa-conversa, Comentarista, Querido do grupo): as tabelas do Feed só são lidas por funções, então contar posts, comentários e reações pede **uma função nova no banco (migração)**. Até lá aparecem com "Em breve" e não somam pontos.
+- **Conquistas do Feed (feito em 08/12/2026):** função `achievement_feed_totals` (migração `conquistas_feed`, teste e prod). Puxa-conversa = posts; Comentarista = comentários nos itens (o Feed não tem comentário em post); Querido do grupo = reações recebidas nos posts, sem as próprias. Sem data por semana: "Adquirida em" não aparece nelas e não contam no desempate.
 
 ## Privacidade e exclusão
 

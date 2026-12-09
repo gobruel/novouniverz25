@@ -4,7 +4,8 @@
  * Conquistas do grupo e do perfil a partir dos charts fechados já carregados
  * (regra pura em domain/achievements). Aqui só se junta e se formata.
  */
-import { groupAchievements, holders, type AchievementId, type AchievementWeek, type MemberAchievements } from "@/domain/achievements";
+import { groupAchievements, holders, type AchievementId, type AchievementWeek, type FeedTotals, type MemberAchievements } from "@/domain/achievements";
+import { supabase } from "@/lib/supabase";
 import { visibleEntries } from "@/domain/chart-view";
 import { ACHIEVEMENT_GOALS } from "@/domain/constants";
 import { mainArtistName, nameKey } from "@/domain/item-identity";
@@ -42,8 +43,6 @@ export const ACHIEVEMENTS: AchievementInfo[] = [
   { id: "querido", title: "Querido do grupo", description: "Reações recebidas nos seus posts e comentários.", mark: "♥" },
 ];
 
-/** Conquistas do Feed: ainda sem leitura dos totais (precisa de uma função no banco). */
-export const FEED_ACHIEVEMENTS: AchievementId[] = ["puxa-conversa", "comentarista", "querido"];
 
 export const isMilestone = (id: AchievementId) => ACHIEVEMENT_GOALS[id].length === 1;
 export const achievementInfo = (id: AchievementId) => ACHIEVEMENTS.find((a) => a.id === id)!;
@@ -104,7 +103,7 @@ export function readGroupAchievements(group: Group): GroupAchievementsView | nul
   const ids = listActiveMembers(group).map((u) => u.id);
   const weeks = weeksOf(group, ids);
   if (weeks.length === 0) return null;
-  const all = groupAchievements(weeks, ids, artistKey);
+  const all = groupAchievements(weeks, ids, artistKey, feedCache.get(group.id) ?? {});
   return {
     members: all.flatMap((m, i) => {
       const user = getUser(m.userId);
@@ -164,4 +163,34 @@ export function useAchievementRankings(groups: Group[]): "loading" | "ready" | "
   }, [key]);
   if (!key) return "ready";
   return failed === key ? "error" : "loading";
+}
+
+/** Totais do Feed por grupo (posts, comentários e reações recebidas), lidos do banco. */
+const feedCache = new Map<string, Record<string, FeedTotals>>();
+
+export function useFeedTotals(groups: Group[]): "loading" | "ready" | "error" {
+  const key = groups.map((g) => g.id).sort().join(",");
+  const [state, setState] = useState<{ key: string; status: "ready" | "error" } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const missing = groups.filter((g) => !feedCache.has(g.id));
+    Promise.all(
+      missing.map(async (g) => {
+        const { data, error } = await supabase().rpc("achievement_feed_totals", { p_group: g.id });
+        if (error) throw error;
+        const raw = (data ?? {}) as Record<string, { posts: number; comments: number; reactions: number }>;
+        feedCache.set(g.id, Object.fromEntries(Object.entries(raw).map(([u, t]) => [u, { posts: t.posts, comments: t.comments, reactionsReceived: t.reactions }])));
+      }),
+    ).then(
+      () => alive && setState({ key, status: "ready" }),
+      () => alive && setState({ key, status: "error" }),
+    );
+    return () => {
+      alive = false;
+    };
+    // groups vem de key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  if (groups.every((g) => feedCache.has(g.id))) return "ready";
+  return state?.key === key ? state.status : "loading";
 }

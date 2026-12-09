@@ -5,15 +5,14 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
-import { Tag } from "@/components/ui/Tag";
 import {
   ACHIEVEMENTS,
-  FEED_ACHIEVEMENTS,
   achievementInfo,
   isMilestone,
   readGroupAchievements,
   readLatestAchievements,
   useAchievementRankings,
+  useFeedTotals,
   type LatestAchievement,
 } from "@/data/achievements";
 import { listGroupsForUser } from "@/data/repository";
@@ -77,7 +76,6 @@ function LoadError() {
 function Plaque({ p, holders, memberCount, weekLabel }: { p: AchievementProgress; holders: number; memberCount: number; weekLabel: (id: string) => string }) {
   const info = achievementInfo(p.id);
   const color = TIER_COLOR[p.tier];
-  const feed = FEED_ACHIEVEMENTS.includes(p.id);
   const last = p.earned[p.earned.length - 1];
   const pct = p.nextGoal ? Math.min(100, Math.round((p.value / p.nextGoal) * 100)) : 100;
   return (
@@ -91,11 +89,7 @@ function Plaque({ p, holders, memberCount, weekLabel }: { p: AchievementProgress
       </div>
       <p className="mt-3 text-label2 text-fg/90">{info.description}</p>
       {last?.weekId && <p className="mt-1 font-mono text-xs text-fg-muted">Adquirida em {weekLabel(last.weekId)}</p>}
-      {feed ? (
-        <Tag tone="neutral" className="mt-2">
-          Em breve
-        </Tag>
-      ) : p.nextGoal ? (
+      {p.nextGoal ? (
         <div className="mt-3 w-full">
           <div
             role="progressbar"
@@ -112,18 +106,18 @@ function Plaque({ p, holders, memberCount, weekLabel }: { p: AchievementProgress
           </p>
         </div>
       ) : null}
-      {!feed && (
-        <p className="mt-2 font-mono text-xs text-fg-muted">
-          {holders} de {memberCount} {memberCount === 1 ? "membro tem" : "membros têm"}
-        </p>
-      )}
+      <p className="mt-2 font-mono text-xs text-fg-muted">
+        {holders} de {memberCount} {memberCount === 1 ? "membro tem" : "membros têm"}
+      </p>
     </li>
   );
 }
 
 /** Aba Conquistas do grupo: ranking e a parede de quem está vendo. */
 export function GroupAchievementsTab({ group, userId }: { group: Group; userId: string }) {
-  const state = useAchievementRankings([group]);
+  const ranks = useAchievementRankings([group]);
+  const feed = useFeedTotals([group]);
+  const state = ranks === "error" || feed === "error" ? "error" : ranks === "ready" && feed === "ready" ? "ready" : "loading";
   if (state === "loading") return <Loading />;
   if (state === "error") return <LoadError />;
   const view = readGroupAchievements(group);
@@ -166,7 +160,10 @@ export function GroupAchievementsTab({ group, userId }: { group: Group; userId: 
 }
 
 function useLatest(userId: string): { state: "loading" | "ready" | "error"; list: LatestAchievement[] } {
-  const state = useAchievementRankings(listGroupsForUser(userId));
+  const groups = listGroupsForUser(userId);
+  const ranks = useAchievementRankings(groups);
+  const feed = useFeedTotals(groups);
+  const state = ranks === "error" || feed === "error" ? "error" : ranks === "ready" && feed === "ready" ? "ready" : "loading";
   return { state, list: state === "ready" ? readLatestAchievements(userId) : [] };
 }
 

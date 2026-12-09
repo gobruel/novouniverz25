@@ -13,7 +13,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 
 - **Produto no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque (grupo **e perfil**), Match, Comparar, Exportar imagem (6 modelos) e **Criar playlist** (copia as músicas e abre o Tune My Music; sem API do Spotify). Modo claro retirado. "Meus grupos" no menu do avatar.
 - **Last.fm parado desde 01/12:** toda leitura dá erro 33 (precisa de Pro na conta dona da chave). `LASTFM_SYNC_PAUSED = true` em `src/domain/constants.ts`: a rotina não abre nem fecha semanas e não chama o Last.fm; a faixa de aviso fica; a tela não promete nova tentativa. Decidido: continuar só com o Last.fm (sem ListenBrainz, Spotify ou importação). Aguardando partners@last.fm ou uma chave com Pro (um mês só já serve para recuperar as semanas).
-- **Testes:** `npm test` = 395; tsc e lint ok. 27 migrações no prod.
+- **Testes:** `npm test` = 395; tsc e lint ok. 28 migrações no prod.
 
 ## O que falta
 
@@ -24,7 +24,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 4. Conferir o perfil do Gabriel com o histórico e os gêneros completos; depois marcar o L5 em `prioridades.md`.
 
 **Pode fazer agora:**
-1. **Conquistas:** feitas em 08/12 (`domain/achievements.ts` com testes, `data/achievements.ts`, `components/group/Achievements.tsx` com o vinil do redesign; abas do grupo e do perfil e "Últimas conquistas" nas colunas). Falta: `[DECIDIR]` função no banco para as 3 do Feed (hoje "Em breve"); conferir na tela com dados (não conferido); confirmar Maratona e pontos (ver regras).
+1. **Conquistas:** feitas em 08/12 (`domain/achievements.ts` com testes, `data/achievements.ts`, `components/group/Achievements.tsx` com o vinil do redesign; abas do grupo e do perfil e "Últimas conquistas" nas colunas). Feed pela função `achievement_feed_totals`. Falta: conferir na tela com dados (não conferido); confirmar Maratona e pontos (ver regras).
 2. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
 3. **Agendador:** o Cron Jobs da Vercel está obsoleto; migrar para Vercel Schedules (`/api/sync/rotina`, ~00h05 de Brasília).
 4. **Revisão geral** (deixada para depois pelo Gabriel): bugs, código, desempenho e visual em 1440 e 375 px; inclui rever nomes e números das conquistas. Entregar lista priorizada antes de mexer.
