@@ -37,20 +37,51 @@ export function groupPlaysByWeek(plays: Play[]): Map<string, Map<string, number>
   return weeks;
 }
 
+/** Pico e semanas no chart do item até a semana anterior (desempate único, 09/12/2026). */
+export type PriorChartStats = (itemId: string) => { peak: number; weeks: number } | undefined;
+
+/** Pico e semanas de cada item a partir dos charts das semanas anteriores. */
+export function priorStatsFrom(previousWeeks: Iterable<readonly { itemId: string; position: number }[]>): PriorChartStats {
+  const stats = new Map<string, { peak: number; weeks: number }>();
+  for (const entries of previousWeeks) {
+    for (const e of entries) {
+      const s = stats.get(e.itemId);
+      if (s) {
+        s.weeks += 1;
+        s.peak = Math.min(s.peak, e.position);
+      } else stats.set(e.itemId, { peak: e.position, weeks: 1 });
+    }
+  }
+  return (itemId) => stats.get(itemId);
+}
+
+/** Desempate depois dos pontos/plays: melhor pico, mais semanas (estreias por último), nome. */
+export function compareByPriorThenName(prior: PriorChartStats, names: ItemNames) {
+  const byName = compareItemsByName(names);
+  const peakOf = (id: string) => prior(id)?.peak ?? Number.POSITIVE_INFINITY;
+  const weeksOf = (id: string) => prior(id)?.weeks ?? 0;
+  return (a: string, b: string) => {
+    const pa = peakOf(a);
+    const pb = peakOf(b);
+    return (pa === pb ? 0 : pa < pb ? -1 : 1) || weeksOf(b) - weeksOf(a) || byName(a, b);
+  };
+}
+
 /**
  * Posições individuais: mais plays primeiro, até 25 posições.
- * Plays iguais usam o mesmo desempate do grupo: nome normalizado, artista
- * normalizado e ID interno (decidido em 27/11/2026).
+ * Desempate único (09/12/2026): plays, pico e semanas da pessoa até a semana
+ * anterior (no top 25 dela), e nome (normalizado, artista, ID interno).
  */
 export function buildIndividualRanking(
   counts: Iterable<readonly [itemId: string, plays: number]>,
   names: ItemNames,
+  prior: PriorChartStats = () => undefined,
 ): UserRankingEntry[] {
-  const byName = compareItemsByName(names);
+  const tie = compareByPriorThenName(prior, names);
   return [...counts]
     .filter(([, plays]) => plays > 0)
     .map(([itemId, plays]) => ({ itemId, plays }))
-    .sort((a, b) => b.plays - a.plays || byName(a.itemId, b.itemId))
+    .sort((a, b) => b.plays - a.plays || tie(a.itemId, b.itemId))
     .slice(0, LIMITS.individualRankingSize)
     .map(({ itemId, plays }, i) => ({ itemId, plays, position: i + 1 }));
 }

@@ -15,7 +15,7 @@ import { ARTIST_PHOTO_RENEW_DAYS, MIN_GROUP_START_DATE, SYNC_RETRY } from "@/dom
 import { MemoryItemCatalog } from "@/domain/item-catalog";
 import type { FetchFailure } from "@/domain/scrobble-source";
 import { addDays } from "@/domain/week-calendar";
-import { weekStartOfInstant } from "@/domain/weekly-ranking";
+import { priorStatsFrom, weekStartOfInstant } from "@/domain/weekly-ranking";
 import type { DeezerArtistImages } from "@/server/images/deezer";
 import type { LastfmClient } from "@/server/lastfm/client";
 import { LastfmScrobbleSource } from "@/server/lastfm/source";
@@ -112,7 +112,15 @@ export class SyncWorker {
   private async process(job: SyncJob, deadline?: number): Promise<JobOutcome> {
     const { store } = this.deps;
     const catalog = await this.loadCatalog();
-    const source = new LastfmScrobbleSource({ client: this.deps.client, catalog, linkOf: (id) => store.linkOf(id) });
+    // Histórico da pessoa para o desempate pelo pico (09/12/2026); recebe também as semanas buscadas agora.
+    const history = await store.userRankings(job.userId);
+    const source = new LastfmScrobbleSource({
+      client: this.deps.client,
+      catalog,
+      linkOf: (id) => store.linkOf(id),
+      priorOf: (_userId, friday, category) =>
+        priorStatsFrom([...history].filter(([w]) => w < friday).map(([, byCategory]) => byCategory[category] ?? [])),
+    });
 
     const saved = await store.savedWeeks(job.userId);
     const all = job.kind === "weekly" && job.weekId ? [job.weekId] : closedWeeksSince(this.deps.historyStart ?? MIN_GROUP_START_DATE, this.now());
@@ -130,6 +138,7 @@ export class SyncWorker {
       }
       await this.saveCatalogChanges(catalog);
       await store.saveWeek(job.userId, friday, week.rankings);
+      history.set(friday, week.rankings);
       await this.fillArtistImages(catalog, week.rankings.artist.map((e) => e.itemId));
       done++;
       await store.setProgress(job.userId, done, total);

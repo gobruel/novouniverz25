@@ -86,6 +86,7 @@ for (const username of usernames) {
       setProgress: (u, d, t) => store.setProgress(u, d, t),
       linkOf: (u) => store.linkOf(u),
       savedWeeks: (u) => store.savedWeeks(u),
+      userRankings: (u) => store.userRankings(u),
       loadCatalog: () => store.loadCatalog(),
       saveCatalog: (c) => store.saveCatalog(c),
       saveImage: (i, u) => store.saveImage(i, u),

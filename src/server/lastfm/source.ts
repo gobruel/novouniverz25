@@ -5,7 +5,7 @@ import "server-only";
  * scrobbles → itens reconhecidos pelo catálogo (ID interno, MBID, grafia) →
  * top 25 pelo motor. Scrobbles brutos não são guardados.
  */
-import { buildIndividualRanking } from "@/domain/weekly-ranking";
+import { buildIndividualRanking, type PriorChartStats } from "@/domain/weekly-ranking";
 import { countWeekScrobbles, weekWindow } from "@/domain/lastfm-week";
 import type { ItemCatalog } from "@/domain/item-catalog";
 import type { ScrobbleSource, WeekFetchResult } from "@/domain/scrobble-source";
@@ -25,6 +25,8 @@ export interface LastfmSourceDeps {
   catalog: ItemCatalog;
   /** Conexão Last.fm do usuário, ou null se não conectou. */
   linkOf(userId: string): Promise<LastfmLink | null>;
+  /** Pico e semanas de cada item no top 25 da pessoa até a semana anterior (desempate único, 09/12/2026). */
+  priorOf?(userId: string, friday: string, category: Category): PriorChartStats;
 }
 
 const CATEGORIES: Category[] = ["artist", "track", "album"];
@@ -96,7 +98,8 @@ export class LastfmScrobbleSource implements ScrobbleSource {
         const id = this.deps.catalog.resolve(c.raw, c.imageUrl);
         byItem.set(id, (byItem.get(id) ?? 0) + c.plays);
       }
-      rankings[category] = buildIndividualRanking(byItem, this.deps.catalog.names);
+      const prior = this.deps.priorOf?.(userId, weekId.replace(/^w-/, ""), category);
+      rankings[category] = buildIndividualRanking(byItem, this.deps.catalog.names, prior);
     }
     this.deps.catalog.commit(CATEGORIES.flatMap((c) => rankings[c].map((e) => e.itemId)));
     return { status: "ok", rankings };

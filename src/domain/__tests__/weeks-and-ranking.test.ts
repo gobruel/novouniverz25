@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adjustStartDate, nextFullWeekStart } from "../group-rules";
-import { buildIndividualRanking, groupPlaysByWeek, pointsForPosition, topIndividual, weekStartOfInstant } from "../weekly-ranking";
+import { buildIndividualRanking, groupPlaysByWeek, pointsForPosition, priorStatsFrom, topIndividual, weekStartOfInstant } from "../weekly-ranking";
 
 describe("ajuste da data inicial para sexta-feira", () => {
   // Semana de 13/11/2026 (sexta) a 19/11/2026 (quinta).
@@ -85,6 +85,23 @@ describe("ranking individual", () => {
       ["b", 2, 24],
       ["c", 3, 23],
     ]);
+  });
+
+  it("plays iguais: melhor pico da pessoa, depois mais semanas, antes do nome (09/12/2026)", () => {
+    const prior = priorStatsFrom([
+      [{ itemId: "z", position: 2 }, { itemId: "y", position: 5 }, { itemId: "x", position: 5 }],
+      [{ itemId: "x", position: 7 }],
+    ]);
+    // z: pico 2; x e y: pico 5, x tem 2 semanas; w estreia e fica por último.
+    const result = buildIndividualRanking([["w", 3], ["x", 3], ["y", 3], ["z", 3]], names, prior);
+    expect(result.map((e) => e.itemId)).toEqual(["z", "x", "y", "w"]);
+  });
+
+  it("o pico também decide quem entra no corte do 25º", () => {
+    const counts = [...Array.from({ length: 24 }, (_, i) => [`top${i}`, 10] as const), ["a", 1] as const, ["b", 1] as const];
+    const prior = priorStatsFrom([[{ itemId: "b", position: 3 }]]);
+    const result = buildIndividualRanking(counts, names, prior);
+    expect(result[24].itemId).toBe("b");
   });
 
   it("ignora item sem plays", () => {

@@ -6,7 +6,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SYNC } from "@/domain/constants";
 import { nameKey } from "@/domain/item-identity";
-import type { Category, ItemAlias, ItemMbidLink, MusicItem } from "@/domain/types";
+import type { Category, ItemAlias, ItemMbidLink, MusicItem, UserRankingEntry } from "@/domain/types";
 import { weekFromFriday } from "@/domain/week-calendar";
 import type { GenreStore } from "@/server/lastfm/artist-genres";
 import type { GenreId } from "@/domain/group-stats";
@@ -74,6 +74,26 @@ export class SupabaseSyncStore implements SyncStore, GenreStore {
       this.db.from("user_weekly_rankings").select("week_id").eq("user_id", userId).eq("category", "artist").range(a, b),
     );
     return new Set(rows.map((r) => r.week_id));
+  }
+
+  async userRankings(userId: string) {
+    const rows = await all<{ week_id: string; category: Category; item_id: string; position: number; plays: number }>((a, b) =>
+      this.db
+        .from("user_ranking_entries")
+        .select("week_id, category, item_id, position, plays")
+        .eq("user_id", userId)
+        .order("week_id")
+        .order("category")
+        .order("position")
+        .range(a, b),
+    );
+    const out = new Map<string, Record<Category, UserRankingEntry[]>>();
+    for (const r of rows) {
+      let week = out.get(r.week_id);
+      if (!week) out.set(r.week_id, (week = { artist: [], track: [], album: [] }));
+      week[r.category].push({ itemId: r.item_id, position: r.position, plays: r.plays });
+    }
+    return out;
   }
 
   async loadCatalog(): Promise<CatalogSnapshot> {

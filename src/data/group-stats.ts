@@ -50,7 +50,7 @@ export function useWeekRankings(group: Group, weekIds: string[]): "loading" | "r
 /** Ranking do membro no período: plays somados das semanas (uma semana = o ranking dela). */
 function ranking(userId: string, weekIds: string[]): Record<Category, UserRankingEntry[]> {
   return Object.fromEntries(
-    CATEGORIES.map((c) => [c, mergeRankings(weekIds.map((w) => getUserWeeklyRanking(userId, w, c)?.entries ?? []))]),
+    CATEGORIES.map((c) => [c, mergeRankings(weekIds.map((w) => getUserWeeklyRanking(userId, w, c)?.entries ?? []), 25, getItem)]),
   ) as Record<Category, UserRankingEntry[]>;
 }
 

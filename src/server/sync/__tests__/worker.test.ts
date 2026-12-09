@@ -39,6 +39,9 @@ class MemoryStore implements SyncStore {
   async savedWeeks(u: string) {
     return new Set([...this.weeks.keys()].filter((k) => k.startsWith(`${u}|`)).map((k) => k.split("|")[1]));
   }
+  async userRankings(u: string) {
+    return new Map([...this.weeks].filter(([k]) => k.startsWith(`${u}|`)).map(([k, v]) => [k.split("|")[1], v] as const));
+  }
   async loadCatalog() {
     return { items: this.catalogItems, aliases: [], mbidLinks: [], imageChecked: new Set<string>() };
   }

@@ -42,6 +42,8 @@ export interface SyncStore {
   linkOf(userId: string): Promise<LastfmLink | null>;
   /** Sextas com ranking já guardado para a pessoa. */
   savedWeeks(userId: string): Promise<Set<string>>;
+  /** Rankings guardados da pessoa (sexta → categoria → top 25), para o desempate pelo pico. */
+  userRankings(userId: string): Promise<Map<string, Record<Category, UserRankingEntry[]>>>;
   loadCatalog(): Promise<CatalogSnapshot>;
   /** Grava itens novos, aliases, MBIDs e imagens novas (antes dos rankings que os usam). */
   saveCatalog(changes: Omit<CatalogChanges, "newItems"> & { newItems: NewItem[] }): Promise<void>;

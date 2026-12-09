@@ -3,6 +3,7 @@
  * Match): Maiores ouvintes, Ouvinte do momento, Match do grupo e Mix de gêneros.
  * Funções puras; só contam o que foi coletado no top 25 de cada pessoa.
  */
+import { compareItemsByName, type ItemNames } from "./item-identity";
 import { friendMatch } from "./social-rules";
 import type { Category, UserRankingEntry } from "./types";
 
@@ -156,12 +157,23 @@ export function genreShift(current: GenreCount[], previous: GenreCount[] | null)
  * Junta os rankings semanais de um membro num ranking do período (charts especiais):
  * plays somados por item, ordem por plays (empate pelo id), top `size`.
  */
-export function mergeRankings(weeks: UserRankingEntry[][], size = 25): UserRankingEntry[] {
+export function mergeRankings(weeks: UserRankingEntry[][], size = 25, names: ItemNames = () => undefined): UserRankingEntry[] {
   if (weeks.length === 1) return weeks[0];
-  const plays = new Map<string, number>();
-  for (const w of weeks) for (const e of w) plays.set(e.itemId, (plays.get(e.itemId) ?? 0) + e.plays);
-  return [...plays]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  // Desempate único sem pontos (09/12/2026): plays, pico e semanas no período, nome.
+  const acc = new Map<string, { plays: number; peak: number; weeks: number }>();
+  for (const w of weeks) {
+    for (const e of w) {
+      const a = acc.get(e.itemId);
+      if (a) {
+        a.plays += e.plays;
+        a.weeks += 1;
+        a.peak = Math.min(a.peak, e.position);
+      } else acc.set(e.itemId, { plays: e.plays, peak: e.position, weeks: 1 });
+    }
+  }
+  const byName = compareItemsByName(names);
+  return [...acc]
+    .sort(([ia, a], [ib, b]) => b.plays - a.plays || a.peak - b.peak || b.weeks - a.weeks || byName(ia, ib))
     .slice(0, size)
-    .map(([itemId, p], i) => ({ itemId, plays: p, position: i + 1 }));
+    .map(([itemId, a], i) => ({ itemId, plays: a.plays, position: i + 1 }));
 }
