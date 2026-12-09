@@ -47,6 +47,11 @@ export function localDay(instant: Date): string {
   return parts; // en-CA já formata como AAAA-MM-DD
 }
 
+/** O grupo (ou a data escolhida) começa depois de hoje, no horário de Brasília. */
+export function startsInFuture(startDate: string, now: Date): boolean {
+  return startDate > localDay(now);
+}
+
 /**
  * Depois de iniciado, quem entra conta a partir da próxima semana inteira:
  * a primeira semana (sexta 00h, Brasília) que começar depois da entrada.

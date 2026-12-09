@@ -4,13 +4,13 @@ import { groupHref } from "@/components/group/group-url";
 import { AvatarStack } from "@/components/ui/Avatar";
 import { Tag } from "@/components/ui/Tag";
 import { listActiveMembers, listWeeksForGroup } from "@/data/repository";
-import { localDay } from "@/domain/group-rules";
+import { startsInFuture } from "@/domain/group-rules";
 import type { Group } from "@/domain/types";
 import { formatDayShort } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 function weekLabel(group: Group) {
-  if (group.startDate > localDay(new Date())) return `Começa em ${formatDayShort(group.startDate)}`;
+  if (startsInFuture(group.startDate, new Date())) return `Começa em ${formatDayShort(group.startDate)}`;
   const n = listWeeksForGroup(group).length;
   return n > 0 ? `Semana #${n}` : "Primeira semana em andamento";
 }

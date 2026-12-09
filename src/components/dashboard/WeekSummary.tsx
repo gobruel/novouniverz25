@@ -14,7 +14,7 @@ import { CATEGORIES, getLatestGroupSummary } from "@/data/group-summary";
 import { genreLabel } from "@/data/genres";
 import { weekGenreShift } from "@/data/group-stats";
 import { getUser, listActiveMembers, listWeeksForGroup } from "@/data/repository";
-import { activeMembers, canStartGroup, localDay, nextFullWeekStart } from "@/domain/group-rules";
+import { activeMembers, canStartGroup, nextFullWeekStart, startsInFuture } from "@/domain/group-rules";
 import type { Category, Group } from "@/domain/types";
 import { formatDayLong, formatNumber, formatWeekRange } from "@/lib/format";
 import { ListenerOfMomentBlock } from "./ListenerOfMoment";
@@ -182,9 +182,9 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
 
 /** Grupo sem nenhuma semana fechada com chart ("Poxa, nenhum dado"). Também usado na tela de Grupo. */
 export function NoChartYet({ group, className = "mt-10" }: { group: Group; className?: string }) {
-  const today = localDay(new Date());
-  const future = group.startDate > today;
-  const firstClose = future ? null : nextFullWeekStart(new Date());
+  const now = new Date();
+  const future = startsInFuture(group.startDate, now);
+  const firstClose = future ? null : nextFullWeekStart(now);
   return (
     <EmptyState
       className={className}

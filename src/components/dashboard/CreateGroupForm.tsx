@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/TextField";
 import { CHART_SIZES, LIMITS, MIN_GROUP_START_DATE } from "@/domain/constants";
-import { adjustStartDate, localDay } from "@/domain/group-rules";
+import { adjustStartDate, startsInFuture } from "@/domain/group-rules";
 import type { ChartSize, Group, JoinPolicy } from "@/domain/types";
 import { formatDayLong, formatDayWithWeekday } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -214,7 +214,7 @@ export function CreateGroupForm({
 }
 
 function AdjustedDate({ chosen, adjusted }: { chosen: string; adjusted: ReturnType<typeof adjustStartDate> }) {
-  const future = adjusted.date > localDay(new Date());
+  const future = startsInFuture(adjusted.date, new Date());
   return (
     <div role="status" className="flex items-start gap-2 rounded-xl bg-primary-950/70 px-4 py-3 text-label1 text-primary-50">
       <CalendarCheck2 aria-hidden size={18} className="mt-0.5 shrink-0 text-primary-200" />

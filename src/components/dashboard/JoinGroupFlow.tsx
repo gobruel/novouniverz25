@@ -9,7 +9,7 @@ import { Tag } from "@/components/ui/Tag";
 import { TextField } from "@/components/ui/TextField";
 import { getUser, listActiveMembers } from "@/data/repository";
 import { LIMITS } from "@/domain/constants";
-import { localDay, nextFullWeekStart, parseInviteInput, type JoinBlock } from "@/domain/group-rules";
+import { nextFullWeekStart, parseInviteInput, startsInFuture, type JoinBlock } from "@/domain/group-rules";
 import type { Group } from "@/domain/types";
 import { formatDayLong, formatDayWithWeekday } from "@/lib/format";
 import { groupService } from "@/services/groups";
@@ -198,7 +198,7 @@ function InvitePreview({
   const memberCount = group.memberCount ?? listActiveMembers(group).length;
   const user = getUser(userId);
   const started = group.status === "started";
-  const future = group.startDate > localDay(new Date());
+  const future = startsInFuture(group.startDate, new Date());
   const countsFrom = started ? nextFullWeekStart(new Date()) : null;
   const b = block ? blockText[block] : null;
 

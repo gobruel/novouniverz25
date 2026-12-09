@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustStartDate, nextFullWeekStart } from "../group-rules";
+import { adjustStartDate, nextFullWeekStart, startsInFuture } from "../group-rules";
 import { buildIndividualRanking, groupPlaysByWeek, pointsForPosition, priorStatsFrom, topIndividual, weekStartOfInstant } from "../weekly-ranking";
 
 describe("ajuste da data inicial para sexta-feira", () => {
@@ -25,6 +25,18 @@ describe("ajuste da data inicial para sexta-feira", () => {
   it("atravessa o fim do mês e do ano", () => {
     expect(adjustStartDate("2026-12-30").date).toBe("2027-01-01");
     expect(adjustStartDate("2027-03-01").date).toBe("2027-02-26");
+  });
+});
+
+describe("grupo que ainda não começou", () => {
+  it("começa amanhã: futuro; começa hoje: não", () => {
+    const now = new Date("2026-11-05T12:00:00-03:00");
+    expect(startsInFuture("2026-11-06", now)).toBe(true);
+    expect(startsInFuture("2026-11-05", now)).toBe(false);
+  });
+  it("usa o dia de Brasília, não o de UTC", () => {
+    // 23h30 de quinta em Brasília já é sexta em UTC: a sexta ainda é futuro.
+    expect(startsInFuture("2026-11-06", new Date("2026-11-05T23:30:00-03:00"))).toBe(true);
   });
 });
 
