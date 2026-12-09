@@ -5,15 +5,15 @@ Histórico detalhado no Git: até 29/11 em `git show 5c9df28:docs/passagem.md`; 
 
 O Gabriel pede respostas curtas, poucos tokens e sem capturas desnecessárias.
 
-## Para quem chega agora (08/12/2026)
+## Para quem chega agora (09/12/2026)
 
 Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.md`, as seções **Last.fm › API paga desde 01/12/2026** e **Conquistas › Proposta de sistema**; `docs/prioridades.md` só se for mexer em escopo. Histórico das decisões de 07 e 08/12 no Git (`git log --since=2026-12-07`).
 
-## Estado atual (08/12/2026)
+## Estado atual (09/12/2026)
 
 - **Produto no ar** (teste e produção): Fases 1 a 3, redesign, charts especiais, Almanaque (grupo **e perfil**), Match, Comparar, Exportar imagem (6 modelos) e **playlist do grupo no Spotify** (grupo, perfil e especial; 08–09/12; `SPOTIFY_*` no .env e na Vercel; tabelas só no teste). Modo claro retirado. "Meus grupos" no menu do avatar.
 - **Last.fm parado desde 01/12:** toda leitura dá erro 33 (precisa de Pro na conta dona da chave). `LASTFM_SYNC_PAUSED = true` em `src/domain/constants.ts`: a rotina não abre nem fecha semanas e não chama o Last.fm; a faixa de aviso fica; a tela não promete nova tentativa. Decidido: continuar só com o Last.fm (sem ListenBrainz, Spotify ou importação). Aguardando partners@last.fm ou uma chave com Pro (um mês só já serve para recuperar as semanas).
-- **Testes:** `npm test` = 395; tsc e lint ok. 28 migrações no prod.
+- **Testes:** `npm test` = 409; tsc e lint ok. 28 migrações no prod.
 
 ## O que falta
 
@@ -33,6 +33,23 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 **Mais tarde:** textos e Termos/Privacidade (o Gabriel revisa todos), domínio e e-mail próprio, rotina do rascunho parado, Pódio da semana e Bolão do #1 (ver `prioridades.md`).
 
 **Pequenos achados:** o card "Exportar e Compartilhar" do perfil some em telas estreitas (já era assim); a imagem exportada sai sem músicas quando a semana não tem dados.
+
+## Para analisar depois (indeciso ou sem funcionar por completo)
+
+Lista única para a próxima rodada; o detalhe de cada regra fica em `regras-do-univer25.md`.
+
+- **Playlists do Spotify (09/12):**
+  - `[REVISAR]` títulos e descrições (grupo, perfil, especial).
+  - `[DECIDIR]` botão da semana antiga (hoje desativado com "Playlist já atualizada…"); perfil e especial ficam sempre ativos.
+  - Dona das playlists: hoje a conta pessoal do Gabriel. Para trocar para uma conta "UNIVER25": adicionar em User Management, abrir `http://127.0.0.1:3000/api/spotify/autorizar` (dev), trocar `SPOTIFY_REFRESH_TOKEN` no `.env` e na Vercel e apagar as linhas de `spotify_playlists`.
+  - Não testado no site: o clique logado (grupo, perfil e especial). Testado só pelo servidor, com a semana 99 do prod (25 de 25 achadas).
+  - Falta o logo do Spotify no botão (regras de marca do Spotify).
+  - Dois cliques ao mesmo tempo, na primeira vez, podem criar playlist em dobro (raro).
+  - A lista de músicas vem da tela; o servidor confere membro, semana e catálogo. Num grupo iniciado daria para ler o chart do banco.
+  - Apagar as playlists "TESTE –" da conta do Gabriel.
+- **Conquistas:** ver item "[Revisar] Conquistas" acima.
+- **Last.fm:** tudo em "Esperando o Last.fm voltar".
+- **Proposta de conquistas** (`regras › Conquistas › Proposta de sistema`): cada ponto `[DECIDIR]`.
 
 ## Ambientes
 
