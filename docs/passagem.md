@@ -24,7 +24,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 4. Conferir o perfil do Gabriel com o histórico e os gêneros completos; depois marcar o L5 em `prioridades.md`.
 5. Convidar as pessoas: quem entra agora não traz histórico.
 
-**Feito em 09/12 (enviado):** desempate único nos especiais e no chart semanal do grupo (pico e semanas até a semana anterior); sino em tempo real (migração `20261209222802_sino_tempo_real` aplicada no teste e no prod, com backup antes) e Feed relido a cada 20 s; "Criar playlist" também na janela de Exportar imagem (abaixo de 1024 px); lateral do chart acompanha a rolagem (grupo: só o card Exportar; perfil: a coluna toda); nome do grupo clicável no dashboard (`WeekSummary`, `GroupCard`); `vercel.json` trocou `crons` por `schedules` (alvo `path`, GET, mesmo horário UTC). Enviado em `06e4bf5`; backup do prod antes da migração em `backups/wxbgpcjhgzktysahhurx/2026-12-09T22-35-56-898Z.json`. O backup continua antes de toda migração no prod (o Gabriel perguntou se valia a pena; mantido em 09/12) (arquivo local, não ocupa o Supabase; o plano grátis não tem cópia automática).
+**Feito em 09/12 (enviado):** desempate único nos especiais e no chart semanal do grupo (pico e semanas até a semana anterior); sino em tempo real (migração `20261209222802_sino_tempo_real` aplicada no teste e no prod, com backup antes) e Feed relido a cada 20 s; "Criar playlist" também na janela de Exportar imagem (abaixo de 1024 px); o card Exportar acompanha a rolagem no grupo e no perfil (só ele, não a coluna); nome do grupo clicável no dashboard (`WeekSummary`, `GroupCard`); `vercel.json` trocou `crons` por `schedules` (alvo `path`, GET, mesmo horário UTC). Enviado em `06e4bf5`; backup do prod antes da migração em `backups/wxbgpcjhgzktysahhurx/2026-12-09T22-35-56-898Z.json`. O backup continua antes de toda migração no prod (o Gabriel perguntou se valia a pena; mantido em 09/12) (arquivo local, não ocupa o Supabase; o plano grátis não tem cópia automática).
 
 **Pode fazer agora:**
 0. **Playlist do Spotify** (grupo, perfil e especial; no ar desde 09/12; migração `playlist_spotify` no teste e no prod): conferir no site. **Lembrete [REVISAR]:** o Gabriel revê títulos e descrições das playlists e o botão da semana antiga (`[DECIDIR]`) com o site funcionando. Apagar as playlists "TESTE –" da conta do Gabriel no Spotify.
@@ -37,7 +37,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 
 **Pequenos achados:** a imagem exportada sai sem músicas quando a semana não tem dados. (O card Exportar continua só a partir de 1024 px, de propósito; no celular a playlist e a imagem ficam na janela de Compartilhar, desde 09/12.)
 
-**Não conferido na tela (09/12, o login no teste foi bloqueado na sessão):** sino chegando na hora; Feed se relendo; card Exportar acompanhando a rolagem no grupo e coluna do perfil presa; playlist na janela de Compartilhar no celular; nome do grupo clicável no dashboard. Conferir em 1440 e 375 px.
+**Não conferido na tela (09/12, o login no teste foi bloqueado na sessão):** sino chegando na hora; Feed se relendo; card Exportar acompanhando a rolagem no grupo e no perfil; playlist na janela de Compartilhar no celular; nome do grupo clicável no dashboard. Conferir em 1440 e 375 px.
 
 ## Para analisar depois (indeciso ou sem funcionar por completo)
 
@@ -55,7 +55,6 @@ Lista única para a próxima rodada; o detalhe de cada regra fica em `regras-do-
 - **Conquistas:** ficam como estão até a revisão (ver item 1 acima e `regras › Conquistas`).
 - **Last.fm:** tudo em "Esperando o Last.fm voltar".
 - **Ranking individual com pico:** `[DECIDIR]` (`regras › Cálculo do ranking`; proposta: manter plays e nome).
-- **Migração solta:** o banco de teste tem `playlist_spotify_chaves` aplicada, sem arquivo no repositório (sessão das playlists). Conferir se o prod precisa dela e guardar o arquivo em `supabase/migrations/`.
 
 ## Ambientes
 
@@ -110,5 +109,5 @@ supabase/       migrations/ e tests/ (testes do banco)
 
 - Assets do Figma não exportados: logo (em texto), avatares ilustrados, ícones (Lucide).
 - Termos e Privacidade provisórios até a revisão jurídica (LGPD).
-- Não conferidos: agendador diário na Vercel (desde 09/12 é Vercel Schedules: projeto › Schedules › "sync-rotina" › Run, nos dois projetos; no plano grátis o horário varia até 15 min) e e-mails do Supabase com o endereço novo.
+- Não conferidos: agendador diário na Vercel (desde 09/12 é Vercel Schedules: projeto › Schedules › "sync-rotina" › Run, nos dois projetos; no plano grátis o horário varia até 15 min; em 09/12 aparecia "No Schedule Runs Found", normal antes da primeira execução às 00h05 de Brasília) e e-mails do Supabase com o endereço novo.
 - Técnicas, se pesar: leitura das posições da própria pessoa (~2,4 s com 99 semanas); ritmo da fila entre instâncias.

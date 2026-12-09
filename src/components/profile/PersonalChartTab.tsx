@@ -241,12 +241,13 @@ export function PersonalChartTab({
         {/* Última sincronização no fim do chart (decidido em 01/12/2026). */}
         <SyncLine lastSyncAt={lastSyncAt} syncingNames={[]} />
       </div>
-      <div className="mt-2">
-        {/* Últimas conquistas ("Em breve") e Exportar no roxo. */}
-        {/* A coluna cabe na tela: acompanha a rolagem inteira (protótipo, 09/12/2026). */}
-        <aside aria-label="Conquistas e compartilhar" className="hidden flex-col gap-8 lg:sticky lg:top-6 lg:flex">
+      <div className="mt-2 lg:flex lg:flex-col">
+        {/* Últimas conquistas e Exportar no roxo; só o Exportar acompanha a rolagem (como no grupo, 09/12/2026). */}
+        <aside aria-label="Conquistas e compartilhar" className="hidden flex-col gap-8 lg:flex lg:flex-1">
           <LatestAchievements userId={user.id} />
-          <ExportShareBox preview={personalSharePreview(user)} />
+          <div className="sticky top-6">
+            <ExportShareBox preview={personalSharePreview(user)} />
+          </div>
         </aside>
       </div>
       <ShareImageDialog preview={personalSharePreview(user)} open={shareOpen} onClose={() => setShareOpen(false)} />
