@@ -24,7 +24,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 4. Conferir o perfil do Gabriel com o histórico e os gêneros completos; depois marcar o L5 em `prioridades.md`.
 
 **Pode fazer agora:**
-1. **Conquistas:** feitas em 08/12 (`domain/achievements.ts` com testes, `data/achievements.ts`, `components/group/Achievements.tsx` com o vinil do redesign; abas do grupo e do perfil e "Últimas conquistas" nas colunas). Feed pela função `achievement_feed_totals`. Falta: conferir na tela com dados (não conferido); confirmar Maratona e pontos (ver regras).
+1. **[Revisar] Conquistas** (para depois, pedido do Gabriel em 08/12): já estão no ar (`domain/achievements.ts` com testes, `data/achievements.ts`, `components/group/Achievements.tsx`; Feed pela função `achievement_feed_totals`). Na revisão: conferir na tela com dados; nomes e números (Eclético com 16 gêneros não chega a 15/25); Maratona (hoje top 25 de artistas); pontos pelo nível atual; incluir conquistas novas; desempenho da primeira carga (top 25 de todos os membros em todas as semanas).
 2. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
 3. **Agendador:** o Cron Jobs da Vercel está obsoleto; migrar para Vercel Schedules (`/api/sync/rotina`, ~00h05 de Brasília).
 4. **Revisão geral** (deixada para depois pelo Gabriel): bugs, código, desempenho e visual em 1440 e 375 px; inclui rever nomes e números das conquistas. Entregar lista priorizada antes de mexer.
