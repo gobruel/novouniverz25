@@ -49,7 +49,7 @@ Lista única para a próxima rodada; o detalhe de cada regra fica em `regras-do-
 - **Playlists do Spotify (09/12):**
   - `[REVISAR]` títulos e descrições (grupo, perfil, especial).
   - `[DECIDIR]` botão da semana antiga (hoje desativado com "Playlist já atualizada…"); perfil e especial ficam sempre ativos.
-  - Dona das playlists: hoje a conta pessoal do Gabriel. Para trocar para uma conta "UNIVER25": adicionar em User Management, abrir `http://127.0.0.1:3000/api/spotify/autorizar` (dev), trocar `SPOTIFY_REFRESH_TOKEN` no `.env` e na Vercel e apagar as linhas de `spotify_playlists`.
+  - Dona das playlists: desde 10/12 a conta "Univerze" (token novo no `.env` conferido; na Vercel o Gabriel trocou). A tabela `spotify_playlists` já estava vazia no teste e no prod. Falta testar o clique logado no site de teste.
   - Não testado no site: o clique logado (grupo, perfil e especial). Testado só pelo servidor, com a semana 99 do prod (25 de 25 achadas).
   - Logo do Spotify no botão: feito em 10/12 (`ui/SpotifyIcon`, na cor do texto do botão).
   - Limite de um pedido a cada 10 s por pessoa (10/12, `claim_playlist_request`, migração `limite_playlist` no teste e no prod, backup antes em `backups/wxbgpcjhgzktysahhurx/2026-12-11T02-19-40-084Z.json`): resolve o clique duplo; dois membros diferentes ao mesmo tempo ainda podem criar em dobro (raro).
