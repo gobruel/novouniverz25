@@ -4,18 +4,35 @@
  */
 import type { Category, Movement } from "./types";
 
-export type ShareTemplate = "perfil" | "neon" | "resumo" | "faixas" | "top10" | "post";
+export type ShareTemplate = "resumo" | "faixas" | "capas" | "top10" | "top5" | "perfil" | "post";
 export type ShareFormat = "story" | "retrato" | "quadrado" | "paisagem";
 export type ShareAccent = "roxo" | "lima" | "rosa" | "laranja";
 
+/**
+ * Modelos (11/12/2026): os cinco primeiros vêm da ideia do Gabriel no Figma
+ * (https://www.figma.com/design/a54Tvcf4iCTZa4Y4ivCCC6), com as fontes e cores do site.
+ * "Perfil" e "Post" são os antigos: [DECIDIR] se saem.
+ */
 export const SHARE_TEMPLATES: { id: ShareTemplate; label: string; hint: string }[] = [
-  { id: "perfil", label: "Perfil", hint: "Foto, nome e o #1 de cada categoria" },
-  { id: "neon", label: "Neon", hint: "Capas empilhadas e a semana em destaque" },
-  { id: "resumo", label: "Resumo", hint: "Os três #1 com plays e movimento" },
+  { id: "resumo", label: "Resumo", hint: "O #1 artista em destaque, música e álbum embaixo" },
   { id: "faixas", label: "Faixas", hint: "Uma faixa por categoria, com o 1 grande" },
+  { id: "capas", label: "Capas", hint: "As três capas e os #1 da semana" },
   { id: "top10", label: "Top 10", hint: "As dez primeiras de uma categoria" },
+  { id: "top5", label: "Top 5 ×3", hint: "O top 5 de artistas, músicas e álbuns" },
+  { id: "perfil", label: "Perfil", hint: "Foto, nome e o #1 de cada categoria" },
   { id: "post", label: "Post", hint: "Cartão claro com o texto da semana" },
 ];
+
+/** Formatos de cada modelo: os novos só têm story e paisagem, como no Figma. */
+export const TEMPLATE_FORMATS: Record<ShareTemplate, ShareFormat[]> = {
+  resumo: ["story", "paisagem"],
+  faixas: ["story", "paisagem"],
+  capas: ["story", "paisagem"],
+  top10: ["story", "paisagem"],
+  top5: ["story", "paisagem"],
+  perfil: ["story", "retrato", "quadrado", "paisagem"],
+  post: ["story", "retrato", "quadrado", "paisagem"],
+};
 
 export const SHARE_FORMATS: Record<ShareFormat, { label: string; width: number; height: number }> = {
   story: { label: "Story (9:16)", width: 1080, height: 1920 },
@@ -34,16 +51,26 @@ export const SHARE_ACCENTS: Record<ShareAccent, { label: string; color: string; 
 
 /** Formato que cada modelo usa ao ser escolhido (o top 10 nasceu deitado). */
 export const DEFAULT_FORMAT: Record<ShareTemplate, ShareFormat> = {
-  perfil: "story",
-  neon: "story",
   resumo: "story",
   faixas: "story",
-  top10: "paisagem",
+  capas: "story",
+  top10: "story",
+  top5: "story",
+  perfil: "story",
   post: "retrato",
 };
 
 /** Modelos que mostram uma categoria só. */
 export const SINGLE_CATEGORY: ReadonlySet<ShareTemplate> = new Set(["top10", "post"]);
+
+/** Endereço do site na imagem: vem de APP_URL (muda sozinho quando o domínio mudar). */
+export function siteLabel(appUrl: string | undefined): string {
+  try {
+    return appUrl ? new URL(appUrl).host.replace(/^www\./, "") : "univer25";
+  } catch {
+    return "univer25";
+  }
+}
 
 export interface ShareRow {
   name: string;
@@ -54,6 +81,31 @@ export interface ShareRow {
   movement?: Movement;
   delta?: number;
   weeksOnChart?: number;
+  /** Melhor posição até esta semana. */
+  peak?: number;
+  /** Semanas em #1 até esta semana. */
+  weeksAtOne?: number;
+}
+
+/** Quem aparece nas bolinhas do topo: os membros do grupo ou a própria pessoa. */
+export interface SharePerson {
+  name: string;
+  avatarUrl?: string | null;
+}
+
+/**
+ * Destaque da linha (11/12/2026, "alguma info babado"): o fato mais marcante do item na semana.
+ * Vazio quando não há nada a dizer (o chart pessoal não tem movimento).
+ */
+export function rowHighlight(row: ShareRow, position: number): string {
+  if (position === 1 && (row.weeksAtOne ?? 0) >= 2) return `${row.weeksAtOne}ª semana no #1`;
+  if (row.movement === "new") return position === 1 ? "Estreia no #1" : "Estreia";
+  if (row.movement === "re-entry") return "Voltou com tudo";
+  if (position === 1 && row.movement === "up") return "Novo #1";
+  if (row.movement === "up" && (row.delta ?? 0) >= 5) return `Subiu ${row.delta}`;
+  if (row.movement === "up" && row.peak === position && (row.weeksOnChart ?? 0) > 1) return "Novo pico";
+  if ((row.weeksOnChart ?? 0) >= 10) return `${row.weeksOnChart} semanas no chart`;
+  return "";
 }
 
 /** Dados da imagem (o mesmo para grupo e perfil). */
@@ -68,6 +120,8 @@ export interface ShareImageData {
   range: string;
   totalPlays: number | null;
   memberCount?: number;
+  /** Até 8 pessoas para as bolinhas (grupo: membros; perfil: a pessoa). */
+  people?: SharePerson[];
   rows: Record<Category, ShareRow[]>;
 }
 
@@ -139,13 +193,13 @@ export function parseShareOptions(raw: unknown): ShareImageOptions | null {
   const format = o.format as ShareFormat;
   const accent = o.accent as ShareAccent;
   const category = o.category as Category;
-  if (!TEMPLATES.has(template) || !(format in SHARE_FORMATS) || !(accent in SHARE_ACCENTS)) return null;
+  if (!TEMPLATES.has(template) || !TEMPLATE_FORMATS[template].includes(format) || !(accent in SHARE_ACCENTS)) return null;
   if (category !== "artist" && category !== "track" && category !== "album") return null;
   return { template, format, accent, category, showPlays: o.showPlays !== false };
 }
 
 /** Só capas e fotos destes endereços entram na imagem (o servidor não busca qualquer URL). */
-const IMAGE_HOSTS = [/\.dzcdn\.net$/, /^lastfm\.freetls\.fastly\.net$/, /\.supabase\.co$/, /^e-cdns-images\.dzcdn\.net$/];
+const IMAGE_HOSTS = [/\.dzcdn\.net$/, /^lastfm(-img)?\.freetls\.fastly\.net$/, /\.supabase\.co$/, /^e-cdns-images\.dzcdn\.net$/];
 
 export function allowedImage(url: unknown): string | null {
   if (typeof url !== "string" || url.length > 600) return null;
@@ -180,6 +234,8 @@ export function parseShareData(raw: unknown): ShareImageData | null {
         movement,
         delta: x.delta === undefined ? undefined : num(x.delta),
         weeksOnChart: x.weeksOnChart === undefined ? undefined : num(x.weeksOnChart),
+        peak: x.peak === undefined ? undefined : num(x.peak),
+        weeksAtOne: x.weeksAtOne === undefined ? undefined : num(x.weeksAtOne),
       };
     });
   }
@@ -192,6 +248,12 @@ export function parseShareData(raw: unknown): ShareImageData | null {
     range: str(d.range, 40),
     totalPlays: d.totalPlays === null ? null : num(d.totalPlays),
     memberCount: d.memberCount === undefined ? undefined : num(d.memberCount),
+    people: Array.isArray(d.people)
+      ? (d.people as unknown[]).slice(0, 8).map((p) => {
+          const x = (p ?? {}) as Record<string, unknown>;
+          return { name: str(x.name, 60) || "?", avatarUrl: allowedImage(x.avatarUrl) };
+        })
+      : undefined,
     rows,
   };
 }

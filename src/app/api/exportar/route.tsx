@@ -5,13 +5,13 @@
  */
 import { ImageResponse } from "next/og";
 import { renderShareImage } from "@/components/share/share-templates";
-import { SHARE_FORMATS, parseShareData, parseShareOptions } from "@/domain/share-image";
+import { SHARE_FORMATS, parseShareData, parseShareOptions, siteLabel } from "@/domain/share-image";
 import { supabaseAdmin, userIdFromRequest } from "@/server/supabase-admin";
 
 type Font = { name: string; data: ArrayBuffer; weight: 400 | 700 | 800; style: "normal" };
 let fonts: Promise<Font[]> | null = null;
 
-/** Geist e Geist Mono do Google Fonts (uma vez por processo); sem rede, fica a fonte padrão. */
+/** Open Sans (títulos), Geist e Geist Mono do Google Fonts (uma vez por processo); sem rede, fica a fonte padrão. */
 async function loadFont(family: string, weight: 400 | 700 | 800): Promise<Font | null> {
   try {
     const css = await fetch(`https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:wght@${weight}`).then((r) => r.text());
@@ -25,7 +25,7 @@ async function loadFont(family: string, weight: 400 | 700 | 800): Promise<Font |
 }
 
 function getFonts() {
-  fonts ??= Promise.all([loadFont("Geist", 400), loadFont("Geist", 700), loadFont("Geist", 800), loadFont("Geist Mono", 400), loadFont("Geist Mono", 700)]).then(
+  fonts ??= Promise.all([loadFont("Open Sans", 800), loadFont("Geist", 400), loadFont("Geist", 700), loadFont("Geist", 800), loadFont("Geist Mono", 400), loadFont("Geist Mono", 700)]).then(
     (list) => list.filter((f): f is Font => f !== null),
   );
   return fonts;
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 
   const { width, height } = SHARE_FORMATS[options.format];
   try {
-    return new ImageResponse(renderShareImage(data, options), {
+    return new ImageResponse(renderShareImage(data, options, siteLabel(process.env.APP_URL)), {
       width,
       height,
       fonts: await getFonts(),

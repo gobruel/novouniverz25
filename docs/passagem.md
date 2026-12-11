@@ -21,7 +21,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 - Com o Gabriel:
   1. Playlists: o perfil já tem nome e descrição (11/12). Falta decidir os do grupo e do especial, e a capa. Capa: JPEG até 256 KB; pode ser uma para todas, uma por tipo (grupo, perfil, especial) ou uma por playlist; precisa gerar o token do Spotify de novo com a permissão de enviar imagem.
   2. Rever textos do site, Termos e Privacidade (revendo).
-  3. Modelos de imagem refeitos no Figma (11/12): https://www.figma.com/design/a54Tvcf4iCTZa4Y4ivCCC6/Untitled — 5 modelos, cada um em 1080×1920 e 1920×1080. Falta o plano de cópia, a ser aprovado.
+  3. Modelos de imagem refeitos no Figma (11/12): https://www.figma.com/design/a54Tvcf4iCTZa4Y4ivCCC6/Untitled — 5 modelos, cada um em 1080×1920 e 1920×1080. **Feitos em 11/12 (esperando aprovação do Gabriel; commit local)** com as fontes e cores do site: Resumo, Faixas, Capas (era Neon), Top 10 e Top 5 ×3 (`components/share/templates-semana.tsx`, peças em `share-parts.tsx`). `[DECIDIR]`: tirar ou não os modelos antigos Perfil e Post e os formatos Feed e Quadrado (os novos só têm story e paisagem). Prévias geradas com `npx tsx` a partir de um script temporário em `scripts/` (apagado depois).
   4. Seletor de grupo no celular: logo menor no celular feito em 11/12 (`text-xl` no `Header`); provavelmente virá outro formato de logo.
   5. (Esperando) Ligar a proteção contra senhas vazadas no Supabase, se o plano permitir (Auth › Attack Protection).
 - Com o Claude:

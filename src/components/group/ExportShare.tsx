@@ -55,6 +55,9 @@ const rowOf = (item: MusicItem, plays: number, extra: Partial<ShareRow> = {}): S
   ...extra,
 });
 
+/** Bolinhas do topo da imagem (até 8). */
+const peopleOf = (users: User[]) => users.slice(0, 8).map((u) => ({ name: u.displayName, avatarUrl: u.avatarUrl ?? null }));
+
 /** Prévia do chart especial do grupo: o #1 de cada categoria no período. */
 export function specialSharePreview(group: Group, period: SpecialPeriod): SharePreview | null {
   const results = CATEGORIES.map((c) => [c, readSpecialChart(group, period, c)] as const);
@@ -95,6 +98,7 @@ export function specialSharePreview(group: Group, period: SpecialPeriod): ShareP
       range: `${brDay(period.from)} – ${brDay(period.to)}`,
       totalPlays: artist.rows.reduce((sum, row) => sum + row.entry.plays, 0),
       memberCount: members.length,
+      people: peopleOf(members),
       rows,
     },
   };
@@ -110,7 +114,7 @@ export function groupSharePreview(group: Group, weekId?: string): SharePreview |
   for (const c of CATEGORIES) {
     rows[c] = (getGroupWeekChart(group.id, s.week.id, c)?.entries ?? []).slice(0, TOP).flatMap((e) => {
       const item = getItem(e.itemId);
-      return item ? [rowOf(item, e.plays, { movement: e.movement, delta: e.delta, weeksOnChart: e.weeksOnChart })] : [];
+      return item ? [rowOf(item, e.plays, { movement: e.movement, delta: e.delta, weeksOnChart: e.weeksOnChart, peak: e.peak, weeksAtOne: e.chartRun.filter((p) => p === 1).length })] : [];
     });
   }
   const members = listActiveMembers(group);
@@ -136,6 +140,7 @@ export function groupSharePreview(group: Group, weekId?: string): SharePreview |
       range: formatWeekRange(s.week.start, s.week.end).replaceAll(" de ", " "),
       totalPlays: s.totalPlays,
       memberCount: members.length,
+      people: peopleOf(members),
       rows,
     },
   };
@@ -184,6 +189,7 @@ export function personalSharePreview(user: User): SharePreview | null {
       title: user.displayName,
       handle: user.handle,
       avatarUrl: user.avatarUrl ?? null,
+      people: peopleOf([user]),
       heading: `Semana #${s.weekIndex + 1}`,
       range: formatWeekRange(week.start, week.end).replaceAll(" de ", " "),
       totalPlays: s.weekPlays,
