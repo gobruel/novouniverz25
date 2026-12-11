@@ -19,14 +19,14 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 
 **Lista de 11/12/2026 (fazer depois):**
 - Com o Gabriel:
-  1. Decidir nome, descrição e capa das playlists. Para a capa: JPEG até 256 KB e gerar o token do Spotify de novo com a permissão de enviar imagem (ver item 0 abaixo).
-  2. Rever textos do site, Termos e Privacidade.
-  3. Mandar os modelos de imagem do Figma.
-  4. Decidir o seletor de grupo no celular (nome cortado): logo menor no celular ou outro formato.
-  5. Ligar a proteção contra senhas vazadas no Supabase, se o plano permitir (Auth › Attack Protection).
+  1. Playlists: o perfil já tem nome e descrição (11/12). Falta decidir os do grupo e do especial, e a capa. Capa: JPEG até 256 KB; pode ser uma para todas, uma por tipo (grupo, perfil, especial) ou uma por playlist; precisa gerar o token do Spotify de novo com a permissão de enviar imagem.
+  2. Rever textos do site, Termos e Privacidade (revendo).
+  3. Modelos de imagem refeitos no Figma (11/12): https://www.figma.com/design/a54Tvcf4iCTZa4Y4ivCCC6/Untitled — 5 modelos, cada um em 1080×1920 e 1920×1080. Falta o plano de cópia, a ser aprovado.
+  4. Seletor de grupo no celular: logo menor no celular feito em 11/12 (`text-xl` no `Header`); provavelmente virá outro formato de logo.
+  5. (Esperando) Ligar a proteção contra senhas vazadas no Supabase, se o plano permitir (Auth › Attack Protection).
 - Com o Claude:
-  1. **Plano das imagens (aprovado em 11/12):** capas do Last.fm; o que faltar, do Deezer; o Spotify só por último, com o selo e o link deles onde a imagem dele aparecer na tela. A imagem exportada não usa imagem do Spotify, então não leva selo. Busca em rotina própria da Vercel (fora da rotina do Last.fm, que está pausada); guardar a origem da imagem e o link do Spotify.
-  2. Nome, descrição e capa da playlist, quando o Gabriel decidir.
+  1. **Plano das imagens (aprovado em 11/12, sem Spotify):** capas do Last.fm; o que faltar, do Deezer (as fotos de artistas já vêm do Deezer). Busca em rotina própria da Vercel (fora da rotina do Last.fm, que está pausada). O Spotify não é usado para imagens.
+  2. Nome e descrição da playlist do grupo e do especial, e a capa, quando o Gabriel decidir.
   3. Conferir em 1440 px as telas que abrem sem login. O login no painel do navegador não funciona; o Gabriel confere Perfil, Feed, Almanaque e Configurações usando o site.
 - Feito em 11/12: playlist criada pela conta Univerze no prod (na Vercel foram trocados o token, o Client ID e o Client Secret do Spotify); playlists de teste apagadas.
 

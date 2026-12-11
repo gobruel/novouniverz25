@@ -177,7 +177,7 @@ export function personalSharePreview(user: User): SharePreview | null {
     // Perfil: só a própria pessoa vê o botão (a playlist é pública no Spotify).
     playlist:
       getCurrentUserId() === user.id && personalTracks.length
-        ? { payload: { kind: "perfil", userId: user.id, weekId: weekDate(week.id), itemIds: personalTracks }, current: true }
+        ? { payload: { kind: "perfil", userId: user.id, weekId: weekDate(week.id), weekNumber: s.weekIndex + 1, itemIds: personalTracks }, current: true }
         : undefined,
     image: {
       kind: "personal",

@@ -9,6 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   groupWeekNumber,
   personalPlaylistDescription,
+  personalPlaylistTitle,
   pickTrack,
   playlistDescription,
   specialPlaylistDescription,
@@ -27,7 +28,7 @@ const PERIOD = /^[a-z0-9-]{1,40}$/;
 
 export type PlaylistRequest =
   | { kind: "grupo"; groupId: string; weekId: string; itemIds: string[] }
-  | { kind: "perfil"; userId: string; weekId: string; itemIds: string[] }
+  | { kind: "perfil"; userId: string; weekId: string; weekNumber: number; itemIds: string[] }
   | { kind: "especial"; groupId: string; periodId: string; name: string; range: string; itemIds: string[] };
 
 export interface PlaylistResult {
@@ -54,7 +55,9 @@ export function parsePlaylistRequest(body: unknown): PlaylistRequest | null {
     return { kind: "grupo", groupId: b.groupId, weekId: b.weekId, itemIds };
   }
   if (b.kind === "perfil" && typeof b.userId === "string" && UUID.test(b.userId) && typeof b.weekId === "string" && WEEK.test(b.weekId)) {
-    return { kind: "perfil", userId: b.userId, weekId: b.weekId, itemIds };
+    // Número da semana da pessoa: só aparece no título da própria playlist; vem da tela.
+    const weekNumber = Number.isInteger(b.weekNumber) && (b.weekNumber as number) >= 1 && (b.weekNumber as number) <= 9999 ? (b.weekNumber as number) : null;
+    if (weekNumber) return { kind: "perfil", userId: b.userId, weekId: b.weekId, weekNumber, itemIds };
   }
   if (b.kind === "especial" && typeof b.groupId === "string" && UUID.test(b.groupId) && typeof b.periodId === "string" && PERIOD.test(b.periodId)) {
     const name = text(b.name, 40);
@@ -90,13 +93,13 @@ async function buildPlaylist(admin: SupabaseClient, userId: string, req: Playlis
     // Só a própria pessoa cria a playlist do seu perfil (a playlist é pública no Spotify).
     if (req.userId !== userId) throw new PlaylistRequestError("forbidden");
     if (!(await isClosedWeek(admin, req.weekId))) throw new PlaylistRequestError("invalid");
-    const { data: p } = await admin.from("profiles").select("display_name").eq("id", userId).maybeSingle();
+    const { data: p } = await admin.from("profiles").select("handle").eq("id", userId).maybeSingle();
     if (!p) throw new PlaylistRequestError("not-found");
     return {
       key: `perfil:${userId}`,
       version: req.weekId,
-      title: p.display_name,
-      description: personalPlaylistDescription(req.weekId, req.itemIds.length, p.display_name),
+      title: personalPlaylistTitle(req.weekNumber, p.handle, req.itemIds.length),
+      description: personalPlaylistDescription(req.weekId, req.itemIds.length, p.handle),
       itemIds: req.itemIds,
     };
   }

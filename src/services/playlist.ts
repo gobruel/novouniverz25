@@ -4,7 +4,7 @@ import { authorizedFetch } from "@/services/authorized-fetch";
 /** O que a tela manda: o chart que a pessoa está vendo (ids das músicas, em ordem). */
 export type PlaylistPayload =
   | { kind: "grupo"; groupId: string; weekId: string; itemIds: string[] }
-  | { kind: "perfil"; userId: string; weekId: string; itemIds: string[] }
+  | { kind: "perfil"; userId: string; weekId: string; weekNumber: number; itemIds: string[] }
   | { kind: "especial"; groupId: string; periodId: string; name: string; range: string; itemIds: string[] };
 
 export type PlaylistResponse =

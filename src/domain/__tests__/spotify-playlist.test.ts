@@ -3,6 +3,7 @@ import {
   groupWeekNumber,
   joinNames,
   personalPlaylistDescription,
+  personalPlaylistTitle,
   pickTrack,
   playlistDescription,
   specialPlaylistDescription,
@@ -39,7 +40,9 @@ describe("playlist do grupo no Spotify", () => {
   });
 
   it("descreve as playlists do perfil e do especial", () => {
-    expect(personalPlaylistDescription("2026-11-27", 25, "Ana")).toBe("27/11 – 03/12/26 / O top 25 de Ana");
+    expect(personalPlaylistTitle(5, "ana", 25)).toBe("#5 · @ana — TOP 25");
+    expect(personalPlaylistDescription("2026-11-27", 25, "ana")).toBe("O TOP 25 semanal com as músicas mais ouvidas por @ana no UNIVER25 — 27/nov a 03/dez.");
+    expect(personalPlaylistDescription("2026-12-25", 25, "ana")).toBe("O TOP 25 semanal com as músicas mais ouvidas por @ana no UNIVER25 — 25/dez a 31/dez.");
     expect(specialPlaylistTitle("Univerzais", "Novembro 2026")).toBe("Univerzais – Novembro 2026");
     expect(specialPlaylistDescription("01/11 – 30/11/26", 10, ["Ana", "Bia"])).toBe("01/11 – 30/11/26 / O top 10 de Ana e Bia");
   });

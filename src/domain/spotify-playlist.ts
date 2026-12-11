@@ -57,9 +57,22 @@ export function playlistDescription({ weekNumber, weekId, chartSize, memberNames
   return fit(`Semana ${weekNumber} / ${weekRangeLabel(weekId)} / O top ${chartSize}${who}`);
 }
 
-/** Perfil: título = nome da pessoa; "28/11 – 04/12/26 / O top 25 de Ana". */
-export function personalPlaylistDescription(weekId: string, trackCount: number, name: string): string {
-  return fit(`${weekRangeLabel(weekId)} / O top ${trackCount} de ${name}`);
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/** "2026-11-28" → "28/nov". */
+function dayMonthName(iso: string): string {
+  const [, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${MONTHS[Number(m) - 1]}`;
+}
+
+/** Perfil (decidido em 11/12/2026): "#5 · @ana — TOP 25". */
+export function personalPlaylistTitle(weekNumber: number, handle: string, trackCount: number): string {
+  return `#${weekNumber} · @${handle} — TOP ${trackCount}`.slice(0, 100);
+}
+
+/** Perfil (decidido em 11/12/2026): "O TOP 25 semanal com as músicas mais ouvidas por @ana no UNIVER25 — 27/nov a 03/dez." */
+export function personalPlaylistDescription(weekId: string, trackCount: number, handle: string): string {
+  return fit(`O TOP ${trackCount} semanal com as músicas mais ouvidas por @${handle} no UNIVER25 — ${dayMonthName(weekId)} a ${dayMonthName(addDays(weekId, 6))}.`);
 }
 
 /** Especial: título "Grupo – Novembro 2026"; "01/11 – 30/11/26 / O top 10 de Ana e Bia". */
