@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ImageIcon, Link2, ListMusic } from "lucide-react";
+import { Check, ImageIcon, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { SpotifyIcon } from "@/components/ui/SpotifyIcon";
 import { Modal } from "@/components/ui/Modal";
 import { ImageExporter } from "@/components/share/ImageExporter";
 import { CATEGORIES, getLatestGroupSummary } from "@/data/group-summary";
@@ -312,7 +313,7 @@ function PlaylistButton({ payload, current, className = "mt-4 w-full" }: { paylo
       <Button
         size="sm"
         className={current ? className : `${className} cursor-not-allowed opacity-50`}
-        icon={state.kind === "done" ? <Check aria-hidden size={16} /> : <ListMusic aria-hidden size={16} />}
+        icon={state.kind === "done" ? <Check aria-hidden size={16} /> : <SpotifyIcon className="size-4" />}
         onClick={open}
         aria-disabled={!current || state.kind === "loading" || undefined}
         title={current ? undefined : PLAYLIST_TEXT.oldWeek}

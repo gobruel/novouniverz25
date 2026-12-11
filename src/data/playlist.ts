@@ -11,6 +11,7 @@ export const PLAYLIST_TEXT = {
     "not-member": "Só quem é do grupo abre a playlist.",
     "no-week": "Ainda não há semana fechada para a playlist.",
     "rate-limit": "O Spotify pediu uma pausa. Tente de novo em alguns segundos.",
+    "too-soon": "Espere alguns segundos e tente de novo.",
     quota: "O limite do Spotify acabou por hoje. Tente amanhã.",
     network: "Sem conexão. Tente de novo.",
     default: "Não deu para abrir a playlist agora. Tente de novo mais tarde.",

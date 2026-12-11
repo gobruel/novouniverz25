@@ -8,6 +8,9 @@ import { ensurePlaylist, parsePlaylistRequest, PlaylistRequestError } from "@/se
 
 export const maxDuration = 60;
 
+/** Intervalo mínimo entre dois pedidos de playlist da mesma pessoa (10/12/2026). */
+const PLAYLIST_REQUEST_INTERVAL_SECONDS = 10;
+
 const STATUS: Record<SpotifyError["code"], number> = {
   "not-configured": 503,
   auth: 503,
@@ -25,6 +28,17 @@ export async function POST(request: Request) {
 
   const req = parsePlaylistRequest(await request.json().catch(() => null));
   if (!req) return Response.json({ error: "invalid" }, { status: 400 });
+
+  // Um pedido por pessoa a cada intervalo (cota do Spotify e clique duplo).
+  const { data: accepted, error: claimError } = await admin.rpc("claim_playlist_request", {
+    p_user: userId,
+    p_interval_seconds: PLAYLIST_REQUEST_INTERVAL_SECONDS,
+  });
+  if (claimError) {
+    console.error("[playlist] claim_playlist_request", claimError.message);
+    return Response.json({ error: "failed" }, { status: 500 });
+  }
+  if (!accepted) return Response.json({ error: "too-soon" }, { status: 429 });
 
   try {
     return Response.json(await ensurePlaylist(admin, userId, req));
