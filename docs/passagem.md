@@ -29,14 +29,14 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 **Revisão de 10/12 (enviada em `f922115`; não conferida nos sites depois do envio):** A1 `5bc29d2` (`/api/exportar` exige login; `services/authorized-fetch.ts` único; `ChartSidebar` e `coming-soon` apagados); A2 `46cdca2` (`startsInFuture` em `domain/group-rules`); A3 `e0fc730` (migração `20261210120000_revisao_desempenho_rls`: RLS com `(select auth.uid())` e índices; aplicada no teste e no prod em 09/12 às 23h, backup antes em `backups/wxbgpcjhgzktysahhurx/2026-12-09T23-18-32-164Z.json`). Parte B (visual): conexão do Last.fm sem aviso repetido e sem barra vazia enquanto pausado (ver "Esperando o Last.fm voltar"); "Poxa, nenhum dado" quebra a linha nos cards do Dashboard; frase do resumo some com 0 plays; busca do chart com "Buscar"; tokens `field-border` (bordas dos campos) e `error-400` (texto vermelho) para contraste. Fica: "senha vazada" no Supabase só existe no plano Pro; o nome do grupo cortado no seletor do celular, depois. Telas grandes divididas em 10/12 (`07667b8`: `profile/Profile*Card`, `ProfileDangerZone`, `Visited*`, `group/settings/`, `AlmanacParts`; aviso das Configurações em `ui/settings-feedback.ts`), conferidas só pelo build (a sessão do painel tinha caído). O `any` de `data/remote-store.ts` fica: os tipos do Supabase não deixam tipar.
 
 **Pode fazer agora:**
-0. **Playlist do Spotify** (grupo, perfil e especial; no ar desde 09/12; migração `playlist_spotify` no teste e no prod): conferir no site. **Lembrete [REVISAR]:** o Gabriel revê títulos e descrições das playlists e o botão da semana antiga (`[DECIDIR]`) com o site funcionando. Apagar as playlists "TESTE –" da conta do Gabriel no Spotify.
+0. **Playlist do Spotify** (grupo, perfil e especial; no ar desde 09/12; migração `playlist_spotify` no teste e no prod): conferir no site. **Lembrete [REVISAR]:** o Gabriel revê títulos e descrições das playlists com o site funcionando. Apagar as playlists "TESTE –" da conta do Gabriel no Spotify.
 1. **Conquistas:** já estão no ar (outra sessão, 08/12: `domain/achievements.ts`, `data/achievements.ts`, `components/group/Achievements.tsx`; Feed pela função `achievement_feed_totals`). **Decidido em 09/12: ficam como estão, sem mexer e sem voltar para "Em breve"; só serão revistas mais tarde** (o Gabriel vai pensar num sistema próprio). Na revisão: nomes e números (Eclético com 16 gêneros não chega a 15/25), Maratona, pontos pelo nível atual, conquistas novas, desempenho da primeira carga.
 2. **Imagens exportadas:** o Gabriel vai mandar os modelos no Figma; copiar fielmente em `components/share/`.
 3. **Revisão geral:** feita em 10/12 (ver acima), conferida só em 375 px. Falta olhar em 1440 px e as telas de Perfil, Feed, Almanaque e Configurações.
 
 **Mais tarde:** textos e Termos/Privacidade (o Gabriel revisa todos), domínio e e-mail próprio, rotina do rascunho parado, Pódio da semana e Bolão do #1 (ver `prioridades.md`).
 
-**Pequenos achados:** a imagem exportada sai sem músicas quando a semana não tem dados. (O card Exportar continua só a partir de 1024 px, de propósito; no celular a playlist e a imagem ficam na janela de Compartilhar, desde 09/12.)
+**Pequenos achados:** imagem exportada de semana sem dados resolvida em 10/12 (a janela mostra "Sem imagem para esta semana"; `hasShareRows` em `domain/share-image`). Falta: nome do grupo cortado no seletor do topo no celular (não cabe sem mudar o cabeçalho; o Gabriel decide: logo menor no celular ou outro formato). (O card Exportar continua só a partir de 1024 px, de propósito; no celular a playlist e a imagem ficam na janela de Compartilhar, desde 09/12.)
 
 **Agendador:** o "Run" do Vercel Schedules respondeu em 252 ms em 09/12 (rápido porque o Last.fm está pausado: a rotina não abre nem fecha semanas).
 
@@ -48,7 +48,8 @@ Lista única para a próxima rodada; o detalhe de cada regra fica em `regras-do-
 
 - **Playlists do Spotify (09/12):**
   - `[REVISAR]` títulos e descrições (grupo, perfil, especial).
-  - `[DECIDIR]` botão da semana antiga (hoje desativado com "Playlist já atualizada…"); perfil e especial ficam sempre ativos.
+  - Botão da semana antiga (decidido em 10/12): fica ativo com "Abrir playlist da semana mais recente" e abre a playlist da semana mais recente (a tela manda as músicas dela, não as da semana vista). Perfil e especial ficam sempre ativos.
+  - Erro em 11/12 no prod: "auth refresh: 400" (o Spotify recusou o `SPOTIFY_REFRESH_TOKEN` da Vercel; o do `.env` funciona, conta "Univerze"). O Gabriel cola de novo o valor e republica.
   - Dona das playlists: desde 10/12 a conta "Univerze" (token novo no `.env` conferido; na Vercel o Gabriel trocou). A tabela `spotify_playlists` já estava vazia no teste e no prod. Falta testar o clique logado no site de teste.
   - Não testado no site: o clique logado (grupo, perfil e especial). Testado só pelo servidor, com a semana 99 do prod (25 de 25 achadas).
   - Logo do Spotify no botão: feito em 10/12 (`ui/SpotifyIcon`, na cor do texto do botão).

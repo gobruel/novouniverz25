@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedImage, clip, movementLabel, parseShareData, parseShareOptions, postSentence, type ShareImageData } from "../share-image";
+import { allowedImage, clip, hasShareRows, movementLabel, parseShareData, parseShareOptions, postSentence, type ShareImageData } from "../share-image";
 
 const data = (over: Partial<ShareImageData> = {}): ShareImageData => ({
   kind: "group",
@@ -19,6 +19,11 @@ describe("exportar como imagem", () => {
     expect(movementLabel({ movement: "re-entry" })).toBe("RE");
     expect(movementLabel({ movement: "same" })).toBe("=");
     expect(movementLabel({})).toBe("");
+  });
+
+  it("semana sem nenhuma linha não tem o que exportar", () => {
+    expect(hasShareRows(data())).toBe(true);
+    expect(hasShareRows(data({ rows: { artist: [], track: [], album: [] } }))).toBe(false);
   });
 
   it("corta nomes longos com reticências", () => {

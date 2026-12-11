@@ -2,8 +2,8 @@
 export const PLAYLIST_TEXT = {
   button: "Abrir playlist no Spotify",
   loading: "Atualizando a playlist…",
-  /** Semana antiga: a playlist do grupo é sempre a da semana mais recente. [DECIDIR] rever com o site funcionando. */
-  oldWeek: "Playlist já atualizada com a semana mais recente.",
+  /** Semana antiga (decidido em 10/12/2026): a playlist do grupo é sempre a da semana mais recente. */
+  buttonLatest: "Abrir playlist da semana mais recente",
   found: (found: number, total: number) => (found === total ? `${total} músicas no Spotify.` : `${found} de ${total} músicas achadas no Spotify.`),
   popupBlocked: "Abra a playlist pelo link:",
   errors: {

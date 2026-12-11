@@ -11,7 +11,8 @@ import { listActiveMembers } from "@/data/repository";
 import type { Category, Group, MusicItem, User } from "@/domain/types";
 import { profileSummary } from "@/data/personal-chart";
 import { getGroupWeekChart, getItem, getUserWeeklyRanking } from "@/data/repository";
-import type { ShareImageData, ShareRow } from "@/domain/share-image";
+import { hasShareRows, type ShareImageData, type ShareRow } from "@/domain/share-image";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatWeekRange } from "@/lib/format";
 import { PLAYLIST_TEXT } from "@/data/playlist";
 import { openPlaylist, type PlaylistPayload } from "@/services/playlist";
@@ -113,7 +114,9 @@ export function groupSharePreview(group: Group, weekId?: string): SharePreview |
     });
   }
   const members = listActiveMembers(group);
-  const trackIds = (getGroupWeekChart(group.id, s.week.id, "track")?.entries ?? []).slice(0, group.chartSize).map((e) => e.itemId);
+  // A playlist do grupo é sempre a da semana mais recente, mesmo vendo uma semana antiga (10/12/2026).
+  const latest = getLatestGroupSummary(group) ?? s;
+  const trackIds = (getGroupWeekChart(group.id, latest.week.id, "track")?.entries ?? []).slice(0, group.chartSize).map((e) => e.itemId);
   return {
     title: group.name,
     weekNumber: s.weekNumber,
@@ -123,7 +126,7 @@ export function groupSharePreview(group: Group, weekId?: string): SharePreview |
     people: members,
     link: `/grupo/${group.slug}?semana=${s.weekNumber}`,
     playlist: trackIds.length
-      ? { payload: { kind: "grupo", groupId: group.id, weekId: weekDate(s.week.id), itemIds: trackIds }, current: getLatestGroupSummary(group)?.week.id === s.week.id }
+      ? { payload: { kind: "grupo", groupId: group.id, weekId: weekDate(latest.week.id), itemIds: trackIds }, current: latest.week.id === s.week.id }
       : undefined,
     image: {
       kind: "group",
@@ -264,7 +267,11 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
               <PlaylistButton {...preview.playlist} className="w-full sm:w-auto" />
             </div>
           ) : null}
-          {open ? <ImageExporter data={preview.image} /> : null}
+          {open && hasShareRows(preview.image) ? <ImageExporter data={preview.image} /> : null}
+          {/* Semana sem dados: a imagem sairia sem músicas (achado de 09/12/2026). */}
+          {open && !hasShareRows(preview.image) ? (
+            <EmptyState icon={<ImageIcon aria-hidden size={28} />} title="Sem imagem para esta semana" description="Ninguém teve dados nesta semana. Escolha outra semana para exportar." />
+          ) : null}
           <span aria-live="polite" className="sr-only">
             {copied ? "Link copiado" : ""}
           </span>
@@ -275,19 +282,15 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
 }
 
 /**
- * Playlist no Spotify (08/12/2026): grupo, perfil e especial. Na semana mais recente: renova se precisar e abre.
- * Em semana antiga: aparência desativada; passar o mouse ou clicar mostra o aviso
- * (por enquanto; [DECIDIR] com o site funcionando). A aba abre já no clique (senão o
- * navegador bloqueia) e recebe o link quando o servidor responde.
+ * Playlist no Spotify (08/12/2026): grupo, perfil e especial. Renova se precisar e abre.
+ * Em semana antiga (decidido em 10/12/2026): o botão continua ativo, mas diz que abre a
+ * playlist da semana mais recente (a do grupo é sempre essa). A aba abre já no clique
+ * (senão o navegador bloqueia) e recebe o link quando o servidor responde.
  */
 function PlaylistButton({ payload, current, className = "mt-4 w-full" }: { payload: PlaylistPayload; current: boolean; className?: string }) {
-  type State = { kind: "idle" | "loading" | "old" } | { kind: "done" | "error"; text: string; url?: string };
+  type State = { kind: "idle" | "loading" } | { kind: "done" | "error"; text: string; url?: string };
   const [state, setState] = useState<State>({ kind: "idle" });
   async function open() {
-    if (!current) {
-      setState({ kind: "old" });
-      return;
-    }
     if (state.kind === "loading") return;
     const tab = window.open("about:blank", "_blank");
     setState({ kind: "loading" });
@@ -306,19 +309,17 @@ function PlaylistButton({ payload, current, className = "mt-4 w-full" }: { paylo
       setState({ kind: "done", text: `${text} ${PLAYLIST_TEXT.popupBlocked}`, url: res.url });
     }
   }
-  const message =
-    state.kind === "old" ? PLAYLIST_TEXT.oldWeek : state.kind === "loading" ? PLAYLIST_TEXT.loading : state.kind === "done" || state.kind === "error" ? state.text : "";
+  const message = state.kind === "done" || state.kind === "error" ? state.text : "";
   return (
     <>
       <Button
         size="sm"
-        className={current ? className : `${className} cursor-not-allowed opacity-50`}
+        className={className}
         icon={state.kind === "done" ? <Check aria-hidden size={16} /> : <SpotifyIcon className="size-4" />}
         onClick={open}
-        aria-disabled={!current || state.kind === "loading" || undefined}
-        title={current ? undefined : PLAYLIST_TEXT.oldWeek}
+        aria-disabled={state.kind === "loading" || undefined}
       >
-        {state.kind === "loading" ? PLAYLIST_TEXT.loading : PLAYLIST_TEXT.button}
+        {state.kind === "loading" ? PLAYLIST_TEXT.loading : current ? PLAYLIST_TEXT.button : PLAYLIST_TEXT.buttonLatest}
       </Button>
       <p aria-live="polite" className="mt-2 text-xs text-fg-muted empty:hidden">
         {state.kind === "loading" ? "" : message}

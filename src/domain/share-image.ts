@@ -71,6 +71,11 @@ export interface ShareImageData {
   rows: Record<Category, ShareRow[]>;
 }
 
+/** A imagem tem o que mostrar: pelo menos uma linha em alguma categoria (semana sem dados não exporta). */
+export function hasShareRows(data: ShareImageData): boolean {
+  return Object.values(data.rows).some((rows) => rows.length > 0);
+}
+
 export interface ShareImageOptions {
   template: ShareTemplate;
   format: ShareFormat;
