@@ -17,6 +17,19 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
 
 ## O que falta
 
+**Lista de 11/12/2026 (fazer depois):**
+- Com o Gabriel:
+  1. Decidir nome, descrição e capa das playlists. Para a capa: JPEG até 256 KB e gerar o token do Spotify de novo com a permissão de enviar imagem (ver item 0 abaixo).
+  2. Rever textos do site, Termos e Privacidade.
+  3. Mandar os modelos de imagem do Figma.
+  4. Decidir o seletor de grupo no celular (nome cortado): logo menor no celular ou outro formato.
+  5. Ligar a proteção contra senhas vazadas no Supabase, se o plano permitir (Auth › Attack Protection).
+- Com o Claude:
+  1. **Plano das imagens (aprovado em 11/12):** capas do Last.fm; o que faltar, do Deezer; o Spotify só por último, com o selo e o link deles onde a imagem dele aparecer na tela. A imagem exportada não usa imagem do Spotify, então não leva selo. Busca em rotina própria da Vercel (fora da rotina do Last.fm, que está pausada); guardar a origem da imagem e o link do Spotify.
+  2. Nome, descrição e capa da playlist, quando o Gabriel decidir.
+  3. Conferir em 1440 px as telas que abrem sem login. O login no painel do navegador não funciona; o Gabriel confere Perfil, Feed, Almanaque e Configurações usando o site.
+- Feito em 11/12: playlist criada pela conta Univerze no prod (na Vercel foram trocados o token, o Client ID e o Client Secret do Spotify); playlists de teste apagadas.
+
 **Esperando o Last.fm voltar (não fazer antes):**
 1. Trocar `LASTFM_SYNC_PAUSED` para `false` e conferir a fila (`npm run sync:rotina` no teste primeiro). A mesma troca faz voltar sozinho, na conexão do Last.fm (`ui/SyncStatus`), o que ficou escondido em 10/12: a mensagem de falha, o "Tentar novamente" e a barra de progresso. Desligar também a faixa do topo (`LASTFM_SERVICE_NOTICE.active = false` em `data/lastfm-messages.ts`). Conferir em seguida o Dashboard e a tela de Membros.
 2. Semana fechada sem dados (27/11 no prod): adiado em 09/12 — haverá opção de refazer em caso de bug; detalhes quando o Last.fm voltar (`regras › Last.fm`).
