@@ -3,7 +3,7 @@
  * reduz para 512 px no próprio navegador e envia ao bucket "avatares"
  * (pasta da conta). Depois grava no perfil e apaga a foto anterior.
  */
-import { refreshRemote } from "@/data/remote-store";
+import { refreshParts } from "@/data/remote-store";
 import { supabase } from "@/lib/supabase";
 import { authorizedFetch } from "@/services/authorized-fetch";
 
@@ -72,7 +72,7 @@ export async function uploadAvatar(file: File): Promise<AvatarUploadResult> {
   const old = (files ?? []).map((f) => `${userId}/${f.name}`).filter((p) => p !== path);
   if (old.length) await bucket.remove(old);
 
-  await refreshRemote().catch(() => undefined);
+  await refreshParts(["profiles"]).catch(() => undefined);
   return { ok: true };
 }
 
@@ -80,6 +80,6 @@ export async function uploadAvatar(file: File): Promise<AvatarUploadResult> {
 export async function removeAvatar(): Promise<AvatarUploadResult> {
   const res = await authorizedFetch("/api/conta/foto", { method: "DELETE" });
   if (!res?.ok) return { ok: false, message: "Não conseguimos remover a foto. Tente de novo." };
-  await refreshRemote().catch(() => undefined);
+  await refreshParts(["profiles"]).catch(() => undefined);
   return { ok: true };
 }

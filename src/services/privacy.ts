@@ -1,5 +1,5 @@
 /** Configuração › Privacidade: os 4 interruptores (regras › Social da Fase 3 › Privacidade do perfil). */
-import { refreshRemote } from "@/data/remote-store";
+import { refreshParts } from "@/data/remote-store";
 import type { PrivacySettings } from "@/domain/privacy-rules";
 import { supabase } from "@/lib/supabase";
 
@@ -11,7 +11,7 @@ export const privacyService = {
       p_in_suggestions: p.inSuggestions,
       p_group_invites: p.groupInvites,
     });
-    await refreshRemote();
+    await refreshParts(["privacy"]);
     return { ok: !error };
   },
 };

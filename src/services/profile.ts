@@ -8,7 +8,7 @@ import { validateEmail } from "@/domain/auth-validation";
 import { SYNC_RETRY } from "@/domain/constants";
 import { groupsBlockingAccountDeletion, validateDisplayName, validateHandle } from "@/domain/profile-rules";
 import type { Group, User } from "@/domain/types";
-import { refreshRemote } from "@/data/remote-store";
+import { refreshParts, refreshRemote, refreshSyncStatus } from "@/data/remote-store";
 import { dbErrorCode, supabase } from "@/lib/supabase";
 import { authorizedFetch } from "@/services/authorized-fetch";
 
@@ -80,7 +80,7 @@ export const profileService = {
       return { ok: false, message: PHOTO_ERRORS[code ?? ""] ?? "Não conseguimos buscar a foto no Last.fm. Tente de novo." };
     }
     // A foto já foi gravada: falha ao reler a tela não vira erro (a próxima leitura traz a foto).
-    await refreshRemote().catch(() => undefined);
+    await refreshParts(["profiles"]).catch(() => undefined);
     return { ok: true };
   },
 
@@ -94,7 +94,7 @@ export const profileService = {
     if (code === "invalid-display-name") return { ok: false, errors: { displayName: validateDisplayName("") ?? "Nome inválido." } };
     if (code && HANDLE_ERRORS[code]) return { ok: false, errors: { handle: HANDLE_ERRORS[code] } };
     if (code) throw new Error(`update_profile: ${code}`);
-    await refreshRemote();
+    await refreshParts(["profiles"]);
     return { ok: true, user: getUser(userId)! };
   },
 
@@ -111,7 +111,7 @@ export const profileService = {
       if (error.code === "email_exists" || /already/i.test(error.message)) return { ok: false, error: "Esse e-mail já está em uso." };
       return { ok: false, error: "Não conseguimos trocar o e-mail agora. Tente de novo." };
     }
-    await refreshRemote();
+    await refreshParts(["profiles"]);
     return { ok: true, email: normalized };
   },
 
@@ -126,7 +126,7 @@ export const profileService = {
     if (code) return { ok: false, message: RETRY_ERRORS[code] ?? "Não deu para tentar de novo agora. Tente daqui a pouco." };
     // Acorda a fila no servidor (sem esperar o agendador diário).
     void authorizedFetch("/api/sync/acordar", { method: "POST" });
-    await refreshRemote();
+    await refreshSyncStatus();
     return { ok: true };
   },
 

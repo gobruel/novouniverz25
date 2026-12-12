@@ -11,7 +11,7 @@ import { weekFromFriday } from "@/domain/week-calendar";
 import type { GenreId } from "@/domain/group-stats";
 import type { FriendRequestsFrom, GroupInvitesFrom, PreviewTop, PrivacySettings } from "@/domain/privacy-rules";
 import { supabase } from "@/lib/supabase";
-import { getDb, replaceDb, type AppDb, type Blocks, type RankingIndexEntry, type SyncFailure } from "./store";
+import { getDb, getDbVersion, replaceDb, type AppDb, type Blocks, type RankingIndexEntry, type SyncFailure } from "./store";
 import { rankingSlices, type Slices } from "./ranking-slices";
 
 // ---------- Linhas do banco ----------
@@ -285,6 +285,55 @@ export async function lookupGroupSlug(slug: string) {
   replaceDb(extrasInto(getDb()));
 }
 
+// ---------- Colunas e montagem (leitura completa e parcial) ----------
+
+const PROFILE_COLS = "id, handle, display_name, avatar_color, avatar_url, removed_at";
+const DETAILS_COLS = "user_id, member_since, cover, accent, track_name, track_artist, track_image_url";
+const PRIVACY_COLS = "user_id, show_top_in_preview, friend_requests, in_suggestions, group_invites";
+const FRIENDSHIP_COLS = "id, requester_id, addressee_id, status, created_at, accepted_at";
+const GROUP_COLS = "id, slug, name, tagline, chart_size, start_date, policy, status, started_at, entries_open, created_at";
+const MEMBER_COLS = "group_id, user_id, role, joined_at, counts_from_week, left_at";
+const INVITE_COLS = "group_id, code";
+const readMembers = (sb: SupabaseClient) => selectAll<MemberRow>(sb, "group_members", MEMBER_COLS, (q) => q.order("joined_at"));
+
+function groupsOf(groups: GroupRow[], members: MemberRow[], invites: InviteRow[]): Group[] {
+  const inviteBy = new Map(invites.map((i) => [i.group_id, i.code]));
+  return groups.map((g) => ({
+    id: g.id,
+    name: g.name,
+    tagline: g.tagline ?? undefined,
+    slug: g.slug,
+    createdAt: g.created_at,
+    startDate: g.start_date,
+    chartSize: g.chart_size,
+    policy: g.policy,
+    status: g.status,
+    startedAt: g.started_at ?? undefined,
+    entriesOpen: g.entries_open,
+    inviteCode: inviteBy.get(g.id) ?? "",
+    memberships: members
+      .filter((m) => m.group_id === g.id)
+      .map((m) => ({
+        userId: m.user_id,
+        role: m.role,
+        joinedAt: m.joined_at,
+        ...(m.counts_from_week ? { countsFromWeekId: weekIdOf(m.counts_from_week) } : {}),
+        ...(m.left_at ? { leftAt: m.left_at } : {}),
+      })),
+  }));
+}
+
+function friendshipsOf(rows: FriendshipRow[]): Friendship[] {
+  return rows.map((f) => ({
+    id: f.id,
+    requesterId: f.requester_id,
+    addresseeId: f.addressee_id,
+    status: f.status,
+    createdAt: f.created_at,
+    ...(f.accepted_at ? { acceptedAt: f.accepted_at } : {}),
+  }));
+}
+
 // ---------- Leitura completa ----------
 
 async function readAll(): Promise<AppDb> {
@@ -304,7 +353,7 @@ async function readAll(): Promise<AppDb> {
   const blocksRead = sb.rpc("my_blocks").then((r) => r);
   // Privacidade: a própria e a de quem a pessoa vê por inteiro (sugestões e botões dependem dela).
   // Se a leitura falhar, vale o padrão de todos (a tela não trava por causa disso; o banco confere as regras de qualquer jeito).
-  const privacyRead = selectAll<PrivacyRow>(sb, "privacy_settings", "user_id, show_top_in_preview, friend_requests, in_suggestions, group_invites").catch(
+  const privacyRead = selectAll<PrivacyRow>(sb, "privacy_settings", PRIVACY_COLS).catch(
     (e: unknown) => {
       console.warn("privacy_settings indisponível; usando o padrão", e);
       return [] as PrivacyRow[];
@@ -312,16 +361,16 @@ async function readAll(): Promise<AppDb> {
   );
   const [profiles, details, lastfm, sync, syncErrors, friendships, prefs, groups, members, invites, weeks, rankings, chartHeads, chartEntries, chartListeners, weekMembers] =
     await Promise.all([
-      selectAll<ProfileRow>(sb, "profiles", "id, handle, display_name, avatar_color, avatar_url, removed_at"),
-      selectAll<DetailsRow>(sb, "profile_details", "user_id, member_since, cover, accent, track_name, track_artist, track_image_url"),
+      selectAll<ProfileRow>(sb, "profiles", PROFILE_COLS),
+      selectAll<DetailsRow>(sb, "profile_details", DETAILS_COLS),
       selectAll<LastfmRow>(sb, "lastfm_connections", "user_id, username, connected_at"),
       selectAll<SyncRow>(sb, "sync_state", "user_id, status, failure_kind, last_success_at, last_attempt_at, next_retry_at, progress_done, progress_total"),
       selectAll<SyncErrorRow>(sb, "sync_error_details", "user_id, message"),
-      selectAll<FriendshipRow>(sb, "friendships", "id, requester_id, addressee_id, status, created_at, accepted_at"),
+      selectAll<FriendshipRow>(sb, "friendships", FRIENDSHIP_COLS),
       selectAll<PrefsRow>(sb, "user_preferences", "user_id, primary_group_id"),
-      selectAll<GroupRow>(sb, "groups", "id, slug, name, tagline, chart_size, start_date, policy, status, started_at, entries_open, created_at"),
-      selectAll<MemberRow>(sb, "group_members", "group_id, user_id, role, joined_at, counts_from_week, left_at", (q) => q.order("joined_at")),
-      selectAll<InviteRow>(sb, "group_invites", "group_id, code"),
+      selectAll<GroupRow>(sb, "groups", GROUP_COLS),
+      readMembers(sb),
+      selectAll<InviteRow>(sb, "group_invites", INVITE_COLS),
       selectAll<WeekRow>(sb, "weeks", "id, status", (q) => q.in("status", ["closed", "closing"]).order("id")),
       // Índice leve (3 linhas por pessoa e semana): quem tem dados em que semana.
       // Ordem fixa pela chave: sem ela, a paginação pode repetir ou pular linhas.
@@ -389,39 +438,8 @@ async function readAll(): Promise<AppDb> {
     blockedBy: blocksRaw.blockedBy,
   };
 
-  const inviteBy = new Map(invites.map((i) => [i.group_id, i.code]));
-  const groupsOut: Group[] = groups.map((g) => ({
-    id: g.id,
-    name: g.name,
-    tagline: g.tagline ?? undefined,
-    slug: g.slug,
-    createdAt: g.created_at,
-    startDate: g.start_date,
-    chartSize: g.chart_size,
-    policy: g.policy,
-    status: g.status,
-    startedAt: g.started_at ?? undefined,
-    entriesOpen: g.entries_open,
-    inviteCode: inviteBy.get(g.id) ?? "",
-    memberships: members
-      .filter((m) => m.group_id === g.id)
-      .map((m) => ({
-        userId: m.user_id,
-        role: m.role,
-        joinedAt: m.joined_at,
-        ...(m.counts_from_week ? { countsFromWeekId: weekIdOf(m.counts_from_week) } : {}),
-        ...(m.left_at ? { leftAt: m.left_at } : {}),
-      })),
-  }));
-
-  const friendshipsOut: Friendship[] = friendships.map((f) => ({
-    id: f.id,
-    requesterId: f.requester_id,
-    addresseeId: f.addressee_id,
-    status: f.status,
-    createdAt: f.created_at,
-    ...(f.accepted_at ? { acceptedAt: f.accepted_at } : {}),
-  }));
+  const groupsOut = groupsOf(groups, members, invites);
+  const friendshipsOut = friendshipsOf(friendships);
 
   const rankingKey = (u: string, w: string, c: string) => `${u}|${w}|${c}`;
   const loaded = new Set(entries.map((e) => `${e.user_id}|${e.week_id}`));
@@ -559,6 +577,72 @@ export function refreshRemote(): Promise<void> {
     inFlight = null;
   })();
   return inFlight;
+}
+
+export type RefreshPart = "profiles" | "privacy" | "groups" | "friendships";
+
+/**
+ * Releitura parcial depois de uma ação (plano do tempo de carregamento, etapa 3):
+ * só as tabelas que a ação muda, sem rankings nem charts. Ações que mudam o que a
+ * pessoa pode ver (entrar ou sair de grupo, amizade aceita ou desfeita, bloqueio,
+ * Last.fm desligado) continuam com refreshRemote(). Com uma leitura completa em
+ * andamento, pede mais uma completa (ela pode ter começado antes da ação).
+ * Erro na parcial cai na completa.
+ */
+export async function refreshParts(parts: RefreshPart[]): Promise<void> {
+  if (inFlight || getDbVersion() < 0) return refreshRemote();
+  const sb = supabase();
+  const want = new Set(parts);
+  try {
+    const [profiles, details, privacy, groups, members, invites, friendships, session] = await Promise.all([
+      want.has("profiles") ? selectAll<ProfileRow>(sb, "profiles", PROFILE_COLS) : null,
+      want.has("profiles") ? selectAll<DetailsRow>(sb, "profile_details", DETAILS_COLS) : null,
+      want.has("privacy") ? selectAll<PrivacyRow>(sb, "privacy_settings", PRIVACY_COLS) : null,
+      want.has("groups") ? selectAll<GroupRow>(sb, "groups", GROUP_COLS) : null,
+      want.has("groups") ? readMembers(sb) : null,
+      want.has("groups") ? selectAll<InviteRow>(sb, "group_invites", INVITE_COLS) : null,
+      want.has("friendships") ? selectAll<FriendshipRow>(sb, "friendships", FRIENDSHIP_COLS) : null,
+      want.has("profiles") ? sb.auth.getSession().then((r) => r.data.session) : null,
+    ]);
+    // Uma leitura completa que começou durante a parcial vale mais (é mais nova e inteira).
+    if (inFlight) return inFlight;
+    const db = getDb();
+    let users = db.users;
+    if (profiles && details) {
+      const profileBy = new Map(profiles.map((r) => [r.id, r]));
+      const detailsBy = new Map(details.map((r) => [r.user_id, r]));
+      users = users.map((u) => {
+        const p = profileBy.get(u.id);
+        if (!p) return u;
+        const d = detailsBy.get(u.id);
+        const fresh = userOf(p);
+        return {
+          ...u,
+          displayName: fresh.displayName,
+          handle: fresh.handle,
+          avatarColor: fresh.avatarColor,
+          avatarUrl: fresh.avatarUrl,
+          ...(d ? { memberSince: d.member_since, look: lookOf(d) } : {}),
+          ...(u.id === db.session.userId && session ? { email: session.user.email } : {}),
+        };
+      });
+    }
+    if (privacy) {
+      const privacyBy = new Map(privacy.map((r) => [r.user_id, r]));
+      users = users.map((u) => (privacyBy.has(u.id) ? { ...u, privacy: privacyOf(privacyBy.get(u.id)!) } : u));
+    }
+    replaceDb(
+      extrasInto({
+        ...db,
+        users,
+        ...(groups && members && invites ? { groups: groupsOf(groups, members, invites) } : {}),
+        ...(friendships ? { friendships: friendshipsOf(friendships) } : {}),
+      }),
+    );
+  } catch (e) {
+    console.warn("Releitura parcial falhou; relendo tudo", e);
+    await refreshRemote();
+  }
 }
 
 /**

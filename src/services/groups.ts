@@ -7,7 +7,7 @@
  * só é registrada.
  */
 import { getGroup } from "@/data/repository";
-import { refreshRemote } from "@/data/remote-store";
+import { refreshParts, refreshRemote } from "@/data/remote-store";
 import type { JoinBlock } from "@/domain/group-rules";
 import type { ChartSize, Group, JoinPolicy } from "@/domain/types";
 import { dbErrorCode, supabase } from "@/lib/supabase";
@@ -67,9 +67,13 @@ async function call(fn: string, args: Record<string, unknown>) {
   return { data, code: dbErrorCode(error) };
 }
 
-/** Relê o banco e devolve o grupo atualizado. */
-async function reloaded(groupId: string): Promise<Group | undefined> {
-  await refreshRemote();
+/**
+ * Relê o banco e devolve o grupo atualizado. `onlyGroups`: a ação só mudou dados do
+ * grupo (nome, entradas, admin, código), sem mudar quem vê o quê: relê só grupos,
+ * membros e convites.
+ */
+async function reloaded(groupId: string, onlyGroups = false): Promise<Group | undefined> {
+  await (onlyGroups ? refreshParts(["groups"]) : refreshRemote());
   return getGroup(groupId);
 }
 
@@ -143,20 +147,20 @@ export const groupService: GroupService = {
 
   async updateInfo(groupId, input) {
     const { code } = await call("update_group_info", { p_group: groupId, p_name: input.name, p_tagline: input.tagline ?? null });
-    const group = await reloaded(groupId);
+    const group = await reloaded(groupId, true);
     if (code === "invalid") return { ok: false, error: "invalid" };
     return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 
   async setEntriesOpen(groupId, open) {
     const { code } = await call("set_entries_open", { p_group: groupId, p_open: open });
-    const group = await reloaded(groupId);
+    const group = await reloaded(groupId, true);
     return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 
   async transferAdmin(groupId, toUserId) {
     const { code } = await call("transfer_admin", { p_group: groupId, p_to: toUserId });
-    const group = await reloaded(groupId);
+    const group = await reloaded(groupId, true);
     if (code === "invalid") return { ok: false, error: "invalid" };
     return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
@@ -177,7 +181,7 @@ export const groupService: GroupService = {
 
   async regenerateInviteCode(groupId) {
     const { code } = await call("regenerate_invite_code", { p_group: groupId });
-    const group = await reloaded(groupId);
+    const group = await reloaded(groupId, true);
     return code || !group ? { ok: false, error: "not-allowed" } : { ok: true, group };
   },
 

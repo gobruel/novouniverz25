@@ -1,5 +1,5 @@
 /** Configuração › Personalização: grava capa, cor de destaque e música do perfil. */
-import { refreshRemote } from "@/data/remote-store";
+import { refreshParts } from "@/data/remote-store";
 import type { ProfileLook } from "@/domain/types";
 import { supabase } from "@/lib/supabase";
 
@@ -12,7 +12,7 @@ export const profileLookService = {
       p_track_artist: look.track?.artist ?? null,
       p_track_image_url: look.track?.imageUrl?.startsWith("https://") ? look.track.imageUrl : null,
     });
-    await refreshRemote();
+    await refreshParts(["profiles"]);
     return { ok: !error };
   },
 };

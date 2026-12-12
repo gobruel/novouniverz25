@@ -2,16 +2,20 @@
  * Amizade (pedido + aceite), desfazer amizade, bloquear e denunciar, pelas
  * funções do banco. Quem age sai da sessão; o banco confere as regras.
  */
-import { refreshRemote } from "@/data/remote-store";
+import { refreshParts, refreshRemote } from "@/data/remote-store";
 import type { ReportReason } from "@/data/report-reasons";
 import { supabase } from "@/lib/supabase";
 
 export type FriendActionResult = { ok: true } | { ok: false; error: "invalid" };
 export type ReportResult = { ok: true } | { ok: false; error: "too-many" | "too-long" | "invalid" };
 
-async function call(fn: string, args: Record<string, unknown>): Promise<FriendActionResult> {
+/**
+ * `onlyFriendships`: pedido recusado ou cancelado (pendente não muda quem vê o quê),
+ * relê só as amizades. Enviar (pode virar amizade na hora), aceitar, desfazer e bloquear mudam o acesso: relê tudo.
+ */
+async function call(fn: string, args: Record<string, unknown>, onlyFriendships = false): Promise<FriendActionResult> {
   const { error } = await supabase().rpc(fn, args);
-  await refreshRemote();
+  await (onlyFriendships ? refreshParts(["friendships"]) : refreshRemote());
   return error ? { ok: false, error: "invalid" } : { ok: true };
 }
 
@@ -21,7 +25,7 @@ export const socialService = {
   /** Só quem recebeu o pedido aceita. */
   accept: (friendshipId: string) => call("accept_friend_request", { p_id: friendshipId }),
   /** Recusar (quem recebeu) ou cancelar (quem enviou) um pedido pendente. */
-  removeRequest: (friendshipId: string) => call("remove_friend_request", { p_id: friendshipId }),
+  removeRequest: (friendshipId: string) => call("remove_friend_request", { p_id: friendshipId }, true),
   /** Desfazer amizade: o outro não é avisado. */
   unfriend: (userId: string) => call("unfriend", { p_user: userId }),
   /** Bloquear: desfaz amizade e pedidos; silencioso. */
