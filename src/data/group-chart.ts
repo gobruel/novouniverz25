@@ -30,6 +30,19 @@ export interface GroupWeekView {
   rows: ChartRow<GroupChartEntry>[];
 }
 
+const ALL_CATEGORIES: Category[] = ["artist", "track", "album"];
+
+/**
+ * Última semana do grupo com algum item no chart (decidido em 12/12/2026): as telas abrem nela,
+ * e não numa semana mais nova que ficou vazia (sincronização pausada). -1 se nenhuma tem dados.
+ */
+export function latestGroupWeekWithData(group: Group, weeks: Week[] = listWeeksForGroup(group)): number {
+  for (let i = weeks.length - 1; i >= 0; i--) {
+    if (ALL_CATEGORIES.some((c) => (getGroupWeekChart(group.id, weeks[i].id, c)?.entries.length ?? 0) > 0)) return i;
+  }
+  return -1;
+}
+
 /** Semanas fechadas do grupo, da mais antiga para a mais recente. */
 export function groupWeeks(group: Group): Week[] {
   return listWeeksForGroup(group);

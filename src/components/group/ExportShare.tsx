@@ -253,7 +253,8 @@ export function ExportShareBox({ preview }: { preview: SharePreview | null }) {
 export function ShareImageDialog({ preview, open, onClose }: { preview: SharePreview | null; open: boolean; onClose: () => void }) {
   const { copied, copy } = useCopyLink(preview);
   // Título curto (cabia em duas linhas); a semana ou o especial vai no texto.
-  const what = preview ? (preview.special ? preview.special.name : `a semana #${preview.weekNumber}`) : null;
+  // "da semana #5" / "de Retrospectiva 2026" (12/12/2026: antes saía "de a semana").
+  const ofWhat = preview ? (preview.special ? `de ${preview.special.name}` : `da semana #${preview.weekNumber}`) : null;
   return (
     <Modal open={open} onClose={onClose} title="Compartilhar" className="max-w-4xl!">
       {!preview ? (
@@ -261,7 +262,7 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
       ) : (
         <div className="flex flex-col gap-3 text-left">
           <div className="flex flex-col gap-3 rounded-lg border border-white/10 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-body3 text-fg/90">Copie o link de {what} ou exporte uma imagem.</p>
+            <p className="text-body3 text-fg/90">Copie o link {ofWhat} ou exporte uma imagem.</p>
             <Button size="sm" className="shrink-0" icon={copied ? <Check aria-hidden size={16} /> : <Link2 aria-hidden size={16} />} onClick={copy}>
               {copyLabel(preview, copied)}
             </Button>
@@ -269,7 +270,7 @@ export function ShareImageDialog({ preview, open, onClose }: { preview: SharePre
           {/* 09/12/2026: a playlist também aqui, porque o card roxo só aparece a partir de 1024 px. */}
           {preview.playlist ? (
             <div className="rounded-lg border border-white/10 p-3 lg:hidden">
-              <p className="mb-3 text-body3 text-fg/90">Monte uma playlist com as músicas de {what}.</p>
+              <p className="mb-3 text-body3 text-fg/90">Monte uma playlist com as músicas {ofWhat}.</p>
               <PlaylistButton {...preview.playlist} className="w-full sm:w-auto" />
             </div>
           ) : null}

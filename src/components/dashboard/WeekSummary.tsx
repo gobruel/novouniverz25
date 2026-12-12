@@ -17,6 +17,7 @@ import { getUser, listActiveMembers, listWeeksForGroup } from "@/data/repository
 import { activeMembers, canStartGroup, nextFullWeekStart, startsInFuture } from "@/domain/group-rules";
 import type { Category, Group } from "@/domain/types";
 import { formatDayLong, formatNumber, formatWeekRange } from "@/lib/format";
+import { EmptyNewerWeeksNotice } from "@/components/group/ChartStates";
 import { ListenerOfMomentBlock } from "./ListenerOfMoment";
 import { StartGroupDialog } from "./StartGroupDialog";
 import { TopItemCard } from "./TopItemCard";
@@ -78,6 +79,7 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
             </Link>
           </div>
         </div>
+        {summary ? <EmptyNewerWeeksNotice weeks={listWeeksForGroup(group)} shownIndex={summary.weekNumber - 1} className="mt-5" /> : null}
 
         {justStarted ? (
           <Alert tone="success" className="mt-6">

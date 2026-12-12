@@ -38,6 +38,14 @@ export function personalWeeks(userId: string): Week[] {
   return first >= 0 ? all.slice(first) : [];
 }
 
+/** Última semana com dados da pessoa (as telas abrem nela; decidido em 12/12/2026). -1 se nenhuma. */
+export function latestPersonalWeekWithData(userId: string, weeks: Week[] = personalWeeks(userId)): number {
+  const withData = userWeeksWithData(userId);
+  let i = weeks.length - 1;
+  while (i >= 0 && !withData.has(weeks[i].id)) i--;
+  return i;
+}
+
 export function readPersonalWeek(userId: string, weekId: string | null, category: Category): PersonalWeekResult {
   const weeks = personalWeeks(userId);
   if (weeks.length === 0) return { status: "no-history" };
@@ -74,9 +82,7 @@ export interface ProfileSummary {
 /** Cabeçalho e resumo semanal do perfil. */
 export function profileSummary(user: User): ProfileSummary {
   const weeks = personalWeeks(user.id);
-  const withData = userWeeksWithData(user.id);
-  let weekIndex = weeks.length - 1;
-  while (weekIndex >= 0 && !withData.has(weeks[weekIndex].id)) weekIndex--;
+  const weekIndex = latestPersonalWeekWithData(user.id, weeks);
   const week = weeks[weekIndex] ?? null;
   const topOf = (category: Category) => {
     const first = week ? getUserWeeklyRanking(user.id, week.id, category)?.entries.find((e) => e.position === 1) : undefined;

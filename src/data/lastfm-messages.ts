@@ -28,3 +28,12 @@ export const LASTFM_SERVICE_NOTICE = {
   active: true,
   text: "O Last.fm mudou as regras da API em 01/12 e a sincronização está pausada. Os charts voltam a atualizar assim que o acesso for liberado.",
 } as const;
+
+/**
+ * Aviso de semana sem dados (12/12/2026): a tela abre na última semana atualizada e avisa
+ * das mais novas que ficaram vazias. `first`/`last` são os números das semanas vazias.
+ */
+export function emptyNewerWeeksText(first: number, last: number, range: string, shown: number): string {
+  const which = first === last ? `A semana #${first} (${range}) ainda não tem dados` : `As semanas #${first} a #${last} ainda não têm dados`;
+  return `${which}. Mostrando a semana #${shown}, a última atualizada.`;
+}

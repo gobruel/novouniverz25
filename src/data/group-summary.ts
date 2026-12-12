@@ -36,6 +36,8 @@ export function getLatestGroupSummary(group: Group, weekId?: string): GroupWeekS
     >;
     // Semana em fechamento ainda não tem resumo: o Dashboard mostra a última fechada.
     if (!CATEGORIES.some((c) => charts[c]?.status === "closed")) continue;
+    // Semana fechada mas vazia (sincronização pausada): o resumo fica na última com dados (12/12/2026).
+    if (!weekId && !CATEGORIES.some((c) => (charts[c]?.entries.length ?? 0) > 0)) continue;
 
     const top = {} as Record<Category, TopItem | null>;
     const debuts = {} as Record<Category, number>;

@@ -4,7 +4,9 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Spinner";
-import type { Category, Group } from "@/domain/types";
+import type { Category, Group, Week } from "@/domain/types";
+import { emptyNewerWeeksText } from "@/data/lastfm-messages";
+import { formatWeekRange } from "@/lib/format";
 
 /** Carregamento do ranking. */
 export function ChartListSkeleton() {
@@ -93,5 +95,17 @@ export function ChartNoResults({ onClear }: { onClear: () => void }) {
         </Button>
       }
     />
+  );
+}
+
+/** Aviso quando há semanas mais novas sem dados e a tela mostra a última atualizada (12/12/2026). */
+export function EmptyNewerWeeksNotice({ weeks, shownIndex, className }: { weeks: Week[]; shownIndex: number; className?: string }) {
+  if (shownIndex < 0 || shownIndex >= weeks.length - 1) return null;
+  const newest = weeks[weeks.length - 1];
+  const range = formatWeekRange(newest.start, newest.end);
+  return (
+    <Alert tone="info" className={className}>
+      {emptyNewerWeeksText(shownIndex + 2, weeks.length, range, shownIndex + 1)}
+    </Alert>
   );
 }

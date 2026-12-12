@@ -160,14 +160,15 @@ export function ChartRow({
               />
             </div>
           ) : null}
-          {isFirst && stats ? <div className="hidden md:block">{stats}</div> : null}
+          {/* Do tablet em diante os números ficam embaixo do nome em todas as linhas, como no #1 (12/12/2026). */}
+          {stats ? <div className={cn("hidden md:block", !isFirst && "xl:hidden")}>{stats}</div> : null}
         </div>
         {/* Fora do #1, os números ao lado do nome só com largura de sobra (no tablet espremiam o nome). */}
         {!isFirst && stats ? <div className="hidden shrink-0 xl:block">{stats}</div> : null}
-        {chatButton ? <div className={cn("hidden", isFirst ? "md:block" : "xl:block")}>{chatButton}</div> : null}
+        {chatButton ? <div className="hidden md:block">{chatButton}</div> : null}
       </div>
       {stats || chatButton ? (
-        <div className={cn("mt-4 flex items-center justify-between gap-3 pl-10", isFirst ? "md:hidden" : "xl:hidden")}>
+        <div className="mt-4 flex items-center justify-between gap-3 pl-10 md:hidden">
           {stats}
           {chatButton}
         </div>

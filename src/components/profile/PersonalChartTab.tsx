@@ -6,7 +6,7 @@ import { ActiveFilters } from "@/components/group/ActiveFilters";
 import { ChartRow, type ChartRowPanel } from "@/components/group/ChartRow";
 import { LatestAchievements } from "@/components/group/Achievements";
 import { ExportShareBox, ShareImageDialog, personalSharePreview } from "@/components/group/ExportShare";
-import { ChartError, ChartListSkeleton, ChartNoResults } from "@/components/group/ChartStates";
+import { ChartError, ChartListSkeleton, ChartNoResults, EmptyNewerWeeksNotice } from "@/components/group/ChartStates";
 import { SyncLine, WeekStats } from "@/components/group/ChartTab";
 import { ChartToolbar } from "@/components/group/ChartToolbar";
 import { CATEGORY_PARAM, parseCategory } from "@/components/group/group-url";
@@ -14,7 +14,7 @@ import { WeekPicker } from "@/components/group/WeekPicker";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { PERSONAL_CHART_SIZE, personalSpecialEditions, personalWeeks, readPersonalSpecial, type ProfileSummary } from "@/data/personal-chart";
+import { PERSONAL_CHART_SIZE, latestPersonalWeekWithData, personalSpecialEditions, personalWeeks, readPersonalSpecial, type ProfileSummary } from "@/data/personal-chart";
 import { ChartModeToggle, SpecialChartEmpty, SpecialHeader, type ChartMode } from "@/components/group/SpecialChart";
 import type { SpecialKind } from "@/domain/special-charts";
 import { EMPTY_FILTERS, filterChartEntries, type ChartFilters, type StatKey } from "@/domain/chart-view";
@@ -46,7 +46,10 @@ export function PersonalChartTab({
   const category = parseCategory(params.get("categoria"));
   const weeks = personalWeeks(user.id);
   const found = weeks.findIndex((w) => w.id === params.get("semana"));
-  const weekIndex = found >= 0 ? found : weeks.length - 1;
+  // Sem ?semana=, abre a última semana com dados (12/12/2026).
+  const withData = latestPersonalWeekWithData(user.id, weeks);
+  const latest = withData >= 0 ? withData : weeks.length - 1;
+  const weekIndex = found >= 0 ? found : latest;
   const week = weekIndex >= 0 ? weeks[weekIndex] : null;
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
@@ -86,7 +89,7 @@ export function PersonalChartTab({
 
   function selectWeek(id: string) {
     setOpenPanel(null);
-    onParamsChange({ semana: id === weeks[weeks.length - 1]?.id ? null : id });
+    onParamsChange({ semana: id === weeks[latest]?.id ? null : id });
   }
 
   function selectCategory(c: Category) {
@@ -101,8 +104,8 @@ export function PersonalChartTab({
         setOpenPanel(null);
         setMode(m);
       }}
-      isLatest={weekIndex === weeks.length - 1}
-      onGoLatest={() => weeks.length > 0 && selectWeek(weeks[weeks.length - 1].id)}
+      isLatest={weekIndex === latest}
+      onGoLatest={() => weeks.length > 0 && selectWeek(weeks[latest].id)}
     />
   );
 
@@ -127,6 +130,7 @@ export function PersonalChartTab({
             {mode === "semanal" ? <WeekStats loading={loading} stats={view?.stats ?? null} /> : null}
           </div>
         ) : null}
+        {week && mode === "semanal" && weekIndex === latest ? <EmptyNewerWeeksNotice weeks={weeks} shownIndex={latest} className="mt-6" /> : null}
 
         <div className="mt-8 flex flex-col gap-4">
           {/* Desktop: categoria e busca, filtro e ajuda na mesma linha (igual ao grupo). */}

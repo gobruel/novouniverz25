@@ -25,6 +25,7 @@ Ler nesta ordem: este arquivo inteiro; `CLAUDE.md`; em `docs/regras-do-univer25.
   4. Seletor de grupo no celular: logo menor no celular feito em 11/12 (`text-xl` no `Header`); provavelmente virá outro formato de logo.
   5. (Esperando) Ligar a proteção contra senhas vazadas no Supabase, se o plano permitir (Auth › Attack Protection).
 - Com o Claude:
+  0. **Revisão geral de 12/12:** feitos os ajustes rápidos (texto "da semana #N" no Compartilhar, prévia da imagem menor e presa no alto no celular, números das linhas do chart iguais em todas as linhas no tablet, degradê nas abas que não cabem) e a abertura na última semana com dados (ver regras › Semana que abre). **Falta o plano do tempo de carregamento:** hoje `remote-store.readAll()` baixa tudo (perfis, grupos, todos os charts e rankings) em ~27 pedidos ao Supabase antes de mostrar qualquer tela (~1,7 s local); a ideia é carregar só as semanas e o grupo da tela. Fazer o plano com o Gabriel antes de mexer.
   1. **Plano das imagens (aprovado em 11/12, sem Spotify):** capas do Last.fm; o que faltar, do Deezer (as fotos de artistas já vêm do Deezer). Busca em rotina própria da Vercel (fora da rotina do Last.fm, que está pausada). O Spotify não é usado para imagens.
   2. Nome e descrição da playlist do grupo e do especial, e a capa, quando o Gabriel decidir.
   3. Conferir em 1440 px as telas que abrem sem login. O login no painel do navegador não funciona; o Gabriel confere Perfil, Feed, Almanaque e Configurações usando o site.

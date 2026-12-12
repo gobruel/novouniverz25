@@ -122,10 +122,14 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
 
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      {/* Prévia: o PNG de verdade, no formato escolhido. */}
-      <div className="flex items-start justify-center">
+      {/* Prévia: o PNG de verdade, no formato escolhido. No celular (12/12/2026) ela fica menor e presa
+          no alto enquanto a pessoa rola as opções, para ver a troca de modelo na hora. */}
+      <div className="sticky top-0 z-10 -mx-1 flex items-start justify-center bg-bg px-1 pb-3 md:static md:mx-0 md:bg-transparent md:px-0 md:pb-0">
         <div
-          className="relative w-full max-w-[18rem] overflow-hidden rounded-xl border border-white/10 bg-bg md:max-w-none"
+          className={cn(
+            "relative overflow-hidden rounded-xl border border-white/10 bg-bg",
+            height > width ? "h-[38vh] max-h-80 md:h-auto md:max-h-none md:w-full" : "w-full",
+          )}
           style={{ aspectRatio: `${width} / ${height}` }}
         >
           {state.status === "ready" || (state.status === "loading" && state.previous) ? (

@@ -5,7 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { CountTile } from "@/components/ui/Stat";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { groupSyncSummary, groupWeeks } from "@/data/group-chart";
+import { groupSyncSummary, groupWeeks, latestGroupWeekWithData } from "@/data/group-chart";
 import { useInteractionCounts } from "@/data/feed";
 import { listActiveMembers } from "@/data/repository";
 import { EMPTY_FILTERS, filterChartEntries, type ChartFilters } from "@/domain/chart-view";
@@ -15,7 +15,7 @@ import { chartService, type ChartLoadResult } from "@/services/charts";
 import { ActiveFilters } from "./ActiveFilters";
 import { ChartRow, type ChartRowPanel } from "./ChartRow";
 import { GroupStatsSidebar } from "./GroupStatsSidebar";
-import { ChartError, ChartListSkeleton, ChartNoHistory, ChartNoResults, ChartUnavailable, EmptyCategory } from "./ChartStates";
+import { ChartError, ChartListSkeleton, EmptyNewerWeeksNotice, ChartNoHistory, ChartNoResults, ChartUnavailable, EmptyCategory } from "./ChartStates";
 import { ChartToolbar } from "./ChartToolbar";
 import { CATEGORY_PARAM, findWeekIndex, parseCategory } from "./group-url";
 import { CATEGORY_OPTIONS } from "@/data/categories";
@@ -38,9 +38,12 @@ export function ChartTab({
   const category = parseCategory(params.get("categoria"));
   const weeks = groupWeeks(group);
   const requested = params.get("semana");
-  // ?semana= aceita o número (5) ou o ID; sem ele (ou se não existir), abre a mais recente.
+  // ?semana= aceita o número (5) ou o ID; sem ele (ou se não existir), abre a última semana com dados
+  // (12/12/2026: antes abria a mais recente, mesmo vazia).
   const found = findWeekIndex(weeks, requested);
-  const weekIndex = found >= 0 ? found : weeks.length - 1;
+  const withData = latestGroupWeekWithData(group, weeks);
+  const latest = withData >= 0 ? withData : weeks.length - 1;
+  const weekIndex = found >= 0 ? found : latest;
   const week = weekIndex >= 0 ? weeks[weekIndex] : null;
 
   const [filters, setFilters] = useState<ChartFilters>(EMPTY_FILTERS);
@@ -101,7 +104,7 @@ export function ChartTab({
 
   function selectWeek(id: string) {
     setOpenPanel(null);
-    onParamsChange({ semana: id === weeks[weeks.length - 1]?.id ? null : id });
+    onParamsChange({ semana: id === weeks[latest]?.id ? null : id });
   }
 
   function selectCategory(c: Category) {
@@ -113,8 +116,8 @@ export function ChartTab({
     <ChartModeToggle
       mode={mode}
       onChange={setMode}
-      isLatest={weekIndex === weeks.length - 1}
-      onGoLatest={() => weeks.length > 0 && selectWeek(weeks[weeks.length - 1].id)}
+      isLatest={weekIndex === latest}
+      onGoLatest={() => weeks.length > 0 && selectWeek(weeks[latest].id)}
     />
   );
 
@@ -131,6 +134,7 @@ export function ChartTab({
           {mode === "semanal" ? <WeekStats loading={loading} stats={view?.chart.stats ?? null} /> : null}
         </div>
       ) : null}
+      {week && mode === "semanal" && weekIndex === latest ? <EmptyNewerWeeksNotice weeks={weeks} shownIndex={latest} className="mt-6" /> : null}
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0">
