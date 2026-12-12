@@ -6,6 +6,7 @@
 import { ImageResponse } from "next/og";
 import { renderShareImage } from "@/components/share/share-templates";
 import { SHARE_FORMATS, parseShareData, parseShareOptions, siteLabel } from "@/domain/share-image";
+import { withInlineImages } from "@/server/share-images";
 import { supabaseAdmin, userIdFromRequest } from "@/server/supabase-admin";
 
 type Font = { name: string; data: ArrayBuffer; weight: 400 | 700 | 800; style: "normal" };
@@ -44,10 +45,11 @@ export async function POST(request: Request) {
 
   const { width, height } = SHARE_FORMATS[options.format];
   try {
-    return new ImageResponse(renderShareImage(data, options, siteLabel(process.env.APP_URL)), {
+    const [inlined, loadedFonts] = await Promise.all([withInlineImages(data), getFonts()]);
+    return new ImageResponse(renderShareImage(inlined, options, siteLabel(process.env.APP_URL)), {
       width,
       height,
-      fonts: await getFonts(),
+      fonts: loadedFonts,
       headers: { "Cache-Control": "no-store" },
     });
   } catch (e) {

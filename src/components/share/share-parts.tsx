@@ -4,7 +4,7 @@
  * Open Sans nos títulos, Geist no texto e Geist Mono nas etiquetas.
  */
 import type { CSSProperties, ReactNode } from "react";
-import { movementLabel, playsLabel, type SharePerson, type ShareImageData, type ShareImageOptions, type ShareRow } from "@/domain/share-image";
+import { clip, movementLabel, playsLabel, type SharePerson, type ShareImageData, type ShareImageOptions, type ShareRow } from "@/domain/share-image";
 import type { Category } from "@/domain/types";
 
 export const BG = "#0f0023";
@@ -31,6 +31,18 @@ export interface Ctx {
 export const first = (c: Ctx, cat: Category) => c.d.rows[cat][0];
 export const landscape = (c: Ctx) => c.W > c.H;
 export const plays = (c: Ctx, row?: ShareRow) => (row && c.o.showPlays ? playsLabel(row.plays) : "");
+
+/** Nome na imagem (12/12/2026): o @ da pessoa no perfil; o nome do grupo ou do especial. */
+export const shareName = (d: ShareImageData) => (d.kind === "personal" && d.handle ? `@${d.handle}` : d.title);
+
+/**
+ * Nome longo (12/12/2026): primeiro a letra diminui até 60% do tamanho; só o que
+ * ainda não couber é cortado com reticências. `chars` é quantas letras cabem no tamanho cheio.
+ */
+export function fitText(text: string, size: number, chars: number) {
+  const scale = Math.max(0.6, Math.min(1, chars / Math.max(1, text.length)));
+  return { size: size * scale, text: clip(text, Math.floor(chars / 0.6)) };
+}
 
 /** "Semana #5" → ["Semana", "#5"]; o especial fica inteiro. */
 export function splitHeading(heading: string): [string, string] {
@@ -110,6 +122,16 @@ export function Title({ children, size, color = "#fff", style }: { children: Rea
     <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: size, fontWeight: 800, color, lineHeight: 1.05, letterSpacing: -size * 0.01, ...style }}>
       {children}
     </div>
+  );
+}
+
+/** Título que diminui sozinho com nomes longos (ver fitText). */
+export function FitTitle({ children, size, chars, color, style }: { children: string; size: number; chars: number; color?: string; style?: CSSProperties }) {
+  const f = fitText(children, size, chars);
+  return (
+    <Title size={f.size} color={color} style={style}>
+      {f.text}
+    </Title>
   );
 }
 

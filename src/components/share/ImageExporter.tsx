@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, ImageOff, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -22,7 +22,9 @@ import {
 import type { Category } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
-type State = { status: "loading" } | { status: "ready"; url: string; blob: Blob } | { status: "error" };
+type Ready = { status: "ready"; url: string; blob: Blob };
+/** Carregando, a imagem anterior continua na tela (`previous`), meio apagada. */
+type State = { status: "loading"; previous?: string } | Ready | { status: "error" };
 
 const fileName = (d: ShareImageData, o: ShareImageOptions) =>
   `univer25-${(d.handle ?? d.title).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${d.heading.toLowerCase().replace(/[^a-z0-9]+/g, "")}-${o.template}.png`;
@@ -35,37 +37,71 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
   const [opts, setOpts] = useState<ShareImageOptions>({ template: "resumo", format: "story", accent: "lima", category: "artist", showPlays: true });
   const [state, setState] = useState<State>({ status: "loading" });
   const [retry, setRetry] = useState(0);
-  const urlRef = useRef<string | null>(null);
   const dataKey = JSON.stringify(data);
+  // Prévia rápida (12/12/2026): cada imagem gerada fica guardada enquanto a janela está aberta
+  // (voltar a uma opção é na hora) e, depois da primeira, os outros modelos do mesmo formato
+  // e cor são gerados em segundo plano, um de cada vez, para o clique já achar a imagem pronta.
+  const cache = useRef(new Map<string, Ready>());
+  const inflight = useRef(new Map<string, Promise<Ready>>());
+
+  const load = useCallback(
+    (o: ShareImageOptions): Promise<Ready> => {
+      const key = JSON.stringify(o);
+      const done = cache.current.get(key);
+      if (done) return Promise.resolve(done);
+      let p = inflight.current.get(key);
+      if (!p) {
+        p = authorizedFetch("/api/exportar", { method: "POST", body: JSON.stringify({ options: o, data: JSON.parse(dataKey) }) })
+          .then(async (res) => {
+            if (!res?.ok) throw new Error(String(res?.status ?? "network"));
+            const blob = await res.blob();
+            const ready: Ready = { status: "ready", url: URL.createObjectURL(blob), blob };
+            cache.current.set(key, ready);
+            return ready;
+          })
+          .finally(() => inflight.current.delete(key));
+        inflight.current.set(key, p);
+      }
+      return p;
+    },
+    [dataKey],
+  );
+
+  // Dados novos: tudo o que estava guardado deixa de valer.
+  useEffect(() => {
+    const saved = cache.current;
+    const pending = inflight.current;
+    return () => {
+      for (const r of saved.values()) URL.revokeObjectURL(r.url);
+      saved.clear();
+      pending.clear();
+    };
+  }, [dataKey]);
 
   useEffect(() => {
-    const ctrl = new AbortController();
-    // Pequena espera: trocar várias opções seguidas gera só a última imagem.
-    const t = setTimeout(async () => {
-      setState({ status: "loading" });
-      try {
-        const res = await authorizedFetch("/api/exportar", {
-          method: "POST",
-          body: JSON.stringify({ options: opts, data: JSON.parse(dataKey) }),
-          signal: ctrl.signal,
-        });
-        if (!res?.ok) throw new Error(String(res?.status ?? "network"));
-        const blob = await res.blob();
-        if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-        const url = URL.createObjectURL(blob);
-        urlRef.current = url;
-        setState({ status: "ready", url, blob });
-      } catch {
-        if (!ctrl.signal.aborted) setState({ status: "error" });
+    let alive = true;
+    const ready = cache.current.get(JSON.stringify(opts));
+    if (ready) {
+      setState(ready);
+    } else {
+      setState((st) => (st.status === "ready" ? { ...st, status: "loading", previous: st.url } : { status: "loading" }));
+      load(opts)
+        .then((r) => alive && setState(r))
+        .catch(() => alive && setState({ status: "error" }));
+    }
+    // Em segundo plano: os outros modelos no mesmo formato, cor, categoria e plays.
+    const rest = SHARE_TEMPLATES.map((t) => ({ ...opts, template: t.id })).filter((o) => o.template !== opts.template);
+    (async () => {
+      await load(opts).catch(() => undefined);
+      for (const o of rest) {
+        if (!alive) return;
+        await load(o).catch(() => undefined);
       }
-    }, 250);
+    })();
     return () => {
-      clearTimeout(t);
-      ctrl.abort();
+      alive = false;
     };
-  }, [opts, dataKey, retry]);
-
-  useEffect(() => () => void (urlRef.current && URL.revokeObjectURL(urlRef.current)), []);
+  }, [opts, load, retry]);
 
   const set = <K extends keyof ShareImageOptions>(k: K, v: ShareImageOptions[K]) => setOpts((o) => ({ ...o, [k]: v }));
   const pickTemplate = (t: ShareTemplate) => setOpts((o) => ({ ...o, template: t }));
@@ -94,9 +130,13 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
           className="relative w-full max-w-[18rem] overflow-hidden rounded-xl border border-white/10 bg-bg md:max-w-none"
           style={{ aspectRatio: `${width} / ${height}` }}
         >
-          {state.status === "ready" ? (
+          {state.status === "ready" || (state.status === "loading" && state.previous) ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={state.url} alt={`Prévia da imagem: modelo ${opts.template}`} className="size-full object-contain" />
+            <img
+              src={state.status === "ready" ? state.url : state.previous}
+              alt={`Prévia da imagem: modelo ${opts.template}`}
+              className={cn("size-full object-contain transition-opacity", state.status === "loading" && "opacity-40")}
+            />
           ) : null}
           {state.status === "loading" ? (
             <div className="absolute inset-0 flex items-center justify-center bg-bg/60">

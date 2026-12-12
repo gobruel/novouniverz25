@@ -20,6 +20,8 @@ import {
   SURFACE,
   Tag,
   Title,
+  FitTitle,
+  shareName,
   first,
   landscape,
   plays,
@@ -31,13 +33,14 @@ const FADE_UP = "linear-gradient(180deg, rgba(15,0,35,0) 30%, rgba(15,0,35,0.94)
 const FADE_LEFT = "linear-gradient(90deg, rgba(15,0,35,0.96) 20%, rgba(15,0,35,0.25) 100%)";
 
 /** Cabeçalho "Semana #5" com o número na cor de destaque. */
-function WeekTitle({ c, size }: { c: Ctx; size: number }) {
+/** "SEMANA #12" pequeno acima do nome (12/12/2026: o nome do grupo ou o @ é que fica grande). */
+function WeekLine({ c, size }: { c: Ctx; size: number }) {
   const [word, num] = splitHeading(c.d.heading);
   return (
-    <Title size={size}>
+    <Mono size={size} color={MUTED} style={{ fontWeight: 700 }}>
       {word}
-      {num ? <span style={{ color: c.accent, marginLeft: size * 0.25 }}>{num}</span> : null}
-    </Title>
+      {num ? <span style={{ color: c.accent, marginLeft: size * 0.5 }}>{num}</span> : null}
+    </Mono>
   );
 }
 
@@ -66,7 +69,7 @@ export function Resumo(c: Ctx) {
           <div style={{ position: "relative", display: "flex", flex: 1, alignItems: "flex-end", justifyContent: "space-between", padding: `${36 * s}px ${40 * s}px`, gap: 24 * s }}>
             <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
               <Mono size={(big ? 34 : 24) * s} color={accent} style={{ fontWeight: 700 }}>{`#1 ${CATEGORY_LABEL[cat].one}`}</Mono>
-              <Title size={(big ? 96 : 50) * s}>{clip(row?.name ?? "—", big ? 22 : 16)}</Title>
+              <FitTitle size={(big ? 96 : 50) * s} chars={big ? 22 : 16}>{row?.name ?? "—"}</FitTitle>
               {!big && row?.artist && cat !== "artist" ? <div style={{ display: "flex", fontSize: 24 * s, color: "rgba(255,255,255,0.8)" }}>{clip(row.artist, 28)}</div> : null}
               {!big && plays(c, row) ? <Mono size={22 * s} color="#fff" style={{ marginTop: 12 * s }}>{plays(c, row)}</Mono> : null}
             </div>
@@ -81,7 +84,7 @@ export function Resumo(c: Ctx) {
         <div style={{ position: "absolute", left: 40 * s, right: 40 * s, bottom: 36 * s, display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 * s }}>
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
             <Mono size={(big ? 34 : 26) * s} color={accent} style={{ fontWeight: 700 }}>{`#1 ${CATEGORY_LABEL[cat].one}`}</Mono>
-            <Title size={(big ? 104 : 56) * s}>{clip(row?.name ?? "—", big ? 20 : 16)}</Title>
+            <FitTitle size={(big ? 104 : 56) * s} chars={big ? 20 : 16}>{row?.name ?? "—"}</FitTitle>
             {!big && row?.artist && cat !== "artist" ? <div style={{ display: "flex", fontSize: 24 * s, color: MUTED }}>{clip(row.artist, 28)}</div> : null}
             {!big && plays(c, row) ? <Mono size={24 * s} color="#fff" style={{ marginTop: 14 * s }}>{plays(c, row)}</Mono> : null}
           </div>
@@ -93,7 +96,7 @@ export function Resumo(c: Ctx) {
   const head = (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 * s }}>
       <Pill c={c} size={26 * s}>Resumo semanal</Pill>
-      <Title size={96 * s}>{clip(d.title, wide ? 30 : 18)}</Title>
+      <FitTitle size={96 * s} chars={wide ? 30 : 18}>{shareName(d)}</FitTitle>
       <Mono size={28 * s} color={MUTED}>{`${d.heading} · ${d.range}`}</Mono>
     </div>
   );
@@ -137,7 +140,7 @@ export function Faixas(c: Ctx) {
         <div style={{ position: "absolute", right: 24 * s, bottom: -60 * s, display: "flex", fontFamily: "Open Sans", fontSize: 440 * s, fontWeight: 800, color: "rgba(255,255,255,0.16)", lineHeight: 1 }}>1</div>
         <div style={{ position: "absolute", left: 56 * s, right: (wide ? 56 : 200) * s, bottom: 56 * s, display: "flex", flexDirection: "column", gap: 8 * s }}>
           <Tag size={24 * s} color={accent}>{CATEGORY_LABEL[cat].one}</Tag>
-          <Title size={(wide ? 60 : 100) * s}>{clip(row?.name ?? "—", wide ? 16 : 16)}</Title>
+          <FitTitle size={(wide ? 60 : 100) * s} chars={wide ? 16 : 16}>{row?.name ?? "—"}</FitTitle>
           {cat !== "artist" && row?.artist ? <div style={{ display: "flex", fontSize: 30 * s, color: MUTED }}>{clip(row.artist, 30)}</div> : null}
           {plays(c, row) ? <Tag size={24 * s} color="#fff">{plays(c, row)}</Tag> : null}
         </div>
@@ -149,7 +152,7 @@ export function Faixas(c: Ctx) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: `${56 * s}px ${64 * s}px ${36 * s}px` }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 * s }}>
           <Mono size={26 * s} color={MUTED}>{`${d.heading} · ${d.range}`}</Mono>
-          <Title size={80 * s}>{clip(d.title, wide ? 30 : 18)}</Title>
+          <FitTitle size={80 * s} chars={wide ? 30 : 18}>{shareName(d)}</FitTitle>
         </div>
         {/* Paisagem (11/12/2026): membros no meio, logo na ponta. */}
         <People people={d.people} size={56 * s} />
@@ -183,7 +186,7 @@ export function Capas(c: Ctx) {
   const name = (
     <div style={{ display: "flex", flexDirection: "column", alignItems: wide ? "flex-start" : "center", gap: 6 * s }}>
       <Mono size={30 * s} color={on} style={{ fontWeight: 700, letterSpacing: 10 * s }}>A semana de</Mono>
-      <Title size={100 * s} color={on}>{clip(d.title, wide ? 22 : 18)}</Title>
+      <FitTitle size={100 * s} color={on} chars={wide ? 22 : 18}>{shareName(d)}</FitTitle>
     </div>
   );
   const table = (
@@ -194,7 +197,7 @@ export function Capas(c: Ctx) {
           <div key={cat} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 24 * s }}>
             <Mono size={26 * s} color={MUTED}>{CATEGORY_LABEL[cat].one}</Mono>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-              <Title size={42 * s}>{clip(row?.name ?? "—", 22)}</Title>
+              <FitTitle size={42 * s} chars={22}>{row?.name ?? "—"}</FitTitle>
             </div>
           </div>
         );
@@ -246,7 +249,7 @@ export function Top10(c: Ctx) {
         <Title size={(compact ? 46 : 60) * s} color={accent} style={{ width: (compact ? 60 : 72) * s, justifyContent: "center" }}>{String(pos)}</Title>
         <Cover row={row} size={(compact ? 84 : 104) * s} radius={12 * s} />
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <Title size={(compact ? 30 : 40) * s}>{clip(row.name, compact ? 24 : 19)}</Title>
+          <FitTitle size={(compact ? 30 : 40) * s} chars={compact ? 24 : 19}>{row.name}</FitTitle>
           {o.category !== "artist" && row.artist ? <div style={{ display: "flex", fontSize: 22 * s, color: MUTED }}>{clip(row.artist, 26)}</div> : null}
         </div>
         {compact ? (
@@ -271,10 +274,10 @@ export function Top10(c: Ctx) {
   const head = (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 * s }}>
       <div style={{ display: "flex", alignItems: "center", gap: 20 * s }}>
-        <Mono size={26 * s} color={MUTED} style={{ textTransform: "none" }}>{clip(d.title, 24)}</Mono>
+        <WeekLine c={c} size={26 * s} />
         <People people={d.people} size={36 * s} />
       </div>
-      <WeekTitle c={c} size={(wide ? 84 : 104) * s} />
+      <FitTitle size={(wide ? 84 : 96) * s} chars={wide ? 26 : 17}>{shareName(d)}</FitTitle>
       <div style={{ display: "flex", alignItems: "center", gap: 24 * s }}>
         <Pill c={c} size={26 * s}>{CATEGORY_LABEL[o.category].many}</Pill>
         <Mono size={26 * s} color={MUTED}>{d.range}</Mono>
@@ -325,7 +328,7 @@ export function Top5(c: Ctx) {
       <Title size={44 * s} color={accent} style={{ width: 40 * s, justifyContent: "center" }}>{String(pos)}</Title>
       <Cover row={row} size={(wide ? 92 : 100) * s} radius={10 * s} />
       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <Title size={32 * s}>{clip(row.name, wide ? 15 : 14)}</Title>
+        <FitTitle size={32 * s} chars={wide ? 15 : 14}>{row.name}</FitTitle>
         {row.artist && row.artist !== row.name ? <div style={{ display: "flex", fontSize: 20 * s, color: MUTED }}>{clip(row.artist, 24)}</div> : null}
         {plays(c, row) ? <Mono size={18 * s} color="#fff">{plays(c, row)}</Mono> : null}
       </div>
@@ -341,7 +344,7 @@ export function Top5(c: Ctx) {
       <div style={{ display: "flex", alignItems: "center", gap: 18 * s, flex: 1 }}>
         <Title size={(wide ? 110 : 120) * s} color={accent}>1</Title>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <Title size={(wide ? 34 : 38) * s}>{clip(hero?.name ?? "—", wide ? 12 : 13)}</Title>
+          <FitTitle size={(wide ? 34 : 38) * s} chars={wide ? 12 : 13}>{hero?.name ?? "—"}</FitTitle>
           {cat !== "artist" && hero?.artist ? <div style={{ display: "flex", fontSize: 20 * s, color: MUTED }}>{clip(hero.artist, 22)}</div> : null}
           {plays(c, hero) ? <Mono size={18 * s} color="#fff">{plays(c, hero)}</Mono> : null}
         </div>
@@ -382,10 +385,10 @@ export function Top5(c: Ctx) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 * s }}>
           <div style={{ display: "flex", alignItems: "center", gap: 20 * s }}>
-            <Mono size={24 * s} color={MUTED} style={{ textTransform: "none" }}>{clip(d.title, 24)}</Mono>
+            <WeekLine c={c} size={24 * s} />
             <People people={d.people} size={34 * s} />
           </div>
-          <WeekTitle c={c} size={92 * s} />
+          <FitTitle size={(wide ? 92 : 84) * s} chars={wide ? 26 : 14}>{shareName(d)}</FitTitle>
           <Mono size={24 * s} color={MUTED}>{d.range}</Mono>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 12 * s }}>
