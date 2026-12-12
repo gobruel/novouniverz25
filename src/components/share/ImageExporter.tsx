@@ -10,7 +10,6 @@ import { authorizedFetch } from "@/services/authorized-fetch";
 import {
   CATEGORY_LABEL,
   SHARE_ACCENTS,
-  SHARE_ACCENT_PICKER,
   SHARE_FORMATS,
   SHARE_TEMPLATES,
   SINGLE_CATEGORY,
@@ -29,7 +28,7 @@ const fileName = (d: ShareImageData, o: ShareImageOptions) =>
   `univer25-${(d.handle ?? d.title).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${d.heading.toLowerCase().replace(/[^a-z0-9]+/g, "")}-${o.template}.png`;
 
 /**
- * Exportar como imagem: escolhe o modelo, o formato (story ou paisagem), a categoria (top 10)
+ * Exportar como imagem: escolhe o modelo, o formato (story ou paisagem), a cor, a categoria (top 10)
  * e se mostra os plays; a prévia é o próprio PNG gerado em /api/exportar.
  */
 export function ImageExporter({ data }: { data: ShareImageData }) {
@@ -158,7 +157,6 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
           </div>
         </fieldset>
 
-        {SHARE_ACCENT_PICKER ? (
         <fieldset>
           <legend className="mb-2 text-label2 font-bold text-fg-muted">Cor de destaque</legend>
           <div className="flex gap-3">
@@ -176,7 +174,6 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
             ))}
           </div>
         </fieldset>
-        ) : null}
 
         {SINGLE_CATEGORY.has(opts.template) ? (
           <SegmentedControl<Category>
