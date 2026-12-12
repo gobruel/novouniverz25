@@ -46,7 +46,7 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
 
   const load = useCallback(
     (o: ShareImageOptions): Promise<Ready> => {
-      const key = JSON.stringify(o);
+      const key = dataKey + JSON.stringify(o);
       const done = cache.current.get(key);
       if (done) return Promise.resolve(done);
       let p = inflight.current.get(key);
@@ -67,20 +67,18 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
     [dataKey],
   );
 
-  // Dados novos: tudo o que estava guardado deixa de valer.
+  // A chave inclui os dados (semana, grupo): ao fechar a janela, as imagens guardadas são liberadas.
   useEffect(() => {
     const saved = cache.current;
-    const pending = inflight.current;
     return () => {
       for (const r of saved.values()) URL.revokeObjectURL(r.url);
       saved.clear();
-      pending.clear();
     };
-  }, [dataKey]);
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    const ready = cache.current.get(JSON.stringify(opts));
+    const ready = cache.current.get(dataKey + JSON.stringify(opts));
     if (ready) {
       setState(ready);
     } else {
@@ -101,7 +99,7 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
     return () => {
       alive = false;
     };
-  }, [opts, load, retry]);
+  }, [opts, load, retry, dataKey]);
 
   const set = <K extends keyof ShareImageOptions>(k: K, v: ShareImageOptions[K]) => setOpts((o) => ({ ...o, [k]: v }));
   const pickTemplate = (t: ShareTemplate) => setOpts((o) => ({ ...o, template: t }));

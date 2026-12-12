@@ -3,11 +3,11 @@ import type { ShareImageData } from "@/domain/share-image";
 /**
  * Capas e fotos guardadas na memória do servidor (12/12/2026): trocar de modelo, formato ou cor
  * gera outra imagem com as mesmas capas, e baixá-las de novo era a parte mais lenta.
- * Só JPEG, PNG e WebP pequenos; o que falhar vira o degradê de "sem capa".
+ * Só JPEG, PNG e WebP de até 2 MB; o que falhar vira o degradê de "sem capa".
  */
 const IMAGES = new Map<string, Promise<string | null>>();
 const MAX_IMAGES = 400;
-const MAX_BYTES = 600_000;
+const MAX_BYTES = 2_000_000;
 
 function inlineImage(url: string): Promise<string | null> {
   let p = IMAGES.get(url);
