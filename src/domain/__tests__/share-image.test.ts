@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedImage, clip, hasShareRows, movementLabel, parseShareData, parseShareOptions, postSentence, siteLabel, type ShareImageData } from "../share-image";
+import { allowedImage, clip, hasShareRows, movementLabel, parseShareData, parseShareOptions, siteLabel, type ShareImageData } from "../share-image";
 
 const data = (over: Partial<ShareImageData> = {}): ShareImageData => ({
   kind: "group",
@@ -27,11 +27,12 @@ describe("exportar como imagem", () => {
     expect(siteLabel(undefined)).toBe("univer25");
   });
 
-  it("modelos novos só aceitam story e paisagem", () => {
+  it("só há story e paisagem, e os modelos antigos saíram", () => {
     const base = { accent: "lima", category: "artist", showPlays: true };
     expect(parseShareOptions({ ...base, template: "top5", format: "paisagem" })?.template).toBe("top5");
     expect(parseShareOptions({ ...base, template: "top5", format: "quadrado" })).toBeNull();
-    expect(parseShareOptions({ ...base, template: "post", format: "quadrado" })?.format).toBe("quadrado");
+    expect(parseShareOptions({ ...base, template: "post", format: "story" })).toBeNull();
+    expect(parseShareOptions({ ...base, template: "perfil", format: "story" })).toBeNull();
   });
 
   it("semana sem nenhuma linha não tem o que exportar", () => {
@@ -42,11 +43,6 @@ describe("exportar como imagem", () => {
   it("corta nomes longos com reticências", () => {
     expect(clip("WOR$T GIRL IN AMERICA", 10)).toBe("WOR$T GIR…");
     expect(clip("IZA", 10)).toBe("IZA");
-  });
-
-  it("frase do post", () => {
-    expect(postSentence(data(), "artist")).toBe("Charli xcx é o novo #1 de artistas do grupo, com 24 plays. É a 4ª semana no chart.");
-    expect(postSentence(data(), "track")).toBe("Ainda não há músicas nesta semana.");
   });
 
   it("só aceita imagens https de endereços permitidos", () => {

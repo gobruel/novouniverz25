@@ -9,14 +9,13 @@ import { Switch } from "@/components/ui/Switch";
 import { authorizedFetch } from "@/services/authorized-fetch";
 import {
   CATEGORY_LABEL,
-  DEFAULT_FORMAT,
   SHARE_ACCENTS,
   SHARE_ACCENT_PICKER,
   SHARE_FORMATS,
   SHARE_TEMPLATES,
   SINGLE_CATEGORY,
-  TEMPLATE_FORMATS,
   type ShareAccent,
+  type ShareFormat,
   type ShareImageData,
   type ShareImageOptions,
   type ShareTemplate,
@@ -30,7 +29,7 @@ const fileName = (d: ShareImageData, o: ShareImageOptions) =>
   `univer25-${(d.handle ?? d.title).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${d.heading.toLowerCase().replace(/[^a-z0-9]+/g, "")}-${o.template}.png`;
 
 /**
- * Exportar como imagem: escolhe o modelo, o formato (os do modelo), a cor, a categoria (top 10 e post)
+ * Exportar como imagem: escolhe o modelo, o formato (story ou paisagem), a categoria (top 10)
  * e se mostra os plays; a prévia é o próprio PNG gerado em /api/exportar.
  */
 export function ImageExporter({ data }: { data: ShareImageData }) {
@@ -70,7 +69,7 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
   useEffect(() => () => void (urlRef.current && URL.revokeObjectURL(urlRef.current)), []);
 
   const set = <K extends keyof ShareImageOptions>(k: K, v: ShareImageOptions[K]) => setOpts((o) => ({ ...o, [k]: v }));
-  const pickTemplate = (t: ShareTemplate) => setOpts((o) => ({ ...o, template: t, format: DEFAULT_FORMAT[t] }));
+  const pickTemplate = (t: ShareTemplate) => setOpts((o) => ({ ...o, template: t }));
   const { width, height } = SHARE_FORMATS[opts.format];
   const file = state.status === "ready" ? new File([state.blob], fileName(data, opts), { type: "image/png" }) : null;
   const canShare = Boolean(file && typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] }));
@@ -142,7 +141,7 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
         <fieldset>
           <legend className="mb-2 text-label2 font-bold text-fg-muted">Formato</legend>
           <div className="flex flex-wrap gap-2">
-            {TEMPLATE_FORMATS[opts.template].map((f) => (
+            {(Object.keys(SHARE_FORMATS) as ShareFormat[]).map((f) => (
               <button
                 key={f}
                 type="button"

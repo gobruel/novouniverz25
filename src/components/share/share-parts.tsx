@@ -9,11 +9,10 @@ import type { Category } from "@/domain/types";
 
 export const BG = "#0f0023";
 export const SURFACE = "#20013c";
-export const SURFACE_STRONG = "#2a0548";
 export const MUTED = "rgba(255,255,255,0.62)";
 export const LINE = "rgba(255,255,255,0.12)";
-export const MONO = "Geist Mono";
-export const DISPLAY = "Open Sans";
+const MONO = "Geist Mono";
+const DISPLAY = "Open Sans";
 export const CATS: Category[] = ["artist", "track", "album"];
 
 export interface Ctx {
@@ -30,7 +29,6 @@ export interface Ctx {
 }
 
 export const first = (c: Ctx, cat: Category) => c.d.rows[cat][0];
-export const who = (c: Ctx) => (c.d.handle ? `@${c.d.handle}` : c.d.title);
 export const landscape = (c: Ctx) => c.W > c.H;
 export const plays = (c: Ctx, row?: ShareRow) => (row && c.o.showPlays ? playsLabel(row.plays) : "");
 

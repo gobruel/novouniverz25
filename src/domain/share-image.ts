@@ -4,14 +4,14 @@
  */
 import type { Category, Movement } from "./types";
 
-export type ShareTemplate = "resumo" | "faixas" | "capas" | "top10" | "top5" | "perfil" | "post";
-export type ShareFormat = "story" | "retrato" | "quadrado" | "paisagem";
+export type ShareTemplate = "resumo" | "faixas" | "capas" | "top10" | "top5";
+export type ShareFormat = "story" | "paisagem";
 export type ShareAccent = "roxo" | "lima" | "rosa" | "laranja";
 
 /**
- * Modelos (11/12/2026): os cinco primeiros vêm da ideia do Gabriel no Figma
+ * Modelos (11/12/2026): a ideia do Gabriel no Figma
  * (https://www.figma.com/design/a54Tvcf4iCTZa4Y4ivCCC6), com as fontes e cores do site.
- * "Perfil" e "Post" são os antigos: [DECIDIR] se saem.
+ * Os antigos (Perfil, Post, Neon) e os formatos Feed e Quadrado saíram em 12/12/2026.
  */
 export const SHARE_TEMPLATES: { id: ShareTemplate; label: string; hint: string }[] = [
   { id: "resumo", label: "Resumo", hint: "O #1 artista em destaque, música e álbum embaixo" },
@@ -19,25 +19,10 @@ export const SHARE_TEMPLATES: { id: ShareTemplate; label: string; hint: string }
   { id: "capas", label: "Capas", hint: "As três capas e os #1 da semana" },
   { id: "top10", label: "Top 10", hint: "As dez primeiras de uma categoria" },
   { id: "top5", label: "Top 5 ×3", hint: "O top 5 de artistas, músicas e álbuns" },
-  { id: "perfil", label: "Perfil", hint: "Foto, nome e o #1 de cada categoria" },
-  { id: "post", label: "Post", hint: "Cartão claro com o texto da semana" },
 ];
-
-/** Formatos de cada modelo: os novos só têm story e paisagem, como no Figma. */
-export const TEMPLATE_FORMATS: Record<ShareTemplate, ShareFormat[]> = {
-  resumo: ["story", "paisagem"],
-  faixas: ["story", "paisagem"],
-  capas: ["story", "paisagem"],
-  top10: ["story", "paisagem"],
-  top5: ["story", "paisagem"],
-  perfil: ["story", "retrato", "quadrado", "paisagem"],
-  post: ["story", "retrato", "quadrado", "paisagem"],
-};
 
 export const SHARE_FORMATS: Record<ShareFormat, { label: string; width: number; height: number }> = {
   story: { label: "Story (9:16)", width: 1080, height: 1920 },
-  retrato: { label: "Feed (4:5)", width: 1080, height: 1350 },
-  quadrado: { label: "Quadrado (1:1)", width: 1080, height: 1080 },
   paisagem: { label: "Paisagem (16:9)", width: 1920, height: 1080 },
 };
 
@@ -52,19 +37,8 @@ export const SHARE_ACCENTS: Record<ShareAccent, { label: string; color: string; 
   laranja: { label: "Laranja", color: "#ffae07", on: "#0f0023" },
 };
 
-/** Formato que cada modelo usa ao ser escolhido (o top 10 nasceu deitado). */
-export const DEFAULT_FORMAT: Record<ShareTemplate, ShareFormat> = {
-  resumo: "story",
-  faixas: "story",
-  capas: "story",
-  top10: "story",
-  top5: "story",
-  perfil: "story",
-  post: "retrato",
-};
-
 /** Modelos que mostram uma categoria só. */
-export const SINGLE_CATEGORY: ReadonlySet<ShareTemplate> = new Set(["top10", "post"]);
+export const SINGLE_CATEGORY: ReadonlySet<ShareTemplate> = new Set(["top10"]);
 
 /** Endereço do site na imagem: vem de APP_URL (muda sozinho quando o domínio mudar). */
 export function siteLabel(appUrl: string | undefined): string {
@@ -156,17 +130,6 @@ export function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, Math.max(1, max - 1)).trimEnd()}…` : text;
 }
 
-/** Frase do modelo Post: quem é o #1 e há quanto tempo está no chart. */
-export function postSentence(data: ShareImageData, category: Category): string {
-  const first = data.rows[category][0];
-  if (!first) return `Ainda não há ${CATEGORY_LABEL[category].many.toLowerCase()} nesta semana.`;
-  const where = data.kind === "group" ? `${CATEGORY_LABEL[category].many.toLowerCase()} do grupo` : CATEGORY_LABEL[category].many.toLowerCase();
-  const fresh = first.movement === "new" || first.movement === "up" || first.movement === "re-entry";
-  const lead = fresh ? `é o novo #1 de ${where}` : first.movement === "same" ? `segue #1 de ${where}` : `é o #1 de ${where}`;
-  const weeks = first.weeksOnChart ? ` É a ${first.weeksOnChart}ª semana no chart.` : "";
-  return `${first.name} ${lead}, com ${playsLabel(first.plays)}.${weeks}`;
-}
-
 const TEMPLATES = new Set(SHARE_TEMPLATES.map((t) => t.id));
 
 /** Confere as opções vindas da janela (o servidor não confia no corpo). */
@@ -177,7 +140,7 @@ export function parseShareOptions(raw: unknown): ShareImageOptions | null {
   const format = o.format as ShareFormat;
   const accent = o.accent as ShareAccent;
   const category = o.category as Category;
-  if (!TEMPLATES.has(template) || !TEMPLATE_FORMATS[template].includes(format) || !(accent in SHARE_ACCENTS)) return null;
+  if (!TEMPLATES.has(template) || !(format in SHARE_FORMATS) || !(accent in SHARE_ACCENTS)) return null;
   if (category !== "artist" && category !== "track" && category !== "album") return null;
   return { template, format, accent, category, showPlays: o.showPlays !== false };
 }
