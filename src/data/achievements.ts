@@ -167,6 +167,21 @@ export function useAchievementRankings(groups: Group[]): "loading" | "ready" | "
 
 /** Totais do Feed por grupo (posts, comentários e reações recebidas), lidos do banco. */
 const feedCache = new Map<string, Record<string, FeedTotals>>();
+/** Leitura em andamento por grupo: duas partes da tela pedindo juntas viram um pedido só. */
+const feedLoads = new Map<string, Promise<void>>();
+
+function loadFeedTotals(groupId: string): Promise<void> {
+  const cur = feedLoads.get(groupId);
+  if (cur) return cur;
+  const load = (async () => {
+    const { data, error } = await supabase().rpc("achievement_feed_totals", { p_group: groupId });
+    if (error) throw error;
+    const raw = (data ?? {}) as Record<string, { posts: number; comments: number; reactions: number }>;
+    feedCache.set(groupId, Object.fromEntries(Object.entries(raw).map(([u, t]) => [u, { posts: t.posts, comments: t.comments, reactionsReceived: t.reactions }])));
+  })().finally(() => feedLoads.delete(groupId));
+  feedLoads.set(groupId, load);
+  return load;
+}
 
 export function useFeedTotals(groups: Group[]): "loading" | "ready" | "error" {
   const key = groups.map((g) => g.id).sort().join(",");
@@ -174,14 +189,7 @@ export function useFeedTotals(groups: Group[]): "loading" | "ready" | "error" {
   useEffect(() => {
     let alive = true;
     const missing = groups.filter((g) => !feedCache.has(g.id));
-    Promise.all(
-      missing.map(async (g) => {
-        const { data, error } = await supabase().rpc("achievement_feed_totals", { p_group: g.id });
-        if (error) throw error;
-        const raw = (data ?? {}) as Record<string, { posts: number; comments: number; reactions: number }>;
-        feedCache.set(g.id, Object.fromEntries(Object.entries(raw).map(([u, t]) => [u, { posts: t.posts, comments: t.comments, reactionsReceived: t.reactions }])));
-      }),
-    ).then(
+    Promise.all(missing.map((g) => loadFeedTotals(g.id))).then(
       () => alive && setState({ key, status: "ready" }),
       () => alive && setState({ key, status: "error" }),
     );

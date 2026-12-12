@@ -25,7 +25,30 @@ function set(next: NotificationsState) {
   listeners.forEach((l) => l());
 }
 
-export async function fetchNotifications() {
+let inFlight: Promise<void> | null = null;
+let again = false;
+
+/**
+ * Relê a lista. Com uma leitura em andamento: `join` (abrir a página, releitura
+ * periódica) aproveita a que já está indo; sem `join` (aviso novo, ação), lê mais
+ * uma vez quando ela terminar.
+ */
+export function fetchNotifications({ join = false }: { join?: boolean } = {}): Promise<void> {
+  if (inFlight) {
+    if (!join) again = true;
+    return inFlight;
+  }
+  inFlight = (async () => {
+    do {
+      again = false;
+      await readOnce();
+    } while (again);
+    inFlight = null;
+  })();
+  return inFlight;
+}
+
+async function readOnce() {
   const { data, error } = await supabase().rpc("list_notifications", { p_limit: NOTIFICATIONS.shown });
   // Erro numa releitura não apaga a lista que já está na tela.
   if (error) {
@@ -77,13 +100,13 @@ function listenRealtime(): () => void {
 /** Lê ao montar, ouve em tempo real e relê a cada minuto enquanto a aba está visível. */
 export function useNotifications(): NotificationsState {
   useEffect(() => {
-    void fetchNotifications();
+    void fetchNotifications({ join: true });
     const stopRealtime = listenRealtime();
     const id = setInterval(() => {
-      if (document.visibilityState === "visible") void fetchNotifications();
+      if (document.visibilityState === "visible") void fetchNotifications({ join: true });
     }, NOTIFICATIONS.pollSeconds * 1000);
     const onVisible = () => {
-      if (document.visibilityState === "visible") void fetchNotifications();
+      if (document.visibilityState === "visible") void fetchNotifications({ join: true });
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {

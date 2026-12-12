@@ -49,7 +49,6 @@ interface EntryRow { user_id: string; week_id: string; category: Category; item_
 interface ItemRow { id: string; category: Category; name: string; artist_name: string | null; image_url: string | null; genre: GenreId | null }
 
 const PAGE = 1000;
-const ITEM_COLUMNS = "id, category, name, artist_name, image_url, genre";
 
 /** Lê a tabela inteira (o Supabase devolve no máximo 1000 linhas por vez). */
 async function selectAll<T>(sb: SupabaseClient, table: string, columns: string, filter?: (q: any) => any): Promise<T[]> { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -85,6 +84,24 @@ async function loadEntries(sb: SupabaseClient, slices: Slices, weeksWithData: Ma
   const out: EntryRow[] = [];
   for (let i = 0; i < jobs.length; i += 6) for (const rows of await Promise.all(jobs.slice(i, i + 6).map((j) => j()))) out.push(...rows);
   return out;
+}
+
+// ---------- Itens ----------
+
+/**
+ * Itens pelos IDs num pedido só (função items_by_ids; plano do tempo de
+ * carregamento, etapa 2). Antes: lotes de 200 IDs na URL, até ~1 s no navegador.
+ */
+async function fetchItems(sb: SupabaseClient, ids: string[]): Promise<ItemRow[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await sb.rpc("items_by_ids", { p_ids: ids });
+  if (error) throw error;
+  return (data ?? []) as ItemRow[];
+}
+
+/** Marcas de tempo do carregamento ("u25:..." na Performance do navegador), para medir antes e depois. */
+function mark(name: string) {
+  if (typeof performance !== "undefined" && typeof performance.mark === "function") performance.mark(`u25:${name}`);
 }
 
 // ---------- Conversões ----------
@@ -280,9 +297,11 @@ async function readAll(): Promise<AppDb> {
   knownUser = session?.user.id ?? null;
   if (!session) return empty;
   const me = session.user.id;
+  mark("leitura-inicio");
 
   // Bloqueios (regras › Social da Fase 3): quem eu bloqueei vem com nome, mesmo sem grupo em comum.
-  const blocksRead = sb.rpc("my_blocks");
+  // O pedido do Supabase só sai quando alguém espera a resposta: o .then o faz sair já, na primeira onda.
+  const blocksRead = sb.rpc("my_blocks").then((r) => r);
   // Privacidade: a própria e a de quem a pessoa vê por inteiro (sugestões e botões dependem dela).
   // Se a leitura falhar, vale o padrão de todos (a tela não trava por causa disso; o banco confere as regras de qualquer jeito).
   const privacyRead = selectAll<PrivacyRow>(sb, "privacy_settings", "user_id, show_top_in_preview, friend_requests, in_suggestions, group_invites").catch(
@@ -331,23 +350,13 @@ async function readAll(): Promise<AppDb> {
     weekSets.set(r.user_id, set);
   }
   const weeksWithData = new Map([...weekSets].map(([u, set]) => [u, [...set].sort()]));
+  mark("tabelas-prontas");
   const entries = await loadEntries(sb, rankingSlices({ me, rankings, groups, members, closedDates, chartHeads }), weeksWithData);
 
   // Só os itens que aparecem nos rankings carregados e nos charts gravados.
   const itemIds = [...new Set([...entries.map((e) => e.item_id), ...chartEntries.map((e) => e.item_id)])];
-  // Lotes de 200 IDs (limite da URL), 8 lotes por vez.
-  const items: ItemRow[] = [];
-  const chunks: string[][] = [];
-  for (let i = 0; i < itemIds.length; i += 200) chunks.push(itemIds.slice(i, i + 200));
-  for (let i = 0; i < chunks.length; i += 8) {
-    const results = await Promise.all(
-      chunks.slice(i, i + 8).map((ids) => sb.from("items").select(ITEM_COLUMNS).in("id", ids)),
-    );
-    for (const { data, error } of results) {
-      if (error) throw error;
-      items.push(...((data ?? []) as ItemRow[]));
-    }
-  }
+  const items = await fetchItems(sb, itemIds);
+  mark("itens-prontos");
 
   const byUser = <T extends { user_id: string }>(rows: T[]) => new Map(rows.map((r) => [r.user_id, r]));
   const detailsBy = byUser(details);
@@ -476,12 +485,7 @@ export function ensureWeekRankings(userIds: string[], weekId: string): Promise<v
     const db = getDb();
     const known = new Set(db.catalog.items.map((i) => i.id));
     const need = [...new Set(entries.map((e) => e.item_id))].filter((id) => !known.has(id));
-    const newItems: MusicItem[] = [];
-    for (let i = 0; i < need.length; i += 200) {
-      const { data, error } = await sb.from("items").select(ITEM_COLUMNS).in("id", need.slice(i, i + 200));
-      if (error) throw error;
-      newItems.push(...((data ?? []) as ItemRow[]).map(itemOf));
-    }
+    const newItems: MusicItem[] = (await fetchItems(sb, need)).map(itemOf);
     const added: UserWeeklyRanking[] = [];
     for (const u of missing) {
       for (const c of ["artist", "track", "album"] as Category[]) {
@@ -527,6 +531,7 @@ export function refreshRemote(): Promise<void> {
       again = false;
       try {
         const next = await readAll();
+        mark("leitura-fim");
         // Quem entrou ou saiu da sessão: as prévias e acessos antigos não valem mais.
         if (next.session.userId !== getDb().session.userId) groupAccess.clear();
         // A leitura completa não traz as semanas carregadas sob demanda: elas são lidas de novo quando a tela pedir.

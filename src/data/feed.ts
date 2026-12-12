@@ -95,8 +95,7 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
-/** Relê uma chave. Erro numa releitura não apaga o que já está na tela. */
-export async function reload(key: string) {
+async function loadOnce(key: string) {
   const load = loaders.get(key);
   if (!load) return;
   try {
@@ -106,6 +105,32 @@ export async function reload(key: string) {
     if (cache.get(key)?.status !== "ready") cache.set(key, { status: "error" });
   }
   emit();
+}
+
+const inFlight = new Map<string, Promise<void>>();
+const again = new Set<string>();
+
+/**
+ * Relê uma chave. Erro numa releitura não apaga o que já está na tela.
+ * Com uma leitura da mesma chave em andamento: `join` (abrir a tela, releitura
+ * periódica) aproveita a que já está indo; sem `join` (depois de uma ação),
+ * lê mais uma vez quando ela terminar, para trazer o que acabou de mudar.
+ */
+export function reload(key: string, { join = false }: { join?: boolean } = {}): Promise<void> {
+  const cur = inFlight.get(key);
+  if (cur) {
+    if (!join) again.add(key);
+    return cur;
+  }
+  const run = (async () => {
+    do {
+      again.delete(key);
+      await loadOnce(key);
+    } while (again.has(key));
+    inFlight.delete(key);
+  })();
+  inFlight.set(key, run);
+  return run;
 }
 
 /** Troca o valor na tela na hora (reação), antes da resposta do banco. */
@@ -131,7 +156,7 @@ function canRefresh(key: string) {
 
 function refreshWatched() {
   if (document.visibilityState !== "visible") return;
-  for (const key of watched.keys()) if (canRefresh(key)) void reload(key);
+  for (const key of watched.keys()) if (canRefresh(key)) void reload(key, { join: true });
 }
 
 function onVisible() {
@@ -169,7 +194,7 @@ function useResource<T>(key: string | null, load: () => Promise<T>): Resource<T>
     if (!key) return;
     loaders.set(key, load);
     // Sempre relê ao montar (abrir a aba ou o painel) e depois sozinho, enquanto estiver na tela.
-    void reload(key);
+    void reload(key, { join: true });
     return watch(key);
     // A chave define o que carregar; load muda a cada render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
