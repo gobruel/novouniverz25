@@ -19,6 +19,8 @@ import { Tabs } from "@/components/ui/Tabs";
 import { profileSummary } from "@/data/personal-chart";
 import { getCurrentUserId, getPrimaryGroupId, getUser, listGroupsForUser } from "@/data/repository";
 import { useStoreReady } from "@/data/use-store";
+import { ensureUserHistory, useUserHistory } from "@/data/use-history";
+import { ChartError, ChartListSkeleton } from "@/components/group/ChartStates";
 import { cn } from "@/lib/cn";
 import { setPrimaryGroup } from "@/services/session";
 import { FriendsTab } from "./FriendsTab";
@@ -34,6 +36,21 @@ const TAB_LABEL: Record<ProfileTab, string> = {
   amigos: "Amigos",
   configuracao: "Configuração",
 };
+
+/** Almanaque do perfil: espera o histórico inteiro (vem ao abrir; etapa 4 do plano do tempo de carregamento). */
+function ProfileAlmanac({ userId }: { userId: string }) {
+  const history = useUserHistory(userId);
+  if (history === "loading") return <ChartListSkeleton />;
+  if (history === "error")
+    return <ChartError message="Não conseguimos carregar o seu histórico." onRetry={() => void ensureUserHistory(userId).catch(() => undefined)} />;
+  return (
+    <AlmanacTab
+      source={personalAlmanacSource(userId, PERSONAL_CHART_SIZE)}
+      subtitle="Os seus recordes, no seu top 25 de cada semana fechada."
+      weekHref={(weekId, cat) => `/perfil?categoria=${CATEGORY_PARAM[cat]}&semana=${weekId}`}
+    />
+  );
+}
 
 /** Perfil pessoal (perfil de usuário.jpeg + mapa-de-telas › Perfil pessoal). */
 export function ProfileScreen() {
@@ -103,13 +120,7 @@ export function ProfileScreen() {
               onOpenSettings={() => openSettings()}
             />
           )}
-          {tab === "almanaque" && (
-            <AlmanacTab
-              source={personalAlmanacSource(user.id, PERSONAL_CHART_SIZE)}
-              subtitle="Os seus recordes, no seu top 25 de cada semana fechada."
-              weekHref={(weekId, cat) => `/perfil?categoria=${CATEGORY_PARAM[cat]}&semana=${weekId}`}
-            />
-          )}
+          {tab === "almanaque" && <ProfileAlmanac userId={user.id} />}
           {tab === "conquistas" && <ProfileAchievementsTab userId={user.id} />}
           {tab === "amigos" && <FriendsTab user={user} />}
           {tab === "configuracao" && (

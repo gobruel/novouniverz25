@@ -544,6 +544,21 @@ export function ensureRankings(pairs: { userId: string; weekId: string }[]): Pro
   return Promise.all([load, ...waiting]).then(() => undefined);
 }
 
+/** Semanas com dados da pessoa cujas posições ainda não estão carregadas. */
+export function missingHistoryWeeks(userId: string): string[] {
+  const { rankingIndex, rankings } = getDb().catalog;
+  const have = new Set(rankings.filter((r) => r.userId === userId).map((r) => r.weekId));
+  return rankingIndex.filter((r) => r.userId === userId && r.hasData && !have.has(r.weekId)).map((r) => r.weekId);
+}
+
+/**
+ * Histórico inteiro de uma pessoa (chart pessoal, Chart Run, Almanaque do perfil):
+ * fora da leitura inicial desde a etapa 4 do plano do tempo de carregamento.
+ */
+export function ensureUserHistory(userId: string): Promise<void> {
+  return ensureRankings(missingHistoryWeeks(userId).map((weekId) => ({ userId, weekId })));
+}
+
 // ---------- Atualização ----------
 
 let inFlight: Promise<void> | null = null;

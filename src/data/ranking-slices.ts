@@ -8,7 +8,10 @@ export type Slices = Map<string, "all" | Set<string>>;
 
 /**
  * Posições a carregar (o resto fica só no índice de semanas com dados):
- * - as da própria pessoa: todas (chart pessoal, Chart Run, estatísticas);
+ * - as da própria pessoa: as mesmas semanas dos outros (o Match do perfil procura
+ *   a semana mais recente em que os dois têm dados) e a última com dados. O histórico
+ *   inteiro (chart pessoal, Chart Run, Almanaque do perfil) vem ao abrir o Perfil
+ *   (ensureUserHistory; plano do tempo de carregamento, etapa 4);
  * - grupo em rascunho: todos os membros, desde a data inicial (o chart é calculado na hora);
  * - grupo iniciado: só as semanas que ainda não têm chart gravado;
  * - as outras pessoas visíveis: a última semana fechada e a última com dados
@@ -22,7 +25,7 @@ export function rankingSlices(input: {
   closedDates: string[];
   chartHeads: { group_id: string; week_id: string; category: Category }[];
 }): Slices {
-  const slices: Slices = new Map([[input.me, "all"]]);
+  const slices: Slices = new Map();
   const add = (user: string, dates: Iterable<string>) => {
     const cur = slices.get(user);
     if (cur === "all") return;
@@ -36,6 +39,8 @@ export function rankingSlices(input: {
     if (r.status === "ok" && r.week_id > (latestWithData.get(r.user_id) ?? "")) latestWithData.set(r.user_id, r.week_id);
   }
   for (const [user, week] of latestWithData) add(user, [week, ...(lastClosed ? [lastClosed] : [])]);
+  // A própria pessoa: a última semana fechada e as semanas carregadas dos outros.
+  add(input.me, [...latestWithData.values(), ...(lastClosed ? [lastClosed] : [])]);
 
   const stored = new Set(input.chartHeads.map((h) => `${h.group_id}|${h.week_id}|${h.category}`));
   for (const g of input.groups) {
