@@ -462,55 +462,68 @@ async function readAll(): Promise<AppDb> {
   };
 }
 
-// ---------- Rankings de uma semana, sob demanda ----------
+// ---------- Rankings sob demanda ----------
 
 const weekLoads = new Map<string, Promise<void>>();
 
 /**
- * Carrega as posições de algumas pessoas numa semana (Maiores ouvintes e Match
- * do grupo de uma semana antiga): a leitura inicial só traz a última semana dos
+ * Carrega as posições de algumas pessoas em algumas semanas (Maiores ouvintes,
+ * Match, Comparar, Conquistas): a leitura inicial só traz a última semana dos
  * outros. As regras de acesso já deixam ler quem divide um grupo ativo.
- * Cada pessoa e semana é lida uma vez; erro libera para tentar de novo.
+ * Tudo o que falta vai junto: posições em blocos de 12 semanas por pessoa e os
+ * itens num pedido só (antes: 2 pedidos por semana). Cada pessoa e semana é lida
+ * uma vez; erro libera para tentar de novo.
  */
-export function ensureWeekRankings(userIds: string[], weekId: string): Promise<void> {
-  const friday = weekId.replace(/^w-/, "");
+export function ensureRankings(pairs: { userId: string; weekId: string }[]): Promise<void> {
   const { rankings } = getDb().catalog;
-  const missing = userIds.filter((u) => !weekLoads.has(`${u}|${weekId}`) && !rankings.some((r) => r.userId === u && r.weekId === weekId));
-  if (missing.length === 0) return Promise.all(userIds.map((u) => weekLoads.get(`${u}|${weekId}`))).then(() => undefined);
+  const have = new Set(rankings.map((r) => `${r.userId}|${r.weekId}`));
+  const seen = new Set<string>();
+  const missing = pairs.filter((p) => {
+    const k = `${p.userId}|${p.weekId}`;
+    if (seen.has(k) || weekLoads.has(k) || have.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const waiting = pairs.map((p) => weekLoads.get(`${p.userId}|${p.weekId}`)).filter(Boolean);
+  if (missing.length === 0) return Promise.all(waiting).then(() => undefined);
+  const slices: Slices = new Map();
+  for (const p of missing) {
+    const set = slices.get(p.userId);
+    const dates = set === "all" || !set ? new Set<string>() : set;
+    dates.add(p.weekId.replace(/^w-/, ""));
+    slices.set(p.userId, dates);
+  }
   const load = (async () => {
     const sb = supabase();
-    const entries = await selectAll<EntryRow>(sb, "user_ranking_entries", "user_id, week_id, category, item_id, position, plays", (q) =>
-      q.eq("week_id", friday).in("user_id", missing).order("user_id").order("category").order("item_id"),
-    );
-    const db = getDb();
-    const known = new Set(db.catalog.items.map((i) => i.id));
+    const entries = await loadEntries(sb, slices, new Map());
+    const known = new Set(getDb().catalog.items.map((i) => i.id));
     const need = [...new Set(entries.map((e) => e.item_id))].filter((id) => !known.has(id));
     const newItems: MusicItem[] = (await fetchItems(sb, need)).map(itemOf);
-    const added: UserWeeklyRanking[] = [];
-    for (const u of missing) {
-      for (const c of ["artist", "track", "album"] as Category[]) {
-        const list = entries
-          .filter((e) => e.user_id === u && e.category === c)
-          .map((e) => ({ itemId: e.item_id, position: e.position, plays: e.plays }))
-          .sort((a, b) => a.position - b.position || b.plays - a.plays);
-        if (list.length) added.push({ userId: u, weekId, category: c, entries: list });
-      }
+    const added = new Map<string, UserWeeklyRanking>();
+    for (const e of entries) {
+      const k = `${e.user_id}|${e.week_id}|${e.category}`;
+      let r = added.get(k);
+      if (!r) added.set(k, (r = { userId: e.user_id, weekId: weekIdOf(e.week_id), category: e.category, entries: [] }));
+      r.entries.push({ itemId: e.item_id, position: e.position, plays: e.plays });
     }
+    for (const r of added.values()) r.entries.sort((a, b) => a.position - b.position || b.plays - a.plays);
+    const replaced = new Set(missing.map((p) => `${p.userId}|${p.weekId}`));
     const cur = getDb();
+    const curIds = new Set(cur.catalog.items.map((i) => i.id));
     replaceDb({
       ...cur,
       catalog: {
         ...cur.catalog,
-        items: [...cur.catalog.items, ...newItems.filter((i) => !cur.catalog.items.some((x) => x.id === i.id))],
-        rankings: [...cur.catalog.rankings.filter((r) => !(r.weekId === weekId && missing.includes(r.userId))), ...added],
+        items: [...cur.catalog.items, ...newItems.filter((i) => !curIds.has(i.id))],
+        rankings: [...cur.catalog.rankings.filter((r) => !replaced.has(`${r.userId}|${r.weekId}`)), ...added.values()],
       },
     });
   })();
-  for (const u of missing) weekLoads.set(`${u}|${weekId}`, load);
+  for (const p of missing) weekLoads.set(`${p.userId}|${p.weekId}`, load);
   load.catch(() => {
-    for (const u of missing) weekLoads.delete(`${u}|${weekId}`);
+    for (const p of missing) weekLoads.delete(`${p.userId}|${p.weekId}`);
   });
-  return load;
+  return Promise.all([load, ...waiting]).then(() => undefined);
 }
 
 // ---------- Atualização ----------

@@ -12,7 +12,7 @@ import { genreMix, genreShift, groupMatch, mergeRankings, momentArtist, topListe
 import type { Category, Group, MusicItem, User, UserRankingEntry, Week } from "@/domain/types";
 import { GENRES } from "./genres";
 import { groupWeeks, memberWeekPlays, readGroupWeek } from "./group-chart";
-import { ensureWeekRankings } from "./remote-store";
+import { ensureRankings } from "./remote-store";
 import { getDb } from "./store";
 import { getItem, getUser, getUserWeeklyRanking } from "./repository";
 
@@ -39,7 +39,7 @@ export function useWeekRankings(group: Group, weekIds: string[]): "loading" | "r
   const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
     if (!key) return;
-    Promise.all(missing.map((m) => ensureWeekRankings(m.users, m.w))).catch(() => setFailed(key));
+    ensureRankings(missing.flatMap((m) => m.users.map((userId) => ({ userId, weekId: m.w })))).catch(() => setFailed(key));
     // missing vem de key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

@@ -3,7 +3,7 @@
  * domain/social-rules; aqui só se juntam os dados.
  */
 import { useEffect, useState } from "react";
-import { ensureWeekRankings } from "./remote-store";
+import { ensureRankings } from "./remote-store";
 import { blockStatus, canViewProfile, commonItems, friendMatch, friendStatus, sharedGroups, type BlockStatus, type FriendStatus } from "@/domain/social-rules";
 import { canSendFriendRequest, showInSuggestions } from "@/domain/privacy-rules";
 import type { Category, Group, MusicItem, User, UserRankingEntry, Week } from "@/domain/types";
@@ -238,7 +238,7 @@ export function useCompareData(aId: string, bId: string, open: boolean, weeks = 
   useEffect(() => {
     if (!key) return;
     let alive = true;
-    Promise.all(ids.map((w) => ensureWeekRankings([aId, bId], w)))
+    ensureRankings(ids.flatMap((w) => [aId, bId].map((userId) => ({ userId, weekId: w }))))
       .then(() => alive && setState({ key, status: "ready" }))
       .catch(() => alive && setState({ key, status: "error" }));
     return () => {

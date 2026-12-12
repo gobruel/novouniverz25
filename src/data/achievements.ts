@@ -12,7 +12,7 @@ import { mainArtistName, nameKey } from "@/domain/item-identity";
 import type { Category, Group, User, Week } from "@/domain/types";
 import { formatNumericDay } from "@/lib/format";
 import { useEffect, useState } from "react";
-import { ensureWeekRankings } from "./remote-store";
+import { ensureRankings } from "./remote-store";
 import { getDb } from "./store";
 import { getGroupWeekChart, getItem, getUser, getUserWeeklyRanking, listActiveMembers, listGroupsForUser, listWeeksForGroup } from "./repository";
 
@@ -157,7 +157,7 @@ export function useAchievementRankings(groups: Group[]): "loading" | "ready" | "
   const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
     if (!key) return;
-    Promise.all([...missing].map(([w, us]) => ensureWeekRankings([...us], w))).catch(() => setFailed(key));
+    ensureRankings([...missing].flatMap(([w, us]) => [...us].map((userId) => ({ userId, weekId: w })))).catch(() => setFailed(key));
     // missing vem de key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
