@@ -11,6 +11,7 @@ import {
   CATEGORY_LABEL,
   DEFAULT_FORMAT,
   SHARE_ACCENTS,
+  SHARE_ACCENT_PICKER,
   SHARE_FORMATS,
   SHARE_TEMPLATES,
   SINGLE_CATEGORY,
@@ -158,6 +159,7 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
           </div>
         </fieldset>
 
+        {SHARE_ACCENT_PICKER ? (
         <fieldset>
           <legend className="mb-2 text-label2 font-bold text-fg-muted">Cor de destaque</legend>
           <div className="flex gap-3">
@@ -175,6 +177,7 @@ export function ImageExporter({ data }: { data: ShareImageData }) {
             ))}
           </div>
         </fieldset>
+        ) : null}
 
         {SINGLE_CATEGORY.has(opts.template) ? (
           <SegmentedControl<Category>

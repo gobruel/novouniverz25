@@ -41,6 +41,9 @@ export const SHARE_FORMATS: Record<ShareFormat, { label: string; width: number; 
   paisagem: { label: "Paisagem (16:9)", width: 1920, height: 1080 },
 };
 
+/** Por enquanto (11/12/2026) a imagem sai só em lima; a escolha de cor volta quando o Gabriel pedir. */
+export const SHARE_ACCENT_PICKER = false;
+
 /** Cor de destaque e a cor do texto sobre ela. */
 export const SHARE_ACCENTS: Record<ShareAccent, { label: string; color: string; on: string }> = {
   roxo: { label: "Roxo", color: "#b26bff", on: "#0f0023" },

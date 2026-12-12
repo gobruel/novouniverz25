@@ -9,6 +9,7 @@ import {
   CATS,
   Cover,
   Backdrop,
+  Glow,
   LINE,
   Logo,
   MUTED,
@@ -55,6 +56,25 @@ export function Resumo(c: Ctx) {
   const pad = 64 * s;
   const card = (cat: Category, big: boolean) => {
     const row = first(c, cat);
+    if (wide) {
+      // Paisagem (11/12/2026): capa quadrada à esquerda e a cor dela no resto do card.
+      const h = (big ? 380 : 300) * s;
+      return (
+        <div key={cat} style={{ position: "relative", display: "flex", flex: 1, height: h, borderRadius: 32 * s, overflow: "hidden", backgroundColor: SURFACE }}>
+          <Glow row={row} />
+          <Cover row={row} size={h} radius={0} />
+          <div style={{ position: "relative", display: "flex", flex: 1, alignItems: "flex-end", justifyContent: "space-between", padding: `${36 * s}px ${40 * s}px`, gap: 24 * s }}>
+            <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+              <Mono size={(big ? 34 : 24) * s} color={accent} style={{ fontWeight: 700 }}>{`#1 ${CATEGORY_LABEL[cat].one}`}</Mono>
+              <Title size={(big ? 96 : 50) * s}>{clip(row?.name ?? "—", big ? 22 : 16)}</Title>
+              {!big && row?.artist && cat !== "artist" ? <div style={{ display: "flex", fontSize: 24 * s, color: "rgba(255,255,255,0.8)" }}>{clip(row.artist, 28)}</div> : null}
+              {!big && plays(c, row) ? <Mono size={22 * s} color="#fff" style={{ marginTop: 12 * s }}>{plays(c, row)}</Mono> : null}
+            </div>
+            {big && plays(c, row) ? <Mono size={30 * s} color="#fff" style={{ fontWeight: 700 }}>{plays(c, row)}</Mono> : null}
+          </div>
+        </div>
+      );
+    }
     return (
       <div key={cat} style={{ position: "relative", display: "flex", flex: 1, borderRadius: 32 * s, overflow: "hidden", backgroundColor: SURFACE }}>
         <Backdrop row={row} fade={FADE_UP} />
@@ -90,8 +110,8 @@ export function Resumo(c: Ctx) {
       ) : (
         head
       )}
-      <div style={{ display: "flex", flex: wide ? 1.25 : 1.6 }}>{card("artist", true)}</div>
-      <div style={{ display: "flex", flex: 1, gap: 24 * s }}>
+      <div style={wide ? { display: "flex" } : { display: "flex", flex: 1.6 }}>{card("artist", true)}</div>
+      <div style={wide ? { display: "flex", gap: 24 * s } : { display: "flex", flex: 1, gap: 24 * s }}>
         {card("track", false)}
         {card("album", false)}
       </div>
@@ -114,10 +134,10 @@ export function Faixas(c: Ctx) {
     return (
       <div key={cat} style={{ position: "relative", display: "flex", flex: 1, overflow: "hidden", backgroundColor: SURFACE }}>
         <Backdrop row={row} opacity={0.7} fade={wide ? FADE_UP : FADE_LEFT} />
-        <div style={{ position: "absolute", right: 24 * s, bottom: (wide ? 380 : -60) * s, display: "flex", fontFamily: "Open Sans", fontSize: 440 * s, fontWeight: 800, color: "rgba(255,255,255,0.16)", lineHeight: 1 }}>1</div>
+        <div style={{ position: "absolute", right: 24 * s, bottom: -60 * s, display: "flex", fontFamily: "Open Sans", fontSize: 440 * s, fontWeight: 800, color: "rgba(255,255,255,0.16)", lineHeight: 1 }}>1</div>
         <div style={{ position: "absolute", left: 56 * s, right: (wide ? 56 : 200) * s, bottom: 56 * s, display: "flex", flexDirection: "column", gap: 8 * s }}>
           <Tag size={24 * s} color={accent}>{CATEGORY_LABEL[cat].one}</Tag>
-          <Title size={(wide ? 76 : 100) * s}>{clip(row?.name ?? "—", wide ? 14 : 16)}</Title>
+          <Title size={(wide ? 60 : 100) * s}>{clip(row?.name ?? "—", wide ? 16 : 16)}</Title>
           {cat !== "artist" && row?.artist ? <div style={{ display: "flex", fontSize: 30 * s, color: MUTED }}>{clip(row.artist, 30)}</div> : null}
           {plays(c, row) ? <Tag size={24 * s} color="#fff">{plays(c, row)}</Tag> : null}
         </div>
@@ -131,10 +151,9 @@ export function Faixas(c: Ctx) {
           <Mono size={26 * s} color={MUTED}>{`${d.heading} · ${d.range}`}</Mono>
           <Title size={80 * s}>{clip(d.title, wide ? 30 : 18)}</Title>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 32 * s }}>
-          <People people={d.people} size={56 * s} />
-          {wide ? <Logo size={44 * s} accent={accent} /> : null}
-        </div>
+        {/* Paisagem (11/12/2026): membros no meio, logo na ponta. */}
+        <People people={d.people} size={56 * s} />
+        {wide ? <Logo size={44 * s} accent={accent} /> : null}
       </div>
       <div style={{ display: "flex", flexDirection: wide ? "row" : "column", flex: 1 }}>{CATS.map(band)}</div>
       {wide ? null : (
@@ -153,7 +172,8 @@ export function Capas(c: Ctx) {
   const wide = landscape(c);
   const pad = 64 * s;
   const size = wide ? 420 * s : 470 * s;
-  const frame = { border: `${6 * s}px solid #fff`, boxShadow: "0 24px 48px rgba(15,0,35,.35)" };
+  // Sem a borda branca (teste de 11/12/2026); só a sombra separa as capas.
+  const frame = { boxShadow: "0 24px 48px rgba(15,0,35,.45)" };
   const covers = (
     <div style={{ display: "flex", position: "relative", width: size * 2.05, height: size * 1.45 }}>
       <Cover row={first(c, "track")} size={size} radius={28 * s} style={{ position: "absolute", left: 0, top: size * 0.32, transform: "rotate(-10deg)", ...frame }} />
@@ -176,7 +196,6 @@ export function Capas(c: Ctx) {
             <Mono size={26 * s} color={MUTED}>{CATEGORY_LABEL[cat].one}</Mono>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
               <Title size={42 * s}>{clip(row?.name ?? "—", 22)}</Title>
-              {cat !== "artist" && row?.artist ? <div style={{ display: "flex", fontSize: 22 * s, color: MUTED }}>{clip(row.artist, 30)}</div> : null}
             </div>
           </div>
         );
@@ -229,19 +248,26 @@ export function Top10(c: Ctx) {
         <Title size={(compact ? 46 : 60) * s} color={accent} style={{ width: (compact ? 60 : 72) * s, justifyContent: "center" }}>{String(pos)}</Title>
         <Cover row={row} size={(compact ? 84 : 104) * s} radius={12 * s} />
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <Title size={(compact ? 30 : 40) * s}>{clip(row.name, compact ? 15 : 19)}</Title>
+          <Title size={(compact ? 30 : 40) * s}>{clip(row.name, compact ? 24 : 19)}</Title>
           {o.category !== "artist" && row.artist ? <div style={{ display: "flex", fontSize: 22 * s, color: MUTED }}>{clip(row.artist, 26)}</div> : null}
           {compact && fact ? <Mono size={18 * s} color={accent} style={{ fontWeight: 700, marginTop: 4 * s }}>{fact}</Mono> : null}
         </div>
-        {!compact ? (
-          <div style={{ display: "flex", width: 230 * s }}>
-            {fact ? <Mono size={20 * s} color={accent} style={{ fontWeight: 700 }}>{fact}</Mono> : null}
+        {compact ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", width: 124 * s, gap: 4 * s }}>
+            {plays(c, row) ? <Mono size={18 * s} color="#fff" style={{ whiteSpace: "nowrap" }}>{plays(c, row)}</Mono> : null}
+            <Move row={row} size={22 * s} />
           </div>
-        ) : null}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", width: (compact ? 124 : 140) * s, gap: 4 * s }}>
-          {plays(c, row) ? <Mono size={(compact ? 18 : 20) * s} color="#fff" style={{ whiteSpace: "nowrap" }}>{plays(c, row)}</Mono> : null}
-          <Move row={row} size={22 * s} accent={accent} />
-        </div>
+        ) : (
+          // Story (11/12/2026): sem o destaque; os plays no meio e o movimento na ponta.
+          <>
+            <div style={{ display: "flex", width: 200 * s }}>
+              {plays(c, row) ? <Mono size={20 * s} color="#fff" style={{ whiteSpace: "nowrap" }}>{plays(c, row)}</Mono> : null}
+            </div>
+            <div style={{ display: "flex", width: 70 * s, justifyContent: "center" }}>
+              <Move row={row} size={22 * s} />
+            </div>
+          </>
+        )}
       </div>
     );
   };
@@ -260,30 +286,24 @@ export function Top10(c: Ctx) {
   );
   const empty = <div style={{ display: "flex", flex: 1, alignItems: "center", fontSize: 40 * s, color: MUTED }}>Sem itens nesta semana.</div>;
   if (wide) {
-    const hero = rows[0];
-    const fact = hero ? rowHighlight(hero, 1) : "";
+    // Teste de 11/12/2026: sem o card do #1; título em cima e as 10 linhas em duas colunas.
     return (
-      <div style={{ display: "flex", width: "100%", height: "100%", padding: 72 * s, gap: 72 * s, backgroundColor: BG }}>
-        <div style={{ display: "flex", flexDirection: "column", width: 470 * s, gap: 32 * s }}>
+      <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", padding: `${64 * s}px ${72 * s}px`, gap: 28 * s, backgroundColor: BG }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           {head}
-          <Cover row={hero} size={420 * s} radius={32 * s} />
-          {fact ? <Mono size={26 * s} color={accent} style={{ fontWeight: 700 }}>{fact}</Mono> : null}
-          <div style={{ display: "flex", flex: 1 }} />
-          <Logo size={44 * s} accent={accent} />
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          {rows.length ? (
-            <div style={{ display: "flex", flex: 1, gap: 40 * s }}>
-              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>{rows.slice(0, 5).map((r, i) => line(r, i, true))}</div>
-              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>{rows.slice(5, 10).map((r, i) => line(r, i + 5, true))}</div>
-            </div>
-          ) : (
-            empty
-          )}
-          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 24 * s }}>
-            <SiteLabel c={c} size={26 * s} />
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 16 * s }}>
+            <Logo size={44 * s} accent={accent} />
+            <SiteLabel c={c} size={24 * s} />
           </div>
         </div>
+        {rows.length ? (
+          <div style={{ display: "flex", flex: 1, gap: 56 * s }}>
+            <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>{rows.slice(0, 5).map((r, i) => line(r, i, true))}</div>
+            <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>{rows.slice(5, 10).map((r, i) => line(r, i + 5, true))}</div>
+          </div>
+        ) : (
+          empty
+        )}
       </div>
     );
   }
@@ -308,12 +328,12 @@ export function Top5(c: Ctx) {
       <Title size={44 * s} color={accent} style={{ width: 40 * s, justifyContent: "center" }}>{String(pos)}</Title>
       <Cover row={row} size={(wide ? 92 : 100) * s} radius={10 * s} />
       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <Title size={32 * s}>{clip(row.name, wide ? 15 : 16)}</Title>
+        <Title size={32 * s}>{clip(row.name, wide ? 15 : 14)}</Title>
         {row.artist && row.artist !== row.name ? <div style={{ display: "flex", fontSize: 20 * s, color: MUTED }}>{clip(row.artist, 24)}</div> : null}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          {plays(c, row) ? <Mono size={18 * s} color="#fff">{plays(c, row)}</Mono> : <div style={{ display: "flex" }} />}
-          <Move row={row} size={18 * s} accent={accent} />
-        </div>
+        {plays(c, row) ? <Mono size={18 * s} color="#fff">{plays(c, row)}</Mono> : null}
+      </div>
+      <div style={{ display: "flex", width: 56 * s, justifyContent: "center" }}>
+        <Move row={row} size={20 * s} />
       </div>
     </div>
   );
@@ -326,10 +346,10 @@ export function Top5(c: Ctx) {
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <Title size={(wide ? 34 : 38) * s}>{clip(hero?.name ?? "—", wide ? 12 : 13)}</Title>
           {cat !== "artist" && hero?.artist ? <div style={{ display: "flex", fontSize: 20 * s, color: MUTED }}>{clip(hero.artist, 22)}</div> : null}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 * s }}>
-            {plays(c, hero) ? <Mono size={18 * s} color="#fff">{plays(c, hero)}</Mono> : <div style={{ display: "flex" }} />}
-            <Move row={hero} size={18 * s} accent={accent} />
-          </div>
+          {plays(c, hero) ? <Mono size={18 * s} color="#fff">{plays(c, hero)}</Mono> : null}
+        </div>
+        <div style={{ display: "flex", width: 56 * s, justifyContent: "center" }}>
+          <Move row={hero} size={20 * s} />
         </div>
       </div>
     );

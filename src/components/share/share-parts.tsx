@@ -12,7 +12,6 @@ export const SURFACE = "#20013c";
 export const SURFACE_STRONG = "#2a0548";
 export const MUTED = "rgba(255,255,255,0.62)";
 export const LINE = "rgba(255,255,255,0.12)";
-export const ERROR = "#ff454d";
 export const MONO = "Geist Mono";
 export const DISPLAY = "Open Sans";
 export const CATS: Category[] = ["artist", "track", "album"];
@@ -70,6 +69,22 @@ export function Backdrop({ row, fade, opacity = 1 }: { row?: ShareRow; fade: str
         <div style={{ display: "flex", flex: 1, backgroundImage: fallbackGradient(row?.name ?? "u25"), opacity }} />
       )}
       <div style={{ ...fill, backgroundImage: fade }} />
+    </div>
+  );
+}
+
+/** A cor predominante da capa espalhada pelo bloco: a própria capa, ampliada e bem desfocada. */
+export function Glow({ row }: { row?: ShareRow }) {
+  const fill: CSSProperties = { position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex" };
+  return (
+    <div style={{ ...fill, overflow: "hidden" }}>
+      {row?.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={row.imageUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", filter: "blur(90px)", transform: "scale(1.6)" }} />
+      ) : (
+        <div style={{ display: "flex", flex: 1, backgroundImage: fallbackGradient(row?.name ?? "u25") }} />
+      )}
+      <div style={{ ...fill, backgroundColor: "rgba(15,0,35,0.35)" }} />
     </div>
   );
 }
@@ -140,13 +155,12 @@ export function People({ people, size, ring = BG }: { people?: SharePerson[]; si
   );
 }
 
-/** "▲2" em lima, "▼3" em vermelho, NEW/RE na cor de destaque. */
-export function Move({ row, size, accent }: { row?: ShareRow; size: number; accent: string }) {
+/** "▲2", "▼3", "NEW", "RE" sem cor própria (pedido de 11/12/2026). */
+export function Move({ row, size }: { row?: ShareRow; size: number }) {
   const label = row ? movementLabel(row) : "";
   if (!label || label === "=") return null;
-  const color = row?.movement === "down" ? ERROR : row?.movement === "up" ? "#a0ff3f" : accent;
   return (
-    <Mono size={size} color={color} style={{ fontWeight: 700, letterSpacing: 0 }}>
+    <Mono size={size} color={MUTED} style={{ fontWeight: 700, letterSpacing: 0 }}>
       {label}
     </Mono>
   );
