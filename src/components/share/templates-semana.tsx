@@ -2,7 +2,7 @@
  * Os cinco modelos da ideia do Gabriel no Figma (11/12/2026), com as fontes e cores do site:
  * Resumo, Faixas, Capas, Top 10 e Top 5 ×3. Cada um em story (1080×1920) e paisagem (1920×1080).
  */
-import { CATEGORY_LABEL, clip, rowHighlight, type ShareRow } from "@/domain/share-image";
+import { CATEGORY_LABEL, clip, type ShareRow } from "@/domain/share-image";
 import type { Category } from "@/domain/types";
 import {
   BG,
@@ -172,8 +172,7 @@ export function Capas(c: Ctx) {
   const wide = landscape(c);
   const pad = 64 * s;
   const size = wide ? 420 * s : 470 * s;
-  // Sem a borda branca (teste de 11/12/2026); só a sombra separa as capas.
-  const frame = { boxShadow: "0 24px 48px rgba(15,0,35,.45)" };
+  const frame = { border: `${6 * s}px solid #fff`, boxShadow: "0 24px 48px rgba(15,0,35,.35)" };
   const covers = (
     <div style={{ display: "flex", position: "relative", width: size * 2.05, height: size * 1.45 }}>
       <Cover row={first(c, "track")} size={size} radius={28 * s} style={{ position: "absolute", left: 0, top: size * 0.32, transform: "rotate(-10deg)", ...frame }} />
@@ -242,7 +241,6 @@ export function Top10(c: Ctx) {
   const rows = d.rows[o.category];
   const line = (row: ShareRow, i: number, compact: boolean) => {
     const pos = i + 1;
-    const fact = rowHighlight(row, pos);
     return (
       <div key={i} style={{ display: "flex", alignItems: "center", gap: (compact ? 16 : 22) * s, flex: 1, borderBottom: `1px solid ${LINE}` }}>
         <Title size={(compact ? 46 : 60) * s} color={accent} style={{ width: (compact ? 60 : 72) * s, justifyContent: "center" }}>{String(pos)}</Title>
@@ -250,7 +248,6 @@ export function Top10(c: Ctx) {
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <Title size={(compact ? 30 : 40) * s}>{clip(row.name, compact ? 24 : 19)}</Title>
           {o.category !== "artist" && row.artist ? <div style={{ display: "flex", fontSize: 22 * s, color: MUTED }}>{clip(row.artist, 26)}</div> : null}
-          {compact && fact ? <Mono size={18 * s} color={accent} style={{ fontWeight: 700, marginTop: 4 * s }}>{fact}</Mono> : null}
         </div>
         {compact ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", width: 124 * s, gap: 4 * s }}>
@@ -258,7 +255,7 @@ export function Top10(c: Ctx) {
             <Move row={row} size={22 * s} />
           </div>
         ) : (
-          // Story (11/12/2026): sem o destaque; os plays no meio e o movimento na ponta.
+          // Story: os plays no meio e o movimento na ponta.
           <>
             <div style={{ display: "flex", width: 200 * s }}>
               {plays(c, row) ? <Mono size={20 * s} color="#fff" style={{ whiteSpace: "nowrap" }}>{plays(c, row)}</Mono> : null}
@@ -286,7 +283,7 @@ export function Top10(c: Ctx) {
   );
   const empty = <div style={{ display: "flex", flex: 1, alignItems: "center", fontSize: 40 * s, color: MUTED }}>Sem itens nesta semana.</div>;
   if (wide) {
-    // Teste de 11/12/2026: sem o card do #1; título em cima e as 10 linhas em duas colunas.
+    // Paisagem (11/12/2026): sem o card do #1; título em cima e as 10 linhas em duas colunas.
     return (
       <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", padding: `${64 * s}px ${72 * s}px`, gap: 28 * s, backgroundColor: BG }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>

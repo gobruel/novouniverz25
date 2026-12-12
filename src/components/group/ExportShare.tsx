@@ -114,7 +114,7 @@ export function groupSharePreview(group: Group, weekId?: string): SharePreview |
   for (const c of CATEGORIES) {
     rows[c] = (getGroupWeekChart(group.id, s.week.id, c)?.entries ?? []).slice(0, TOP).flatMap((e) => {
       const item = getItem(e.itemId);
-      return item ? [rowOf(item, e.plays, { movement: e.movement, delta: e.delta, weeksOnChart: e.weeksOnChart, peak: e.peak, weeksAtOne: e.chartRun.filter((p) => p === 1).length })] : [];
+      return item ? [rowOf(item, e.plays, { movement: e.movement, delta: e.delta, weeksOnChart: e.weeksOnChart })] : [];
     });
   }
   const members = listActiveMembers(group);

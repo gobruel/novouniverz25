@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedImage, clip, hasShareRows, movementLabel, parseShareData, parseShareOptions, postSentence, rowHighlight, siteLabel, type ShareImageData } from "../share-image";
+import { allowedImage, clip, hasShareRows, movementLabel, parseShareData, parseShareOptions, postSentence, siteLabel, type ShareImageData } from "../share-image";
 
 const data = (over: Partial<ShareImageData> = {}): ShareImageData => ({
   kind: "group",
@@ -19,18 +19,6 @@ describe("exportar como imagem", () => {
     expect(movementLabel({ movement: "re-entry" })).toBe("RE");
     expect(movementLabel({ movement: "same" })).toBe("=");
     expect(movementLabel({})).toBe("");
-  });
-
-  it("destaque da linha", () => {
-    expect(rowHighlight({ name: "a", plays: 1, movement: "same", weeksAtOne: 3 }, 1)).toBe("3ª semana no #1");
-    expect(rowHighlight({ name: "a", plays: 1, movement: "new" }, 1)).toBe("Estreia no #1");
-    expect(rowHighlight({ name: "a", plays: 1, movement: "new" }, 4)).toBe("Estreia");
-    expect(rowHighlight({ name: "a", plays: 1, movement: "re-entry" }, 4)).toBe("Voltou com tudo");
-    expect(rowHighlight({ name: "a", plays: 1, movement: "up", delta: 2, weeksAtOne: 1 }, 1)).toBe("Novo #1");
-    expect(rowHighlight({ name: "a", plays: 1, movement: "up", delta: 6 }, 3)).toBe("Subiu 6");
-    expect(rowHighlight({ name: "a", plays: 1, movement: "up", delta: 1, peak: 3, weeksOnChart: 4 }, 3)).toBe("Novo pico");
-    expect(rowHighlight({ name: "a", plays: 1, movement: "down", delta: 1, weeksOnChart: 12 }, 5)).toBe("12 semanas no chart");
-    expect(rowHighlight({ name: "a", plays: 1 }, 5)).toBe("");
   });
 
   it("endereço do site sai de APP_URL", () => {

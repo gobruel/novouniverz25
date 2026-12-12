@@ -84,31 +84,12 @@ export interface ShareRow {
   movement?: Movement;
   delta?: number;
   weeksOnChart?: number;
-  /** Melhor posição até esta semana. */
-  peak?: number;
-  /** Semanas em #1 até esta semana. */
-  weeksAtOne?: number;
 }
 
 /** Quem aparece nas bolinhas do topo: os membros do grupo ou a própria pessoa. */
 export interface SharePerson {
   name: string;
   avatarUrl?: string | null;
-}
-
-/**
- * Destaque da linha (11/12/2026, "alguma info babado"): o fato mais marcante do item na semana.
- * Vazio quando não há nada a dizer (o chart pessoal não tem movimento).
- */
-export function rowHighlight(row: ShareRow, position: number): string {
-  if (position === 1 && (row.weeksAtOne ?? 0) >= 2) return `${row.weeksAtOne}ª semana no #1`;
-  if (row.movement === "new") return position === 1 ? "Estreia no #1" : "Estreia";
-  if (row.movement === "re-entry") return "Voltou com tudo";
-  if (position === 1 && row.movement === "up") return "Novo #1";
-  if (row.movement === "up" && (row.delta ?? 0) >= 5) return `Subiu ${row.delta}`;
-  if (row.movement === "up" && row.peak === position && (row.weeksOnChart ?? 0) > 1) return "Novo pico";
-  if ((row.weeksOnChart ?? 0) >= 10) return `${row.weeksOnChart} semanas no chart`;
-  return "";
 }
 
 /** Dados da imagem (o mesmo para grupo e perfil). */
@@ -237,8 +218,6 @@ export function parseShareData(raw: unknown): ShareImageData | null {
         movement,
         delta: x.delta === undefined ? undefined : num(x.delta),
         weeksOnChart: x.weeksOnChart === undefined ? undefined : num(x.weeksOnChart),
-        peak: x.peak === undefined ? undefined : num(x.peak),
-        weeksAtOne: x.weeksAtOne === undefined ? undefined : num(x.weeksAtOne),
       };
     });
   }
