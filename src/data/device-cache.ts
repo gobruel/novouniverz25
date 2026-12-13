@@ -5,6 +5,11 @@
  * leitura nova chega por trás. Só da pessoa logada: outra conta não usa, e sair
  * da conta apaga. Uma versão nova do site também descarta o cache (o formato
  * pode ter mudado).
+ *
+ * Os rankings guardados são conferidos no banco no máximo uma vez por dia
+ * (pedido em 12/12/2026): com o Last.fm pausado eles quase nunca mudam, e
+ * reler a cada visita gastava ~40 pedidos por trás. Semana nova não espera:
+ * ela não está no cache e é lida na hora.
  */
 import type { AppDb } from "./store";
 
@@ -12,9 +17,15 @@ const DB_NAME = "univer25";
 const STORE = "cache";
 const KEY = "db";
 /** Muda quando o formato do AppDb muda; cada deploy da Vercel também troca. */
-const FORMAT = `1|${process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? "local"}`;
+const FORMAT = `2|${process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? "local"}`;
 
-interface Saved {
+/** Conferência dos rankings: quando foi a última e o que ainda falta reler. */
+export interface RankingsCheck {
+  checkedAt: number;
+  stale: string[];
+}
+
+interface Saved extends RankingsCheck {
   format: string;
   userId: string;
   savedAt: number;
@@ -47,11 +58,11 @@ async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
 }
 
 /** A última leitura guardada, se for da mesma pessoa e da mesma versão do site. */
-export async function loadCachedDb(userId: string): Promise<AppDb | null> {
+export async function loadCachedDb(userId: string): Promise<({ db: AppDb } & RankingsCheck) | null> {
   try {
     const saved = (await run("readonly", (s) => s.get(KEY))) as Saved | undefined;
     if (!saved || saved.format !== FORMAT || saved.userId !== userId) return null;
-    return saved.db;
+    return { db: saved.db, checkedAt: saved.checkedAt, stale: saved.stale };
   } catch (e) {
     console.warn("Cache do aparelho indisponível", e);
     return null;
@@ -62,7 +73,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let pending: AppDb | null = null;
 
 /** Guarda a leitura (agrupando mudanças seguidas). Sem sessão, não guarda. */
-export function saveCachedDbSoon(db: AppDb) {
+export function saveCachedDbSoon(db: AppDb, check: () => RankingsCheck) {
   const userId = db.session.userId;
   if (!userId) return;
   pending = db;
@@ -72,7 +83,7 @@ export function saveCachedDbSoon(db: AppDb) {
     const next = pending;
     pending = null;
     if (!next || next.session.userId !== userId) return;
-    const saved: Saved = { format: FORMAT, userId, savedAt: Date.now(), db: next };
+    const saved: Saved = { format: FORMAT, userId, savedAt: Date.now(), db: next, ...check() };
     run("readwrite", (s) => s.put(saved, KEY)).catch((e) => console.warn("Não deu para guardar o cache do aparelho", e));
   }, 2000);
 }

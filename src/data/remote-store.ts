@@ -486,6 +486,10 @@ async function readAll(): Promise<AppDb> {
 const weekLoads = new Map<string, Promise<void>>();
 /** Pessoa e semana cujas posições vieram do cache do aparelho e ainda não foram relidas nesta visita. */
 const staleKeys = new Set<string>();
+/** Última vez que os rankings do cache do aparelho foram dados como vencidos (relidos quando a tela usa). */
+let checkedAt = Date.now();
+/** Intervalo entre conferências dos rankings do cache (pedido em 12/12/2026: no máximo uma vez por dia). */
+const CHECK_EVERY = 24 * 60 * 60 * 1000;
 /**
  * Pessoa e semana com as posições na memória. Conta quem tem alguma posição: a leitura completa
  * também traz os rankings vazios (uma categoria sem dados), que sozinhos não carregam a semana.
@@ -760,7 +764,7 @@ export function startRemoteSync() {
   started = true;
   void restoreThenRefresh();
   // Cada leitura nova vai para o cache do aparelho (agrupada; sem sessão, não guarda).
-  subscribeDb(() => saveCachedDbSoon(getDb()));
+  subscribeDb(() => saveCachedDbSoon(getDb(), () => ({ checkedAt, stale: [...staleKeys] })));
   supabase().auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
       staleKeys.clear();
@@ -778,7 +782,7 @@ export function startRemoteSync() {
 
 /**
  * Abre na hora com a última leitura guardada no aparelho (da mesma pessoa) e relê por trás.
- * As posições do cache ficam marcadas para serem relidas quando a tela usar.
+ * As posições do cache são relidas quando a tela usar, no máximo uma vez por dia.
  */
 async function restoreThenRefresh() {
   const reading = refreshRemote();
@@ -788,9 +792,15 @@ async function restoreThenRefresh() {
     const cached = await loadCachedDb(session.user.id);
     // A leitura nova pode ter chegado antes: ela vale mais.
     if (!cached || getDbVersion() >= 0) return;
-    for (const k of loadedKeys(cached.catalog.rankings)) staleKeys.add(k);
+    // O que ficou por reler da última vez continua na fila; passado um dia, tudo volta para a fila.
+    for (const k of cached.stale) staleKeys.add(k);
+    checkedAt = cached.checkedAt;
+    if (Date.now() - checkedAt >= CHECK_EVERY) {
+      for (const k of loadedKeys(cached.db.catalog.rankings)) staleKeys.add(k);
+      checkedAt = Date.now();
+    }
     mark("cache-pronto");
-    replaceDb(cached);
+    replaceDb(cached.db);
   } catch (e) {
     console.warn("Não deu para abrir o cache do aparelho", e);
   }
