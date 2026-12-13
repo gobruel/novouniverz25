@@ -17,7 +17,9 @@ import { getUser, listActiveMembers, listWeeksForGroup } from "@/data/repository
 import { activeMembers, canStartGroup, nextFullWeekStart, startsInFuture } from "@/domain/group-rules";
 import type { Category, Group } from "@/domain/types";
 import { formatDayLong, formatNumber, formatWeekRange } from "@/lib/format";
-import { EmptyNewerWeeksNotice } from "@/components/group/ChartStates";
+import { ChartError, EmptyNewerWeeksNotice } from "@/components/group/ChartStates";
+import { Skeleton } from "@/components/ui/Spinner";
+import { retryGroupCharts, useGroupCharts } from "@/data/use-history";
 import { ListenerOfMomentBlock } from "./ListenerOfMoment";
 import { StartGroupDialog } from "./StartGroupDialog";
 import { TopItemCard } from "./TopItemCard";
@@ -29,7 +31,9 @@ const categoryName: Record<Category, string> = { artist: "artistas", track: "mú
 export function WeekSummary({ group, userId }: { group: Group; userId: string }) {
   const [startOpen, setStartOpen] = useState(false);
   const [justStarted, setJustStarted] = useState(false);
-  const summary = getLatestGroupSummary(group);
+  // Rascunho: o chart é calculado com o histórico de todos os membros, que chega depois da primeira tela.
+  const charts = useGroupCharts([group]);
+  const summary = charts === "ready" ? getLatestGroupSummary(group) : null;
   const members = listActiveMembers(group);
   const isDraft = group.status === "draft";
   const adminName = getUser(activeMembers(group).find((m) => m.role === "admin")?.userId ?? "")?.displayName;
@@ -108,7 +112,18 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
 
         {/* Membro sem dados na semana: só não conta (0 pontos), sem aviso. */}
 
-        {summary ? (
+        {charts === "loading" ? (
+          <div aria-busy className="mt-10 grid gap-6 sm:grid-cols-3">
+            <span className="sr-only">Carregando o chart da semana…</span>
+            {CATEGORIES.map((c) => (
+              <Skeleton key={c} className="aspect-square w-full" />
+            ))}
+          </div>
+        ) : charts === "error" ? (
+          <div className="mt-10">
+            <ChartError message="Ops. Estamos enfrentando um problema." onRetry={() => void retryGroupCharts([group]).catch(() => undefined)} />
+          </div>
+        ) : summary ? (
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {CATEGORIES.map((c) => (
               <TopItemCard key={c} category={c} item={summary.top[c]?.item ?? null} href={groupHref(group.slug, c)} />
@@ -130,7 +145,13 @@ export function WeekSummary({ group, userId }: { group: Group; userId: string })
         ) : null}
       </div>
 
-      {summary ? (
+      {charts === "loading" ? (
+        <div aria-hidden className="hidden flex-col gap-10 lg:flex lg:pt-24">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-16 w-2/3" />
+          <Skeleton className="h-28 w-full" />
+        </div>
+      ) : summary ? (
         <aside aria-label="Números da semana" className="flex flex-col gap-10 lg:pt-24">
           {/* Semana sem plays: a frase ficaria "0 artistas novos e 0 plays"; some. */}
           {summary.totalPlays > 0 ? (

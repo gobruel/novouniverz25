@@ -11,8 +11,9 @@ import { weekFromFriday } from "@/domain/week-calendar";
 import type { GenreId } from "@/domain/group-stats";
 import type { FriendRequestsFrom, GroupInvitesFrom, PreviewTop, PrivacySettings } from "@/domain/privacy-rules";
 import { supabase } from "@/lib/supabase";
-import { getDb, getDbVersion, replaceDb, type AppDb, type Blocks, type RankingIndexEntry, type SyncFailure } from "./store";
-import { rankingSlices, type Slices } from "./ranking-slices";
+import { getDb, getDbVersion, replaceDb, subscribeDb, type AppDb, type Blocks, type RankingIndexEntry, type SyncFailure } from "./store";
+import { draftChartPairs, rankingSlices, splitPairs, type Pair, type Slices } from "./ranking-slices";
+import { clearCachedDb, loadCachedDb, saveCachedDbSoon } from "./device-cache";
 
 // ---------- Linhas do banco ----------
 
@@ -483,6 +484,13 @@ async function readAll(): Promise<AppDb> {
 // ---------- Rankings sob demanda ----------
 
 const weekLoads = new Map<string, Promise<void>>();
+/** Pessoa e semana cujas posições vieram do cache do aparelho e ainda não foram relidas nesta visita. */
+const staleKeys = new Set<string>();
+/**
+ * Pessoa e semana com as posições na memória. Conta quem tem alguma posição: a leitura completa
+ * também traz os rankings vazios (uma categoria sem dados), que sozinhos não carregam a semana.
+ */
+const loadedKeys = (rankings: UserWeeklyRanking[]) => new Set(rankings.filter((r) => r.entries.length > 0).map((r) => `${r.userId}|${r.weekId}`));
 
 /**
  * Carrega as posições de algumas pessoas em algumas semanas (Maiores ouvintes,
@@ -492,9 +500,10 @@ const weekLoads = new Map<string, Promise<void>>();
  * itens num pedido só (antes: 2 pedidos por semana). Cada pessoa e semana é lida
  * uma vez; erro libera para tentar de novo.
  */
-export function ensureRankings(pairs: { userId: string; weekId: string }[]): Promise<void> {
+export function ensureRankings(pairs: Pair[], { force = false }: { force?: boolean } = {}): Promise<void> {
   const { rankings } = getDb().catalog;
-  const have = new Set(rankings.map((r) => `${r.userId}|${r.weekId}`));
+  // force: relê mesmo o que já está na memória (o que veio do cache do aparelho).
+  const have = force ? new Set<string>() : loadedKeys(rankings);
   const seen = new Set<string>();
   const missing = pairs.filter((p) => {
     const k = `${p.userId}|${p.weekId}`;
@@ -526,6 +535,7 @@ export function ensureRankings(pairs: { userId: string; weekId: string }[]): Pro
     }
     for (const r of added.values()) r.entries.sort((a, b) => a.position - b.position || b.plays - a.plays);
     const replaced = new Set(missing.map((p) => `${p.userId}|${p.weekId}`));
+    for (const k of replaced) staleKeys.delete(k);
     const cur = getDb();
     const curIds = new Set(cur.catalog.items.map((i) => i.id));
     replaceDb({
@@ -533,7 +543,12 @@ export function ensureRankings(pairs: { userId: string; weekId: string }[]): Pro
       catalog: {
         ...cur.catalog,
         items: [...cur.catalog.items, ...newItems.filter((i) => !curIds.has(i.id))],
-        rankings: [...cur.catalog.rankings.filter((r) => !replaced.has(`${r.userId}|${r.weekId}`)), ...added.values()],
+        rankings: [
+          ...cur.catalog.rankings.filter(
+            (r) => !added.has(`${r.userId}|${r.weekId}|${r.category}`) && !(r.entries.length > 0 && replaced.has(`${r.userId}|${r.weekId}`)),
+          ),
+          ...added.values(),
+        ],
       },
     });
   })();
@@ -544,11 +559,29 @@ export function ensureRankings(pairs: { userId: string; weekId: string }[]): Pro
   return Promise.all([load, ...waiting]).then(() => undefined);
 }
 
-/** Semanas com dados da pessoa cujas posições ainda não estão carregadas. */
-export function missingHistoryWeeks(userId: string): string[] {
+/** O que falta ler destes pares (ver splitPairs): "missing" a tela espera; "stale" atualiza por trás. */
+export function rankingNeeds(pairs: Pair[]): { missing: Pair[]; stale: Pair[] } {
   const { rankingIndex, rankings } = getDb().catalog;
-  const have = new Set(rankings.filter((r) => r.userId === userId).map((r) => r.weekId));
-  return rankingIndex.filter((r) => r.userId === userId && r.hasData && !have.has(r.weekId)).map((r) => r.weekId);
+  const withData = new Set(rankingIndex.filter((r) => r.hasData).map((r) => `${r.userId}|${r.weekId}`));
+  const loaded = loadedKeys(rankings);
+  return splitPairs(pairs, withData, loaded, staleKeys);
+}
+
+/** Lê o que falta (a promessa espera só isso) e, por trás, relê o que veio do cache do aparelho. */
+export function ensureFresh(pairs: Pair[]): Promise<void> {
+  const { missing, stale } = rankingNeeds(pairs);
+  if (stale.length) ensureRankings(stale, { force: true }).catch((e) => console.warn("Não deu para atualizar os rankings do cache", e));
+  return ensureRankings(missing);
+}
+
+/** Todas as semanas com dados de uma pessoa (chart pessoal, Chart Run, Almanaque do perfil). */
+export function userHistoryPairs(userId: string): Pair[] {
+  return getDb().catalog.rankingIndex.filter((r) => r.userId === userId && r.hasData).map((r) => ({ userId, weekId: r.weekId }));
+}
+
+/** O que o chart de um grupo em rascunho usa (calculado na hora; fora da leitura inicial). */
+export function groupChartPairs(group: Group): Pair[] {
+  return draftChartPairs(group, getDb().catalog.weeks);
 }
 
 /**
@@ -556,7 +589,7 @@ export function missingHistoryWeeks(userId: string): string[] {
  * fora da leitura inicial desde a etapa 4 do plano do tempo de carregamento.
  */
 export function ensureUserHistory(userId: string): Promise<void> {
-  return ensureRankings(missingHistoryWeeks(userId).map((weekId) => ({ userId, weekId })));
+  return ensureFresh(userHistoryPairs(userId));
 }
 
 // ---------- Atualização ----------
@@ -580,9 +613,12 @@ export function refreshRemote(): Promise<void> {
         mark("leitura-fim");
         // Quem entrou ou saiu da sessão: as prévias e acessos antigos não valem mais.
         if (next.session.userId !== getDb().session.userId) groupAccess.clear();
-        // A leitura completa não traz as semanas carregadas sob demanda: elas são lidas de novo quando a tela pedir.
         weekLoads.clear();
-        replaceDb(extrasInto(next));
+        if (!next.session.userId) {
+          staleKeys.clear();
+          void clearCachedDb();
+        }
+        replaceDb(extrasInto(keepLoaded(next, getDb())));
       } catch (e) {
         console.error("Falha ao ler o Supabase", e);
         // Mesmo com erro, sai do "carregando" para a tela poder mostrar o estado.
@@ -592,6 +628,30 @@ export function refreshRemote(): Promise<void> {
     inFlight = null;
   })();
   return inFlight;
+}
+
+/**
+ * A leitura completa não traz as posições lidas sob demanda (histórico do perfil, rascunhos,
+ * Conquistas) nem as do cache do aparelho. Elas continuam valendo se a semana ainda tem dados
+ * no índice novo (a pessoa ainda pode ver); as relidas agora deixam de ser "do cache".
+ */
+function keepLoaded(next: AppDb, prev: AppDb): AppDb {
+  const fresh = loadedKeys(next.catalog.rankings);
+  for (const k of fresh) staleKeys.delete(k);
+  if (!next.session.userId || prev.session.userId !== next.session.userId) {
+    staleKeys.clear();
+    return next;
+  }
+  const withData = new Set(next.catalog.rankingIndex.filter((r) => r.hasData).map((r) => `${r.userId}|${r.weekId}`));
+  const kept = prev.catalog.rankings.filter((r) => {
+    const k = `${r.userId}|${r.weekId}`;
+    return r.entries.length > 0 && !fresh.has(k) && withData.has(k);
+  });
+  if (kept.length === 0) return next;
+  const itemIds = new Set(next.catalog.items.map((i) => i.id));
+  const needed = new Set(kept.flatMap((r) => r.entries.map((e) => e.itemId)));
+  const items = prev.catalog.items.filter((i) => needed.has(i.id) && !itemIds.has(i.id));
+  return { ...next, catalog: { ...next.catalog, rankings: [...next.catalog.rankings, ...kept], items: [...next.catalog.items, ...items] } };
 }
 
 export type RefreshPart = "profiles" | "privacy" | "groups" | "friendships";
@@ -698,8 +758,14 @@ let started = false;
 export function startRemoteSync() {
   if (started || typeof window === "undefined") return;
   started = true;
-  void refreshRemote();
+  void restoreThenRefresh();
+  // Cada leitura nova vai para o cache do aparelho (agrupada; sem sessão, não guarda).
+  subscribeDb(() => saveCachedDbSoon(getDb()));
   supabase().auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      staleKeys.clear();
+      void clearCachedDb();
+    }
     // O Supabase também avisa SIGNED_IN ao restaurar a sessão (carga da página, foco na aba):
     // só relê se a pessoa mudou, ou se a primeira leitura ainda não tinha a sessão.
     const sameUser = (session?.user.id ?? null) === knownUser || (knownUser === undefined && inFlight !== null);
@@ -708,4 +774,25 @@ export function startRemoteSync() {
       setTimeout(() => void refreshRemote(), 0);
     }
   });
+}
+
+/**
+ * Abre na hora com a última leitura guardada no aparelho (da mesma pessoa) e relê por trás.
+ * As posições do cache ficam marcadas para serem relidas quando a tela usar.
+ */
+async function restoreThenRefresh() {
+  const reading = refreshRemote();
+  try {
+    const { data: { session } } = await supabase().auth.getSession();
+    if (!session) return;
+    const cached = await loadCachedDb(session.user.id);
+    // A leitura nova pode ter chegado antes: ela vale mais.
+    if (!cached || getDbVersion() >= 0) return;
+    for (const k of loadedKeys(cached.catalog.rankings)) staleKeys.add(k);
+    mark("cache-pronto");
+    replaceDb(cached);
+  } catch (e) {
+    console.warn("Não deu para abrir o cache do aparelho", e);
+  }
+  await reading;
 }

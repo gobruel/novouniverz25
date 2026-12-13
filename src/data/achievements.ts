@@ -12,7 +12,8 @@ import { mainArtistName, nameKey } from "@/domain/item-identity";
 import type { Category, Group, User, Week } from "@/domain/types";
 import { formatNumericDay } from "@/lib/format";
 import { useEffect, useState } from "react";
-import { ensureRankings } from "./remote-store";
+import { groupChartPairs } from "./remote-store";
+import { useRankingPairs } from "./use-history";
 import { getDb } from "./store";
 import { getGroupWeekChart, getItem, getUser, getUserWeeklyRanking, listActiveMembers, listGroupsForUser, listWeeksForGroup } from "./repository";
 
@@ -144,25 +145,14 @@ export function readLatestAchievements(userId: string, limit = 8): LatestAchieve
  * fechadas dos grupos (Eclético e Maratona usam o top 25 de cada um).
  */
 export function useAchievementRankings(groups: Group[]): "loading" | "ready" | "error" {
-  const { rankingIndex, rankings } = getDb().catalog;
-  const loaded = (u: string, w: string) => rankings.some((r) => r.userId === u && r.weekId === w);
-  const missing = new Map<string, Set<string>>();
-  for (const g of groups) {
-    const ids = listActiveMembers(g).map((u) => u.id);
-    for (const w of achievementWeekIds(g))
-      for (const u of ids)
-        if (!loaded(u, w) && rankingIndex.some((r) => r.userId === u && r.weekId === w && r.hasData)) missing.set(w, (missing.get(w) ?? new Set()).add(u));
-  }
-  const key = [...missing].map(([w, us]) => `${w}|${[...us].sort().join(",")}`).sort().join(";");
-  const [failed, setFailed] = useState<string | null>(null);
-  useEffect(() => {
-    if (!key) return;
-    ensureRankings([...missing].flatMap(([w, us]) => [...us].map((userId) => ({ userId, weekId: w })))).catch(() => setFailed(key));
-    // missing vem de key.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  if (!key) return "ready";
-  return failed === key ? "error" : "loading";
+  const id = groups.length ? groups.map((g) => g.id).join(",") : null;
+  // Os charts dos rascunhos (calculados na hora) e o top 25 dos membros em cada semana fechada.
+  return useRankingPairs(id, () =>
+    groups.flatMap((g) => {
+      const ids = listActiveMembers(g).map((u) => u.id);
+      return [...groupChartPairs(g), ...achievementWeekIds(g).flatMap((weekId) => ids.map((userId) => ({ userId, weekId })))];
+    }),
+  );
 }
 
 /** Totais do Feed por grupo (posts, comentários e reações recebidas), lidos do banco. */

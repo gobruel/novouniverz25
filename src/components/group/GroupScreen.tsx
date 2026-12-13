@@ -28,6 +28,9 @@ import { MembersTab } from "./MembersTab";
 import { SettingsTab } from "./SettingsTab";
 import { CATEGORY_PARAM, groupHref, parseTab, type GroupTab } from "./group-url";
 import { groupAlmanacSource } from "@/data/almanac";
+import { retryGroupCharts, useGroupCharts } from "@/data/use-history";
+import type { Group } from "@/domain/types";
+import { ChartError, ChartListSkeleton } from "./ChartStates";
 
 const TAB_LABEL: Record<GroupTab, string> = {
   chart: "Charts",
@@ -125,20 +128,28 @@ export function GroupScreen({ slug }: { slug: string }) {
             </div>
             <div id={`grupo-panel-${tab}`} role="tabpanel" aria-labelledby={`grupo-tab-${tab}`} className="pt-6 lg:pt-8">
               {tab === "chart" && (
+                <ChartsGate group={group}>
                 <ChartTab
                   key={group.id}
                   group={group}
                   params={params}
                   onParamsChange={setParams}
                 />
+                </ChartsGate>
               )}
-              {tab === "feed" && <FeedTab key={group.id} group={group} userId={userId} />}
+              {tab === "feed" && (
+                <ChartsGate group={group}>
+                  <FeedTab key={group.id} group={group} userId={userId} />
+                </ChartsGate>
+              )}
               {tab === "conquistas" && <GroupAchievementsTab key={group.id} group={group} userId={userId} />}
               {tab === "almanaque" && (
-                <AlmanacTab
-                  source={groupAlmanacSource(group)}
-                  weekHref={(weekId, cat) => `/grupo/${group.slug}?categoria=${CATEGORY_PARAM[cat]}&semana=${weekId}`}
-                />
+                <ChartsGate group={group}>
+                  <AlmanacTab
+                    source={groupAlmanacSource(group)}
+                    weekHref={(weekId, cat) => `/grupo/${group.slug}?categoria=${CATEGORY_PARAM[cat]}&semana=${weekId}`}
+                  />
+                </ChartsGate>
               )}
               {tab === "membros" && <MembersTab group={group} userId={userId} />}
               {tab === "configuracao" && (
@@ -159,6 +170,19 @@ export function GroupScreen({ slug }: { slug: string }) {
       <Footer />
     </>
   );
+}
+
+/**
+ * Abas que leem o chart: no rascunho ele é calculado com o histórico de todos os membros,
+ * que chega depois da primeira tela. Enquanto isso, esqueleto só no conteúdo da aba.
+ */
+function ChartsGate({ group, children }: { group: Group; children: React.ReactNode }) {
+  const state = useGroupCharts([group]);
+  if (state === "loading") return <ChartListSkeleton />;
+  if (state === "error") {
+    return <ChartError message="Ops. Estamos enfrentando um problema." onRetry={() => void retryGroupCharts([group]).catch(() => undefined)} />;
+  }
+  return <>{children}</>;
 }
 
 function GroupLoading() {
